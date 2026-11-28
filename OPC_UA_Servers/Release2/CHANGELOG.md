@@ -1,5 +1,12 @@
 # OPC UA IJT Server Simulator Change Log
 
+## 2026-11-28
+
+1. Refreshed the Windows and Linux simulator packages.
+2. Updated Tool `MachineryItemState` connection handling. Reconnection restores Good quality for the retained state without inferring a new activity state.
+3. Improved validation of string array arguments in identifier and I/O signal methods, rejecting incorrect array types and null elements.
+4. Tightened numeric string validation in simulator configuration and model version comparisons to reject malformed or out-of-range values.
+
 ## 2026-11-15
 
 1. Updated the Windows and Linux simulator packages to the 1.19.0 version series.
