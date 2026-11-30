@@ -15,9 +15,91 @@ from helpers.cu_coverage_report import (
     _rollup_compliance,
     _rollup_outcome,
     _skip_text,
+    build_run_overview,
     qualification_disposition,
+    render_run_overview,
     run_assessment,
 )
+
+
+@pytest.mark.parametrize("automated", [False, True])
+def test_overview_explains_same_evidence_under_guided_and_automated_policy(automated):
+    coverage: dict = {
+        "execution_mode": "automated" if automated else "guided",
+        "allow_manual_steps": not automated,
+        "by_cu": {
+            "events": {"claimed": True, "manual_required": True, "compliance": "blocked", "passed": 0, "test_count": 1},
+            "start": {"claimed": True, "manual_required": True, "compliance": "partial", "passed": 1, "test_count": 2},
+        },
+        "tests": [
+            {
+                "nodeid": "event",
+                "cus": ["events"],
+                "outcome": "blocked",
+                "reason_code": "physical_event_action_missing",
+                "reason": "arbitrary text",
+            },
+            {
+                "nodeid": "remote",
+                "cus": ["start"],
+                "outcome": "blocked",
+                "reason_code": "manual_trigger_not_start_method",
+            },
+        ],
+        "operator_workflows": {"outcome": "passed", "prompts": 2, "confirmed": 2, "unconfirmed": 0},
+    }
+    qualification = qualification_disposition(coverage)
+    overview = build_run_overview(
+        coverage, run_assessment(coverage, 0), qualification, {"passed": 3, "failed": 0, "error": 0, "skipped": 2}
+    )
+    assert overview["qualification"] == ("passed" if automated else "incomplete")
+    assert {gap["category"] for gap in overview["gaps"]} == {"physical_procedure", "remote_method"}
+    assert {gap["disposition"] for gap in overview["gaps"]} == ({"deferred"} if automated else {"unresolved"})
+    assert (
+        "WITH DEFERRED REQUIREMENTS" in overview["headlines"][1]
+        if automated
+        else "GAPS REMAIN" in overview["headlines"][1]
+    )
+    assert "prompts=2, confirmed=2, unconfirmed=0" in overview["headlines"][2]
+    assert "not a compliance PASS" in "\n".join(render_run_overview(overview))
+    coverage["tests"][0]["reason"] = "changed prose does not change category"
+    assert build_run_overview(coverage, run_assessment(coverage, 0), qualification)["gaps"] == overview["gaps"]
+
+
+@pytest.mark.parametrize("cu", ["asset_connection_event", "asset_connection_state_event"])
+def test_unobserved_connection_events_stay_unverified_without_requesting_a_physical_procedure(cu):
+    coverage: dict = {
+        "execution_mode": "guided",
+        "allow_manual_steps": True,
+        "by_cu": {
+            cu: {"claimed": True, "manual_required": True, "compliance": "blocked", "passed": 0, "test_count": 1}
+        },
+        "tests": [
+            {
+                "nodeid": "connection_event",
+                "cus": [cu],
+                "outcome": "blocked",
+                "reason_code": "physical_event_action_missing",
+            }
+        ],
+    }
+    qualification = qualification_disposition(coverage)
+    overview = build_run_overview(coverage, run_assessment(coverage, 0), qualification)
+    assert qualification["outcome"] == "incomplete"
+    assert qualification["incomplete_cus"] == [cu]
+    assert overview["gaps"][0]["category"] == "connection_observation"
+    rendered = "\n".join(render_run_overview(overview))
+    assert "events not exercised" in rendered
+    assert "Losing the OPC UA connection is not evidence" in rendered
+    assert "Missing physical procedures" not in rendered
+    assert "not a compliance PASS" in rendered
+
+    coverage["by_cu"][cu]["failed"] = 1
+    coverage["tests"][0]["outcome"] = "failed"
+    qualification = qualification_disposition(coverage)
+    overview = build_run_overview(coverage, run_assessment(coverage, 1), qualification)
+    assert qualification["outcome"] == "failed"
+    assert overview["gaps"][0]["category"] == "test_failure"
 
 
 def test_pilot_cannot_qualify_from_presence_while_exact_obligations_are_missing():

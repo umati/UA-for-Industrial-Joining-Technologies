@@ -144,7 +144,7 @@ async def _get_result(
         ns_indices,
         result_type,
         include_traces=include_traces,
-        fresh=fresh,
+        fresh=fresh or result_type != ResultType.MULTI_STEP_OK_RESULT,
     )
 
     if result_data is None:
@@ -586,8 +586,13 @@ async def test_nok_result_error_information_fields_are_valid(subscription_client
         all_errors.extend(_unwrap_variant(err) for err in errors)
 
     if not all_errors:
-        pytest.skip(
-            "NOK result contains no Errors entries — cannot verify (server may not populate Errors on this result type)"
+        from helpers.cu_coverage_report import WorkflowEvidenceUnavailable
+
+        raise WorkflowEvidenceUnavailable(
+            "NOK result contains no Errors entries. An approved error-producing scenario is required.",
+            "error_result_evidence_missing",
+            "blocked",
+            "joining_result_errors",
         )
 
     failures = []
@@ -1704,9 +1709,7 @@ async def test_error_information_data_type_present_in_address_space(opcua_client
     ns_ijt = ns_indices.get(NS_IJT_BASE)
     if ns_ijt is None:
         pytest.skip("IJT Base namespace not registered on server")
-    dtype_id = getattr(IJTTypes, "ERROR_INFORMATION_DATA_TYPE", None)
-    if dtype_id is None:
-        pytest.skip("ERROR_INFORMATION_DATA_TYPE constant not available")
+    dtype_id = IJTTypes.ERROR_INFORMATION_DATA_TYPE
     node = opcua_client.get_node(ua.NodeId(dtype_id, ns_ijt))
     node_class = await node.read_node_class()
     assert node_class == ua.NodeClass.DataType, (

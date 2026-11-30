@@ -562,6 +562,7 @@ class IJTTypes:
     JOINING_SYSTEM_RESULT_READY_EVENT_TYPE = 1007
     JOINING_SYSTEM_CONDITION_TYPE = 1020
     REQUESTED_RESULT_EVENT_TYPE = 1035
+    ERROR_INFORMATION_DATA_TYPE = 3006
 
 
 # ---------------------------------------------------------------------------

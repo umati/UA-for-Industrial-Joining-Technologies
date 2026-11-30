@@ -14,6 +14,7 @@ import importlib
 import sys
 import uuid
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -57,6 +58,33 @@ def test_target_runs_reject_forwarded_pytest_arguments(tmp_path, target_flag, fo
 def test_simulator_run_preserves_forwarded_pytest_arguments():
     plan = resolve_run_plan(_parse("--phase2", "--", "-k", "result_access"), env={})
     assert plan.pytest_args == ["--", "-k", "result_access"]
+
+
+def test_venv_relaunch_waits_for_child_to_handle_keyboard_interrupt(monkeypatch, tmp_path):
+    child_python = tmp_path / "venv" / "Scripts" / "python.exe"
+    child_python.parent.mkdir(parents=True)
+    child_python.write_text("", encoding="utf-8")
+    monkeypatch.setattr(_run_all_tests, "VENV", tmp_path / "venv")
+    monkeypatch.setattr(_run_all_tests, "_venv_python", lambda _venv: child_python)
+    monkeypatch.setattr(_run_all_tests.sys, "prefix", str(tmp_path / "system-python"))
+
+    process = MagicMock()
+    wait_timeouts = []
+
+    def wait(timeout=None):
+        wait_timeouts.append(timeout)
+        if len(wait_timeouts) == 1:
+            raise KeyboardInterrupt
+        return 2
+
+    process.wait.side_effect = wait
+    monkeypatch.setattr(_run_all_tests.subprocess, "Popen", lambda *args, **kwargs: process)
+
+    with pytest.raises(SystemExit) as exit_result:
+        _run_all_tests._relaunch_if_needed()
+
+    assert exit_result.value.code == 2
+    assert wait_timeouts == [None, 30]
 
 
 @pytest.fixture

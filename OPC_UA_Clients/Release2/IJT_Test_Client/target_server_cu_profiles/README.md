@@ -17,8 +17,8 @@ All committed manifests are generated from the schema metadata and built-in pres
 |---|---|
 | [`template.sut.yaml`](template.sut.yaml) | Fully commented universal template with safe defaults and `<placeholders>` |
 | [`simulator.sut.yaml`](simulator.sut.yaml) | Complete, placeholder-free manifest for the checked-in IJT simulator |
-| [`controller_remote_start.sut.yaml`](controller_remote_start.sut.yaml) | Generic controller running a multi-operation job started remotely |
-| [`controller_manual_trigger.sut.yaml`](controller_manual_trigger.sut.yaml) | Generic controller where an operator physically triggers the tool |
+| [`controller_remote_start.sut.yaml`](controller_remote_start.sut.yaml) | Shared scenario preset for OPC UA remote-start workflows |
+| [`controller_manual_trigger.sut.yaml`](controller_manual_trigger.sut.yaml) | Shared scenario preset for guided physical-trigger workflows |
 
 Regenerate them after any schema change:
 
@@ -26,6 +26,20 @@ Regenerate them after any schema change:
 python scripts/generate_sut_manifest_docs.py          # write template, examples, and field reference
 python scripts/generate_sut_manifest_docs.py --check  # fail if a committed artifact drifted
 ```
+
+Use the committed files directly as shared scenario presets. Select
+`controller_manual_trigger.sut.yaml` for physical-trigger workflows or
+`controller_remote_start.sut.yaml` for OPC UA remote start, and pass the
+controller endpoint with `--endpoint`. Do not copy a preset just to change the
+endpoint. Presets describe a run configuration, not verified support for a
+specific controller. See the [Target Server CU Guide](../docs/TARGET_SERVER_CU_GUIDE.md#choose-and-run-a-shared-scenario-preset)
+for preflight and live-run commands.
+
+The manual-trigger preset deliberately reuses the remote-start preset's
+reviewed CU scope, approved workflows, process discovery, and method-driven
+event actions. It changes result actuation to a guided physical trigger,
+marks `StartSelectedJoining` as `manual_required`, and uses operator-specific
+timeouts. This keeps event and compliance behavior aligned between scenarios.
 
 The simulator preset explicitly permits counter setup (`SetJoiningProcessCounter`
 and `SetJoiningProcessSize`) and the increment-effect check
@@ -40,7 +54,7 @@ These are different schemas, not ten competing controller configurations:
 
 | Directory | Files | Responsibility |
 |---|---|---|
-| `target_server_cu_profiles/` | Four committed SUT examples plus ignored local copies | One complete runtime manifest per SUT: connection, targets, CU claims, approved actions and evidence policy |
+| `target_server_cu_profiles/` | Four committed SUT examples plus optional ignored local manifests | Complete runtime manifests for connection, targets, CU claims, approved actions and evidence policy |
 | `profiles/` | Four capability bundles plus `facets.yaml` | Reusable specification-to-CU definitions, with no endpoints, controller identities or physical-action approvals |
 
 The four capability bundles are `basic_joining_system`, `general_joining_system`,
@@ -85,11 +99,13 @@ current process IDs on each run. No vendor-specific SelectionName is required.
 The universal template keeps this approval disabled until a tester enables it.
 See [automatic and exact selection](../docs/TARGET_SERVER_CU_GUIDE.md#repeat-runs-without-updating-process-ids).
 
-### Keep portable and local profiles aligned
+### Shared scenario presets and optional local manifests
 
-Use the generated remote-start example for common execution settings and a
-single ignored local copy for installation details. The remote-start example
-is a dedicated-test-controller regression baseline, with standard stored-result
+Use the committed scenario preset directly with runtime endpoint and supported
+selection overrides. A local manifest is optional and is only needed for
+persistent settings that the CLI cannot express, such as custom certificates,
+capability claims, or workflow approvals. The remote-start example is a
+dedicated-test-controller regression baseline, with standard stored-result
 and identifier method permissions and asset-disable approval. Review these
 permissions for the installation before execution. The universal template
 does not inherit this broader approval policy.
@@ -104,31 +120,31 @@ and verified during `guided` runs.
 Strict cleanup does not imply controller restoration when cleanup actions are
 disabled. The universal template still requires explicit discovery approval.
 
-Keep differences that express real installation facts—often only
-`connection.endpoint` (plus security/authentication or an optional explicit Tool
-URI when pinning a non-first Tool). Never copy generic permissions into an owner
-profile without review or downgrade claims just to obtain PASS. The example's
-claims are a reference baseline, not a universal vendor capability baseline.
-Final proof is mandatory in the remote-start example even where older versions
-accepted an intermediate result.
+Prefer runtime overrides for endpoint, Tool PIU, and process IDs rather than
+storing installation identity in another file. Never copy preset permissions
+into a local manifest without review or downgrade claims just to obtain PASS.
+Preset claims are a reference scope, not a universal vendor capability
+baseline. Final proof is mandatory in the remote-start example even where older
+versions accepted an intermediate result.
 
-The generic example declares `consolidated_result_with_references`,
+The remote-start preset declares `consolidated_result_with_references`,
 `joint_management`, `joint_data`, `delete_joint`, and `engineering_units` as
 supported. Review them before execution and mark a CU `unsupported` if a target
 controller genuinely omits that capability. Missing permission or setup does not
 make a supported feature unsupported; that remains a blocked test.
 
-The generic scenario name is **Remote Start Multi-Operation Job**. A corresponding
-local copy can retain that name and description. Controller identity belongs in connection and Tool
-selection fields. Keep pending setup status in project notes or diagnostics,
-not in the scenario name or YAML comments.
+The scenario name is **Remote Start Multi-Operation Job**. No per-controller
+copy is needed just to supply an endpoint. Keep controller identity in runtime
+overrides, or in an optional local manifest only when additional persistent
+settings are required. Keep pending setup status in project notes or
+diagnostics, not in the scenario name or YAML comments.
 
 Fixed runtime fields show their purpose, options and schema default. Counter
 scenarios are block mappings with field-level comments. CU rows stay short,
 with status meanings and omission policy explained once above the table.
 Defaults and the value chosen by a preset are different concepts.
-For a readable local copy with the same field order and comments, without
-replacing any values:
+If you maintain a local manifest, refresh its shared comments and field order
+without replacing any values:
 
 ```powershell
 python -B .\scripts\generate_sut_manifest_docs.py --format-local .\target_server_cu_profiles\controller.local.sut.yaml

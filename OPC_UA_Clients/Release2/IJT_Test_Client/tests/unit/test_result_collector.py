@@ -167,12 +167,14 @@ async def test_content_reuse_is_allowed_but_fresh_experiment_bypasses_cache():
         owns_result_subscription=True,
         get_reusable_progression=cached,
         trigger_single=AsyncMock(return_value=SimpleNamespace(triggered=True, result_progression=progression)),
+        remember_result_progression=MagicMock(),
     )
     assert await collect_single_evidence(object(), trigger, {}, 1) is progression.final_result
     trigger.trigger_single.assert_not_awaited()
     assert await collect_single_evidence(object(), trigger, {}, 1, fresh=True) is progression.final_result
     cached.assert_awaited_once()
     trigger.trigger_single.assert_awaited_once()
+    trigger.remember_result_progression.assert_called_once_with(progression)
 
 
 @pytest.mark.asyncio

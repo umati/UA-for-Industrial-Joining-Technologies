@@ -45,7 +45,7 @@ runs).
 Generated SUTs use an explicit complete CU table. New catalogue entries remain
 unreviewed and disabled until their support is declared. Previously approved
 tests can continue, but the newer catalogue cannot receive PASS without review.
-The [profile maintenance guide](target_server_cu_profiles/README.md#keep-portable-and-local-profiles-aligned)
+The [scenario preset and optional local manifest guide](target_server_cu_profiles/README.md#shared-scenario-presets-and-optional-local-manifests)
 separates shared defaults from installation-specific claims and approvals.
 The selected manifest is checked at pytest startup and before tests and
 guarded method calls. Editing it during a run blocks further operations.
@@ -62,30 +62,44 @@ See [the directory explanation](target_server_cu_profiles/README.md#why-there-ar
 
 ### Testing a Real Controller
 
-**Every run — one command:**
+Choose a shared scenario preset and pass the server endpoint at runtime. This
+does not create or require a per-controller YAML file.
+
+**Remote Start:**
 ```bash
-python run_all_tests.py run --profile target_server_cu_profiles/controller_remote_start.sut.yaml --endpoint opc.tcp://<host>:40451
+python run_all_tests.py --phase2 --profile target_server_cu_profiles/controller_remote_start.sut.yaml --endpoint opc.tcp://<host>:40451
 ```
 
-Use [`controller_manual_trigger.sut.yaml`](target_server_cu_profiles/controller_manual_trigger.sut.yaml) instead if the operator physically triggers the tool.
+**Manual physical trigger:**
+```bash
+python run_all_tests.py --phase2 --profile target_server_cu_profiles/controller_manual_trigger.sut.yaml --endpoint opc.tcp://<host>:40451 --mode guided
+```
 
-**Create a local manifest** when the controller needs different connection,
-target, capability or approval settings. Copy the relevant example or use
-`init-profile` to seed one from live discovery, then review its claims and
-permissions before execution:
+Review the selected preset's claims, permissions, and process-selection policy
+before a live run. In manual mode, act only on a new ACTION REQUIRED prompt.
+See the [Target Server CU Guide](docs/TARGET_SERVER_CU_GUIDE.md) for preflight,
+operator safety, detailed run options, and report interpretation.
+
+Create a local manifest only when the target needs persistent settings that
+the runtime options cannot express, such as custom security, claims, or workflow
+policy. Review its claims and permissions before execution:
 ```bash
 python run_all_tests.py init-profile --endpoint opc.tcp://<host>:40451 --output target_server_cu_profiles/controller.local.sut.yaml
 ```
+`init-profile` currently seeds a remote-start manifest. For a customized
+manual-trigger manifest, use the shared manual-trigger preset as the starting
+point instead.
 
 Optional read-only discovery (safe, no state change, no manifest needed):
 ```bash
 python run_all_tests.py inspect --endpoint opc.tcp://<host>:40451
 ```
 
-To check profile classification before executing specification tests:
+To check a shared preset before executing specification tests, without creating
+a local manifest:
 
 ```bash
-python run_all_tests.py run --profile target_server_cu_profiles/controller.local.sut.yaml --endpoint opc.tcp://<host>:40451 --preflight-only
+python run_all_tests.py --preflight-only --profile target_server_cu_profiles/controller_remote_start.sut.yaml --endpoint opc.tcp://<host>:40451
 ```
 
 If recreating controller programs or sequences makes an exact process selector

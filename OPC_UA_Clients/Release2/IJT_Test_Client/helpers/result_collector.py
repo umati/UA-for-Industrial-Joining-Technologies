@@ -345,6 +345,9 @@ async def collect_single_evidence(
                 "inconclusive",
                 "single_result",
             )
+        remember = getattr(result_trigger, "remember_result_progression", None)
+        if result is not None and remember is not None:
+            remember(outcome.result_progression)
         return check_result_expectations(result, result_trigger)
     async with ResultCollector(subscription_client, ns_indices, is_simulator=result_trigger.is_simulator) as collector:
         outcome = await result_trigger.trigger_single(result_type, include_traces=include_traces)

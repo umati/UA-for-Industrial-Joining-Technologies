@@ -130,6 +130,113 @@ def run_assessment(coverage: dict, execution_exit_code: int) -> dict[str, str]:
     }
 
 
+def build_run_overview(
+    coverage: dict,
+    assessment: dict,
+    qualification: dict,
+    counts: dict[str, int] | None = None,
+) -> dict:
+    """Build the same operator-facing interpretation for every report format."""
+    categories = {
+        "physical_event_action_missing": ("physical_procedure", "Missing physical procedures"),
+        "physical_condition_action_missing": ("physical_procedure", "Missing physical procedures"),
+        "error_result_evidence_missing": ("error_evidence", "Error-producing result evidence required"),
+        "client_datatype_unavailable": ("client_limitation", "Client test limitation"),
+        "manual_trigger_not_start_method": ("remote_method", "Remote method not exercised in manual mode"),
+    }
+    deferred = set(qualification.get("manual_deferred_cus", ()))
+    unresolved = set(qualification.get("incomplete_cus", ())) | set(qualification.get("failed_cus", ())) | deferred
+    unresolved.update(qualification.get("unreviewed_cus", ()))
+    unresolved.update(qualification.get("scope_deselected_claimed_cus", ()))
+    gaps: dict[tuple[str, str], dict] = {}
+    tests_by_cu: dict[str, list[dict]] = defaultdict(list)
+    for test in coverage.get("tests", ()):
+        if test.get("outcome") != "passed":
+            for cu in test.get("cus", ()):
+                tests_by_cu[cu].append(test)
+    for cu in sorted(unresolved):
+        tests = tests_by_cu.get(cu, [])
+        if not tests:
+            tests = [{"nodeid": "", "reason_code": ""}]
+        for test in tests:
+            reason_code = test.get("reason_code", "")
+            category, label = categories.get(reason_code, ("other_evidence", "Other required evidence"))
+            if reason_code == "physical_event_action_missing" and cu in {
+                "asset_connection_event",
+                "asset_connection_state_event",
+            }:
+                category, label = "connection_observation", "Connection/disconnection events not exercised"
+            if cu in qualification.get("failed_cus", ()) and test.get("outcome") in {"failed", "error"}:
+                category, label = "test_failure", "Failed checks"
+            disposition = "deferred" if cu in deferred else "unresolved"
+            group = gaps.setdefault(
+                (category, disposition),
+                {
+                    "category": category,
+                    "label": label,
+                    "disposition": disposition,
+                    "cus": [],
+                    "tests": [],
+                    "reason_codes": [],
+                },
+            )
+            for field, value in (("cus", cu), ("tests", test.get("nodeid", "")), ("reason_codes", reason_code)):
+                if value and value not in group[field]:
+                    group[field].append(value)
+
+    execution = str(assessment.get("execution_health", "not_tested")).upper().replace("_", " ")
+    totals = ""
+    if counts is not None:
+        totals = " - " + ", ".join(f"{key}={counts.get(key, 0)}" for key in ("passed", "failed", "error", "skipped"))
+    verdict = qualification.get("outcome", "not_tested")
+    requirement_label = (
+        "FAILED"
+        if verdict == "failed"
+        else "GAPS REMAIN"
+        if verdict == "incomplete"
+        else "PASSED WITH DEFERRED REQUIREMENTS"
+        if deferred
+        else "PASSED"
+        if verdict == "passed"
+        else "NOT TESTED"
+    )
+    operator = coverage.get("operator_workflows")
+    operator_label = "NOT RECORDED"
+    if isinstance(operator, dict):
+        operator_label = (
+            f"{str(operator.get('outcome', 'not_tested')).upper().replace('_', ' ')}"
+            f" - prompts={operator.get('prompts', 0)}, confirmed={operator.get('confirmed', 0)},"
+            f" unconfirmed={operator.get('unconfirmed', 0)}, workflow_failures={operator.get('workflow_failures', 0)}"
+        )
+    return {
+        "headlines": [
+            f"EXECUTION: {execution}{totals}",
+            f"CLAIMED REQUIREMENTS: {requirement_label} - unverified_cus={len(unresolved)}",
+            f"OPERATOR WORKFLOWS: {operator_label}",
+        ],
+        "gaps": list(gaps.values()),
+        "qualification_issues": qualification.get("issues", []),
+        "qualification": verdict,
+        "execution_mode": coverage.get("execution_mode"),
+        "allow_manual_steps": coverage.get("allow_manual_steps"),
+    }
+
+
+def render_run_overview(overview: dict) -> list[str]:
+    lines = list(overview["headlines"])
+    for gap in overview["gaps"]:
+        lines.append(
+            f"  {gap['label']} [{gap['disposition']}]: " + ", ".join(gap["cus"]) + f" (tests={len(gap['tests'])})"
+        )
+        if gap["category"] == "connection_observation":
+            lines.append("    Losing the OPC UA connection is not evidence that an asset event was observed.")
+    for issue in overview.get("qualification_issues", ()):
+        lines.append(f"  Qualification evidence unavailable: {issue}")
+    if overview["gaps"]:
+        lines.append("Unverified or deferred requirements are not a compliance PASS.")
+    return lines
+
+
 _TERMINAL_OUTCOME_RANK = {
     "failed": 0,
     "error": 1,
@@ -541,6 +648,10 @@ class CuCoverageReportRecorder:
         }
         payload["qualification"] = qualification_disposition(payload)
         payload["assessment"] = run_assessment(payload, int(exitstatus))
+        from helpers.target_server_triggers import _RUN_SCOPED_EVIDENCE
+
+        payload["operator_workflows"] = _RUN_SCOPED_EVIDENCE.manual_operator_summary()
+        payload["run_overview"] = build_run_overview(payload, payload["assessment"], payload["qualification"])
         if os.environ.get("OPCUA_TARGET_SERVER_PROFILE") and int(exitstatus) == 0:
             disposition = payload["qualification"]["outcome"]
             if disposition != "passed":

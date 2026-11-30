@@ -12,17 +12,19 @@
 ## Stable Subcommands (recommended)
 
 ```bash
-# Full run against a controller
-python run_all_tests.py run --profile target_server_cu_profiles/controller.local.sut.yaml
+# Remote-start run using a shared scenario preset
+python run_all_tests.py run --phase2 --profile target_server_cu_profiles/controller_remote_start.sut.yaml --endpoint opc.tcp://<host>:40451
+
+# Guided physical-trigger run using a shared scenario preset
+python run_all_tests.py run --phase2 --profile target_server_cu_profiles/controller_manual_trigger.sut.yaml --endpoint opc.tcp://<host>:40451 --mode guided
 
 # Read-only server inspection (no joining or configuration changes)
 python run_all_tests.py inspect --endpoint opc.tcp://<host>:40451
-python run_all_tests.py inspect --profile target_server_cu_profiles/controller.local.sut.yaml
 
-# Generate a pre-filled manifest from a live server
+# Optional: generate a local manifest from live discovery
 python run_all_tests.py init-profile --endpoint opc.tcp://<host>:40451 --output target_server_cu_profiles/controller.local.sut.yaml
 
-# Repair stale exact process references in an existing local manifest
+# Optional: repair stale exact process references in a local manifest
 python run_all_tests.py refresh-profile --profile target_server_cu_profiles/controller.local.sut.yaml
 ```
 
@@ -32,6 +34,68 @@ All existing flags from `run_all_tests.py` still work unchanged.
 ---
 
 ## 1) Overview & Architecture
+
+### Isolated parallel runs
+
+Use one checkout with independent terminals. The first isolated run automatically
+prepares the shared Test Client environment under a lock. Other runs reuse it
+without installing packages. If dependencies change while another Test Client
+run is active, the new run fails promptly with instructions to stop the other
+runs and retry. There is no separate preparation command.
+Do not manually run package installation against an active environment.
+`SKIP_VENV_INSTALL=1` still explicitly prohibits preparation, so leave it unset
+for automatic setup.
+
+Start each reviewed controller in its own terminal, from the Test Client
+directory. These are templates, replace each host and review the selected
+manifest's safety permissions before execution:
+
+```powershell
+# Terminal 1: a remote-start controller
+python -B .\run_all_tests.py --phase2 --isolated-run --no-auto-install-tools --target-alias remote --profile .\target_server_cu_profiles\controller_remote_start.sut.yaml --endpoint opc.tcp://<remote-host>:40451
+
+# Terminal 2: a manually triggered controller
+python -B .\run_all_tests.py --phase2 --isolated-run --no-auto-install-tools --target-alias manual --profile .\target_server_cu_profiles\controller_manual_trigger.sut.yaml --endpoint opc.tcp://<manual-host>:40451 --mode guided --verbose --spec-tests-timeout 3600
+```
+
+Keep the guided terminal interactive, do not pipe its output or launch it as a
+noninteractive background task. Existing action prompts, safety limits, claims
+and qualification verdicts are unchanged.
+
+An optional third terminal can run the existing root runner, from the repository
+root, with `python -B .\run_all_tests.py --parallel-targets --verbose`.
+This keeps its suite scheduling unchanged and automatically isolates both its
+Test Client quality checks and its simulator specification run. The ordinary
+root command refuses overlap with isolated lanes. The root's Test Client
+children prepare the matching normal or CI environment automatically when needed.
+Concurrent builds can distort performance measurements, so obtain timing
+baselines separately.
+
+Persistent reports live under
+`test-results/runs/<alias>-<host>-<port>/<unique-run-id>/`. Shared report artifact
+paths are relative to the report directory when `sanitize_shared_artifacts`
+is enabled. This does not redact the intentionally reported controller endpoint.
+When a new isolated run starts, finished reports older than 24 hours in that
+same default lane are pruned, including failed/incomplete reports. The newest
+unlocked finished run is always kept. Age uses the newest artifact modification
+time. Active, crashed, unrecognized and linked runs are left untouched.
+Explicit `--output-dir` paths are never pruned, and `IJT_RUNNER_NO_DELETE=1`
+disables report retention cleanup. Copy reports elsewhere before that window
+if they must be kept longer.
+Only the selected run's successful temporary workspace is removed automatically.
+Failed, incomplete, interrupted and crashed workspaces remain under
+`tmp/runs/<run-id>/` for diagnosis. `IJT_RUNNER_NO_DELETE=1` also preserves
+successful-run temp. There is deliberately no automatic crash-evidence sweep.
+
+Run leases are OS-held and do not depend on deleting lock files. They use native
+shared byte-range locks on Windows and `fcntl.flock` on Linux/macOS. The actual
+pytest process retains the leases even if its launcher exits. Controller locks
+cover the endpoint port and every resolved address, including hostname/IP
+aliases. Different network addresses for one physical controller cannot be
+identified as the same controller without additional identity information.
+Use local filesystems with working OS locking, not an unverified network share.
+The commands above use PowerShell paths, use native paths and environment syntax
+on POSIX systems.
 
 ### What this is in simple words
 The **IJT Test Client** verifies whether an OPC UA IJT Server adheres to the OPC 40450-1 specification correctly.
@@ -56,21 +120,23 @@ The test structure mirrors the specification chapters:
 
 ### Which YAML file controls what
 
-Supply one complete SUT manifest from `target_server_cu_profiles/` or an ignored
-local copy. The separate `profiles/` files are specification capability bundles
-and a facet catalogue, not additional runtime manifests.
+For routine runs, select a committed scenario preset from
+`target_server_cu_profiles/` and supply the endpoint at runtime. The separate
+`profiles/` files are specification capability bundles and a facet catalogue,
+not additional runtime manifests. An ignored local manifest is optional and is
+only needed for persistent settings that the CLI cannot express.
 Generated SUTs use `capability_claims.cu_scope_policy: explicit`, so their
 `cu_overrides` rows alone define claimed scope. `active_profile` and
 `supported_facets` do not expand that table. Older manifests default to
 `inherit`, where the profile and facets add groups before overrides apply.
 Claims define scope, not physical permissions or proof of compliance.
 
-Keep common field comments and ordering aligned, but preserve real differences
-in identity, claims, permitted methods/risks and bounded result windows.
-`Schema default` means the value used when omitted, not the value every example
-must choose. [Profile maintenance](../target_server_cu_profiles/README.md#keep-portable-and-local-profiles-aligned)
-describes the offline `--format-local` command, which consolidates verified
-schema prose and aligns field order without changing YAML values or owner notes.
+Keep common field comments and ordering aligned in any local manifests, while
+preserving real differences in identity, claims, permitted methods/risks and
+bounded result windows. `Schema default` means the value used when omitted, not
+the value every example must choose.
+[Profile maintenance](../target_server_cu_profiles/README.md#shared-scenario-presets-and-optional-local-manifests)
+describes optional local manifests and the offline `--format-local` command.
 
 Keep past run dates and observations in project records or run reports, not
 beside current settings. A support declaration is not evidence that the current
@@ -97,18 +163,26 @@ Tool. Automatic process discovery still resolves current process IDs within the
 selected Tool scope.
 
 In unattended `automated` runs (`execution_policy.allow_manual_steps: false`),
-CUs declared `manual_required` (such as physical cable unplug/replug or physical
-hardware fault conditions) are recorded under `manual_deferred_cus` rather than
-blocking `supported` qualification when zero failures occur; in `guided` runs
+CUs declared `manual_required` (such as separately approved physical
+conditions) are recorded under `manual_deferred_cus` rather than
+blocking `supported` qualification when zero failures occur. In `guided` runs
 (`allow_manual_steps: true`), `manual_required` CUs remain required for operator
 verification.
 
+A PASSED automated verdict does not establish compliance of the deferred CUs.
+Compare execution mode and manual-step policy before comparing qualification
+labels across runs. The same missing physical evidence can be deferred in an
+automated run and make a guided run INCOMPLETE.
+
 ### Repeat runs without updating process IDs
 
-Configure intent once, then run the same command after programs are recreated:
+Use a shared scenario preset and runtime endpoint. The runner discovers current
+process IDs on each run:
 
 ```powershell
-python -B .\run_all_tests.py run --profile .\target_server_cu_profiles\controller.local.sut.yaml
+python -B .\run_all_tests.py run --phase2 `
+  --profile .\target_server_cu_profiles\controller_remote_start.sut.yaml `
+  --endpoint opc.tcp://<controller-host>:40451
 ```
 
 Automatic mode uses standard `GetJoiningProcessList` metadata and the current
@@ -453,6 +527,48 @@ The outer runner preserves exit 6 as INCOMPLETE instead of collapsing it into
 FAIL. JSON, human summaries and the target Excel cover separate execution health,
 requirement qualification and selected claimed-scope completeness.
 
+Every new report also starts with the same three-line interpretation:
+
+```text
+EXECUTION: PASSED - passed=<n>, failed=0, error=0, skipped=<n>
+CLAIMED REQUIREMENTS: GAPS REMAIN - unverified_cus=<n>
+OPERATOR WORKFLOWS: PASSED - prompts=<n>, confirmed=<n>, unconfirmed=0, workflow_failures=0
+```
+
+Execution describes the tests that ran, not overall compliance. Operator status
+describes confirmed physical actions and workflow stops, not missing event or
+error-result procedures. A completed run can therefore have successful execution
+and operator workflows while claimed requirements still have gaps.
+Automated manual-CU deferral is labelled `PASSED WITH DEFERRED REQUIREMENTS`,
+not hidden behind an unqualified PASS. Exit-code policy is unchanged.
+
+The categorized gap list distinguishes missing physical procedures, missing
+error-producing result evidence, client limitations, deliberately unexercised
+remote methods and failed checks. Categories use recorded reason codes and CU
+dispositions, never wording searches in skip messages. Legacy records without
+reason codes remain `Other required evidence`. The CU JSON retains the affected
+test IDs and reason codes. Console, text, Markdown, target JSON and the Excel
+cover use the same overview.
+
+Connection/disconnection events without captured evidence are labelled
+`Connection/disconnection events not exercised`, not a request to unplug a Tool.
+Network loss may also disconnect the OPC UA observer, so transport loss alone
+does not verify an asset event. Retain the qualification gap when no safe,
+repeatable and observable procedure exists. Do not mark the CU unsupported
+merely because it cannot be exercised in this setup.
+
+The manual-trigger preset does not claim `StartSelectedJoining`. Physical
+tightening proves manual result generation, not execution of that remote method.
+A controller that supports remote start needs its own reviewed declaration and
+workflow, even when an operator elects to trigger some results manually.
+
+Error-result evidence can be deferred to a separate approved scenario.
+A NOK program or early trigger release may provide that scenario, but a NOK
+verdict alone does not prove that `JoiningResult.Errors` is populated.
+Unverified error fields remain unverified, and evidence from another controller
+does not qualify them for this controller. No full manual campaign needs to be
+repeated merely to retain an explicit evidence gap.
+
 A completed parent result and complete child evidence are distinct. If a
 terminal parent was captured but referenced children are missing, the workflow
 diagnostic lists those ResultIds rather than claiming that no completed result
@@ -521,7 +637,7 @@ These checks reduce mid-run changes. File reads and OPC UA calls are not atomic,
 and no profile file is a controller lock. Direct pytest still needs the intended
 runtime profile and explicit physical-action approvals.
 
-[Shared versus installation-specific settings](../target_server_cu_profiles/README.md#keep-portable-and-local-profiles-aligned)
+[Shared scenario presets and optional local manifests](../target_server_cu_profiles/README.md#shared-scenario-presets-and-optional-local-manifests)
 explains local maintenance without duplicated defaults or permission copying.
 
 When creating a manifest or reviewing stale exact targets, use read-only discovery
@@ -644,7 +760,18 @@ read-only: it does not select a process or invoke a joining method.
 
 ### Creating a local manifest
 
-Create a local manifest when the controller's workflow or claimed CUs differ from the committed example. Copy one file - there is no companion file to keep in sync:
+Most runs do not need a local manifest. First use the appropriate committed
+scenario preset with `--endpoint` and any supported runtime overrides. Create a
+local manifest only when the target needs persistent settings that the CLI
+cannot express, such as custom certificates, capability claims, or workflow
+approvals. A local manifest is a complete configuration, not an overlay on a
+shared preset.
+
+When one is needed, start from the appropriate scenario preset. For a manual
+workflow, use `controller_manual_trigger.sut.yaml` as the starting point.
+`init-profile` is an alternative for read-only discovery, but currently
+generates a remote-start manifest. Do not use it to create a manual-trigger
+manifest. Copy one file - there is no companion file to keep in sync:
 
 **Windows (PowerShell):**
 ```powershell
@@ -658,7 +785,7 @@ cp target_server_cu_profiles/template.sut.yaml \
    target_server_cu_profiles/controller.local.sut.yaml
 ```
 
-Then review and update `controller.local.sut.yaml`; local copies remain ignored:
+Then review and update `controller.local.sut.yaml`. Local files remain ignored:
 
 | Setting | What to enter |
 |---|---|
@@ -704,6 +831,149 @@ fails fast before any server is contacted. Descriptive prose (`name`, `descripti
 scanned, so an example may keep documenting the word `<placeholder>` and still be live-ready
 once its real values are filled in.
 
+### Choose and run a shared scenario preset
+
+The committed SUT files are shared scenario presets, not per-controller
+profiles. Select one for the operation the controller supports and supply its
+endpoint at runtime. This avoids copying the same manifest for every
+installation:
+
+| Scenario | Preset |
+|---|---|
+| OPC UA remote start | `target_server_cu_profiles/controller_remote_start.sut.yaml` |
+| Operator physically triggers the tool | `target_server_cu_profiles/controller_manual_trigger.sut.yaml` |
+
+For example, run a read-only preflight for a manual-trigger controller:
+
+```powershell
+python -B .\run_all_tests.py --preflight-only `
+  --profile .\target_server_cu_profiles\controller_manual_trigger.sut.yaml `
+  --endpoint opc.tcp://<controller-host>:40451 `
+  --mode guided
+```
+
+After preflight passes and the controller is ready for testing, run the
+applicable specification suite:
+
+```powershell
+python -B .\run_all_tests.py --phase2 `
+  --profile .\target_server_cu_profiles\controller_manual_trigger.sut.yaml `
+  --endpoint opc.tcp://<controller-host>:40451 `
+  --mode guided --verbose `
+  --spec-tests-timeout 3600
+```
+
+The manual-trigger preset defaults to anonymous OPC UA identity.
+`--interactive-prompts` is not needed for physical-trigger prompts. If a
+controller requires credentials or a secure channel, edit the manifest's
+authentication or connection settings. Run from an interactive terminal. At
+each operation prompt, verify the Tool PIU, process name/ID, expected result
+classification, and operation index, then perform the physical trigger. Do not
+press Enter afterward. The workflow advances on fresh correlated evidence. The
+effective prompt-to-result deadline is the smaller of
+`timeouts.operator_seconds` and `timeouts.active_result_seconds`, logged at
+startup. Manual mode does not call `StartSelectedJoining`.
+The preset keeps the remote-start scenario's CU scope, approved workflows,
+process discovery, and method-driven event checks. Only result actuation and
+the guided operator timing differ.
+
+For remote start, use `controller_remote_start.sut.yaml` with the same
+`--endpoint` pattern. Endpoint overrides are temporary and never write a local
+file. Endpoint-only runs use a minimal safe profile and do not select either
+scenario. The outer `--spec-tests-timeout` is a hard cap, not a delay. Target
+profile runs execute the applicable suite and reject forwarded pytest
+selectors.
+
+Use runtime options for supported per-run values such as endpoint, Tool PIU,
+process IDs, mode, and timeout. Create an ignored local manifest only when
+persistent target-specific settings cannot be supplied that way, such as
+certificate configuration, capability claims, or workflow approvals. A local
+manifest is not an overlay and must be reviewed as the complete SUT
+configuration. `init-profile` is explicit file generation and currently starts
+from the remote-start preset. Claims in either shared preset must still be
+reviewed against the actual controller. The preset does not prove support.
+
+### Manual-trigger operator guidance
+
+**On each NEW yellow ACTION REQUIRED prompt, complete ONE tightening and RELEASE
+the trigger. Then wait.** Do not press Enter or issue extra operations while
+the client waits for evidence. Confirm that the identified tool and selected
+process are correct before operating the tool. A repeated waiting status is
+not a new action prompt.
+
+Each physical operation uses an action-first banner:
+
+```text
+============================================================
+  ACTION REQUIRED: PRESS TOOL TRIGGER NOW - ONCE
+  Action #12 - Complete ONE tightening, then RELEASE the trigger.
+  Prompt: 2 | Safety limit: 8 (NOT a tightening target) | Result deadline: 60 seconds
+  Selected process: Sequence [<process-id>] | Expected: batch
+Diagnostic details:
+Tool PIU: <tool-piu> | Joining process: Sequence [<process-id>]
+Expected evidence: batch | Selected process terminal classification: job
+  WAIT. Do NOT tighten again until a NEW numbered ACTION REQUIRED prompt.
+  Do not press Enter. Ctrl+C stops the run.
+============================================================
+```
+
+The guided runner carries terminal colour support into pytest's live capture,
+so its non-TTY capture wrapper does not silently remove operator colours.
+`NO_COLOR` still disables colours. Redirected output without forced colour
+remains plain, with the same explicit labels and ASCII borders.
+
+`Action #N` increases across the entire specification run, including across
+tests and workflows. `Prompt` remains local to the current workflow.
+A new physical-action prompt emits a terminal bell only on an interactive
+terminal, including the runner's validated capture handoff. Waiting, receipt
+and verification lines never ring. Terminal sound settings may mute the bell.
+To disable it in PowerShell, set `$env:IJT_NO_BELL = "1"` before the run.
+
+| Colour | Meaning | Operator action |
+| --- | --- | --- |
+| Bold yellow | NEW `ACTION REQUIRED` prompt | Complete one tightening, then release the trigger |
+| Bold cyan | `WAITING FOR RESULT` with remaining seconds | After the requested tightening, wait and do not repeat it |
+| Bold cyan | `VERIFYING PARENT/REFERENCE EVIDENCE` | Do not tighten, the client is checking already-produced results |
+| Bold green | `RESULT RECEIVED` or `WORKFLOW COMPLETE` | Wait for the next action prompt |
+| Bold red | `STOP` or `RUN STOPPED` | Do not tighten or retry blindly |
+
+Waiting status is shown immediately and refreshed every five seconds while
+the client observes that operation's result. The deadline is not extended.
+A completed Single result must be correlated to the selected tool/process
+before the client prints a green tightening confirmation. A parent result
+alone prints cyan `PROCESS RESULT RECEIVED` while the workflow outcome is
+checked, not a false tightening confirmation.
+
+Parent/reference verification has its own five-second feedback and does not
+inherit an expired physical-action deadline. A Batch request waits for that
+Batch's reference closure, not unrelated missing siblings in its parent Job.
+Job checks still require complete Job evidence. Neither case permits extra
+tightenings while references are being checked.
+
+Pure content/schema inspections may reuse complete, lossless run-scoped result
+evidence only after fresh provenance checks. Owned Single captures are remembered
+for this purpose. Sequence, latest-result, identifier and acknowledgment
+experiments retain their fresh-action requirements. Special NOK/result-type
+checks do not reuse an ordinary successful result. Reuse does not cross a
+different client, server restart, tool or process catalogue, and an unresolved
+previous operation blocks reuse.
+
+The safety limit is an upper bound, not the number of tightenings to perform.
+The client may finish the workflow before reaching the limit.
+The deadline covers both the operator action and arrival of its correlated
+result, not just the time available to press the trigger. The shared manual
+preset currently uses 60 seconds. A missing result does not imply permission
+to trigger again. The client stops after unconfirmed physical actuation
+instead of requesting another tightening.
+
+After a stopped run, first establish tool/controller readiness using the
+approved physical operating procedure. Do not perform extra test tightenings
+to clear the timeout. Rerun the same guided command only when the selected
+tool is ready and no prior joining cycle remains active. If a timeout recurs
+after exactly one tightening for the new prompt, retain the run's
+`workflow-actions.jsonl` and reports, and record whether the tool actually
+ran and completed, plus any displayed tool/controller status.
+
 ### Connection security and credentials
 
 `connection.security_mode` / `connection.security_policy` and `authentication.source` are
@@ -729,26 +999,29 @@ holds a secret value, and no credential is ever written to a log, report, or err
 
 ## 4) Run Commands
 
-- **Read-only preflight check:**
+- **Read-only preflight — remote start:**
   ```bash
-  python run_all_tests.py --preflight-only --profile target_server_cu_profiles/controller.local.sut.yaml
+  python run_all_tests.py --preflight-only --profile target_server_cu_profiles/controller_remote_start.sut.yaml --endpoint opc.tcp://<host>:40451
   ```
-- **Classification without invoking specification tests:**
+- **Read-only preflight — manual trigger:**
   ```bash
-  python run_all_tests.py --profile target_server_cu_profiles/controller.local.sut.yaml --skip-spec-tests
+  python run_all_tests.py --preflight-only --profile target_server_cu_profiles/controller_manual_trigger.sut.yaml --endpoint opc.tcp://<host>:40451 --mode guided
   ```
-- **Full validation (Phase 1 + preflight + specs + evidence):**
+- **Remote-start specification run:**
   ```bash
-  python run_all_tests.py run --profile target_server_cu_profiles/controller.local.sut.yaml --endpoint opc.tcp://<host>:40451
+  python run_all_tests.py --phase2 --profile target_server_cu_profiles/controller_remote_start.sut.yaml --endpoint opc.tcp://<host>:40451 --spec-tests-timeout 3600
   ```
-- **Preflight + specs + evidence only (skipping Phase 1):**
+- **Guided manual-trigger specification run:**
   ```bash
-  python run_all_tests.py run --phase2 --profile target_server_cu_profiles/controller.local.sut.yaml --endpoint opc.tcp://<host>:40451
+    python run_all_tests.py --phase2 --profile target_server_cu_profiles/controller_manual_trigger.sut.yaml --endpoint opc.tcp://<host>:40451 --mode guided --verbose --spec-tests-timeout 3600
   ```
-- **Guided / manual run with interactive prompts:**
-  ```bash
-  python run_all_tests.py --phase2 --profile target_server_cu_profiles/controller.local.sut.yaml --mode guided --interactive-prompts --output-dir test-results/target-server-cu/controller-guided
-  ```
+
+  The manual-trigger preset defaults to anonymous OPC UA identity.
+  `--interactive-prompts` is not required for physical-trigger prompts. Edit the
+  manifest's authentication or connection settings only when the target requires
+  a different identity or secure channel. Replace the shared preset path with a
+  local manifest path only when using persistent target-specific settings that
+  runtime options cannot express.
 
 ### Focused direct-pytest diagnostics
 

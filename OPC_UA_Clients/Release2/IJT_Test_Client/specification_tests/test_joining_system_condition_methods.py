@@ -20,6 +20,7 @@ from helpers.event_collector import EventCollector
 from helpers.event_payload import event_payload_field as _event_payload_field
 from helpers.event_validator import assert_condition_valid
 from helpers.namespaces import NS_IJT_BASE, IJTTypes, SimulateEventType
+from helpers.trigger import require_workflow_outcome
 
 pytestmark = [pytest.mark.live, pytest.mark.conformance, pytest.mark.events, pytest.mark.methods]
 
@@ -106,8 +107,7 @@ async def _raise_condition_and_collect(subscription_client, event_trigger, ns_ij
     async with EventCollector(subscription_client) as collector:
         await _subscribe_to_conditions(collector, subscription_client, ns_ijt)
         outcome = await event_trigger.trigger_condition(event_type)
-        if not outcome.triggered:
-            pytest.skip(outcome.skip_reason or "No deterministic condition trigger is configured")
+        require_workflow_outcome(outcome, "physical_condition")
         event, seen = await _collect_until(
             collector,
             lambda item: _event_payload_field(item, "EventCode") == event_type,

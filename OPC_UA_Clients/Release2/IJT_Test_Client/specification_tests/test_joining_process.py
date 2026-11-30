@@ -51,6 +51,7 @@ import pytest
 import pytest_asyncio
 from asyncua import ua
 
+from helpers.cu_coverage_report import WorkflowEvidenceUnavailable
 from helpers.cu_registry import CU
 from helpers.event_collector import EventCollector
 from helpers.event_validator import assert_result_ready_event_valid
@@ -94,6 +95,18 @@ def _target_workflow_is_approved(workflow_name: str) -> bool:
         return False
     profile = load_sut_manifest(Path(target_profile_path)).to_execution_profile()
     return workflow_name in profile.workflow_execution.approved_workflows
+
+
+def _skip_manual_start_method_execution(result_trigger) -> None:
+    profile = getattr(result_trigger, "_profile", None)
+    result_config = getattr(getattr(profile, "triggers", None), "result", None)
+    if getattr(result_config, "mode", None) == "manual_trigger":
+        raise WorkflowEvidenceUnavailable(
+            "A physical trigger verifies result workflow behavior, not StartSelectedJoining method execution.",
+            "manual_trigger_not_start_method",
+            "blocked",
+            "manual_trigger",
+        )
 
 
 # Mandatory methods that must always be present per spec.
@@ -649,6 +662,7 @@ async def test_start_selected_joining_triggers_result_ready_event(
     If the server does not produce a result event, the test is skipped rather
     than failed (tool may not be physically present or configured).
     """
+    _skip_manual_start_method_execution(result_trigger)
     if not result_trigger.is_simulator:
         outcome = await result_trigger.trigger_single(ResultType.ONE_STEP_OK_RESULT, include_traces=False)
         if not outcome.triggered:
@@ -768,6 +782,8 @@ async def test_joining_process_core_methods_are_callable(
     jpm = await _get_jpm(opcua_client, ns_ijt)
     method_node = await _find_method_node(jpm, method_name, ns_ijt)
     assert method_node is not None, f"Required method '{method_name}' not found in JoiningProcessManagement"
+    if method_name == BN.START_SELECTED_JOINING:
+        _skip_manual_start_method_execution(result_trigger)
     if not result_trigger.is_simulator and method_name == BN.START_SELECTED_JOINING:
         outcome = await result_trigger.trigger_single(ResultType.ONE_STEP_OK_RESULT, include_traces=False)
         if not outcome.triggered:
@@ -818,6 +834,7 @@ async def test_start_selected_joining_with_deselect_after_joining_true(
     is automatically deselected after the join.  Testing both True and False values
     verifies the parameter is correctly handled (see companion test that calls with False).
     """
+    _skip_manual_start_method_execution(result_trigger)
     ns_ijt = _require_ns_ijt(ns_indices)
     jpm = await _get_jpm(opcua_client, ns_ijt)
     pi_uri = await _read_required_tool_product_instance_uri(opcua_client, ns_indices)
@@ -1969,6 +1986,7 @@ async def test_start_selected_joining_after_select_returns_good(opcua_client, ns
     StartSelectedJoining called immediately after a successful SelectJoiningProcess
     must return Good or a state-related code if the tool is not physically ready.
     """
+    _skip_manual_start_method_execution(result_trigger)
     if not result_trigger.is_simulator:
         outcome = await result_trigger.trigger_single(ResultType.ONE_STEP_OK_RESULT, include_traces=False)
         if not outcome.triggered:

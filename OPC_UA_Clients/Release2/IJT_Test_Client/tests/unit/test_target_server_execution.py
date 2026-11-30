@@ -20,6 +20,7 @@ from helpers import target_server_execution as tse
 from helpers.namespaces import JoiningProcessClassification
 from helpers.target_server_cu_config import (
     OUTCOME_BLOCKED,
+    OUTCOME_MANUAL_REQUIRED,
     OUTCOME_PASSED,
     build_default_profile,
     build_execution_profile,
@@ -139,7 +140,10 @@ class TestBuildSpecTestEnvDirect:
                 "target": {"endpoint": "opc.tcp://target:40451"},
                 "selection": {
                     "tool": {"product_instance_uri": "urn:tool:123"},
-                    "joining_process": {"joining_process_id": "P1", "joining_process_origin_id": "O1"},
+                    "joining_process": {
+                        "joining_process_id": "P1",
+                        "joining_process_origin_id": "O1",
+                    },
                 },
                 "workflow_execution": {
                     "expected_results": {
@@ -192,6 +196,26 @@ def _preflight_report(endpoint: str = "opc.tcp://x:1") -> PreflightReport:
 
 
 class TestEvidenceWriters:
+    @pytest.mark.parametrize("sanitize", [True, False])
+    def test_artifact_paths_are_sanitized_without_mutating_local_inputs(self, tmp_path, sanitize):
+        from dataclasses import replace
+
+        output = tmp_path / "alias-192.0.2.17-40451" / "run"
+        profile = build_default_profile(endpoint="opc.tcp://x:1")
+        profile = replace(profile, reporting=replace(profile.reporting, sanitize_shared_artifacts=sanitize))
+        xml = output / "spec-tests.xml"
+        workbook = output / "report.xlsx"
+        extra = {"spec_tests": {"junit_xml": str(xml)}, "excel_report": {"path": str(workbook)}}
+        report = tse._write_evidence_report(output, profile, _preflight_report(), "automated", "t", extra)
+        data = json.loads(report.read_text(encoding="utf-8"))
+        assert data["spec_tests"]["junit_xml"] == ("spec-tests.xml" if sanitize else str(xml))
+        assert data["excel_report"]["path"] == ("report.xlsx" if sanitize else str(workbook))
+        assert extra["spec_tests"]["junit_xml"] == str(xml)
+        markdown = tse._write_markdown_summary(
+            output, profile, _preflight_report(), "automated", "t", "PASSED", extra
+        ).read_text(encoding="utf-8")
+        assert (str(output) in markdown) == (not sanitize)
+
     def test_write_evidence_report_contains_expected_keys(self, tmp_path):
         profile = build_default_profile(endpoint="opc.tcp://x:1")
         path = tse._write_evidence_report(
@@ -206,7 +230,12 @@ class TestEvidenceWriters:
     def test_write_evidence_report_merges_extra_dict(self, tmp_path):
         profile = build_default_profile(endpoint="opc.tcp://x:1")
         path = tse._write_evidence_report(
-            tmp_path, profile, _preflight_report(), "automated", "t", extra={"spec_tests": {"status": "skipped"}}
+            tmp_path,
+            profile,
+            _preflight_report(),
+            "automated",
+            "t",
+            extra={"spec_tests": {"status": "skipped"}},
         )
         data = json.loads(path.read_text(encoding="utf-8"))
         assert data["spec_tests"]["status"] == "skipped"
@@ -227,7 +256,12 @@ class TestEvidenceWriters:
                     "summary": {"official_cu_count": 2, "extension_cus": []},
                     "by_cu": {"ALPHA": {}, "BETA": {}},
                     "tests": [
-                        {"nodeid": "t::a", "cus": ["ALPHA", "BETA"], "outcome": "passed", "reason": ""},
+                        {
+                            "nodeid": "t::a",
+                            "cus": ["ALPHA", "BETA"],
+                            "outcome": "passed",
+                            "reason": "",
+                        },
                         {
                             "nodeid": "t::b",
                             "cus": ["BETA"],
@@ -246,7 +280,13 @@ class TestEvidenceWriters:
             '<testcase classname="t" name="unmarked"/></testsuite></testsuites>',
             encoding="utf-8",
         )
-        return {"spec_tests": {"status": "completed", "junit_xml": str(junit), "cu_coverage_json": str(cu_json)}}
+        return {
+            "spec_tests": {
+                "status": "completed",
+                "junit_xml": str(junit),
+                "cu_coverage_json": str(cu_json),
+            }
+        }
 
     def test_write_human_summary_appends_unique_and_per_cu_test_counts(self, tmp_path):
         profile = build_default_profile(endpoint="opc.tcp://x:1")
@@ -275,6 +315,68 @@ class TestEvidenceWriters:
         assert "**Live tests (unique):** 3 — 2 passed" in text
         assert "**CU-marked:** 2 (1 without CU marker)" in text
         assert "<summary><b>Per-CU test counts</b>" in text
+
+    @pytest.mark.parametrize("automated", [False, True])
+    def test_structured_overview_matches_json_text_and_markdown_without_corrupting_fence(self, tmp_path, automated):
+        from helpers.cu_coverage_report import (
+            qualification_disposition,
+            render_run_overview,
+            run_assessment,
+        )
+
+        profile = build_default_profile(endpoint="opc.tcp://x:1")
+        extra = self._write_count_artifacts(tmp_path)
+        coverage_path = Path(extra["spec_tests"]["cu_coverage_json"])
+        coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
+        coverage.update(
+            execution_mode="automated" if automated else "guided",
+            allow_manual_steps=not automated,
+            by_cu={
+                "BETA": {
+                    "claimed": True,
+                    "manual_required": True,
+                    "compliance": "blocked",
+                    "passed": 0,
+                    "test_count": 1,
+                }
+            },
+            operator_workflows={
+                "outcome": "passed",
+                "prompts": 1,
+                "confirmed": 1,
+                "unconfirmed": 0,
+            },
+        )
+        coverage["tests"][1]["reason_code"] = "physical_event_action_missing"
+        coverage_path.write_text(json.dumps(coverage), encoding="utf-8")
+        extra["qualification"] = qualification_disposition(coverage)
+        extra["assessment"] = run_assessment(coverage, 0)
+        extra["exclusion_policy_applied"] = True
+        extra["manual_deferred_cus"] = extra["qualification"].get("manual_deferred_cus", [])
+        report = tse._write_evidence_report(tmp_path, profile, _preflight_report(), "guided", "t", extra)
+        overview = json.loads(report.read_text(encoding="utf-8"))["run_overview"]
+        expected = render_run_overview(overview)
+        text = tse._write_human_summary(
+            tmp_path, profile, _preflight_report(), "guided", "t", "COMPLETED", extra
+        ).read_text(encoding="utf-8")
+        markdown = tse._write_markdown_summary(
+            tmp_path, profile, _preflight_report(), "guided", "t", "COMPLETED", extra
+        ).read_text(encoding="utf-8")
+        assert all(line in text for line in expected)
+        assert "```text\n" + "\n".join(expected) + "\n```" in markdown
+        assert "passed=2, failed=0, error=0, skipped=1" in overview["headlines"][0]
+        assert overview["gaps"][0]["category"] == "physical_procedure"
+        assert ("WITH DEFERRED REQUIREMENTS" in overview["headlines"][1]) is automated
+
+    @pytest.mark.parametrize("contents", [None, "{", "[]"])
+    def test_missing_or_malformed_overview_evidence_is_reported_without_claiming_pass(self, tmp_path, caplog, contents):
+        coverage = tmp_path / "cu-coverage-report.json"
+        if contents is not None:
+            coverage.write_text(contents, encoding="utf-8")
+        overview = tse._run_overview({"spec_tests": {"cu_coverage_json": str(coverage)}})
+        assert "Run overview cannot load CU evidence" in caplog.text
+        assert overview["headlines"][0] == "EXECUTION: NOT TESTED"
+        assert overview["headlines"][1].startswith("CLAIMED REQUIREMENTS: NOT TESTED")
 
 
 # ---------------------------------------------------------------------------
@@ -368,7 +470,11 @@ class TestGenerateExcelReport:
 
         monkeypatch.setattr(tse.subprocess, "run", fake_run)
         tse._generate_excel_report(
-            profile, tmp_path, tmp_path / "target-server-cu-report.json", run_result="passed", base_dir=tmp_path
+            profile,
+            tmp_path,
+            tmp_path / "target-server-cu-report.json",
+            run_result="passed",
+            base_dir=tmp_path,
         )
         assert "--capabilities" in captured_cmd["cmd"]
 
@@ -394,7 +500,10 @@ class TestFindVenvPython:
         try:
             for venv_name in (".venv_test", ".venv"):
                 test_dir = tmp_path / venv_name
-                for sub, py_name, os_name in [("Scripts", "python.exe", "nt"), ("bin", "python", "posix")]:
+                for sub, py_name, os_name in [
+                    ("Scripts", "python.exe", "nt"),
+                    ("bin", "python", "posix"),
+                ]:
                     py_dir = test_dir / sub
                     py_dir.mkdir(parents=True, exist_ok=True)
                     target = py_dir / py_name
@@ -792,7 +901,7 @@ class TestRunAutomatedDirect:
         report = json.loads((tmp_path / "target-server-cu-report.json").read_text(encoding="utf-8"))
         assert report["qualification"]["outcome"] == "incomplete"
         assert report["excel_report"]["status"] == tse.EXCEL_STATUS_GENERATED
-        workbook = openpyxl.load_workbook(report["excel_report"]["path"])
+        workbook = openpyxl.load_workbook(tmp_path / report["excel_report"]["path"])
         try:
             assert "Inconclusive" in workbook["Conformance Overview"]["A1"].value
             if unreviewed:
@@ -831,7 +940,10 @@ class TestRunAutomatedDirect:
         monkeypatch.setattr(
             tse,
             "run_live_spec_tests",
-            lambda *args, **kwargs: (0, {"status": "completed", "qualification": {"outcome": "passed"}}),
+            lambda *args, **kwargs: (
+                0,
+                {"status": "completed", "qualification": {"outcome": "passed"}},
+            ),
         )
         rc = tse.run_automated(self._reachable_profile(), tmp_path, excel_mode="never")
         payload = json.loads((tmp_path / "target-server-cu-report.json").read_text())
@@ -852,7 +964,11 @@ class TestRunAutomatedDirect:
             "run_live_spec_tests",
             lambda *a, **kw: (
                 1,
-                {"status": "completed", "qualification": {"outcome": "failed"}, "assessment": assessment},
+                {
+                    "status": "completed",
+                    "qualification": {"outcome": "failed"},
+                    "assessment": assessment,
+                },
             ),
         )
         assert tse.run_automated(self._reachable_profile(), tmp_path, excel_mode="never") == 1
@@ -861,6 +977,40 @@ class TestRunAutomatedDirect:
         for extension in ("txt", "md"):
             summary = (tmp_path / f"target-server-cu-summary.{extension}").read_text(encoding="utf-8")
             assert "execution_health" in summary or "Execution health" in summary
+
+    def test_aborted_spec_run_retains_reports_and_interrupt_exit_code(self, tmp_path, monkeypatch):
+        self._mock_reachable(monkeypatch)
+
+        def interrupted(_profile, output_dir, **kwargs):
+            junit = output_dir / "spec-tests.xml"
+            coverage = output_dir / "cu-coverage-report.json"
+            junit.write_text("<testsuite/>", encoding="utf-8")
+            coverage.write_text("{}", encoding="utf-8")
+            return 2, {
+                "status": "aborted",
+                "outcome": "incomplete",
+                "exit_code": 2,
+                "junit_xml": str(junit),
+                "cu_coverage_json": str(coverage),
+                "qualification": {"outcome": "incomplete", "issues": ["Interrupted"]},
+                "assessment": {
+                    "execution_health": "failed",
+                    "requirement_qualification": "incomplete",
+                    "scope_completeness": "incomplete",
+                },
+            }
+
+        monkeypatch.setattr(tse, "run_live_spec_tests", interrupted)
+
+        rc = tse.run_automated(self._reachable_profile(), tmp_path, excel_mode="never")
+
+        report = json.loads((tmp_path / "target-server-cu-report.json").read_text(encoding="utf-8"))
+        assert rc == 2
+        assert report["spec_tests"]["status"] == "aborted"
+        assert report["qualification"]["outcome"] == "incomplete"
+        assert (tmp_path / "spec-tests.xml").is_file()
+        assert (tmp_path / "cu-coverage-report.json").is_file()
+        assert "SPEC_TESTS_ABORTED" in (tmp_path / "target-server-cu-summary.md").read_text(encoding="utf-8")
 
     def _reachable_profile(self, *, trigger_mode: str = "simulate_methods") -> object:
         return build_execution_profile(
@@ -925,7 +1075,10 @@ class TestRunAutomatedDirect:
         monkeypatch.setattr(
             tse,
             "_generate_excel_report",
-            lambda *a, **kw: {"status": tse.EXCEL_STATUS_GENERATED, "path": str(tmp_path / "report.xlsx")},
+            lambda *a, **kw: {
+                "status": tse.EXCEL_STATUS_GENERATED,
+                "path": str(tmp_path / "report.xlsx"),
+            },
         )
         rc = tse.run_automated(profile, tmp_path, base_dir=tmp_path)
         assert rc == 0
@@ -942,16 +1095,61 @@ class TestRunAutomatedDirect:
         assert rc == 6
         assert "manual action" in capsys.readouterr().out.lower()
 
-    def test_guided_mode_interactive_prompt_confirmed(self, tmp_path, monkeypatch):
+    def test_guided_manual_trigger_does_not_require_a_ready_enter(self, tmp_path, monkeypatch):
         self._mock_reachable(monkeypatch)
         profile = self._reachable_profile(trigger_mode="manual_trigger")
-        monkeypatch.setattr("builtins.input", lambda *_: "")
+        monkeypatch.setattr(
+            "builtins.input",
+            lambda *_: pytest.fail("The per-operation trigger prompt replaces the pre-run ready prompt."),
+        )
+
+        rc = tse.run_automated(
+            profile,
+            tmp_path,
+            mode="guided",
+            interactive_prompts=True,
+            base_dir=tmp_path,
+        )
+
+        assert rc == 6
+
+    def test_guided_mode_interactive_prompt_confirmed(self, tmp_path, monkeypatch):
+        self._mock_reachable(monkeypatch)
+        profile = self._reachable_profile()
+        report = PreflightReport()
+        report.add(
+            ReadinessOutcome(
+                outcome=OUTCOME_MANUAL_REQUIRED,
+                reason_code="independent_manual_action",
+                check_name="independent_manual_action",
+                detail="Complete an unrelated operator action.",
+            )
+        )
+        monkeypatch.setattr(tse, "run_config_preflight", lambda *args, **kwargs: report)
+        prompts: list[str] = []
+
+        def confirm(prompt: str) -> str:
+            prompts.append(prompt)
+            return ""
+
+        monkeypatch.setattr("builtins.input", confirm)
         rc = tse.run_automated(profile, tmp_path, mode="guided", interactive_prompts=True, base_dir=tmp_path)
         assert rc == 6
+        assert prompts == ["  Press Enter when ready to continue... "]
 
     def test_guided_mode_interactive_prompt_interrupted(self, tmp_path, monkeypatch):
         self._mock_reachable(monkeypatch)
-        profile = self._reachable_profile(trigger_mode="manual_trigger")
+        profile = self._reachable_profile()
+        report = PreflightReport()
+        report.add(
+            ReadinessOutcome(
+                outcome=OUTCOME_MANUAL_REQUIRED,
+                reason_code="independent_manual_action",
+                check_name="independent_manual_action",
+                detail="Complete an unrelated operator action.",
+            )
+        )
+        monkeypatch.setattr(tse, "run_config_preflight", lambda *args, **kwargs: report)
 
         def _raise_eof(*_a, **_kw):
             raise EOFError
@@ -978,7 +1176,11 @@ class TestRunAutomatedDirect:
         monkeypatch.setattr(
             tse,
             "_generate_excel_report",
-            lambda *a, **kw: {"status": "generated", "reason": "", "path": str(tmp_path / "report-controller.xlsx")},
+            lambda *a, **kw: {
+                "status": "generated",
+                "reason": "",
+                "path": str(tmp_path / "report-controller.xlsx"),
+            },
         )
         rc = tse.run_automated(profile, tmp_path, base_dir=tmp_path)
         assert rc == 0
@@ -1031,7 +1233,9 @@ class TestRunAutomatedDirect:
         report.add(tse.ReadinessOutcome(outcome="passed", check_name="mock"))
         monkeypatch.setattr(tse, "run_config_preflight", lambda *a, **kw: report)
         monkeypatch.setattr(
-            tse, "check_endpoint_reachable", lambda *a, **kw: tse.ReadinessOutcome(outcome="passed", check_name="tcp")
+            tse,
+            "check_endpoint_reachable",
+            lambda *a, **kw: tse.ReadinessOutcome(outcome="passed", check_name="tcp"),
         )
         rc = tse.run_automated(profile, tmp_path, base_dir=tmp_path, skip_spec_tests=False)
         assert rc == 6
@@ -1043,6 +1247,149 @@ class TestRunAutomatedDirect:
 
 
 class TestRunLiveSpecTestsDirectExceptions:
+    @pytest.mark.parametrize("isolated", [False, True])
+    def test_live_command_retains_unbuffered_output_and_uses_lease_holder_when_isolated(
+        self, tmp_path, monkeypatch, isolated
+    ):
+        profile = build_execution_profile({"schema_version": 1, "target": {"endpoint": "opc.tcp://offline:4840"}})
+        (tmp_path / "specification_tests").mkdir()
+        monkeypatch.setattr(tse, "_find_venv_python", lambda _base_dir: "python")
+        if isolated:
+            monkeypatch.setenv("IJT_RUN_LEASES", '["campaign.lock"]')
+        else:
+            monkeypatch.delenv("IJT_RUN_LEASES", raising=False)
+        observed = {}
+
+        def fake_popen(command, **kwargs):
+            observed["command"] = command
+            observed["env"] = kwargs["env"]
+            process = MagicMock()
+            process.wait.return_value = 1
+            return process
+
+        monkeypatch.setattr(tse.subprocess, "Popen", fake_popen)
+        rc, _ = tse.run_live_spec_tests(profile, tmp_path, base_dir=tmp_path)
+        assert rc == 1
+        command = observed["command"]
+        assert command[:2] == ["python", "-u"]
+        assert str(tmp_path / "specification_tests") in command
+        assert command[-2:] == ["-m", "not simulation"]
+        if isolated:
+            assert command[2] == "-B"
+            assert Path(command[3]) == Path(__file__).resolve().parents[5] / "scripts" / "leased_process.py"
+            assert observed["env"]["IJT_RUN_LEASES"] == '["campaign.lock"]'
+        else:
+            assert command[2:4] == ["-m", "pytest"]
+
+    @staticmethod
+    def _mock_process(monkeypatch, *, returncode=0, wait_side_effect=None):
+        process = MagicMock()
+        if wait_side_effect is None:
+            process.wait.return_value = returncode
+        else:
+            process.wait.side_effect = wait_side_effect
+        monkeypatch.setattr(tse.subprocess, "Popen", lambda *args, **kwargs: process)
+        return process
+
+    @pytest.mark.parametrize("terminal_error", [None, AttributeError, OSError])
+    def test_guided_manual_mode_fails_fast_without_a_tty(self, tmp_path, monkeypatch, terminal_error):
+        from dataclasses import replace
+
+        from helpers.sut_manifest import build_preset
+
+        profile = build_preset("manual_trigger").to_execution_profile()
+        profile = replace(profile, target=replace(profile.target, endpoint="opc.tcp://reachable:40451"))
+        (tmp_path / "specification_tests").mkdir()
+
+        class NonTty(StringIO):
+            def isatty(self):
+                if terminal_error is not None:
+                    raise terminal_error("Terminal unavailable")
+                return False
+
+        monkeypatch.setattr(tse.sys, "stdin", NonTty())
+        monkeypatch.setattr(tse.sys, "stdout", NonTty())
+        monkeypatch.setattr(
+            tse.subprocess,
+            "Popen",
+            lambda *args, **kwargs: pytest.fail("The subprocess must not start without an interactive terminal."),
+        )
+
+        rc, metadata = tse.run_live_spec_tests(profile, tmp_path, mode="guided", base_dir=tmp_path)
+
+        assert rc == 1
+        assert metadata["reason"] == "interactive_terminal_required"
+
+    @pytest.mark.parametrize(("max_invocations", "expected_timeout"), [(8, 690), (1, 315)])
+    @pytest.mark.parametrize("colour,no_colour", [(False, False), (True, False), (True, True)])
+    def test_guided_manual_run_uses_live_console_capture_and_scaled_test_timeout(
+        self, tmp_path, monkeypatch, max_invocations, expected_timeout, colour, no_colour
+    ):
+        from dataclasses import replace
+
+        from helpers.sut_manifest import build_preset
+
+        profile = build_preset("manual_trigger").to_execution_profile()
+        profile = replace(profile, target=replace(profile.target, endpoint="opc.tcp://reachable:40451"))
+        profile = replace(
+            profile,
+            workflow_execution=replace(profile.workflow_execution, max_start_invocations=max_invocations),
+        )
+        (tmp_path / "specification_tests").mkdir()
+
+        class TtyStream(StringIO):
+            def isatty(self):
+                return True
+
+        stdout = TtyStream()
+        monkeypatch.setattr(tse.sys, "stdin", TtyStream())
+        monkeypatch.setattr(tse.sys, "stdout", stdout)
+        monkeypatch.setattr(tse, "_find_venv_python", lambda _base_dir: "python")
+        monkeypatch.setattr(tse, "_USE_COLOUR", colour)
+        monkeypatch.delenv("FORCE_COLOR", raising=False)
+        if no_colour:
+            monkeypatch.setenv("NO_COLOR", "1")
+        else:
+            monkeypatch.delenv("NO_COLOR", raising=False)
+        observed = {}
+
+        def fake_popen(command, **kwargs):
+            observed["command"] = command
+            observed["env"] = kwargs["env"]
+            process = MagicMock()
+
+            def wait(*, timeout):
+                observed["timeout"] = timeout
+                return 1
+
+            process.wait.side_effect = wait
+            return process
+
+        monkeypatch.setattr(tse.subprocess, "Popen", fake_popen)
+
+        rc, metadata = tse.run_live_spec_tests(
+            profile,
+            tmp_path,
+            mode="guided",
+            timeout_seconds=1000,
+            base_dir=tmp_path,
+        )
+
+        assert "--capture=tee-sys" in observed["command"]
+        assert observed["env"]["IJT_MANUAL_INTERACTIVE"] == "1"
+        assert f"--timeout={expected_timeout}" in observed["command"]
+        assert observed["timeout"] == 1000
+        assert f"Per-test timeout: {expected_timeout}s" in stdout.getvalue()
+        assert "Outer suite timeout: 1000s" in stdout.getvalue()
+        assert "hard cutoff" in stdout.getvalue()
+        assert "Operator result deadline: 60s" in stdout.getvalue()
+        if colour and not no_colour:
+            assert observed["env"]["FORCE_COLOR"] == "1"
+            assert "--color=yes" in observed["command"]
+        else:
+            assert "FORCE_COLOR" not in observed["env"]
+            assert "--color=yes" not in observed["command"]
+
     @pytest.mark.parametrize("timeout", [False, True])
     def test_raw_execution_status_survives_qualification_failure_but_never_masks_timeout(
         self, tmp_path, monkeypatch, timeout
@@ -1067,12 +1414,18 @@ class TestRunLiveSpecTestsDirectExceptions:
             encoding="utf-8",
         )
 
-        def subprocess_run(*args, **kwargs):
+        def subprocess_popen(*args, **kwargs):
+            process = MagicMock()
             if timeout:
-                raise tse.subprocess.TimeoutExpired(cmd=["pytest"], timeout=10)
-            return MagicMock(returncode=1)
+                process.wait.side_effect = [
+                    tse.subprocess.TimeoutExpired(cmd=["pytest"], timeout=10),
+                    1,
+                ]
+            else:
+                process.wait.return_value = 1
+            return process
 
-        monkeypatch.setattr(tse.subprocess, "run", subprocess_run)
+        monkeypatch.setattr(tse.subprocess, "Popen", subprocess_popen)
         rc, meta = tse.run_live_spec_tests(profile, tmp_path, base_dir=tmp_path)
         assert rc == 1
         assert meta["assessment"]["execution_health"] == ("failed" if timeout else "passed")
@@ -1082,7 +1435,7 @@ class TestRunLiveSpecTestsDirectExceptions:
         profile = build_execution_profile({"schema_version": 1, "target": {"endpoint": "opc.tcp://offline:4840"}})
         (tmp_path / "specification_tests").mkdir()
         (tmp_path / "cu-coverage-report.json").write_text("{", encoding="utf-8")
-        monkeypatch.setattr(tse.subprocess, "run", lambda *a, **kw: type("Result", (), {"returncode": 0})())
+        self._mock_process(monkeypatch)
         rc, meta = tse.run_live_spec_tests(profile, tmp_path, base_dir=tmp_path)
         assert rc == 6
         assert meta["qualification"]["outcome"] == "incomplete"
@@ -1098,7 +1451,8 @@ class TestRunLiveSpecTestsDirectExceptions:
         env = tse._build_spec_test_env(profile, base_dir=tmp_path)
         assert env["OPCUA_TARGET_MANIFEST_SHA256"] == hashlib.sha256(content).hexdigest()
 
-    def test_timeout_expired_sets_timeout_metadata(self, tmp_path, monkeypatch):
+    @pytest.mark.parametrize("kill_timeout", [False, True])
+    def test_timeout_expired_sets_timeout_metadata(self, tmp_path, monkeypatch, kill_timeout):
         profile = build_execution_profile(
             {
                 "schema_version": 1,
@@ -1108,14 +1462,18 @@ class TestRunLiveSpecTestsDirectExceptions:
         spec_dir = tmp_path / "specification_tests"
         spec_dir.mkdir(parents=True, exist_ok=True)
 
-        def _raise_timeout(*_a, **_kw):
-            raise tse.subprocess.TimeoutExpired(cmd=["pytest"], timeout=10)
-
-        monkeypatch.setattr(tse.subprocess, "run", _raise_timeout)
+        process = self._mock_process(
+            monkeypatch,
+            wait_side_effect=[
+                tse.subprocess.TimeoutExpired(cmd=["pytest"], timeout=10),
+                tse.subprocess.TimeoutExpired(cmd=["pytest"], timeout=5) if kill_timeout else 1,
+            ],
+        )
         rc, meta = tse.run_live_spec_tests(profile, tmp_path, base_dir=tmp_path)
         assert rc == 1
         assert meta["status"] == "timeout"
         assert meta["outcome"] == "failed"
+        process.kill.assert_called_once()
 
     def test_generic_exception_sets_error_metadata(self, tmp_path, monkeypatch):
         profile = build_execution_profile(
@@ -1130,7 +1488,7 @@ class TestRunLiveSpecTestsDirectExceptions:
         def _raise_runtime_error(*_a, **_kw):
             raise RuntimeError("Subprocess execution blocked by host policy")
 
-        monkeypatch.setattr(tse.subprocess, "run", _raise_runtime_error)
+        monkeypatch.setattr(tse.subprocess, "Popen", _raise_runtime_error)
         rc, meta = tse.run_live_spec_tests(profile, tmp_path, base_dir=tmp_path)
         assert rc == 1
         assert meta["status"] == "error"
@@ -1159,18 +1517,132 @@ class TestRunLiveSpecTestsDirectExceptions:
         spec_dir = tmp_path / "specification_tests"
         spec_dir.mkdir(parents=True, exist_ok=True)
 
-        class MockResult:
-            returncode = 0
-
         (tmp_path / "cu-coverage-report.json").write_text(
             json.dumps({"by_cu": {"single_result": {"claimed": True, "compliance": "supported", "passed": 1}}}),
             encoding="utf-8",
         )
-        monkeypatch.setattr(tse.subprocess, "run", lambda *a, **kw: MockResult())
+        self._mock_process(monkeypatch)
         rc, meta = tse.run_live_spec_tests(profile, tmp_path, base_dir=tmp_path)
         assert rc == 0
         assert meta["status"] == "completed"
         assert meta["outcome"] == "passed"
+
+    @pytest.mark.parametrize(
+        "cleanup",
+        ["flush", "timeout", "kill_timeout", "second_interrupt", "second_interrupt_timeout"],
+    )
+    def test_keyboard_interrupt_waits_for_pytest_report_flush_and_returns_aborted(self, tmp_path, monkeypatch, cleanup):
+        profile = build_execution_profile(
+            {
+                "schema_version": 1,
+                "target": {"endpoint": "opc.tcp://reachable:40451"},
+            }
+        )
+        (tmp_path / "specification_tests").mkdir()
+        process = MagicMock()
+        waits = 0
+
+        def wait(*, timeout):
+            nonlocal waits
+            waits += 1
+            if waits == 1:
+                raise KeyboardInterrupt
+            if waits == 2:
+                assert timeout == 30
+                if cleanup in {"timeout", "kill_timeout"}:
+                    raise tse.subprocess.TimeoutExpired(cmd=["pytest"], timeout=30)
+                if cleanup.startswith("second_interrupt"):
+                    raise KeyboardInterrupt
+            else:
+                assert timeout == 5
+                if cleanup in {"kill_timeout", "second_interrupt_timeout"}:
+                    raise tse.subprocess.TimeoutExpired(cmd=["pytest"], timeout=5)
+            (tmp_path / "spec-tests.xml").write_text("<testsuite/>", encoding="utf-8")
+            (tmp_path / "cu-coverage-report.json").write_text("{}", encoding="utf-8")
+            return 2
+
+        process.wait.side_effect = wait
+        monkeypatch.setattr(tse.subprocess, "Popen", lambda *args, **kwargs: process)
+
+        rc, metadata = tse.run_live_spec_tests(profile, tmp_path, base_dir=tmp_path)
+
+        assert rc == 2
+        assert metadata["status"] == "aborted"
+        assert metadata["outcome"] == "incomplete"
+        assert metadata["qualification"]["outcome"] == "incomplete"
+        reports_flushed = cleanup not in {"kill_timeout", "second_interrupt_timeout"}
+        assert metadata["junit_xml"] == (str(tmp_path / "spec-tests.xml") if reports_flushed else None)
+        assert metadata["cu_coverage_json"] == (str(tmp_path / "cu-coverage-report.json") if reports_flushed else None)
+        assert waits == (2 if cleanup == "flush" else 3)
+        if cleanup == "flush":
+            process.kill.assert_not_called()
+        else:
+            process.kill.assert_called_once()
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="Verifies Windows child-process report flushing.")
+    def test_windows_subprocess_flushes_reports_after_parent_interrupt(self, tmp_path, monkeypatch):
+        profile = build_execution_profile(
+            {
+                "schema_version": 1,
+                "target": {"endpoint": "opc.tcp://reachable:40451"},
+            }
+        )
+        (tmp_path / "specification_tests").mkdir()
+        script = (
+            "import json, os, time\n"
+            "from pathlib import Path\n"
+            "coverage = Path(os.environ['IJT_CU_COVERAGE_REPORT_FILE'])\n"
+            "coverage.write_text(json.dumps({}), encoding='utf-8')\n"
+            "(coverage.parent / 'spec-tests.xml').write_text('<testsuite/>', encoding='utf-8')\n"
+            "time.sleep(0.1)\n"
+        )
+        monkeypatch.setattr(
+            tse,
+            "_build_spec_test_command",
+            lambda *args, **kwargs: [sys.executable, "-c", script],
+        )
+        real_popen = tse.subprocess.Popen
+
+        class InterruptOnFirstWait:
+            def __init__(self, *args, **kwargs):
+                self.child = real_popen(*args, **kwargs)
+                self.interrupted = False
+
+            def wait(self, *, timeout):
+                if not self.interrupted:
+                    self.interrupted = True
+                    raise KeyboardInterrupt
+                return self.child.wait(timeout=timeout)
+
+            def kill(self):
+                self.child.kill()
+
+        monkeypatch.setattr(tse.subprocess, "Popen", InterruptOnFirstWait)
+
+        rc, metadata = tse.run_live_spec_tests(profile, tmp_path, base_dir=tmp_path)
+
+        assert rc == 2
+        assert metadata["status"] == "aborted"
+        assert metadata["junit_xml"] == str(tmp_path / "spec-tests.xml")
+        assert metadata["cu_coverage_json"] == str(tmp_path / "cu-coverage-report.json")
+
+    def test_pytest_interrupted_exit_code_is_reported_as_aborted(self, tmp_path, monkeypatch):
+        profile = build_execution_profile(
+            {
+                "schema_version": 1,
+                "target": {"endpoint": "opc.tcp://reachable:40451"},
+            }
+        )
+        (tmp_path / "specification_tests").mkdir()
+        (tmp_path / "cu-coverage-report.json").write_text("{}", encoding="utf-8")
+        self._mock_process(monkeypatch, returncode=2)
+
+        rc, metadata = tse.run_live_spec_tests(profile, tmp_path, base_dir=tmp_path)
+
+        assert rc == 2
+        assert metadata["status"] == "aborted"
+        assert metadata["outcome"] == "incomplete"
+        assert metadata["qualification"]["outcome"] == "incomplete"
 
     def test_apply_runtime_overrides_per_classification(self):
         profile = build_execution_profile(
@@ -1207,7 +1679,10 @@ class TestRunLiveSpecTestsDirectExceptions:
                 "target": {"endpoint": "opc.tcp://localhost:40451"},
                 "selection": {
                     "joining_processes": {
-                        "job": {"joining_process_id": "Job_123", "joining_process_origin_id": "Job_Orig_123"},
+                        "job": {
+                            "joining_process_id": "Job_123",
+                            "joining_process_origin_id": "Job_Orig_123",
+                        },
                         "batch": {"joining_process_id": "Batch_456"},
                     }
                 },
@@ -1299,8 +1774,14 @@ class TestRunLiveSpecTestsDirectExceptions:
         with (
             patch("asyncua.Client", return_value=mock_client),
             patch("helpers.node_discovery.find_joining_system", new=AsyncMock(return_value=mock_js)),
-            patch("helpers.node_discovery.read_tool_product_instance_uri", new=AsyncMock(return_value="uri:tool1")),
-            patch("helpers.node_discovery.find_child_by_browse_name", new=AsyncMock(side_effect=[mock_jpm, mock_gjpl])),
+            patch(
+                "helpers.node_discovery.read_tool_product_instance_uri",
+                new=AsyncMock(return_value="uri:tool1"),
+            ),
+            patch(
+                "helpers.node_discovery.find_child_by_browse_name",
+                new=AsyncMock(side_effect=[mock_jpm, mock_gjpl]),
+            ),
         ):
             data = await tse.async_discover_target_server("opc.tcp://localhost:40451")
 
@@ -1330,7 +1811,10 @@ class TestRunLiveSpecTestsDirectExceptions:
         with (
             patch("asyncua.Client", return_value=client),
             patch("helpers.node_discovery.find_joining_system", new=AsyncMock(return_value=object())),
-            patch("helpers.node_discovery.read_tool_product_instance_uri", new=AsyncMock(return_value="")) as read_tool,
+            patch(
+                "helpers.node_discovery.read_tool_product_instance_uri",
+                new=AsyncMock(return_value=""),
+            ) as read_tool,
             patch("helpers.node_discovery.find_child_by_browse_name", new=find_child),
         ):
             data = await tse.async_discover_target_server("opc.tcp://not-contacted:40451", expected_tool_uri=requested)
@@ -1520,6 +2004,9 @@ class TestBuildSpecTestCommand:
         assert "not simulation" in self._cmd(tmp_path)
         assert "not simulation" not in self._cmd(tmp_path, exclude_simulation=False)
 
+    def test_manual_prompt_output_is_tee_captured(self, tmp_path):
+        assert "--capture=tee-sys" in self._cmd(tmp_path, tee_output=True)
+
 
 # ---------------------------------------------------------------------------
 # Excel flag handling for target runs
@@ -1707,9 +2194,18 @@ class TestDiscoveryClassificationParsingEdgeCases:
 
         with (
             patch("asyncua.Client", return_value=mock_client),
-            patch("helpers.node_discovery.find_joining_system", new=AsyncMock(return_value=MagicMock())),
-            patch("helpers.node_discovery.read_tool_product_instance_uri", new=AsyncMock(return_value="uri:tool1")),
-            patch("helpers.node_discovery.find_child_by_browse_name", new=AsyncMock(side_effect=[mock_jpm, mock_gjpl])),
+            patch(
+                "helpers.node_discovery.find_joining_system",
+                new=AsyncMock(return_value=MagicMock()),
+            ),
+            patch(
+                "helpers.node_discovery.read_tool_product_instance_uri",
+                new=AsyncMock(return_value="uri:tool1"),
+            ),
+            patch(
+                "helpers.node_discovery.find_child_by_browse_name",
+                new=AsyncMock(side_effect=[mock_jpm, mock_gjpl]),
+            ),
         ):
             data = await tse.async_discover_target_server("opc.tcp://localhost:40451")
 
@@ -1768,7 +2264,14 @@ class TestRunAutomatedExcelReporting:
         monkeypatch.setattr(
             tse,
             "run_live_spec_tests",
-            lambda *a, **kw: (0, {"status": "completed", "outcome": "passed", "qualification": {"outcome": "passed"}}),
+            lambda *a, **kw: (
+                0,
+                {
+                    "status": "completed",
+                    "outcome": "passed",
+                    "qualification": {"outcome": "passed"},
+                },
+            ),
         )
         monkeypatch.setattr(
             tse,
@@ -1864,7 +2367,12 @@ class TestRunAutomatedExcelReporting:
         rc, _captured, out = self._run(
             tmp_path,
             monkeypatch,
-            {"status": tse.EXCEL_STATUS_SKIPPED, "reason_code": "not_a_known_policy", "reason": "", "path": None},
+            {
+                "status": tse.EXCEL_STATUS_SKIPPED,
+                "reason_code": "not_a_known_policy",
+                "reason": "",
+                "path": None,
+            },
             capsys,
         )
         assert rc == 1
@@ -2032,9 +2540,18 @@ class TestTargetSessionConnectionSecurity:
 
         with (
             patch("asyncua.Client", return_value=mock_client),
-            patch("helpers.node_discovery.find_joining_system", new=AsyncMock(return_value=MagicMock())),
-            patch("helpers.node_discovery.read_tool_product_instance_uri", new=AsyncMock(return_value="urn:tool:1")),
-            patch("helpers.node_discovery.find_child_by_browse_name", new=AsyncMock(side_effect=[jpm, gjpl])),
+            patch(
+                "helpers.node_discovery.find_joining_system",
+                new=AsyncMock(return_value=MagicMock()),
+            ),
+            patch(
+                "helpers.node_discovery.read_tool_product_instance_uri",
+                new=AsyncMock(return_value="urn:tool:1"),
+            ),
+            patch(
+                "helpers.node_discovery.find_child_by_browse_name",
+                new=AsyncMock(side_effect=[jpm, gjpl]),
+            ),
         ):
             data = await tse.async_discover_target_server("opc.tcp://localhost:40451")
 

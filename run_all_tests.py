@@ -103,6 +103,7 @@ sys.dont_write_bytecode = True
 if str(Path(__file__).parent / "scripts") not in sys.path:
     sys.path.insert(0, str(Path(__file__).parent / "scripts"))
 
+from runner_ownership import resource_lock
 from tool_bootstrap import (
     ensure_requirements_environment,
     ensure_uv,
@@ -166,7 +167,7 @@ class _ColourFormatter(logging.Formatter):
 
     def __init__(self, use_colour: bool) -> None:
         super().__init__(
-            fmt="%(asctime)s [%(levelname)-8s] %(message)s",
+            fmt="%(asctime)s [%(levelname)s] %(message)s",
             datefmt="%H:%M:%S",
         )
         self._use_colour = use_colour
@@ -801,6 +802,14 @@ def _delegate_to_runner(
     env = {**os.environ}
     if extra_env:
         env.update(extra_env)
+    if runner_dir == TEST_CLIENT_DIR and os.environ.get("IJT_ROOT_PARALLEL_TARGETS") == "1":
+        phase_args = [
+            *phase_args,
+            "--isolated-run",
+            "--no-auto-install-tools",
+            "--target-alias",
+            name,
+        ]
     run_timeout = timeout if timeout is not None else SUITE_TIMEOUT
     rc, out = _run_captured(
         [sys.executable, str(runner)] + phase_args,
@@ -3309,6 +3318,11 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument(
+        "--parallel-targets",
+        action="store_true",
+        help="Run alongside isolated controller terminals with automatic Test Client preparation.",
+    )
+    parser.add_argument(
         "--private-modules",
         choices=_PRIVATE_MODULE_POLICY_CHOICES,
         default=None,
@@ -3398,6 +3412,7 @@ def main() -> int:
     args = parser.parse_args()
     _validate_suite_arg(parser, args)
 
+    os.environ["IJT_ROOT_PARALLEL_TARGETS"] = "1" if args.parallel_targets else "0"
     if args.ci_mode:
         # Force the CI codepath in every child runner so local runs surface bugs
         # that would otherwise only show up in GitHub Actions. Python sub-runners
@@ -3522,7 +3537,10 @@ def _cleanup_caches(root: Path) -> None:
         dirs[:] = [
             d
             for d in dirs
-            if d not in _SKIP and not d.startswith(".venv") and not d.startswith("venv")
+            if d not in _SKIP
+            and not d.startswith(".venv")
+            and not d.startswith("venv")
+            and (Path(dirpath) / d).resolve() != TEST_CLIENT_DIR.resolve()
         ]
         for d in list(dirs):
             if d in _CACHE_DIRS or d.startswith("pytest-cache-files-") or d.startswith(".dotnet"):
@@ -3534,11 +3552,25 @@ def _cleanup_caches(root: Path) -> None:
                     (Path(dirpath) / f).unlink(missing_ok=True)
 
 
+def _owned_main() -> int:
+    args = _build_parser().parse_args()
+    locks = REPO_ROOT / ".state" / "runner-ownership"
+    try:
+        with (
+            resource_lock(locks / "root.lock"),
+            resource_lock(locks / "checkout.lock", shared=args.parallel_targets),
+        ):
+            return main()
+    except (OSError, ValueError, RuntimeError) as exc:
+        log.error("Root runner ownership failed: %s", exc)
+        return 2
+
+
 def entrypoint() -> int:
     if any(flag in sys.argv[1:] for flag in ("--help", "-h", "--list")):
         return main()
     if os.getenv("GITHUB_ACTIONS") == "true" or os.getenv("IS_DOCKER") == "true":
-        return main()
+        return _owned_main()
     parser = _build_parser()
     _validate_suite_arg(parser, parser.parse_args())
     directory = (
@@ -3566,7 +3598,7 @@ def entrypoint() -> int:
     except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
         log.error("Root Python tooling preparation failed: %s", exc)
         return 1
-    return main()
+    return _owned_main()
 
 
 if __name__ == "__main__":

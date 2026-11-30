@@ -42,6 +42,81 @@ def teardown_function() -> None:
     _runner._server_smoke_requirements_ready = False
 
 
+@pytest.mark.parametrize("level", [logging.INFO, logging.WARNING, logging.ERROR])
+@pytest.mark.parametrize("colour", [False, True])
+def test_log_level_labels_have_no_alignment_padding(level, colour):
+    record = logging.LogRecord("runner", level, __file__, 1, "message", (), None)
+    text = _runner._strip_ansi(_runner._ColourFormatter(colour).format(record))
+    assert text.endswith(f"[{logging.getLevelName(level)}] message")
+
+
+@pytest.mark.parametrize("phase", ["--phase1", "--phase2"])
+def test_parallel_target_mode_isolates_both_client_children(monkeypatch, phase):
+    monkeypatch.setenv("IJT_ROOT_PARALLEL_TARGETS", "1")
+    monkeypatch.delenv("SKIP_VENV_INSTALL", raising=False)
+    observed = {}
+
+    def captured(command, **kwargs):
+        observed.update(command=command, env=kwargs["env"])
+        return 0, "1 passed"
+
+    monkeypatch.setattr(_runner, "_run_captured", captured)
+    result = _runner._delegate_to_runner("test-client", _runner.TEST_CLIENT_DIR, [phase], "client")
+    assert result.ok
+    assert "--isolated-run" in observed["command"]
+    assert "--no-auto-install-tools" in observed["command"]
+    assert "SKIP_VENV_INSTALL" not in observed["env"]
+
+
+def test_root_cleanup_preserves_entire_client_workspace_tree(tmp_path, monkeypatch):
+    client = tmp_path / "clients" / "TestClient"
+    active = client / "tmp" / "runs" / "active" / "keep.txt"
+    failed = client / "tmp" / "runs" / "failed" / "keep.txt"
+    for file in (active, failed):
+        file.parent.mkdir(parents=True)
+        file.write_text("diagnostic", encoding="utf-8")
+    other_cache = tmp_path / "other" / "__pycache__"
+    other_cache.mkdir(parents=True)
+    monkeypatch.setattr(_runner, "TEST_CLIENT_DIR", client)
+    _runner._cleanup_caches(tmp_path)
+    assert active.is_file() and failed.is_file()
+    assert not other_cache.exists()
+
+
+def test_ordinary_root_refuses_overlap_before_running_suites(tmp_path, monkeypatch):
+    from runner_ownership import resource_lock
+
+    monkeypatch.setattr(_runner, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["run_all_tests.py"])
+
+    def forbidden():
+        pytest.fail("The ordinary root runner must not mutate an active target checkout")
+
+    monkeypatch.setattr(_runner, "main", forbidden)
+    with resource_lock(tmp_path / ".state" / "runner-ownership" / "checkout.lock", shared=True):
+        assert _runner._owned_main() == 2
+
+
+def test_parallel_root_shares_target_activity_but_rejects_another_root(tmp_path, monkeypatch):
+    from runner_ownership import ResourceInUse, resource_lock
+
+    locks = tmp_path / ".state" / "runner-ownership"
+    locks.mkdir(parents=True)
+    monkeypatch.setattr(_runner, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["run_all_tests.py", "--parallel-targets"])
+
+    def check_leases():
+        with resource_lock(locks / "checkout.lock", shared=True):
+            pass
+        with pytest.raises(ResourceInUse), resource_lock(locks / "root.lock"):
+            pytest.fail("Only one root campaign may run at a time")
+        return 0
+
+    monkeypatch.setattr(_runner, "main", check_leases)
+    with resource_lock(locks / "checkout.lock", shared=True):
+        assert _runner._owned_main() == 0
+
+
 def _write_simulator_zip(path: Path, marker: str) -> None:
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("Sim/opcua_ijt_demo_application.exe", marker)
@@ -135,7 +210,8 @@ def test_explicit_suite_requires_actual_validation(monkeypatch, skipped, ok, exi
 
 
 @pytest.mark.parametrize("isolated", ["GITHUB_ACTIONS", "IS_DOCKER"])
-def test_root_entrypoint_reuses_isolated_interpreter(monkeypatch, isolated):
+def test_root_entrypoint_reuses_isolated_interpreter(tmp_path, monkeypatch, isolated):
+    monkeypatch.setattr(_runner, "REPO_ROOT", tmp_path)
     monkeypatch.setenv(isolated, "true")
     monkeypatch.setattr(sys, "argv", ["run_all_tests.py"])
     monkeypatch.setattr(_runner, "main", lambda: 17)
@@ -174,7 +250,8 @@ def test_root_entrypoint_prepares_and_relaunches_locally(tmp_path, monkeypatch):
     assert commands[0][1]["cwd"] == tmp_path
 
 
-def test_root_entrypoint_preparation_failure_is_blocking(monkeypatch):
+def test_root_entrypoint_preparation_failure_is_blocking(tmp_path, monkeypatch):
+    monkeypatch.setattr(_runner, "REPO_ROOT", tmp_path)
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     monkeypatch.delenv("IS_DOCKER", raising=False)
     monkeypatch.setattr(sys, "argv", ["run_all_tests.py", "--phase1"])

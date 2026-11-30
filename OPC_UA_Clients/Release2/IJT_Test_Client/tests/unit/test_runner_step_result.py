@@ -330,7 +330,8 @@ def test_counter_mixed_suite_warn_does_not_cause_suite_fail():
     assert not any_failed
 
 
-def test_target_incomplete_exit_is_counted_and_rendered_distinctly(tmp_path):
+@pytest.mark.parametrize("colour,no_colour", [(False, False), (True, False), (True, True)])
+def test_target_incomplete_exit_is_counted_and_rendered_distinctly(tmp_path, monkeypatch, colour, no_colour):
     from helpers import target_server_execution
 
     profile = SimpleNamespace(source_path=str(tmp_path / "profile.sut.yaml"))
@@ -349,10 +350,20 @@ def test_target_incomplete_exit_is_counted_and_rendered_distinctly(tmp_path):
         verbose=False,
     )
     evidence_dir = tmp_path / "evidence"
+    monkeypatch.setattr(_mod, "_USE_COLOUR", colour)
+    monkeypatch.setattr(target_server_execution, "_USE_COLOUR", False)
+    if no_colour:
+        monkeypatch.setenv("NO_COLOR", "1")
+    else:
+        monkeypatch.delenv("NO_COLOR", raising=False)
+
+    def run_automated(*args, **kwargs):
+        assert target_server_execution._USE_COLOUR is (colour and not no_colour)
+        return 6
 
     with (
         patch.object(_mod, "_make_unique_run_dir", return_value=evidence_dir),
-        patch.object(target_server_execution, "run_automated", return_value=6),
+        patch.object(target_server_execution, "run_automated", side_effect=run_automated),
     ):
         result = _mod._step_target_run(plan)
 

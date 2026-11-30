@@ -56,6 +56,48 @@ def _minimal_cases() -> list[make_excel_report.TestCase]:
     ]
 
 
+@pytest.mark.parametrize("automated", [False, True])
+def test_cover_renders_identical_structured_gap_overview_before_metrics(automated):
+    from helpers.cu_coverage_report import (
+        build_run_overview,
+        qualification_disposition,
+        render_run_overview,
+        run_assessment,
+    )
+
+    coverage = {
+        "execution_mode": "automated" if automated else "guided",
+        "allow_manual_steps": not automated,
+        "by_cu": {
+            "events": {"claimed": True, "manual_required": True, "compliance": "blocked", "passed": 0, "test_count": 1}
+        },
+        "tests": [
+            {"nodeid": "event", "cus": ["events"], "outcome": "blocked", "reason_code": "physical_event_action_missing"}
+        ],
+    }
+    qualification = qualification_disposition(coverage)
+    assessment = run_assessment(coverage, 0)
+    overview = build_run_overview(coverage, assessment, qualification)
+    workbook = openpyxl.Workbook()
+    make_excel_report._build_cover(
+        workbook,
+        [],
+        "offline",
+        qualification["outcome"],
+        None,
+        {},
+        {"run_overview": overview, "assessment": assessment, "qualification": qualification},
+    )
+    sheet = workbook[_COVER_SHEET]
+    lines = render_run_overview(overview)
+    assert [sheet.cell(row=5 + offset, column=1).value for offset in range(len(lines))] == lines
+    metric_row = 5 + len(lines)
+    assert sheet.cell(row=metric_row, column=1).value == "Execution health"
+    assert sheet.cell(row=metric_row, column=2).value == "PASSED"
+    assert sheet.cell(row=metric_row + 3, column=1).value == "Metric"
+    workbook.close()
+
+
 def test_cover_separates_successful_execution_from_incomplete_qualification():
     workbook = openpyxl.Workbook()
     make_excel_report._build_cover(

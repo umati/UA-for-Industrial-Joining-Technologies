@@ -448,9 +448,10 @@ workflows:
     - text_identifier_round_trip
     - reset_all_identifiers
 
-  # Maximum accepted StartSelectedJoining RPC calls for a multi-operation compound process
-  # (Job/Batch/Sync) before stopping. Program processes are always capped at 1 start. Execution exits
-  # early when the selected process's own terminal completed result arrives.
+  # Maximum accepted StartSelectedJoining RPC calls, or prompted physical operator actions in
+  # manual-trigger mode, for a multi-operation compound process (Job/Batch/Sync) before stopping.
+  # Program processes are always capped at 1 operation. Execution exits early when the selected
+  # process's own terminal completed result arrives.
   # Schema default: 6
   max_start_invocations: 8
 
@@ -464,46 +465,52 @@ workflows:
   # Schema default: 3
   max_candidates: 3
 
-  # Maximum attempted StartSelectedJoining calls across all candidates in one workflow. Failed or
-  # uncertain calls also consume this budget.
+  # Maximum attempted StartSelectedJoining calls, or prompted physical operator actions in
+  # manual-trigger mode, across all candidates in one workflow. Failed or uncertain attempts also
+  # consume this budget.
   # Schema default: 6
   max_total_start_invocations: 24
 
-  # Additional start ceilings keyed by the selected process's terminal result classification, not by a
-  # requested child result. These are safety limits, never process sizes. Execution stops INCOMPLETE
-  # if the selected parent cannot finish within the smallest applicable classification, workflow and
-  # total ceilings.
+  # Additional operation ceilings keyed by the selected process's terminal result classification, not
+  # by a requested child result. In manual-trigger mode these also bound prompted physical actions.
+  # These are safety limits, never process sizes. Execution stops INCOMPLETE if the selected parent
+  # cannot finish within the smallest applicable classification, workflow and total ceilings.
   # Schema default: {single: 1, batch: 3, sync: 3, job: 6}
   max_start_invocations_by_result_classification:
-    # Entry for single. Additional start ceilings keyed by the selected process's terminal result
-    # classification, not by a requested child result. These are safety limits, never process sizes.
-    # Execution stops INCOMPLETE if the selected parent cannot finish within the smallest applicable
-    # classification, workflow and total ceilings.
+    # Entry for single. Additional operation ceilings keyed by the selected process's terminal result
+    # classification, not by a requested child result. In manual-trigger mode these also bound
+    # prompted physical actions. These are safety limits, never process sizes. Execution stops
+    # INCOMPLETE if the selected parent cannot finish within the smallest applicable classification,
+    # workflow and total ceilings.
     # Schema default: 1
     single: 1
-    # Entry for batch. Additional start ceilings keyed by the selected process's terminal result
-    # classification, not by a requested child result. These are safety limits, never process sizes.
-    # Execution stops INCOMPLETE if the selected parent cannot finish within the smallest applicable
-    # classification, workflow and total ceilings.
+    # Entry for batch. Additional operation ceilings keyed by the selected process's terminal result
+    # classification, not by a requested child result. In manual-trigger mode these also bound
+    # prompted physical actions. These are safety limits, never process sizes. Execution stops
+    # INCOMPLETE if the selected parent cannot finish within the smallest applicable classification,
+    # workflow and total ceilings.
     # Schema default: 3
     batch: 3
-    # Entry for sync. Additional start ceilings keyed by the selected process's terminal result
-    # classification, not by a requested child result. These are safety limits, never process sizes.
-    # Execution stops INCOMPLETE if the selected parent cannot finish within the smallest applicable
-    # classification, workflow and total ceilings.
+    # Entry for sync. Additional operation ceilings keyed by the selected process's terminal result
+    # classification, not by a requested child result. In manual-trigger mode these also bound
+    # prompted physical actions. These are safety limits, never process sizes. Execution stops
+    # INCOMPLETE if the selected parent cannot finish within the smallest applicable classification,
+    # workflow and total ceilings.
     # Schema default: 3
     sync: 3
-    # Entry for job. Additional start ceilings keyed by the selected process's terminal result
-    # classification, not by a requested child result. These are safety limits, never process sizes.
-    # Execution stops INCOMPLETE if the selected parent cannot finish within the smallest applicable
-    # classification, workflow and total ceilings.
+    # Entry for job. Additional operation ceilings keyed by the selected process's terminal result
+    # classification, not by a requested child result. In manual-trigger mode these also bound
+    # prompted physical actions. These are safety limits, never process sizes. Execution stops
+    # INCOMPLETE if the selected parent cannot finish within the smallest applicable classification,
+    # workflow and total ceilings.
     # Schema default: 6
     job: 8
 
-  # Delay in seconds after successful SelectJoiningProcess calls before workflow actuation, and
-  # between consecutive StartSelectedJoining invocations for compound processes (Job/Batch/Sync).
-  # Allows controller state settlement and event drain (default: 0.25s). Queue inspection and this
-  # delay reduce extra-start races but cannot eliminate the non-atomic check-to-start window.
+  # Delay in seconds after successful SelectJoiningProcess calls before workflow actuation, and as an
+  # event-drain interval between consecutive remote starts or prompted physical operations for
+  # compound processes (Job/Batch/Sync). Allows controller state settlement and event drain (default:
+  # 0.25s). Queue inspection and this delay reduce extra-start races but cannot eliminate the
+  # non-atomic check-to-start window.
   # Schema default: 0.25
   consecutive_start_delay_seconds: 1.0
 

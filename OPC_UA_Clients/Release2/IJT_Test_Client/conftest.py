@@ -76,6 +76,8 @@ _SUPPORTED_CUS: frozenset[str] | None = None
 _WORKFLOW_EXCLUDED_CUS: frozenset[str] = frozenset()
 _UNREVIEWED_CUS: frozenset[str] = frozenset()
 _MANIFEST_REVIEW = pytest.StashKey[tuple[Path, str, bool] | None]()
+_PROMPTED_CREDENTIAL_CACHE: dict[tuple[str, str], object] = {}
+_CAPTURE_MANAGER = None
 
 
 def _manifest_review_issue(config) -> str | None:
@@ -94,6 +96,13 @@ def _deletes_disabled() -> bool:
     return os.environ.get("IJT_RUNNER_NO_DELETE", "").strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _manifest_allows_manual_steps(loaded_manifest) -> bool:
+    return bool(
+        loaded_manifest is not None
+        and loaded_manifest.data.get("execution_policy", {}).get("allow_manual_steps", False)
+    )
+
+
 def pytest_configure(config):
     """Register markers, load server capability profile, and set up fixture paths.
 
@@ -104,9 +113,10 @@ def pytest_configure(config):
     set — they are never failed just because a feature is not implemented on the
     server under test.
     """
-    global _SUPPORTED_CUS, _WORKFLOW_EXCLUDED_CUS  # noqa: PLW0603  # pylint: disable=global-statement
+    global _CAPTURE_MANAGER, _SUPPORTED_CUS, _WORKFLOW_EXCLUDED_CUS  # noqa: PLW0603  # pylint: disable=global-statement
 
     logging.getLogger("asyncua").setLevel(logging.ERROR)
+    _CAPTURE_MANAGER = config.pluginmanager.getplugin("capturemanager")
 
     config.addinivalue_line(
         "markers",
@@ -139,7 +149,7 @@ def pytest_configure(config):
     if config.option.basetemp is None and not _use_system:
         _basetemp_chosen = None
         _pid = os.getpid()
-        _tmp_root = _project_root / "tmp"
+        _tmp_root = Path(os.environ.get("IJT_ISOLATED_RUN_TMP", str(_project_root / "tmp")))
         for _candidate in (f"pytest_session_{_pid}",):
             _candidate_path = _tmp_root / _candidate
             try:
@@ -222,12 +232,7 @@ def pytest_configure(config):
         if loaded_manifest is not None
         else "automated"
     )
-    allow_manual_steps = bool(
-        loaded_manifest is not None
-        and loaded_manifest.data.get("execution_policy", {})
-        .get("operator_actions", {})
-        .get("allow_manual_steps", False)
-    )
+    allow_manual_steps = _manifest_allows_manual_steps(loaded_manifest)
     config.pluginmanager.register(
         CuCoverageReportRecorder(
             root=_project_root,
@@ -398,11 +403,52 @@ def _credential_prompt():
     Guided runs (``--interactive-prompts``) may ask the operator; automated runs
     must fail with a clear configuration error instead of blocking on stdin.
     """
-    if os.environ.get("OPCUA_TARGET_INTERACTIVE_PROMPTS", "").strip().lower() not in {"1", "true", "yes", "on"}:
+    if os.environ.get("OPCUA_TARGET_INTERACTIVE_PROMPTS", "").strip().lower() not in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }:
         return None
     from helpers.connection_security import default_credential_prompt
 
-    return default_credential_prompt
+    def prompt(config):
+        key = (config.endpoint or "", config.username or "")
+        credentials = _PROMPTED_CREDENTIAL_CACHE.get(key)
+        if credentials is None:
+            capture_manager = _CAPTURE_MANAGER
+            if capture_manager is not None:
+                capture_manager.suspend_global_capture(in_=True)
+            try:
+                credentials = default_credential_prompt(config)
+            finally:
+                if capture_manager is not None:
+                    capture_manager.resume_global_capture()
+            _PROMPTED_CREDENTIAL_CACHE[key] = credentials
+        return credentials
+
+    return prompt
+
+
+def _stop_after_manual_trigger(request, outcome, *, fail_active_test: bool = True) -> None:
+    reason_code = outcome.reason_code or "manual_trigger_incomplete"
+    detail = outcome.skip_reason or "No correlated result was confirmed."
+    request.session.shouldstop = f"Manual trigger stopped after the active test ({reason_code})."
+    if not fail_active_test:
+        properties = {
+            "ijt_outcome": "environment",
+            "ijt_reason_code": reason_code,
+            "ijt_workflow": "manual_trigger",
+            "ijt_canonical_outcome": "inconclusive",
+        }
+        existing = dict(request.node.user_properties)
+        existing.update(properties)
+        request.node.user_properties[:] = list(existing.items())
+        return
+
+    from helpers.cu_coverage_report import WorkflowEvidenceUnavailable
+
+    raise WorkflowEvidenceUnavailable(detail, reason_code, "inconclusive", "manual_trigger")
 
 
 async def _disconnect_test_client(client: Client | None) -> None:
@@ -959,7 +1005,7 @@ async def _find_simulation_child(joining_system, ns_app: int | None, child_name:
 
 
 @pytest_asyncio.fixture(scope="function")
-async def result_trigger(opcua_client, subscription_client, joining_system, ns_indices):
+async def result_trigger(request, opcua_client, subscription_client, joining_system, ns_indices):
     """
     Function-scoped ResultTrigger.
     Returns SimulatorResultTrigger when the simulator's SimulateResults folder is available.
@@ -983,6 +1029,9 @@ async def result_trigger(opcua_client, subscription_client, joining_system, ns_i
             ns_di=ns_indices.get(NS_DI),
             subscription_client=subscription_client,
             allow_waiting=_target_server_mode_allows_waiting(),
+            manual_stop_callback=lambda outcome, fail_active_test: _stop_after_manual_trigger(
+                request, outcome, fail_active_test=fail_active_test
+            ),
         )
 
     from helpers.trigger import make_result_trigger
@@ -1002,7 +1051,9 @@ async def result_trigger(opcua_client, subscription_client, joining_system, ns_i
             logger.info("Using custom trigger class: %s", trigger_class_path)
         except Exception as exc:
             logger.warning(
-                "Failed to load OPCUA_TRIGGER_CLASS='%s': %s — falling back to default", trigger_class_path, exc
+                "Failed to load OPCUA_TRIGGER_CLASS='%s': %s — falling back to default",
+                trigger_class_path,
+                exc,
             )
     return trigger
 
@@ -1050,6 +1101,8 @@ async def virtual_stations_instances(virtual_stations_folder):
 
 def _sessionfinish_cleanup(session: object) -> None:
     """Best-effort cleanup — called by pytest_sessionfinish inside a try/except."""
+    if os.environ.get("IJT_ISOLATED_RUN_TMP") or _deletes_disabled():
+        return
     _project_root = Path(__file__).resolve().parent
 
     # Remove __pycache__ dirs.  os.walk is used instead of rglob so that
@@ -1113,6 +1166,10 @@ def pytest_sessionfinish(session, exitstatus):  # noqa: ARG001
 
 def pytest_unconfigure(config: object) -> None:
     """Remove only this process's basetemp after pytest plugins release it."""
+    global _CAPTURE_MANAGER  # noqa: PLW0603  # pylint: disable=global-statement
+
+    _PROMPTED_CREDENTIAL_CACHE.clear()
+    _CAPTURE_MANAGER = None
     stash = getattr(config, "stash", {})
     snapshot = stash.get(_MANIFEST_REVIEW, None)
     if snapshot is not None:

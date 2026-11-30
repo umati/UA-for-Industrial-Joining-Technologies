@@ -960,6 +960,15 @@ def _build_cover(
         ws.row_dimensions[4].height = 42
 
     row = 5
+    overview = (target_run or {}).get("run_overview")
+    if overview:
+        from helpers.cu_coverage_report import render_run_overview
+
+        for line in render_run_overview(overview):
+            ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
+            ws.cell(row=row, column=1, value=line).alignment = Alignment(wrap_text=True, vertical="center")
+            ws.row_dimensions[row].height = 30
+            row += 1
     assessment = (target_run or {}).get("assessment") or {}
     for label, key in (
         ("Execution health", "execution_health"),
@@ -1036,8 +1045,9 @@ def _build_cover(
                     context["spec_coverage_value" if metric == "Server Support Coverage" else "validation_health_value"]
                 )
             ws.cell(row=row + offset, column=3, value=note).alignment = Alignment(wrap_text=True, vertical="top")
+        row += len(metrics)
 
-    row = 10
+    row = max(10, row + 2)
     ws.cell(row=row, column=1, value="IJT Facet Support").font = Font(bold=True, size=14)
     _apply_header(ws, row + 1, ["IJT Facet", "Status"], [34, 90])
     if context:

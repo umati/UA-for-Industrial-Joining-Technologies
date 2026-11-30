@@ -35,10 +35,11 @@ name: Generic manually triggered controller
 
 # Short description of this SUT and its scope.
 # Schema default: ''
-description: Example with placeholder connection details for a controller where joining results
-  are produced by a physical operator/tool trigger rather than a remote StartSelectedJoining.
-  The client subscribes first and then waits for the operator. Replace <target-server-host>
-  and keep any manifest holding real identifiers outside the repository.
+description: Uses the remote-start preset's reviewed compliance scope and workflows, with a physical
+  operator/tool trigger instead of StartSelectedJoining. The remote-start CU is unsupported
+  in this preset. The client prompts for each bounded physical operation. Replace
+  <target-server-host> and keep any manifest holding real identifiers outside the
+  repository.
 
 # --------------------------------------------------------------------------
 # lifecycle: Who starts and stops the server under test.
@@ -118,7 +119,7 @@ authentication:
   # Schema default: anonymous
   # Values: anonymous, environment, file, prompt
   # REQUIRED
-  source: prompt
+  source: anonymous
 
   # Non-secret user name. Leave empty for anonymous or prompt.
   # Schema default: ''
@@ -147,11 +148,19 @@ capability_claims:
 
   # Capability bundle used by inherit. With explicit, only the reviewed CU rows define scope.
   # Schema default: full_specification_coverage
-  active_profile: full_specification_coverage
+  active_profile: general_joining_system
 
   # Additional facet groups used by inherit. With explicit, these do not add CU claims.
   # Schema default: []
-  supported_facets: []
+  supported_facets:
+    - batch_result_server_facet
+    - event_management_server_facet
+    - identifiers_methods_server_facet
+    - enable_tool_server_facet
+    - asset_connection_server_facet
+    - general_process_operations_server_facet
+    - sequential_process_operations_server_facet
+    - asset_management_assets_server_facet
 
   # explicit uses only the CU rows below. New catalogue entries remain unreviewed and disabled until
   # an owner adds a declaration. Approved tests can continue, but newer catalogue coverage is
@@ -171,33 +180,33 @@ capability_claims:
     # Support for abort joining process.
     abort_joining_process: supported
     # Support for acknowledge results.
-    acknowledge_results: supported
+    acknowledge_results: unsupported
     # Support for asset connection event.
-    asset_connection_event: supported
+    asset_connection_event: manual_required
     # Support for asset connection state event.
-    asset_connection_state_event: supported
+    asset_connection_state_event: manual_required
     # Support for asset enable state event.
     asset_enable_state_event: supported
     # Support for asset management.
     asset_management: supported
     # Support for asset management accessory.
-    asset_management_accessory: supported
+    asset_management_accessory: unsupported
     # Support for asset management additional information.
     asset_management_additional_information: supported
     # Support for asset management battery.
-    asset_management_battery: supported
+    asset_management_battery: unsupported
     # Support for asset management battery operation cycle counter.
-    asset_management_battery_operation_cycle_counter: supported
+    asset_management_battery_operation_cycle_counter: unsupported
     # Support for asset management cable.
-    asset_management_cable: supported
+    asset_management_cable: unsupported
     # Support for asset management calibration.
     asset_management_calibration: supported
     # Support for asset management controller.
     asset_management_controller: supported
     # Support for asset management feeder.
-    asset_management_feeder: supported
+    asset_management_feeder: unsupported
     # Support for asset management health.
-    asset_management_health: supported
+    asset_management_health: unsupported
     # Support for asset management machinery building blocks.
     asset_management_machinery_building_blocks: supported
     # Support for asset management memory device.
@@ -207,17 +216,17 @@ capability_claims:
     # Support for asset management operation counters.
     asset_management_operation_counters: supported
     # Support for asset management power supply.
-    asset_management_power_supply: supported
+    asset_management_power_supply: unsupported
     # Support for asset management sensor.
-    asset_management_sensor: supported
+    asset_management_sensor: unsupported
     # Support for asset management service.
     asset_management_service: supported
     # Support for asset management servo.
-    asset_management_servo: supported
+    asset_management_servo: unsupported
     # Support for asset management software.
-    asset_management_software: supported
+    asset_management_software: unsupported
     # Support for asset management sub component.
-    asset_management_sub_component: supported
+    asset_management_sub_component: unsupported
     # Support for asset management tool.
     asset_management_tool: supported
     # Support for asset management tool operation cycle counter.
@@ -235,63 +244,63 @@ capability_claims:
     # Support for decrement joining process counter.
     decrement_joining_process_counter: supported
     # Support for delete joining process.
-    delete_joining_process: supported
+    delete_joining_process: unsupported
     # Support for delete joint.
     delete_joint: supported
     # Support for delete joint component.
-    delete_joint_component: supported
+    delete_joint_component: unsupported
     # Support for delete joint design.
-    delete_joint_design: supported
+    delete_joint_design: unsupported
     # Support for deselect joining process.
-    deselect_joining_process: supported
+    deselect_joining_process: unsupported
     # Support for disconnect asset.
-    disconnect_asset: supported
+    disconnect_asset: unsupported
     # Support for enable tool.
     enable_tool: supported
     # Support for engineering units.
     engineering_units: supported
     # Support for event condition classes.
-    event_condition_classes: supported
+    event_condition_classes: manual_required
     # Support for event payload.
     event_payload: supported
     # Support for event payload associated entities.
     event_payload_associated_entities: supported
     # Support for event payload reported values.
-    event_payload_reported_values: supported
+    event_payload_reported_values: manual_required
     # Support for execute operation.
-    execute_operation: supported
+    execute_operation: unsupported
     # Support for feedback methods.
-    feedback_methods: supported
+    feedback_methods: unsupported
     # Support for get error information.
-    get_error_information: supported
+    get_error_information: unsupported
     # Support for get identifiers.
     get_identifiers: supported
     # Support for get joining process.
-    get_joining_process: supported
+    get_joining_process: unsupported
     # Support for get joining process list.
     get_joining_process_list: supported
     # Support for get joining process revision list.
-    get_joining_process_revision_list: supported
+    get_joining_process_revision_list: unsupported
     # Support for get joint.
     get_joint: supported
     # Support for get joint component.
-    get_joint_component: supported
+    get_joint_component: unsupported
     # Support for get joint component list.
-    get_joint_component_list: supported
+    get_joint_component_list: unsupported
     # Support for get joint design.
-    get_joint_design: supported
+    get_joint_design: unsupported
     # Support for get joint design list.
-    get_joint_design_list: supported
+    get_joint_design_list: unsupported
     # Support for get joint list.
     get_joint_list: supported
     # Support for get joint revision list.
-    get_joint_revision_list: supported
+    get_joint_revision_list: unsupported
     # Support for get latest result.
     get_latest_result: supported
     # Support for get result by id.
     get_result_by_id: supported
     # Support for get result with filter criteria.
-    get_result_with_filter_criteria: supported
+    get_result_with_filter_criteria: unsupported
     # Support for get selected joining program.
     get_selected_joining_program: supported
     # Support for identifiers event.
@@ -301,13 +310,13 @@ capability_claims:
     # Support for intervention result.
     intervention_result: supported
     # Support for io signals methods.
-    io_signals_methods: supported
+    io_signals_methods: unsupported
     # Support for job result.
     job_result: supported
     # Support for joining process management.
     joining_process_management: supported
     # Support for joining result errors.
-    joining_result_errors: supported
+    joining_result_errors: manual_required
     # Support for joining result failure reason.
     joining_result_failure_reason: supported
     # Support for joining result overall result values.
@@ -323,11 +332,11 @@ capability_claims:
     # Support for joining system machinery building blocks.
     joining_system_machinery_building_blocks: supported
     # Support for joint component data.
-    joint_component_data: supported
+    joint_component_data: unsupported
     # Support for joint data.
     joint_data: supported
     # Support for joint design data.
-    joint_design_data: supported
+    joint_design_data: unsupported
     # Support for joint management.
     joint_management: supported
     # Support for method input argument.
@@ -335,11 +344,11 @@ capability_claims:
     # Support for partial consolidated result.
     partial_consolidated_result: supported
     # Support for reboot asset.
-    reboot_asset: supported
+    reboot_asset: unsupported
     # Support for request results.
     request_results: supported
     # Support for request unacknowledged results.
-    request_unacknowledged_results: supported
+    request_unacknowledged_results: unsupported
     # Support for requested result event access.
     requested_result_event_access: supported
     # Support for requested result variable access.
@@ -355,7 +364,7 @@ capability_claims:
     # Support for result event access.
     result_event_access: supported
     # Support for result extended meta data.
-    result_extended_meta_data: supported
+    result_extended_meta_data: unsupported
     # Support for result external identifiers.
     result_external_identifiers: supported
     # Support for result internal identifiers.
@@ -369,9 +378,9 @@ capability_claims:
     # Support for result value final tag.
     result_value_final_tag: supported
     # Support for result value trace point index.
-    result_value_trace_point_index: supported
+    result_value_trace_point_index: unsupported
     # Support for result value trace point time offset.
-    result_value_trace_point_time_offset: supported
+    result_value_trace_point_time_offset: unsupported
     # Support for result variable access.
     result_variable_access: supported
     # Support for select joining process.
@@ -381,39 +390,39 @@ capability_claims:
     # Support for select process event.
     select_process_event: supported
     # Support for self contained consolidated result.
-    self_contained_consolidated_result: supported
+    self_contained_consolidated_result: unsupported
     # Support for send identifiers.
     send_identifiers: supported
     # Support for send joining process.
-    send_joining_process: supported
+    send_joining_process: unsupported
     # Support for send joint.
     send_joint: supported
     # Support for send joint component.
-    send_joint_component: supported
+    send_joint_component: unsupported
     # Support for send joint design.
-    send_joint_design: supported
+    send_joint_design: unsupported
     # Support for set calibration.
-    set_calibration: supported
+    set_calibration: unsupported
     # Support for set joining process counter.
     set_joining_process_counter: supported
     # Support for set joining process mapping.
-    set_joining_process_mapping: supported
+    set_joining_process_mapping: unsupported
     # Support for set joining process size.
     set_joining_process_size: supported
     # Support for set offline timer.
-    set_offline_timer: supported
+    set_offline_timer: unsupported
     # Support for set time.
     set_time: supported
     # Support for single result.
     single_result: supported
     # Support for start joining process.
-    start_joining_process: supported
+    start_joining_process: unsupported
     # Support for start selected joining.
-    start_selected_joining: manual_required
+    start_selected_joining: unsupported
     # Support for sync result.
-    sync_result: supported
+    sync_result: unsupported
     # Support for sync result counters.
-    sync_result_counters: supported
+    sync_result_counters: unsupported
 
   # Keep true: manifest claims win over discovery observations.
   # Schema default: true
@@ -432,66 +441,81 @@ workflows:
   # remote_abort_job, remote_reset_job).
   # Schema default: []
   approved:
-    - manual_operator_single_result
+    - remote_start_multi_operation_job
+    - counter_intervention
+    - remote_abort_job
+    - remote_reset_job
+    - select_process_event
+    - asset_enable_state_event
+    - structured_identifier_round_trip
+    - text_identifier_round_trip
+    - reset_all_identifiers
 
-  # Maximum accepted StartSelectedJoining RPC calls for a multi-operation compound process
-  # (Job/Batch/Sync) before stopping. Program processes are always capped at 1 start. Execution exits
-  # early when the selected process's own terminal completed result arrives.
+  # Maximum accepted StartSelectedJoining RPC calls, or prompted physical operator actions in
+  # manual-trigger mode, for a multi-operation compound process (Job/Batch/Sync) before stopping.
+  # Program processes are always capped at 1 operation. Execution exits early when the selected
+  # process's own terminal completed result arrives.
   # Schema default: 6
-  max_start_invocations: 1
+  max_start_invocations: 8
 
   # Explicitly approve compatible processes returned by live discovery as workflow candidates. Does
   # not authorize methods or override exact_match restrictions. False blocks automatic physical
   # selection.
   # Schema default: false
-  allow_discovered_processes: false
+  allow_discovered_processes: true
 
   # Maximum candidates attempted per workflow.
   # Schema default: 3
   max_candidates: 3
 
-  # Maximum attempted StartSelectedJoining calls across all candidates in one workflow. Failed or
-  # uncertain calls also consume this budget.
+  # Maximum attempted StartSelectedJoining calls, or prompted physical operator actions in
+  # manual-trigger mode, across all candidates in one workflow. Failed or uncertain attempts also
+  # consume this budget.
   # Schema default: 6
-  max_total_start_invocations: 6
+  max_total_start_invocations: 24
 
-  # Additional start ceilings keyed by the selected process's terminal result classification, not by a
-  # requested child result. These are safety limits, never process sizes. Execution stops INCOMPLETE
-  # if the selected parent cannot finish within the smallest applicable classification, workflow and
-  # total ceilings.
+  # Additional operation ceilings keyed by the selected process's terminal result classification, not
+  # by a requested child result. In manual-trigger mode these also bound prompted physical actions.
+  # These are safety limits, never process sizes. Execution stops INCOMPLETE if the selected parent
+  # cannot finish within the smallest applicable classification, workflow and total ceilings.
   # Schema default: {single: 1, batch: 3, sync: 3, job: 6}
   max_start_invocations_by_result_classification:
-    # Entry for single. Additional start ceilings keyed by the selected process's terminal result
-    # classification, not by a requested child result. These are safety limits, never process sizes.
-    # Execution stops INCOMPLETE if the selected parent cannot finish within the smallest applicable
-    # classification, workflow and total ceilings.
+    # Entry for single. Additional operation ceilings keyed by the selected process's terminal result
+    # classification, not by a requested child result. In manual-trigger mode these also bound
+    # prompted physical actions. These are safety limits, never process sizes. Execution stops
+    # INCOMPLETE if the selected parent cannot finish within the smallest applicable classification,
+    # workflow and total ceilings.
     # Schema default: 1
     single: 1
-    # Entry for batch. Additional start ceilings keyed by the selected process's terminal result
-    # classification, not by a requested child result. These are safety limits, never process sizes.
-    # Execution stops INCOMPLETE if the selected parent cannot finish within the smallest applicable
-    # classification, workflow and total ceilings.
+    # Entry for batch. Additional operation ceilings keyed by the selected process's terminal result
+    # classification, not by a requested child result. In manual-trigger mode these also bound
+    # prompted physical actions. These are safety limits, never process sizes. Execution stops
+    # INCOMPLETE if the selected parent cannot finish within the smallest applicable classification,
+    # workflow and total ceilings.
     # Schema default: 3
     batch: 3
-    # Entry for sync. Additional start ceilings keyed by the selected process's terminal result
-    # classification, not by a requested child result. These are safety limits, never process sizes.
-    # Execution stops INCOMPLETE if the selected parent cannot finish within the smallest applicable
-    # classification, workflow and total ceilings.
+    # Entry for sync. Additional operation ceilings keyed by the selected process's terminal result
+    # classification, not by a requested child result. In manual-trigger mode these also bound
+    # prompted physical actions. These are safety limits, never process sizes. Execution stops
+    # INCOMPLETE if the selected parent cannot finish within the smallest applicable classification,
+    # workflow and total ceilings.
     # Schema default: 3
     sync: 3
-    # Entry for job. Additional start ceilings keyed by the selected process's terminal result
-    # classification, not by a requested child result. These are safety limits, never process sizes.
-    # Execution stops INCOMPLETE if the selected parent cannot finish within the smallest applicable
-    # classification, workflow and total ceilings.
+    # Entry for job. Additional operation ceilings keyed by the selected process's terminal result
+    # classification, not by a requested child result. In manual-trigger mode these also bound
+    # prompted physical actions. These are safety limits, never process sizes. Execution stops
+    # INCOMPLETE if the selected parent cannot finish within the smallest applicable classification,
+    # workflow and total ceilings.
     # Schema default: 6
-    job: 6
+    job: 8
 
-  # Delay in seconds after successful SelectJoiningProcess calls before workflow actuation, and
-  # between consecutive StartSelectedJoining invocations for compound processes (Job/Batch/Sync).
-  # Allows controller state settlement and event drain (default: 0.25s). Queue inspection and this
-  # delay reduce extra-start races but cannot eliminate the non-atomic check-to-start window.
+  # Delay in seconds after successful SelectJoiningProcess calls before workflow actuation, and as an
+  # event-drain interval between consecutive remote starts or prompted physical operations for
+  # compound processes (Job/Batch/Sync). Allows controller state settlement and event drain (default:
+  # 0.25s). Queue inspection and this delay reduce extra-start races but cannot eliminate the
+  # non-atomic check-to-start window.
   # Schema default: 0.25
-  consecutive_start_delay_seconds: 0.25
+  consecutive_start_delay_seconds: 1.0
 
   # Explicitly approved preparation before a new physical-process scenario.
   preparation:
@@ -586,7 +610,157 @@ workflows:
   # 4=Batch, 5=Job), which is a different integer domain from ResultMetaData.Classification. YAML
   # classification names are configuration keys only and are never sent as OPC UA Classification
   # values. Each entry supports the same fields as process_selector.
-  process_selectors_by_classification: {}
+  process_selectors_by_classification:
+    # Process selector for the single workflow. When omitted, use process_selector. Selection does not
+    # declare Conformance Unit support.
+    # Schema default: {}
+    single:
+
+      # Joining process selection policy. Non-exact policies order direct standard-classification
+      # matches first and may then try a Job process as bounded evidence for Batch or Sync results.
+      # Only a completed requested-classification result proves support. all_compatible tests every
+      # ordered candidate, while the other non-exact policies stop after the first proof. exact_match
+      # pins an advertised identifier. A result-specific exact selector may intentionally cross
+      # process-classification metadata, but still requires result-stream proof. Names and vendor
+      # fields never prove capability.
+      # Schema default: first_compatible
+      # Values: all_compatible, exact_match, first_available, first_compatible, first_ready
+      policy: first_compatible
+
+      # Exact matching key used when policy is exact_match. JoiningProcessId is the portable default.
+      # SelectionName and JoiningProcessOriginId are explicit controller-specific alternatives. A
+      # match must identify exactly one current process.
+      # Schema default: joining_process_id
+      # Values: joining_process_id, joining_process_origin_id, selection_name
+      match_by: joining_process_id
+
+      # Exact JoiningProcessId. Do not commit real IDs. With automatic discovery, leave it empty to
+      # use current advertised IDs. With exact_match, configure the selected key.
+      # Schema default: ''
+      joining_process_id: ''
+
+      # Exact JoiningProcessOriginId value when match_by selects it.
+      # Schema default: ''
+      joining_process_origin_id: ''
+
+      # Exact controller-specific SelectionName value when match_by selects it.
+      # Schema default: ''
+      selection_name: ''
+
+      # Strategy for populating JoiningProcessIdentificationDataType: id_only (default/portable, sends
+      # JoiningProcessId only with empty OriginId and SelectionName, recommended for generic
+      # profiles), id_with_origin (sends JoiningProcessId and OriginId), id_with_selection_name (sends
+      # JoiningProcessId and an advertised SelectionName, use only when the controller needs both),
+      # selection_name_only (sends only an advertised SelectionName with empty ID and OriginId,
+      # requires a unique live target and never constructs vendor-specific names), all_available
+      # (sends all three identifiers, use only when hardware evidence proves all are required).
+      # Schema default: id_only
+      # Values: all_available, id_only, id_with_origin, id_with_selection_name, selection_name_only
+      identifier_strategy: id_only
+
+      # Optional tags used to narrow process selection.
+      # Schema default: []
+      capability_tags: []
+    # Process selector for the job workflow. When omitted, use process_selector. Selection does not
+    # declare Conformance Unit support.
+    # Schema default: {}
+    job:
+
+      # Joining process selection policy. Non-exact policies order direct standard-classification
+      # matches first and may then try a Job process as bounded evidence for Batch or Sync results.
+      # Only a completed requested-classification result proves support. all_compatible tests every
+      # ordered candidate, while the other non-exact policies stop after the first proof. exact_match
+      # pins an advertised identifier. A result-specific exact selector may intentionally cross
+      # process-classification metadata, but still requires result-stream proof. Names and vendor
+      # fields never prove capability.
+      # Schema default: first_compatible
+      # Values: all_compatible, exact_match, first_available, first_compatible, first_ready
+      policy: first_compatible
+
+      # Exact matching key used when policy is exact_match. JoiningProcessId is the portable default.
+      # SelectionName and JoiningProcessOriginId are explicit controller-specific alternatives. A
+      # match must identify exactly one current process.
+      # Schema default: joining_process_id
+      # Values: joining_process_id, joining_process_origin_id, selection_name
+      match_by: joining_process_id
+
+      # Exact JoiningProcessId. Do not commit real IDs. With automatic discovery, leave it empty to
+      # use current advertised IDs. With exact_match, configure the selected key.
+      # Schema default: ''
+      joining_process_id: ''
+
+      # Exact JoiningProcessOriginId value when match_by selects it.
+      # Schema default: ''
+      joining_process_origin_id: ''
+
+      # Exact controller-specific SelectionName value when match_by selects it.
+      # Schema default: ''
+      selection_name: ''
+
+      # Strategy for populating JoiningProcessIdentificationDataType: id_only (default/portable, sends
+      # JoiningProcessId only with empty OriginId and SelectionName, recommended for generic
+      # profiles), id_with_origin (sends JoiningProcessId and OriginId), id_with_selection_name (sends
+      # JoiningProcessId and an advertised SelectionName, use only when the controller needs both),
+      # selection_name_only (sends only an advertised SelectionName with empty ID and OriginId,
+      # requires a unique live target and never constructs vendor-specific names), all_available
+      # (sends all three identifiers, use only when hardware evidence proves all are required).
+      # Schema default: id_only
+      # Values: all_available, id_only, id_with_origin, id_with_selection_name, selection_name_only
+      identifier_strategy: id_only
+
+      # Optional tags used to narrow process selection.
+      # Schema default: []
+      capability_tags: []
+    # Process selector for the batch workflow. When omitted, use process_selector. Selection does not
+    # declare Conformance Unit support.
+    # Schema default: {}
+    batch:
+
+      # Joining process selection policy. Non-exact policies order direct standard-classification
+      # matches first and may then try a Job process as bounded evidence for Batch or Sync results.
+      # Only a completed requested-classification result proves support. all_compatible tests every
+      # ordered candidate, while the other non-exact policies stop after the first proof. exact_match
+      # pins an advertised identifier. A result-specific exact selector may intentionally cross
+      # process-classification metadata, but still requires result-stream proof. Names and vendor
+      # fields never prove capability.
+      # Schema default: first_compatible
+      # Values: all_compatible, exact_match, first_available, first_compatible, first_ready
+      policy: first_compatible
+
+      # Exact matching key used when policy is exact_match. JoiningProcessId is the portable default.
+      # SelectionName and JoiningProcessOriginId are explicit controller-specific alternatives. A
+      # match must identify exactly one current process.
+      # Schema default: joining_process_id
+      # Values: joining_process_id, joining_process_origin_id, selection_name
+      match_by: joining_process_id
+
+      # Exact JoiningProcessId. Do not commit real IDs. With automatic discovery, leave it empty to
+      # use current advertised IDs. With exact_match, configure the selected key.
+      # Schema default: ''
+      joining_process_id: ''
+
+      # Exact JoiningProcessOriginId value when match_by selects it.
+      # Schema default: ''
+      joining_process_origin_id: ''
+
+      # Exact controller-specific SelectionName value when match_by selects it.
+      # Schema default: ''
+      selection_name: ''
+
+      # Strategy for populating JoiningProcessIdentificationDataType: id_only (default/portable, sends
+      # JoiningProcessId only with empty OriginId and SelectionName, recommended for generic
+      # profiles), id_with_origin (sends JoiningProcessId and OriginId), id_with_selection_name (sends
+      # JoiningProcessId and an advertised SelectionName, use only when the controller needs both),
+      # selection_name_only (sends only an advertised SelectionName with empty ID and OriginId,
+      # requires a unique live target and never constructs vendor-specific names), all_available
+      # (sends all three identifiers, use only when hardware evidence proves all are required).
+      # Schema default: id_only
+      # Values: all_available, id_only, id_with_origin, id_with_selection_name, selection_name_only
+      identifier_strategy: id_only
+
+      # Optional tags used to narrow process selection.
+      # Schema default: []
+      capability_tags: []
 
   # Result evidence this SUT is expected to produce.
   expected_results:
@@ -594,11 +768,15 @@ workflows:
     # Primary/final result classification.
     # Schema default: single
     # Values: any, batch, intervention, job, single, stitching, sync, text
-    classification: single
+    classification: job
 
     # Result classifications emitted before or alongside the final result.
     # Schema default: []
-    intermediate_classifications: []
+    intermediate_classifications:
+      - single
+      - batch
+      - sync
+      - intervention
 
     # Require a final result before the workflow counts as complete.
     # Schema default: true
@@ -621,6 +799,7 @@ workflows:
     # Schema default: [3]
     expected_abort_result_states:
       - 3
+      - 4
 
     # When true, abort workflows reject terminal results evaluated as OK (1).
     # Schema default: false
@@ -633,7 +812,71 @@ workflows:
     # supplement specification checks and cannot authorize another physical operation. Empty preserves
     # existing behavior.
     # Schema default: []
-    associated_entities: []
+    associated_entities:
+      -
+        # Result classification to which this rule applies.
+        # Schema default: ''
+        # Values: batch, intervention, job, single, stitching, sync, text
+        # REQUIRED
+        classification: single
+        # Workflow context for this rule. any applies in both contexts.
+        # Schema default: any
+        # Values: any, counter_intervention, joining
+        context: joining
+        # Standard EntityType names that must be present with non-empty EntityIds.
+        # Schema default: []
+        required: [TOOL]
+        # Standard EntityType names allowed to be absent. Present entries remain validated.
+        # Schema default: []
+        optional: [CONTROLLER, MEMORY_DEVICE, VIRTUAL_STATION]
+      -
+        # Result classification to which this rule applies.
+        # Schema default: ''
+        # Values: batch, intervention, job, single, stitching, sync, text
+        # REQUIRED
+        classification: intervention
+        # Workflow context for this rule. any applies in both contexts.
+        # Schema default: any
+        # Values: any, counter_intervention, joining
+        context: counter_intervention
+        # Standard EntityType names that must be present with non-empty EntityIds.
+        # Schema default: []
+        required: []
+        # Standard EntityType names allowed to be absent. Present entries remain validated.
+        # Schema default: []
+        optional: [TOOL, CONTROLLER, MEMORY_DEVICE, VIRTUAL_STATION]
+      -
+        # Result classification to which this rule applies.
+        # Schema default: ''
+        # Values: batch, intervention, job, single, stitching, sync, text
+        # REQUIRED
+        classification: batch
+        # Workflow context for this rule. any applies in both contexts.
+        # Schema default: any
+        # Values: any, counter_intervention, joining
+        context: counter_intervention
+        # Standard EntityType names that must be present with non-empty EntityIds.
+        # Schema default: []
+        required: []
+        # Standard EntityType names allowed to be absent. Present entries remain validated.
+        # Schema default: []
+        optional: [TOOL, CONTROLLER, MEMORY_DEVICE, VIRTUAL_STATION]
+      -
+        # Result classification to which this rule applies.
+        # Schema default: ''
+        # Values: batch, intervention, job, single, stitching, sync, text
+        # REQUIRED
+        classification: job
+        # Workflow context for this rule. any applies in both contexts.
+        # Schema default: any
+        # Values: any, counter_intervention, joining
+        context: counter_intervention
+        # Standard EntityType names that must be present with non-empty EntityIds.
+        # Schema default: []
+        required: []
+        # Standard EntityType names allowed to be absent. Present entries remain validated.
+        # Schema default: []
+        optional: [TOOL, CONTROLLER, MEMORY_DEVICE, VIRTUAL_STATION]
 
   # What the runner restores after a workflow.
   cleanup:
@@ -641,7 +884,7 @@ workflows:
     # Cleanup policy after the run.
     # Schema default: best_effort_with_evidence
     # Values: best_effort_with_evidence, no_cleanup, strict_cleanup
-    policy: best_effort_with_evidence
+    policy: strict_cleanup
 
     # Deselect the joining process after the run.
     # Schema default: true
@@ -657,7 +900,7 @@ workflows:
 
     # Reuse completed matching results for related CU tests within this run.
     # Schema default: false
-    enabled: false
+    enabled: true
 
     # Evidence lifetime. current_run never persists evidence across runner invocations.
     # Schema default: current_run
@@ -687,11 +930,23 @@ triggers:
     # Event trigger mode.
     # Schema default: observe_only
     # Values: manual_trigger, none, observe_only, simulate_methods, workflow_actions
-    mode: observe_only
+    mode: workflow_actions
 
     # Event CU key to approved workflow name. Used only by workflow_actions mode.
     # Schema default: {}
-    actions: {}
+    actions:
+      # Entry for select_process_event. Event CU key to approved workflow name. Used only by
+      # workflow_actions mode.
+      # When omitted: use the parent profile/map policy.
+      select_process_event: select_process_event
+      # Entry for asset_enable_state_event. Event CU key to approved workflow name. Used only by
+      # workflow_actions mode.
+      # When omitted: use the parent profile/map policy.
+      asset_enable_state_event: asset_enable_state_event
+      # Entry for identifiers_event. Event CU key to approved workflow name. Used only by
+      # workflow_actions mode.
+      # When omitted: use the parent profile/map policy.
+      identifiers_event: structured_identifier_round_trip
 
   # Condition evidence trigger.
   condition:
@@ -699,7 +954,7 @@ triggers:
     # Condition trigger mode.
     # Schema default: observe_only
     # Values: manual_trigger, none, observe_only, simulate_methods
-    mode: observe_only
+    mode: none
 
 # --------------------------------------------------------------------------
 # execution_policy: State/method execution policy and the risk approvals that back it.
@@ -736,7 +991,137 @@ execution_policy:
   # explicitly references the completed InterventionResult. Accepted values are single, batch, sync,
   # job, stitching, intervention, or text.
   # Schema default: []
-  counter_effects: []
+  counter_effects:
+    -
+      # Counter method BrowseName. Requires explicit method and workflow approval.
+      # Schema default: ''
+      # REQUIRED
+      method: IncrementJoiningProcessCounter
+      # Positive limited counter change, called at most once per effect in this run.
+      # Schema default: 1
+      count: 1
+      # exact_match pins a reviewed target. discover_unique requires discovery approval and exactly
+      # one current match.
+      # Schema default: exact_match
+      # Values: discover_unique, exact_match
+      process_policy: discover_unique
+      # Standard process classification for discover_unique, not proof of result support.
+      # Schema default: job
+      # Values: batch, job, single, sync
+      process_classification: job
+      # Exact matching key used when policy is exact_match. JoiningProcessId is the portable default.
+      # SelectionName and JoiningProcessOriginId are explicit controller-specific alternatives. A
+      # match must identify exactly one current process.
+      # Schema default: joining_process_id
+      # Values: joining_process_id, joining_process_origin_id, selection_name
+      match_by: joining_process_id
+      # Exact JoiningProcessId. Do not commit real IDs. With automatic discovery, leave it empty to
+      # use current advertised IDs. With exact_match, configure the selected key.
+      # Schema default: ''
+      joining_process_id: ''
+      # Exact JoiningProcessOriginId value when match_by selects it.
+      # Schema default: ''
+      joining_process_origin_id: ''
+      # Exact controller-specific SelectionName value when match_by selects it.
+      # Schema default: ''
+      selection_name: ''
+      # Strategy for populating JoiningProcessIdentificationDataType: id_only (default/portable, sends
+      # JoiningProcessId only with empty OriginId and SelectionName, recommended for generic
+      # profiles), id_with_origin (sends JoiningProcessId and OriginId), id_with_selection_name (sends
+      # JoiningProcessId and an advertised SelectionName, use only when the controller needs both),
+      # selection_name_only (sends only an advertised SelectionName with empty ID and OriginId,
+      # requires a unique live target and never constructs vendor-specific names), all_available
+      # (sends all three identifiers, use only when hardware evidence proves all are required).
+      # Schema default: id_only
+      # Values: all_available, id_only, id_with_origin, id_with_selection_name, selection_name_only
+      identifier_strategy: id_only
+      # Require a correlated partial or final affected result referencing the completed
+      # InterventionResult. Empty requires only InterventionResult.
+      # Schema default: ''
+      # Values: batch, intervention, job, single, stitching, sync, text
+      expected_result_classification: batch
+      # Qualify one before/after counter experiment and finish its owned process even when the first
+      # consumer only tests the method or InterventionResult. Later tests reuse that evidence.
+      # Requires expected_result_classification and existing joining-start approvals and ceilings.
+      # False preserves method-only requests, while a delta test can still request qualification.
+      # Schema default: false
+      verify_delta: true
+      # Exact ResultCounter.CounterType for delta evidence. -1 means no type filter, not a protocol
+      # counter type. Do not assume a vendor-specific type value. A baseline must resolve exactly one
+      # counter.
+      # Schema default: -1
+      counter_type: 3
+      # Expected terminal ResultState (1 COMPLETED, 3 ABORTED, or 4 FAILED) for the intervened
+      # compound process when counter modification alters final process evaluation (e.g. 4 when
+      # bypassing a bolt marks the batch/job NOK). 0 inherits
+      # workflows.expected_results.expected_terminal_result_state.
+      # Schema default: 0
+      expected_terminal_result_state: 4
+    -
+      # Counter method BrowseName. Requires explicit method and workflow approval.
+      # Schema default: ''
+      # REQUIRED
+      method: DecrementJoiningProcessCounter
+      # Positive limited counter change, called at most once per effect in this run.
+      # Schema default: 1
+      count: 1
+      # exact_match pins a reviewed target. discover_unique requires discovery approval and exactly
+      # one current match.
+      # Schema default: exact_match
+      # Values: discover_unique, exact_match
+      process_policy: discover_unique
+      # Standard process classification for discover_unique, not proof of result support.
+      # Schema default: job
+      # Values: batch, job, single, sync
+      process_classification: job
+      # Exact matching key used when policy is exact_match. JoiningProcessId is the portable default.
+      # SelectionName and JoiningProcessOriginId are explicit controller-specific alternatives. A
+      # match must identify exactly one current process.
+      # Schema default: joining_process_id
+      # Values: joining_process_id, joining_process_origin_id, selection_name
+      match_by: joining_process_id
+      # Exact JoiningProcessId. Do not commit real IDs. With automatic discovery, leave it empty to
+      # use current advertised IDs. With exact_match, configure the selected key.
+      # Schema default: ''
+      joining_process_id: ''
+      # Exact JoiningProcessOriginId value when match_by selects it.
+      # Schema default: ''
+      joining_process_origin_id: ''
+      # Exact controller-specific SelectionName value when match_by selects it.
+      # Schema default: ''
+      selection_name: ''
+      # Strategy for populating JoiningProcessIdentificationDataType: id_only (default/portable, sends
+      # JoiningProcessId only with empty OriginId and SelectionName, recommended for generic
+      # profiles), id_with_origin (sends JoiningProcessId and OriginId), id_with_selection_name (sends
+      # JoiningProcessId and an advertised SelectionName, use only when the controller needs both),
+      # selection_name_only (sends only an advertised SelectionName with empty ID and OriginId,
+      # requires a unique live target and never constructs vendor-specific names), all_available
+      # (sends all three identifiers, use only when hardware evidence proves all are required).
+      # Schema default: id_only
+      # Values: all_available, id_only, id_with_origin, id_with_selection_name, selection_name_only
+      identifier_strategy: id_only
+      # Require a correlated partial or final affected result referencing the completed
+      # InterventionResult. Empty requires only InterventionResult.
+      # Schema default: ''
+      # Values: batch, intervention, job, single, stitching, sync, text
+      expected_result_classification: batch
+      # Qualify one before/after counter experiment and finish its owned process even when the first
+      # consumer only tests the method or InterventionResult. Later tests reuse that evidence.
+      # Requires expected_result_classification and existing joining-start approvals and ceilings.
+      # False preserves method-only requests, while a delta test can still request qualification.
+      # Schema default: false
+      verify_delta: true
+      # Exact ResultCounter.CounterType for delta evidence. -1 means no type filter, not a protocol
+      # counter type. Do not assume a vendor-specific type value. A baseline must resolve exactly one
+      # counter.
+      # Schema default: -1
+      counter_type: 3
+      # Expected terminal ResultState (1 COMPLETED, 3 ABORTED, or 4 FAILED) for the intervened
+      # compound process when counter modification alters final process evaluation (e.g. 4 when
+      # bypassing a bolt marks the batch/job NOK). 0 inherits
+      # workflows.expected_results.expected_terminal_result_state.
+      # Schema default: 0
+      expected_terminal_result_state: 0
 
   # Which state-changing OPC UA methods may be called on this SUT.
   state_changing_methods:
@@ -750,38 +1135,58 @@ execution_policy:
     # enables tests. Workflow approvals and setup are also required. A claimed CU without the required
     # permission remains blocked, not unsupported.
     # Schema default: []
-    allowed_methods: []
+    allowed_methods:
+      - EnableAsset
+      - SelectJoiningProcess
+      - IncrementJoiningProcessCounter
+      - DecrementJoiningProcessCounter
+      - SetJoiningProcessCounter
+      - SetJoiningProcessSize
+      - AbortJoiningProcess
+      - ResetJoiningProcess
+      - RequestResults
+      - GetLatestResult
+      - GetResultById
+      - GetResultIdListFiltered
+      - ReleaseResultHandle
+      - SendIdentifiers
+      - SendTextIdentifiers
+      - ResetIdentifiers
+      - SetTime
+      - SendJoint
+      - SelectJoint
+      - DeleteJoint
 
   # Explicit approvals for operations that change or disturb the SUT.
   risk_approvals:
 
     # Allow EnableAsset(false) on a real tool. Tests always restore true.
     # Schema default: false
-    allow_disable_asset: false
+    allow_disable_asset: true
 
     # when_disabled: only re-enable when found disabled. always: reassert before every workflow.
     # Schema default: when_disabled
     # Values: always, when_disabled
-    enable_asset_policy: when_disabled
+    enable_asset_policy: always
 
     # Allow abort/reset style methods that disturb production state.
     # Schema default: false
-    allow_destructive_methods: false
+    allow_destructive_methods: true
 
     # Who approved these risk settings (name or role).
     # Schema default: ''
-    approved_by: ''
+    approved_by: test-user
 
     # Change request, ticket, or document reference.
     # Schema default: ''
-    approval_reference: ''
+    approval_reference: controller-test-run
 
   # Method used to generate InterventionResult evidence, when applicable.
   intervention:
 
     # Intervention method BrowseName. Must also appear in allowed_methods.
     # Schema default: ''
-    method: ''
+    method: IncrementJoiningProcessCounter
 
     # Counter value for counter-style intervention methods.
     # Schema default: 1
@@ -818,7 +1223,7 @@ execution_policy:
 
     # Allow approved identifier workflows to mutate test-owned identifiers.
     # Schema default: false
-    enabled: false
+    enabled: true
 
     # How identifier workflows create collision-safe values.
     # Schema default: run_unique
@@ -834,7 +1239,7 @@ execution_policy:
     # workflows.approved (for baseline reset, dedicated ResetAll verification, and full identifier
     # state reset).
     # Schema default: false
-    allow_reset_all: false
+    allow_reset_all: true
 
   # Configuration for the RequestResults method filter strategy and parameter ranges.
   request_results:
@@ -858,7 +1263,7 @@ execution_policy:
     # window). Active result tests dynamically shift this window to cover recent history ending at the
     # triggered sequence number. Timestamp mode ignores this setting and transmits 0.
     # Schema default: 50
-    to_sequence_number: 50
+    to_sequence_number: 10
 
     # Inclusive lower timestamp for timestamp or both mode, as ISO 8601. Use Z or an explicit UTC
     # offset. A timestamp without an offset is interpreted as UTC. When both timestamps are valid,
@@ -889,7 +1294,7 @@ timeouts:
 
   # Budget for result completion after the client started a joining operation.
   # Schema default: 60.0
-  active_result_seconds: 180.0
+  active_result_seconds: 60.0
 
   # Budget for a complete workflow, including setup and cleanup.
   # Schema default: 120.0
@@ -897,7 +1302,7 @@ timeouts:
 
   # Budget for a physical operator action (manual trigger modes).
   # Schema default: 300.0
-  operator_seconds: 180.0
+  operator_seconds: 60.0
 
   # Budget for a single OPC UA method call or read.
   # Schema default: 15.0

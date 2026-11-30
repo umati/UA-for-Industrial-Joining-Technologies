@@ -128,6 +128,51 @@ async def test_direct_node_call_blocks_an_edit_inside_a_running_test(reviewed_co
     guard.close()
 
 
+@pytest.mark.parametrize("fail_active_test", [True, False])
+def test_manual_trigger_stop_preserves_structured_outcome(fail_active_test):
+    from helpers.cu_coverage_report import WorkflowEvidenceUnavailable
+    from helpers.target_server_triggers import TargetServerTriggerOutcome
+
+    outcome = TargetServerTriggerOutcome(
+        triggered=False,
+        mutation_attempted=True,
+        reason_code="manual_trigger_timeout",
+        skip_reason="No fresh correlated result arrived.",
+    )
+    request = SimpleNamespace(
+        session=SimpleNamespace(shouldstop=None),
+        node=SimpleNamespace(user_properties=[]),
+    )
+
+    if fail_active_test:
+        with pytest.raises(WorkflowEvidenceUnavailable) as error:
+            conftest._stop_after_manual_trigger(request, outcome)
+        properties = error.value.ijt_properties
+    else:
+        conftest._stop_after_manual_trigger(request, outcome, fail_active_test=False)
+        properties = dict(request.node.user_properties)
+
+    assert request.session.shouldstop == "Manual trigger stopped after the active test (manual_trigger_timeout)."
+    assert properties["ijt_reason_code"] == "manual_trigger_timeout"
+    assert properties["ijt_workflow"] == "manual_trigger"
+    assert properties["ijt_outcome"] == "environment"
+    assert properties["ijt_canonical_outcome"] == "inconclusive"
+
+
+def test_manual_start_method_skip_is_structured_block():
+    from helpers.cu_coverage_report import WorkflowEvidenceUnavailable
+    from helpers.sut_manifest import build_preset
+    from specification_tests.test_joining_process import _skip_manual_start_method_execution
+
+    trigger = SimpleNamespace(_profile=build_preset("manual_trigger").to_execution_profile())
+
+    with pytest.raises(WorkflowEvidenceUnavailable) as error:
+        _skip_manual_start_method_execution(trigger)
+
+    assert error.value.ijt_properties["ijt_reason_code"] == "manual_trigger_not_start_method"
+    assert error.value.ijt_properties["ijt_outcome"] == "blocked"
+
+
 @pytest.mark.parametrize("primary_excluded", [False, True])
 def test_dependency_exclusion_does_not_mark_primary_cu_scope_excluded(monkeypatch, primary_excluded):
     monkeypatch.setattr(conftest, "_SUPPORTED_CUS", frozenset({"primary", "dependency"}))

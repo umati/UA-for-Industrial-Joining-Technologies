@@ -149,8 +149,9 @@ async def _collect_events_after_trigger(
     async with EventCollector(subscription_client) as collector:
         await collector.subscribe(server_node, event_type_node)
         outcome = await event_trigger.trigger_event(event_type, count=count)
-        if not outcome.triggered:
-            pytest.skip(outcome.skip_reason or "No deterministic event trigger is configured")
+        from helpers.trigger import require_workflow_outcome
+
+        require_workflow_outcome(outcome, "physical_event")
         events = await collector.collect(count=count, timeout_s=timeout_s)
         expected_ids = {
             str(value).strip().lower()
@@ -279,8 +280,9 @@ async def _collect_condition_events(
     async with EventCollector(subscription_client) as collector:
         await collector.subscribe(server_node, condition_type_node)
         outcome = await event_trigger.trigger_condition(event_type)
-        if not outcome.triggered:
-            pytest.skip(outcome.skip_reason or "No deterministic condition trigger is configured")
+        from helpers.trigger import require_workflow_outcome
+
+        require_workflow_outcome(outcome, "physical_condition")
         events = await collector.collect(count=1, timeout_s=timeout_s)
     return events
 

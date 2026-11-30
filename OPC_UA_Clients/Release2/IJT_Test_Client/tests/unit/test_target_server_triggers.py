@@ -8,6 +8,7 @@ Uses mocks to simulate joining system node behavior.
 from __future__ import annotations
 
 import asyncio
+import time
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -16,6 +17,7 @@ import pytest
 from helpers.method_caller import MethodCallResult
 from helpers.namespaces import BN, JoiningProcessClassification, ResultClassification
 from helpers.result_collector import CorrelatedOperationOutcome, ResultEventCapture, ResultProgression
+from helpers.sut_manifest import build_preset
 from helpers.target_server_cu_config import build_default_profile, build_execution_profile
 from helpers.target_server_triggers import (
     ManualEventTrigger,
@@ -98,6 +100,7 @@ class _OwnedSequenceRuntime:
         deferred_update=False,
         sparse_parents=False,
         counter_problem=None,
+        manual=False,
     ):
         from asyncua import ua
 
@@ -105,7 +108,8 @@ class _OwnedSequenceRuntime:
         self.size = size
         self.counter = 0
         self.serial = 0
-        self.calls = []
+        self.calls: list[str] = []
+        self.manual_prompts: list[tuple[str, int | None, int, int]] = []
         self.singles = []
         self.interventions = []
         self.counters = counters
@@ -135,7 +139,9 @@ class _OwnedSequenceRuntime:
             {
                 "schema_version": 1,
                 "target": {"endpoint": "opc.tcp://offline-sequence:4840"},
-                "triggers": {"result": {"mode": "start_selected_joining", "timeout_seconds": 1}},
+                "triggers": {
+                    "result": {"mode": "manual_trigger" if manual else "start_selected_joining", "timeout_seconds": 1}
+                },
                 "workflow_execution": {
                     "approved_workflows": [
                         "counter_intervention",
@@ -151,6 +157,7 @@ class _OwnedSequenceRuntime:
                     "evidence_reuse": {"enabled": True},
                 },
                 "cu_execution": {
+                    "allow_manual_steps": manual,
                     "default_timeout_seconds": 1,
                     "state_changing_methods": {
                         "allowed_methods": [
@@ -173,9 +180,46 @@ class _OwnedSequenceRuntime:
                 },
             }
         )
-        self.trigger = StartSelectedJoiningResultTrigger(
-            MagicMock(), MagicMock(), 2, profile, ns_ijt=2, subscription_client=MagicMock()
-        )
+        self.trigger: StartSelectedJoiningResultTrigger
+        if manual:
+            object.__setattr__(
+                profile.cu_execution.state_changing_methods,
+                "allowed_methods",
+                tuple(
+                    method
+                    for method in profile.cu_execution.state_changing_methods.allowed_methods
+                    if method != "StartSelectedJoining"
+                ),
+            )
+            self.trigger = ManualResultTrigger(
+                profile,
+                allow_waiting=True,
+                client=MagicMock(),
+                joining_system_node=MagicMock(),
+                ns_app=2,
+                ns_ijt=2,
+                subscription_client=MagicMock(),
+            )
+            write_prompt = self.trigger._write_manual_trigger_prompt
+
+            def physical_operation(piu):
+                write_prompt(piu)
+                self.manual_prompts.append(
+                    (
+                        self.trigger._current_process_id,
+                        self.trigger._manual_expected_classification,
+                        self.trigger._manual_operation_index,
+                        self.trigger._manual_operation_limit,
+                    )
+                )
+                self.calls.append("ManualOperatorTrigger")
+                self.operate()
+
+            monkeypatch.setattr(self.trigger, "_write_manual_trigger_prompt", physical_operation)
+        else:
+            self.trigger = StartSelectedJoiningResultTrigger(
+                MagicMock(), MagicMock(), 2, profile, ns_ijt=2, subscription_client=MagicMock()
+            )
         self.trigger._subscription_client.get_namespace_index = AsyncMock(return_value=6)
         self.trigger._get_joining_process_management = AsyncMock(return_value=MagicMock())
         self.trigger._resolve_tool_piu = AsyncMock(return_value="tool")
@@ -242,6 +286,28 @@ class _OwnedSequenceRuntime:
         parent = self.result(4, references=(batch.ResultMetaData.ResultId,), state=state)
         self.emit(parent)
 
+    def operate(self):
+        self.counter += 1
+        if self.sparse_parents:
+            self.batch_result_id = f"batch-{self.epoch}-{self.serial}"
+        single = self.result(1)
+        if self.was_reset and self.wrong_reset_step:
+            single.ResultMetaData.StepId = "wrong-step"
+        self.singles.append(single)
+        self.emit(single)
+        if self.counter >= self.size:
+            self.complete()
+        elif self.counters:
+            batch = self.result(
+                3,
+                partial=self.counter_problem != "non_partial_same_id",
+                references=[value.ResultMetaData.ResultId for value in self.singles + self.interventions],
+                counters=True,
+            )
+            self.emit(batch)
+            if self.sparse_parents and self.counter == 1:
+                self.emit(self.result(4, partial=True, references=(batch.ResultMetaData.ResultId,)))
+
     async def call(self, parent, method, namespace, *args, **kwargs):
         self.calls.append(method)
         hook = kwargs.get("before_dispatch")
@@ -263,26 +329,7 @@ class _OwnedSequenceRuntime:
                     self.ua.LocalizedText(""),
                 ]
         elif method == "StartSelectedJoining":
-            self.counter += 1
-            if self.sparse_parents:
-                self.batch_result_id = f"batch-{self.epoch}-{self.serial}"
-            single = self.result(1)
-            if self.was_reset and self.wrong_reset_step:
-                single.ResultMetaData.StepId = "wrong-step"
-            self.singles.append(single)
-            self.emit(single)
-            if self.counter >= self.size:
-                self.complete()
-            elif self.counters:
-                batch = self.result(
-                    3,
-                    partial=self.counter_problem != "non_partial_same_id",
-                    references=[value.ResultMetaData.ResultId for value in self.singles + self.interventions],
-                    counters=True,
-                )
-                self.emit(batch)
-                if self.sparse_parents and self.counter == 1:
-                    self.emit(self.result(4, partial=True, references=(batch.ResultMetaData.ResultId,)))
+            self.operate()
         elif method == "IncrementJoiningProcessCounter":
             self.counter += args[2].Value
             intervention = self.result(6)
@@ -933,6 +980,488 @@ async def test_counter_baseline_does_not_start_without_both_approvals(missing, m
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("terminal_drain_seconds", [0, 0.01])
+async def test_manual_job_clears_operator_deadline_before_reference_closure(monkeypatch, terminal_drain_seconds):
+    from helpers.result_collector import ResultCollector
+
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True)
+    object.__setattr__(
+        runtime.trigger._profile.workflow_execution, "consecutive_start_delay_seconds", terminal_drain_seconds
+    )
+    collect_progression = ResultCollector.collect_progression
+    completion_budgets = []
+
+    async def collect_after_operation(collector, *args, **kwargs):
+        assert runtime.trigger._manual_operation_deadline is None
+        completion_budgets.append(kwargs["timeout_s"])
+        return await collect_progression(collector, *args, **kwargs)
+
+    monkeypatch.setattr(ResultCollector, "collect_progression", collect_after_operation)
+    outcome = await runtime.trigger.trigger_job()
+
+    assert outcome.triggered, outcome.skip_reason
+    assert completion_budgets == [1]
+    assert runtime.calls.count("ManualOperatorTrigger") == runtime.size
+    assert "StartSelectedJoining" not in runtime.calls
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("requested,missing", [(3, "sibling"), (4, "sibling"), (3, "requested_child")])
+async def test_child_workflow_does_not_wait_for_unrelated_parent_references(monkeypatch, requested, missing):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True, size=1)
+    emit = runtime.emit
+
+    def emit_with_missing_reference(result):
+        classification = result.ResultMetaData.Classification
+        if (missing == "sibling" and classification == 4) or (missing == "requested_child" and classification == 3):
+            result.References.append(SimpleNamespace(ResultId="uncaptured-result"))
+        emit(result)
+
+    monkeypatch.setattr(runtime, "emit", emit_with_missing_reference)
+    if requested == 3 and missing == "sibling":
+        collect = runtime.events.collect
+
+        async def no_redundant_wait(*args, **kwargs):
+            assert not runtime.events.queue.empty(), "Waited for an unrelated historical Job child"
+            return await collect(*args, **kwargs)
+
+        monkeypatch.setattr(runtime.events, "collect", no_redundant_wait)
+    outcome = await (
+        runtime.trigger.trigger_job() if requested == 4 else runtime.trigger.trigger_batch_or_sync(requested)
+    )
+    assert isinstance(outcome, TargetServerTriggerOutcome)
+    if requested == 3 and missing == "sibling":
+        assert outcome.triggered, outcome.skip_reason
+        assert outcome.result_progression is not None
+        assert outcome.process_progression is not None
+        assert outcome.result_progression.is_complete
+        assert not outcome.process_progression.is_complete
+        assert outcome.process_progression.unresolved_reference_ids == ("uncaptured-result",)
+    else:
+        assert not outcome.triggered
+        assert outcome.skip_reason is not None
+        assert "evidence" in outcome.skip_reason.lower()
+    assert runtime.calls.count("ManualOperatorTrigger") == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "tty,opt_out,forwarded", [(True, False, False), (True, True, False), (False, False, False), (False, False, True)]
+)
+async def test_new_action_alert_and_global_number_are_not_repeated_by_waiting(
+    monkeypatch, capsys, tty, opt_out, forwarded
+):
+    from helpers.target_server_triggers import _RUN_SCOPED_EVIDENCE
+
+    monkeypatch.setattr("sys.stdout.isatty", lambda: tty)
+    monkeypatch.setenv("IJT_NO_BELL", "1" if opt_out else "0")
+    monkeypatch.setenv("IJT_MANUAL_INTERACTIVE", "1" if forwarded else "0")
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True, size=1)
+    before = _RUN_SCOPED_EVIDENCE.manual_operator_summary()["prompts"]
+    assert isinstance(before, int)
+    first = await runtime.trigger.trigger_job()
+    runtime.singles.clear()
+    runtime.interventions.clear()
+    runtime.counter = 0
+    second = await runtime.trigger.trigger_job()
+    assert first.triggered and second.triggered
+    output = capsys.readouterr().out
+    assert f"Action #{before + 1}" in output
+    assert f"Action #{before + 2}" in output
+    assert output.count("\a") == (2 if (tty or forwarded) and not opt_out else 0)
+    summary = _RUN_SCOPED_EVIDENCE.manual_operator_summary()
+    assert summary["prompts"] == before + 2
+    assert summary["unconfirmed"] == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("completion", ["success", "failure", "cancelled", "automatic"])
+async def test_parent_verification_feedback_never_requests_another_action_and_always_stops(
+    monkeypatch, capsys, completion
+):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=completion != "automatic")
+    monkeypatch.setattr("helpers.target_server_triggers._MANUAL_WAIT_STATUS_INTERVAL_S", 0.001)
+    entered = asyncio.Event()
+
+    async def verify():
+        entered.set()
+        await asyncio.sleep(0.01)
+        if completion == "failure":
+            raise RuntimeError("reference read failed")
+        return "verified"
+
+    task = asyncio.create_task(runtime.trigger._verify_manual_evidence(verify()))
+    await entered.wait()
+    if completion == "cancelled":
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    elif completion == "failure":
+        with pytest.raises(RuntimeError, match="reference read failed"):
+            await task
+    else:
+        assert await task == "verified"
+    output = capsys.readouterr().out
+    if completion == "automatic":
+        assert not output
+    else:
+        assert "VERIFYING PARENT/REFERENCE EVIDENCE - DO NOT TIGHTEN" in output
+    assert "ACTION REQUIRED" not in output
+    assert "\a" not in output
+    await asyncio.sleep(0.005)
+    assert not capsys.readouterr().out
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("sparse_parents", [False, True])
+@pytest.mark.parametrize(
+    "consumer,method,operations",
+    [
+        ("trigger_counter_effect", "IncrementJoiningProcessCounter", 3),
+        ("trigger_abort_job", "AbortJoiningProcess", 1),
+        ("trigger_reset_job", "ResetJoiningProcess", 5),
+    ],
+)
+async def test_manual_sequence_workflows_use_physical_operations_not_remote_start(
+    consumer, method, operations, sparse_parents, monkeypatch, capsys
+):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True, sparse_parents=sparse_parents)
+    observation_budgets = []
+
+    async def method_call(parent, name, namespace, *args, **kwargs):
+        if name == method:
+            observation_budgets.append(runtime.trigger.active_result_timeout_s)
+        return await runtime.call(parent, name, namespace, *args, **kwargs)
+
+    monkeypatch.setattr("helpers.method_caller.find_and_call_method", method_call)
+    kwargs = {"verify_delta": True} if consumer == "trigger_counter_effect" else {}
+    outcome = await getattr(runtime.trigger, consumer)(**kwargs)
+
+    assert outcome.triggered, outcome.skip_reason
+    assert outcome.process_settled
+    assert outcome.trigger_mode == "manual_trigger"
+    assert runtime.calls.count(method) == 1
+    assert observation_budgets == [1]
+    assert "StartSelectedJoining" not in runtime.calls
+    assert runtime.calls.count("ManualOperatorTrigger") == operations
+    assert [prompt[2] for prompt in runtime.manual_prompts] == list(range(1, operations + 1))
+    assert all(prompt[0] == "job" and prompt[1] is not None and prompt[3] == 6 for prompt in runtime.manual_prompts)
+    assert runtime.trigger._unfinished_process_outcome("tool") is None
+    feedback = capsys.readouterr().out
+    assert feedback.count("tightening confirmed.") == operations
+    assert "WORKFLOW COMPLETE" in feedback
+    assert "RUN STOPPED" not in feedback
+    if consumer == "trigger_counter_effect":
+        assert outcome.pre_trigger_baseline["counter_delta_verified"]
+        assert runtime.calls.index("ManualOperatorTrigger") < runtime.calls.index(method)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("consumer", ["trigger_counter_effect", "trigger_abort_job", "trigger_reset_job"])
+@pytest.mark.parametrize("missing", ["guided", "manual_steps"])
+async def test_manual_sequence_workflows_do_not_actuate_without_operator_permission(consumer, missing, monkeypatch):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True)
+    if missing == "guided":
+        runtime.trigger._allow_waiting = False
+    else:
+        object.__setattr__(runtime.trigger._profile.cu_execution, "allow_manual_steps", False)
+    kwargs = {"verify_delta": True} if consumer == "trigger_counter_effect" else {}
+    outcome = await getattr(runtime.trigger, consumer)(**kwargs)
+
+    assert not outcome.triggered
+    assert not runtime.manual_prompts
+    assert not any(
+        method in runtime.calls
+        for method in (
+            "StartSelectedJoining",
+            "IncrementJoiningProcessCounter",
+            "AbortJoiningProcess",
+            "ResetJoiningProcess",
+        )
+    )
+
+
+@pytest.mark.asyncio
+async def test_manual_counter_missing_metadata_finishes_setup_without_counter_mutation(monkeypatch):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True, counters=False)
+    outcome = await runtime.trigger.trigger_counter_effect(verify_delta=True)
+
+    assert not outcome.triggered
+    assert outcome.reason_code == "counter_delta_baseline_unavailable"
+    assert outcome.process_settled
+    assert runtime.calls.count("ManualOperatorTrigger") == runtime.size
+    assert "StartSelectedJoining" not in runtime.calls
+    assert "IncrementJoiningProcessCounter" not in runtime.calls
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("with_stop_callback", [False, True])
+async def test_manual_counter_unconfirmed_baseline_stops_without_mutating_or_reprompting(
+    with_stop_callback, monkeypatch
+):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True)
+    monkeypatch.setattr(runtime, "emit", lambda result: None)
+    object.__setattr__(runtime.trigger._profile.workflow_execution.expected_results, "timeout_seconds", 0.02)
+    stops = []
+    if with_stop_callback:
+        runtime.trigger._manual_stop_callback = lambda outcome, fail_active_test: stops.append(outcome)
+    outcome = await runtime.trigger.trigger_counter_effect(verify_delta=True)
+
+    assert not outcome.triggered
+    assert outcome.reason_code == "manual_trigger_result_unconfirmed"
+    assert runtime.calls.count("ManualOperatorTrigger") == 1
+    assert "StartSelectedJoining" not in runtime.calls
+    assert "IncrementJoiningProcessCounter" not in runtime.calls
+    assert len(stops) == int(with_stop_callback)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("consumer", ["trigger_counter_effect", "trigger_abort_job", "trigger_reset_job"])
+@pytest.mark.parametrize("error", [asyncio.CancelledError, KeyboardInterrupt])
+async def test_manual_sequence_interruption_retains_operator_context_and_stops(consumer, error, monkeypatch):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True)
+    stops = []
+    runtime.trigger._manual_stop_callback = lambda outcome, fail_active_test: stops.append((outcome, fail_active_test))
+
+    def interrupted_operation():
+        raise error()
+
+    monkeypatch.setattr(runtime, "operate", interrupted_operation)
+    kwargs = {"verify_delta": True} if consumer == "trigger_counter_effect" else {}
+    with pytest.raises(error):
+        await getattr(runtime.trigger, consumer)(**kwargs)
+
+    assert len(stops) == 1
+    outcome, fail_active_test = stops[0]
+    assert outcome.reason_code == "manual_trigger_aborted"
+    assert outcome.product_instance_uri == "tool"
+    assert outcome.joining_process_id == "job"
+    assert outcome.mutation_attempted
+    assert fail_active_test is (error is asyncio.CancelledError)
+    assert runtime.calls.count("ManualOperatorTrigger") == 1
+    assert not any(
+        method in runtime.calls
+        for method in (
+            "StartSelectedJoining",
+            "IncrementJoiningProcessCounter",
+            "AbortJoiningProcess",
+            "ResetJoiningProcess",
+        )
+    )
+
+
+@pytest.mark.asyncio
+async def test_manual_counter_catalog_change_before_baseline_does_not_prompt_or_mutate(monkeypatch):
+    from helpers.result_collector import ResultCollector
+
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True)
+    collect = ResultCollector.collect_evidence
+
+    async def changed_catalog(collector, *args, **kwargs):
+        capture = await collect(collector, *args, **kwargs)
+        runtime.trigger._get_joining_process_list = AsyncMock(return_value=[runtime.program])
+        return capture
+
+    monkeypatch.setattr(ResultCollector, "collect_evidence", changed_catalog)
+    outcome = await runtime.trigger.trigger_counter_effect(verify_delta=True)
+
+    assert not outcome.triggered
+    assert outcome.reason_code == "target_changed"
+    assert not runtime.manual_prompts
+    assert "IncrementJoiningProcessCounter" not in runtime.calls
+
+
+@pytest.mark.asyncio
+async def test_manual_counter_permission_withdrawn_before_actuation_does_not_prompt_or_mutate(monkeypatch):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True)
+    actuate = runtime.trigger._start_selected_joining
+
+    async def no_longer_guided(*args, **kwargs):
+        runtime.trigger._allow_waiting = False
+        return await actuate(*args, **kwargs)
+
+    monkeypatch.setattr(runtime.trigger, "_start_selected_joining", no_longer_guided)
+    outcome = await runtime.trigger.trigger_counter_effect(verify_delta=True)
+
+    assert not outcome.triggered
+    assert outcome.reason_code == "counter_baseline_start_unconfirmed"
+    assert not runtime.manual_prompts
+    assert "IncrementJoiningProcessCounter" not in runtime.calls
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("problem", ["multiple_counters", "invalid_counter_value", "invalid_counter_type"])
+async def test_manual_counter_invalid_baseline_finishes_owned_setup_without_counter_call(problem, monkeypatch):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True)
+    result = runtime.result
+
+    def invalid_baseline(classification, **kwargs):
+        observed = result(classification, **kwargs)
+        if kwargs.get("counters") and runtime.counter == 1:
+            counter = observed.ResultMetaData.ResultCounters[0]
+            if problem == "multiple_counters":
+                observed.ResultMetaData.ResultCounters.append(
+                    SimpleNamespace(Name="another-counter", CounterType=18, CounterValue=1)
+                )
+            elif problem == "invalid_counter_value":
+                counter.CounterValue = "invalid"
+            else:
+                counter.CounterType = "invalid"
+        return observed
+
+    monkeypatch.setattr(runtime, "result", invalid_baseline)
+    outcome = await runtime.trigger.trigger_counter_effect(verify_delta=True)
+
+    assert not outcome.triggered
+    assert outcome.reason_code == (
+        "counter_delta_baseline_ambiguous" if problem == "multiple_counters" else "counter_baseline_data_invalid"
+    )
+    assert outcome.process_settled
+    assert runtime.calls.count("ManualOperatorTrigger") == runtime.size
+    assert "IncrementJoiningProcessCounter" not in runtime.calls
+    assert "StartSelectedJoining" not in runtime.calls
+
+
+@pytest.mark.asyncio
+async def test_manual_reset_requires_two_operation_budget_before_selection(monkeypatch):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True, budget=1)
+    outcome = await runtime.trigger.trigger_reset_job()
+
+    assert not outcome.triggered
+    assert isinstance(outcome, TargetServerTriggerOutcome)
+    assert outcome.reason_code == "reset_experiment_budget_unavailable"
+    assert not runtime.manual_prompts
+    assert not runtime.calls
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("sequence", [None, "invalid", True])
+async def test_manual_reset_rejects_invalid_restart_sequence_without_another_operation(sequence, monkeypatch):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True)
+    result = runtime.result
+
+    def invalid_restart(classification, **kwargs):
+        observed = result(classification, **kwargs)
+        if runtime.was_reset and classification == ResultClassification.SINGLE_RESULT:
+            observed.ResultMetaData.SequenceNumber = sequence
+        return observed
+
+    monkeypatch.setattr(runtime, "result", invalid_restart)
+    outcome = await runtime.trigger.trigger_reset_job()
+
+    assert not outcome.triggered
+    assert isinstance(outcome, TargetServerTriggerOutcome)
+    assert outcome.reason_code == "reset_step_evidence_invalid"
+    assert outcome.execution_outcome == "failed"
+    assert runtime.calls.count("ManualOperatorTrigger") == 2
+    assert runtime.calls.count("ResetJoiningProcess") == 1
+    assert "StartSelectedJoining" not in runtime.calls
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("consumer", ["trigger_counter_effect", "trigger_reset_job"])
+async def test_manual_sequence_failed_parent_is_not_converted_into_a_pass(consumer, monkeypatch):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True, size=1 if consumer == "trigger_counter_effect" else 4)
+    complete = runtime.complete
+    operate = runtime.operate
+
+    if consumer == "trigger_counter_effect":
+        monkeypatch.setattr(runtime, "complete", lambda **kwargs: complete(state=4))
+    else:
+
+        def failed_restart():
+            operate()
+            if runtime.was_reset:
+                complete(state=4)
+
+        monkeypatch.setattr(runtime, "operate", failed_restart)
+    kwargs = {"verify_delta": True} if consumer == "trigger_counter_effect" else {}
+    outcome = await getattr(runtime.trigger, consumer)(**kwargs)
+
+    assert not outcome.triggered
+    assert outcome.reason_code == "unexpected_terminal_result_state"
+    assert outcome.execution_outcome == "failed"
+    assert runtime.calls.count("ManualOperatorTrigger") == (1 if consumer == "trigger_counter_effect" else 2)
+    assert "IncrementJoiningProcessCounter" not in runtime.calls
+    assert "StartSelectedJoining" not in runtime.calls
+
+
+@pytest.mark.parametrize(
+    "missing,reason",
+    [
+        ("guided", "requires guided mode"),
+        ("manual_steps", "requires guided mode"),
+        ("tool", "resolved Tool PIU"),
+        ("process", "joining process ID"),
+        ("classification", "expected classification"),
+        ("budget", "budget exhausted"),
+    ],
+)
+def test_manual_actuator_rejects_incomplete_or_unapproved_requests(missing, reason, monkeypatch):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True)
+    trigger = runtime.trigger
+    trigger._current_process_id = "job"
+    trigger._manual_expected_classification = ResultClassification.JOB_RESULT
+    trigger._last_method_result = object()
+    piu = "tool"
+    if missing == "guided":
+        trigger._allow_waiting = False
+    elif missing == "manual_steps":
+        object.__setattr__(trigger._profile.cu_execution, "allow_manual_steps", False)
+    elif missing == "tool":
+        piu = ""
+    elif missing == "process":
+        trigger._current_process_id = ""
+    elif missing == "classification":
+        trigger._manual_expected_classification = None
+    else:
+        trigger._start_attempts = trigger._profile.workflow_execution.max_total_start_invocations
+
+    assert not trigger._request_manual_trigger(piu)
+    assert reason in trigger._last_method_failure
+    assert trigger._last_method_result is None
+    assert not runtime.manual_prompts
+    assert not runtime.calls
+
+
+@pytest.mark.parametrize("error", [AttributeError, OSError])
+def test_manual_prompt_remains_readable_when_terminal_detection_fails(error, capsys, monkeypatch):
+    trigger = ManualResultTrigger(build_preset("manual_trigger").to_execution_profile())
+
+    def unavailable_terminal():
+        raise error("terminal unavailable")
+
+    monkeypatch.setattr("sys.stdout.isatty", unavailable_terminal)
+    monkeypatch.delenv("FORCE_COLOR", raising=False)
+    trigger._write_manual_trigger_prompt("tool")
+    prompt = capsys.readouterr().out
+
+    assert "ACTION REQUIRED: PRESS TOOL TRIGGER NOW - ONCE" in prompt
+    assert "Do NOT tighten again until a NEW numbered ACTION REQUIRED prompt." in prompt
+    assert "\x1b[" not in prompt
+
+
+@pytest.mark.asyncio
+async def test_manual_workflow_rejects_ambiguous_multi_process_scope_without_actuation(monkeypatch):
+    runtime = _OwnedSequenceRuntime(monkeypatch, manual=True)
+    object.__setattr__(runtime.trigger._profile.selection.joining_process, "policy", "all_compatible")
+    object.__setattr__(runtime.trigger._profile.workflow_execution, "max_candidates", 2)
+    other = SimpleNamespace(
+        JoiningProcessId="other-job",
+        JoiningProcessOriginId="",
+        JoiningProcessMetaData=SimpleNamespace(Classification=JoiningProcessClassification.JOB),
+    )
+    runtime.trigger._get_joining_process_list = AsyncMock(return_value=[runtime.job, other])
+    outcome = await runtime.trigger.trigger_job()
+
+    assert not outcome.triggered
+    assert isinstance(outcome, TargetServerTriggerOutcome)
+    assert outcome.reason_code == "manual_candidate_scope_ambiguous"
+    assert not runtime.manual_prompts
+    assert not runtime.calls
+
+
+@pytest.mark.asyncio
 async def test_completed_public_workflow_releases_task_ownership_for_sequential_child_task(monkeypatch):
     runtime = _OwnedSequenceRuntime(monkeypatch)
     first = await runtime.trigger.trigger_select_process_event()
@@ -1225,6 +1754,69 @@ async def test_owned_parent_completion_never_claims_settlement_without_its_requi
         trigger._start_selected_joining.assert_not_awaited()
     if problem == "deadline":
         assert collector.collect_progression.call_args.kwargs["timeout_s"] == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("state", [1, 4])
+@pytest.mark.parametrize("after_start", [False, True])
+async def test_owned_parent_terminal_arrival_respects_operation_boundaries(state, after_start):
+    trigger, process = _automatic_counter()
+    trigger._start_attempts = 1
+    classification = trigger._process_result_classification(process)
+    single = SimpleNamespace(
+        ResultMetaData=SimpleNamespace(ResultId="owned-single", Classification=1, IsPartial=False, ResultState=1)
+    )
+    terminal = SimpleNamespace(
+        ResultMetaData=SimpleNamespace(
+            ResultId="owned-parent",
+            Classification=classification,
+            IsPartial=False,
+            ResultState=state,
+        ),
+        References=[SimpleNamespace(ResultId="owned-single")],
+    )
+    completed = ResultProgression(
+        classification=classification,
+        final_result=terminal if state == 1 else None,
+        observed_terminal_result=terminal,
+        all_results=(single, terminal),
+    )
+    collector = MagicMock()
+    pending = [ResultProgression(classification=classification)]
+    if after_start:
+        pending.append(ResultProgression(classification=classification))
+    collector.capture_pending.side_effect = [ResultEventCapture()] * len(pending) + [
+        ResultEventCapture(all_results=(single, terminal))
+    ] * 2
+    collector.collect_progression = AsyncMock(side_effect=[*pending, completed, completed])
+    collector.collect_correlated_operation_outcome = AsyncMock(
+        return_value=CorrelatedOperationOutcome(
+            operation_confirmed=True, operation_result=single, terminal_result=terminal
+        )
+    )
+    trigger._target_context_current = AsyncMock(return_value=True)
+    trigger._start_selected_joining = AsyncMock(return_value=True)
+
+    outcome = await trigger._continue_owned_process(
+        collector,
+        MagicMock(),
+        "tool",
+        process,
+        trigger._process_list_fingerprint([process]),
+        starts_issued=1,
+        results_confirmed=1,
+    )
+
+    assert outcome.triggered is (state == 1)
+    assert outcome.process_settled
+    if state == 4:
+        assert outcome.reason_code == "unexpected_terminal_result_state"
+    if after_start:
+        trigger._start_selected_joining.assert_awaited_once()
+        collector.collect_correlated_operation_outcome.assert_awaited_once()
+    else:
+        trigger._start_selected_joining.assert_not_awaited()
+        collector.collect_correlated_operation_outcome.assert_not_called()
 
 
 @pytest.mark.asyncio
@@ -3527,6 +4119,59 @@ async def test_target_combined_result_uses_only_trigger_owned_subscription():
 
 
 class TestRunScopedEvidenceStore:
+    @pytest.mark.asyncio
+    async def test_owned_single_is_remembered_for_content_but_not_for_fresh_or_unfinished_work(self):
+        from helpers.result_collector import collect_single_evidence
+        from helpers.target_server_triggers import _RUN_SCOPED_EVIDENCE
+
+        profile = build_execution_profile(
+            {
+                "schema_version": 1,
+                "workflow_execution": {"evidence_reuse": {"enabled": True}, "max_start_invocations": 6},
+            }
+        )
+        trigger = StartSelectedJoiningResultTrigger(
+            MagicMock(), MagicMock(), 2, profile, subscription_client=MagicMock()
+        )
+        process = SimpleNamespace(
+            JoiningProcessId="program",
+            JoiningProcessOriginId="origin",
+            JoiningProcessMetaData=SimpleNamespace(Classification=JoiningProcessClassification.PROGRAM),
+        )
+        trigger._get_joining_process_management = AsyncMock(return_value=MagicMock())
+        trigger._resolve_tool_piu = AsyncMock(return_value="tool")
+        trigger._get_joining_process_list = AsyncMock(return_value=[process])
+        single = SimpleNamespace(
+            ResultMetaData=SimpleNamespace(Classification=1, IsPartial=False, ResultState=1, ResultId="single")
+        )
+        progression = ResultProgression(classification=1, final_result=single, all_results=(single,))
+
+        async def acquire(*args, **kwargs):
+            trigger._pending_evidence_key = trigger._workflow_evidence_key(
+                piu="tool",
+                process_id="program",
+                process_origin_id="origin",
+                processes=[process],
+                classification=1,
+                selection_policy="first_compatible",
+                operation_count=1,
+                require_partials=False,
+            )
+            return TargetServerTriggerOutcome(triggered=True, result_progression=progression)
+
+        trigger.trigger_single = AsyncMock(side_effect=acquire)
+        assert await collect_single_evidence(None, trigger, {}, 0) is single
+        assert await collect_single_evidence(None, trigger, {}, 0) is single
+        trigger.trigger_single.assert_awaited_once()
+        assert await collect_single_evidence(None, trigger, {}, 0, fresh=True) is single
+        assert trigger.trigger_single.await_count == 2
+        _RUN_SCOPED_EVIDENCE.mark_unfinished(
+            profile.target.endpoint,
+            "tool",
+            TargetServerTriggerOutcome(triggered=False, skip_reason="Previous operation is unresolved"),
+        )
+        assert await trigger.get_reusable_progression(ResultClassification.SINGLE_RESULT) is None
+
     def test_accepts_only_complete_lossless_progression(self):
         store = RunScopedEvidenceStore()
         key = ("evidence-key",)
@@ -5090,6 +5735,238 @@ class TestManualResultTrigger:
     async def test_skip_reason_includes_timeout(self, trigger):
         outcome = await trigger.trigger_single(1)
         assert "90" in outcome.skip_reason or "manual" in outcome.skip_reason.lower()
+
+    @pytest.mark.parametrize(
+        "tty,no_color,force_color",
+        [(False, False, False), (True, False, False), (True, True, False), (False, False, True), (False, True, True)],
+    )
+    async def test_guided_manual_actuator_prompts_without_calling_start_method(
+        self, capsys, monkeypatch, tty, no_color, force_color
+    ):
+        from helpers.sut_manifest import build_preset
+
+        profile = build_preset("manual_trigger").to_execution_profile()
+        jpm = MagicMock()
+        trigger = ManualResultTrigger(
+            profile,
+            allow_waiting=True,
+            client=MagicMock(),
+            joining_system_node=MagicMock(),
+            ns_app=1,
+            subscription_client=MagicMock(),
+        )
+        trigger._current_tool_piu = "urn:example:tool:1"
+        trigger._current_process_id = "PROGRAM-7"
+        trigger._manual_process_name = "Joining program"
+        trigger._manual_operation_index = 2
+        trigger._manual_operation_limit = 3
+        trigger._manual_expected_classification = ResultClassification.BATCH_RESULT
+        trigger._manual_process_classification = ResultClassification.JOB_RESULT
+        monkeypatch.setattr("sys.stdout.isatty", lambda: tty)
+        if no_color:
+            monkeypatch.setenv("NO_COLOR", "1")
+        else:
+            monkeypatch.delenv("NO_COLOR", raising=False)
+        if force_color:
+            monkeypatch.setenv("FORCE_COLOR", "1")
+        else:
+            monkeypatch.delenv("FORCE_COLOR", raising=False)
+
+        assert await trigger._start_selected_joining(jpm, "urn:example:tool:1", False) is True
+
+        prompt = capsys.readouterr().out
+        heading = "ACTION REQUIRED: PRESS TOOL TRIGGER NOW - ONCE"
+        assert prompt.index(heading) < prompt.index("Prompt:") < prompt.index("Diagnostic details:")
+        assert prompt.index("Complete ONE tightening") < prompt.index("Diagnostic details:")
+        assert "Complete ONE tightening, then RELEASE the trigger." in prompt
+        assert "Do NOT tighten again until a NEW numbered ACTION REQUIRED prompt." in prompt
+        assert "Result deadline: 60 seconds" in prompt
+        if (tty or force_color) and not no_color:
+            assert prompt.count("\x1b[") == 2
+            assert f"\x1b[1;33m  {heading}\x1b[0m" in prompt
+        else:
+            assert "\x1b[" not in prompt
+        assert "Prompt: 2 | Safety limit: 3 (NOT a tightening target)" in prompt
+        assert "Tool PIU: urn:example:tool:1" in prompt
+        assert "Joining process: Joining program [PROGRAM-7]" in prompt
+        assert "expected evidence: batch" in prompt.lower()
+        assert "terminal classification: job" in prompt.lower()
+        assert "Ctrl+C stops the run." in prompt
+        jpm.call_method.assert_not_called()
+        assert trigger.active_result_timeout_s <= 60
+
+    @pytest.mark.parametrize("kind", ["operation", "terminal", "timeout", "overflow", "unconfirmed"])
+    async def test_manual_result_feedback_reports_only_confirmed_operations(self, trigger, kind, capsys, monkeypatch):
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        monkeypatch.delenv("NO_COLOR", raising=False)
+        trigger._manual_operation_index = 3
+        trigger._manual_operation_deadline = time.monotonic() + 60
+        outcome = CorrelatedOperationOutcome(
+            operation_confirmed=kind in {"operation", "terminal", "overflow"},
+            operation_result=SimpleNamespace(ResultId="owned-single") if kind == "operation" else None,
+            terminal_result=SimpleNamespace(ResultId="parent") if kind == "terminal" else None,
+            timed_out=kind == "timeout",
+            queue_overflow_count=1 if kind == "overflow" else 0,
+        )
+        observed = await trigger._observe_manual_operation(AsyncMock(return_value=outcome)())
+
+        assert observed is outcome
+        feedback = capsys.readouterr().out
+        assert "\x1b[1;36m" in feedback
+        assert "WAITING FOR RESULT - Prompt 3" in feedback
+        assert "Do NOT repeat it." in feedback
+        if kind == "operation":
+            assert "\x1b[1;32m" in feedback
+            assert "Prompt 3 tightening confirmed." in feedback
+        elif kind == "terminal":
+            assert "PROCESS RESULT RECEIVED" in feedback
+            assert "tightening confirmed." not in feedback
+        else:
+            assert "\x1b[1;31m" in feedback
+            assert "result is UNCONFIRMED. DO NOT TIGHTEN again." in feedback
+            assert "RESULT RECEIVED" not in feedback
+
+    async def test_manual_result_waiting_status_repeats_until_evidence_then_stops(self, trigger, capsys, monkeypatch):
+        monkeypatch.setattr("helpers.target_server_triggers._MANUAL_WAIT_STATUS_INTERVAL_S", 0.001)
+        trigger._manual_operation_deadline = time.monotonic() + 60
+        seen_second_status = asyncio.Event()
+        statuses = []
+        write = trigger._write_manual_status
+
+        def record_status(text, colour):
+            write(text, colour)
+            statuses.append(text)
+            if sum(status.startswith("WAITING FOR RESULT") for status in statuses) == 2:
+                seen_second_status.set()
+
+        monkeypatch.setattr(trigger, "_write_manual_status", record_status)
+
+        async def observation():
+            await asyncio.wait_for(seen_second_status.wait(), timeout=1)
+            return CorrelatedOperationOutcome(
+                operation_confirmed=True, operation_result=SimpleNamespace(ResultId="owned-single")
+            )
+
+        await trigger._observe_manual_operation(observation())
+        status_count = len(statuses)
+        await asyncio.sleep(0.01)
+
+        assert len(statuses) == status_count
+        assert capsys.readouterr().out.count("WAITING FOR RESULT") == 2
+        assert statuses[-1].startswith("RESULT RECEIVED")
+
+    @pytest.mark.parametrize("error", [asyncio.CancelledError, RuntimeError])
+    async def test_manual_result_status_task_is_cancelled_when_collection_fails(
+        self, trigger, error, capsys, monkeypatch
+    ):
+        trigger._manual_operation_deadline = time.monotonic() + 60
+        tasks = []
+        create_task = asyncio.create_task
+
+        def record_task(coroutine):
+            task = create_task(coroutine)
+            tasks.append(task)
+            return task
+
+        monkeypatch.setattr(asyncio, "create_task", record_task)
+        with pytest.raises(error):
+            await trigger._observe_manual_operation(AsyncMock(side_effect=error("collection interrupted"))())
+
+        assert len(tasks) == 1
+        assert tasks[0].done()
+        assert tasks[0].cancelled()
+        assert "RESULT RECEIVED" not in capsys.readouterr().out
+
+    @pytest.mark.parametrize("non_manual", [False, True])
+    async def test_operation_feedback_is_absent_without_a_physical_prompt(self, trigger, non_manual, capsys):
+        if non_manual:
+            trigger._profile = build_execution_profile(
+                {"schema_version": 1, "triggers": {"result": {"mode": "start_selected_joining"}}}
+            )
+            trigger._manual_operation_deadline = time.monotonic() + 60
+        outcome = CorrelatedOperationOutcome(operation_confirmed=True)
+
+        assert await trigger._observe_manual_operation(AsyncMock(return_value=outcome)()) is outcome
+        assert capsys.readouterr().out == ""
+
+    def test_completed_manual_workflow_reports_no_further_action(self, trigger, capsys):
+        trigger._manual_prompted = True
+        stop = MagicMock()
+        trigger._manual_stop_callback = stop
+
+        trigger._stop_manual_workflow(TargetServerTriggerOutcome(triggered=True))
+
+        assert "WORKFLOW COMPLETE - No tightening needed." in capsys.readouterr().out
+        stop.assert_not_called()
+
+    def test_manual_outcomes_never_claim_start_selected_joining(self, trigger):
+        outcome = trigger._normalize_workflow_outcome(
+            TargetServerTriggerOutcome(
+                triggered=False,
+                method="StartSelectedJoining",
+                trigger_mode="start_selected_joining",
+                mutation_attempted=True,
+                reason_code="operation_evidence_timeout",
+                execution_outcome="inconclusive",
+            )
+        )
+
+        assert outcome.trigger_mode == "manual_trigger"
+        assert outcome.method == "ManualOperatorTrigger"
+        assert outcome.reason_code == "manual_trigger_timeout"
+
+    async def test_unconfirmed_manual_operation_stops_after_shared_workflow_returns(self):
+        from helpers.sut_manifest import build_preset
+
+        profile = build_preset("manual_trigger").to_execution_profile()
+        observed = []
+        trigger = ManualResultTrigger(
+            profile,
+            allow_waiting=True,
+            manual_stop_callback=lambda outcome, _fail_active_test: observed.append(outcome),
+        )
+        outcome = TargetServerTriggerOutcome(
+            triggered=False,
+            method="StartSelectedJoining",
+            trigger_mode="start_selected_joining",
+            mutation_attempted=True,
+            execution_outcome="inconclusive",
+            reason_code="operation_evidence_timeout",
+            skip_reason="No fresh correlated result arrived.",
+        )
+        trigger._run_workflow = AsyncMock(return_value=outcome)
+
+        returned = await trigger.trigger_single(1)
+
+        assert isinstance(returned, TargetServerTriggerOutcome)
+        assert returned.reason_code == "manual_trigger_timeout"
+        assert returned.method == "ManualOperatorTrigger"
+        assert observed == [returned]
+
+    async def test_keyboard_interrupt_is_re_raised_without_failing_the_active_test(self):
+        from helpers.sut_manifest import build_preset
+
+        profile = build_preset("manual_trigger").to_execution_profile()
+        observed = []
+        trigger = ManualResultTrigger(
+            profile,
+            allow_waiting=True,
+            manual_stop_callback=lambda outcome, fail_active_test: observed.append((outcome, fail_active_test)),
+        )
+
+        async def interrupt_after_prompt(*args, **kwargs):
+            trigger._manual_prompted = True
+            raise KeyboardInterrupt
+
+        trigger._run_workflow = AsyncMock(side_effect=interrupt_after_prompt)
+
+        with pytest.raises(KeyboardInterrupt):
+            await trigger.trigger_single(1)
+
+        assert len(observed) == 1
+        outcome, fail_active_test = observed[0]
+        assert outcome.reason_code == "manual_trigger_aborted"
+        assert fail_active_test is False
 
 
 # ---------------------------------------------------------------------------
@@ -7908,34 +8785,49 @@ class TestTargetServerTriggersExtendedBranches:
 
 
 class TestTargetServerTriggerTimeoutBudgets:
-    def _profile(self):
+    def _profile(self, result_mode="manual_trigger"):
         return build_execution_profile(
             {
                 "schema_version": 1,
                 "triggers": {
-                    "result": {"mode": "manual_trigger", "timeout_seconds": 12},
+                    "result": {"mode": result_mode, "timeout_seconds": 12},
                     "event": {"mode": "manual_trigger", "timeout_seconds": 8},
                 },
                 "workflow_execution": {"expected_results": {"timeout_seconds": 90}},
             }
         )
 
-    def test_manual_result_trigger_uses_profile_observation_budget(self):
+    def test_manual_result_trigger_uses_unified_operator_deadline(self):
         trigger = ManualResultTrigger(self._profile())
         assert trigger.passive_observation_timeout_s == 12
-        # A manual trigger never starts anything, so it must not claim the long
-        assert trigger.active_result_timeout_s == 12
+        assert trigger.active_result_timeout_s == 60
 
     @pytest.mark.asyncio
     async def test_manual_result_trigger_abort_and_reset(self):
-        trigger = ManualResultTrigger(self._profile())
-        res_abort = await trigger.trigger_abort_job()
-        assert res_abort.triggered is False
-        assert "Manual trigger required" in str(res_abort.skip_reason)
+        trigger = ManualResultTrigger(build_preset("manual_trigger").to_execution_profile())
+        abort_outcome = TargetServerTriggerOutcome(
+            triggered=True,
+            method="AbortJoiningProcess",
+            trigger_mode="start_selected_joining",
+        )
+        reset_outcome = TargetServerTriggerOutcome(
+            triggered=True,
+            method="ResetJoiningProcess",
+            trigger_mode="start_selected_joining",
+        )
+        with patch.object(trigger, "_run_abort_workflow", new=AsyncMock(return_value=abort_outcome)) as abort_workflow:
+            res_abort = await trigger.trigger_abort_job()
+        with patch.object(trigger, "_run_reset_workflow", new=AsyncMock(return_value=reset_outcome)) as reset_workflow:
+            res_reset = await trigger.trigger_reset_job()
 
-        res_reset = await trigger.trigger_reset_job()
-        assert res_reset.triggered is False
-        assert "Manual trigger required" in str(res_reset.skip_reason)
+        assert res_abort.triggered is True
+        assert isinstance(res_abort, TargetServerTriggerOutcome)
+        assert res_abort.trigger_mode == "manual_trigger"
+        abort_workflow.assert_awaited_once()
+        assert res_reset.triggered is True
+        assert isinstance(res_reset, TargetServerTriggerOutcome)
+        assert res_reset.trigger_mode == "manual_trigger"
+        reset_workflow.assert_awaited_once()
 
     def test_manual_event_trigger_uses_profile_event_budget(self):
         trigger = ManualEventTrigger(self._profile())
@@ -7943,7 +8835,7 @@ class TestTargetServerTriggerTimeoutBudgets:
         assert trigger.active_event_timeout_s == 8
 
     def test_start_selected_joining_trigger_separates_the_two_budgets(self):
-        profile = self._profile()
+        profile = self._profile("start_selected_joining")
         trigger = StartSelectedJoiningResultTrigger(MagicMock(), MagicMock(), 2, profile)
         assert trigger.passive_observation_timeout_s == 12
         assert trigger.active_result_timeout_s == 90
@@ -8745,7 +9637,10 @@ class TestAbortAndResetWorkflows:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("observed_abort_state", [3, 4])
-async def test_abort_workflow_correlates_virtual_station_and_accepts_configured_abort_states(observed_abort_state):
+@pytest.mark.parametrize("queued_abort", [False, True])
+async def test_abort_workflow_correlates_virtual_station_and_accepts_configured_abort_states(
+    observed_abort_state, queued_abort
+):
     """A Job without TOOL uses VIRTUAL_STATION + JOB and accepts configured abort states."""
     from helpers.result_collector import ResultEventCapture
     from helpers.target_server_triggers import _RUN_SCOPED_EVIDENCE
@@ -8848,17 +9743,21 @@ async def test_abort_workflow_correlates_virtual_station_and_accepts_configured_
             return CorrelatedOperationOutcome(operation_confirmed=True, operation_result=step1_single)
         pred = kwargs["predicate"]
         assert pred(aborted_job_no_tool) is True
-        return CorrelatedOperationOutcome(operation_confirmed=True, terminal_result=aborted_job_no_tool)
+        return CorrelatedOperationOutcome(
+            operation_confirmed=True, terminal_result=None if queued_abort else aborted_job_no_tool
+        )
 
     mock_collector = MagicMock()
     mock_collector.__aenter__ = AsyncMock(return_value=mock_collector)
     mock_collector.__aexit__ = AsyncMock(return_value=None)
     mock_collector.discard_pending = MagicMock(return_value=None)
     mock_collector.collect_correlated_operation_outcome = AsyncMock(side_effect=fake_collect)
+    mock_collector.collect_pending_terminal.side_effect = [None, aborted_job_no_tool]
     mock_collector.capture_pending = MagicMock(
         side_effect=[
             ResultEventCapture(all_results=(step1_single,)),
             ResultEventCapture(all_results=(step1_single,)),
+            ResultEventCapture(all_results=(step1_single, aborted_intervention, aborted_job_no_tool)),
             ResultEventCapture(all_results=(step1_single, aborted_intervention, aborted_job_no_tool)),
         ]
     )
@@ -8872,6 +9771,7 @@ async def test_abort_workflow_correlates_virtual_station_and_accepts_configured_
     assert outcome.triggered is True
     assert isinstance(outcome, TargetServerTriggerOutcome)
     assert outcome.process_settled is True
+    assert mock_collector.collect_pending_terminal.call_count == (2 if queued_abort else 1)
     assert _RUN_SCOPED_EVIDENCE.unfinished("opc.tcp://controller.example:40451", "urn:tool:1") is None
     assert _RUN_SCOPED_EVIDENCE.terminal_failure("opc.tcp://controller.example:40451", "urn:tool:1") is None
 

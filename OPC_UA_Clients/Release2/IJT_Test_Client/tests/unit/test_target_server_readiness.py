@@ -981,7 +981,7 @@ class TestConnectionSecurityCheck:
         manifest = Path(__file__).parents[2] / "target_server_cu_profiles" / "controller_manual_trigger.sut.yaml"
         security = resolve_profile_connection_security(self._profile(str(manifest)))
         assert security is not None
-        assert security.auth_source == "prompt"
+        assert security.auth_source == "anonymous"
 
     def test_config_preflight_includes_the_security_check(self):
         from helpers.target_server_readiness import run_config_preflight

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -35,7 +36,7 @@ from helpers.connection_security import (
     resolve_credentials,
     validate_connection_security,
 )
-from helpers.sut_manifest import build_preset, parse_sut_manifest
+from helpers.sut_manifest import build_preset, parse_sut_manifest, preset_names
 
 _PROJECT_ROOT = Path(__file__).parents[2]
 _SIMULATOR_MANIFEST = _PROJECT_ROOT / "target_server_cu_profiles" / "simulator.sut.yaml"
@@ -128,10 +129,11 @@ class TestBuildFromManifest:
         assert security.is_default_anonymous is True
         assert security.base_dir == str(_SIMULATOR_MANIFEST.parent)
 
-    def test_manual_trigger_preset_declares_prompt_authentication(self):
-        security = connection_security_from_manifest(build_preset("manual_trigger"))
-        assert security.auth_source == "prompt"
-        assert security.requires_user_identity is True
+    @pytest.mark.parametrize("preset_name", preset_names())
+    def test_builtin_presets_default_to_anonymous_authentication(self, preset_name):
+        security = connection_security_from_manifest(build_preset(preset_name))
+        assert security.auth_source == "anonymous"
+        assert security.requires_user_identity is False
 
     def test_mapping_reads_connection_and_authentication(self):
         security = connection_security_from_mapping(
@@ -174,6 +176,56 @@ class TestBuildFromManifest:
     def test_description_of_environment_without_username_var(self):
         config = ConnectionSecurity(auth_source="environment", password_env_var="PW")
         assert "env:(none)/PW" in describe_connection_security(config)
+
+
+class TestPromptCredentialCache:
+    def test_manual_step_policy_uses_top_level_execution_policy(self):
+        import conftest
+
+        assert conftest._manifest_allows_manual_steps(build_preset("manual_trigger")) is True
+        assert conftest._manifest_allows_manual_steps(build_preset("simulator")) is False
+
+    def test_prompted_credentials_are_reused_for_function_scoped_clients(self, monkeypatch):
+        import conftest
+        import helpers.connection_security as connection_security
+
+        calls = []
+        capture_events = []
+
+        def prompt(config):
+            calls.append(config.endpoint)
+            return Credentials(username="operator", password="test-only-secret")
+
+        capture_manager = SimpleNamespace(
+            suspend_global_capture=lambda *, in_: capture_events.append(("suspend", in_)),
+            resume_global_capture=lambda: capture_events.append(("resume",)),
+        )
+        monkeypatch.setenv("OPCUA_TARGET_INTERACTIVE_PROMPTS", "1")
+        monkeypatch.setattr(connection_security, "default_credential_prompt", prompt)
+        monkeypatch.setattr(conftest, "_PROMPTED_CREDENTIAL_CACHE", {})
+        monkeypatch.setattr(conftest, "_CAPTURE_MANAGER", capture_manager)
+        config = ConnectionSecurity(endpoint="opc.tcp://controller:40451", auth_source="prompt")
+
+        first_prompt = conftest._credential_prompt()
+        second_prompt = conftest._credential_prompt()
+
+        assert first_prompt(config) == Credentials(username="operator", password="test-only-secret")
+        assert second_prompt(config) == Credentials(username="operator", password="test-only-secret")
+        assert calls == ["opc.tcp://controller:40451"]
+        assert capture_events == [("suspend", True), ("resume",)]
+
+    def test_pytest_unconfigure_clears_prompted_credentials_before_early_return(self, monkeypatch):
+        import conftest
+
+        cache = {("opc.tcp://controller:40451", "operator"): object()}
+        monkeypatch.setattr(conftest, "_PROMPTED_CREDENTIAL_CACHE", cache)
+        monkeypatch.setattr(conftest, "_CAPTURE_MANAGER", object())
+        monkeypatch.setattr(conftest, "_deletes_disabled", lambda: True)
+
+        conftest.pytest_unconfigure(SimpleNamespace(stash={}))
+
+        assert cache == {}
+        assert conftest._CAPTURE_MANAGER is None
 
 
 # ---------------------------------------------------------------------------

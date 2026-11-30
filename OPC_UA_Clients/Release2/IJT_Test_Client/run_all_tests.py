@@ -79,6 +79,8 @@ import socket
 import subprocess
 import sys
 import time
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -90,6 +92,15 @@ for _parent in Path(__file__).resolve().parents:
     if (_parent / "scripts" / "tool_bootstrap.py").is_file():
         sys.path.insert(0, str(_parent / "scripts"))
         break
+from runner_ownership import (
+    ResourceInUse,
+    claim_targets,
+    environment_fingerprint,
+    leased_python_command,
+    resource_lock,
+    target_identity,
+    unique_directory,
+)
 from tool_bootstrap import ensure_uv, import_simulator_extract
 
 if TYPE_CHECKING:
@@ -141,6 +152,10 @@ _AUTO_INSTALL_TOOLS = False
 _AUTO_INSTALL_BLOCKED_REASON: str | None = None
 _RUN_START: float = 0.0  # set at main() entry; used to reject stale XML files
 _RUNNER_SET_CAPABILITIES_FILE = False
+_ISOLATED_RESULTS: Path | None = None
+_ISOLATED_PLAN: RunPlan | None = None
+_OWNERSHIP_DIR = _REPO_ROOT / ".state" / "runner-ownership"
+_RUN_RETENTION_SECONDS = 24 * 60 * 60
 
 # The OPC UA server port this client connects to.  Defined once here so every
 # reference below derives from it — change the port in one place only.
@@ -183,6 +198,12 @@ def _safe_unlink(path: Path) -> None:
     path.unlink(missing_ok=True)
 
 
+def _prepare_results_dir() -> None:
+    if not (_RESULTS_DIR / "runs").is_dir():
+        _safe_rmtree(_RESULTS_DIR)
+    _RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+
 def _venv_python(venv_dir: Path) -> Path:
     return venv_dir / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
 
@@ -222,9 +243,13 @@ def _prepare_tmp_dir() -> None:
         return
     for child in _TMP_DIR.iterdir():
         name = child.name
-        managed = name in {"pytest", "pytest_tmp", "pip-audit-cache", "pip-cache", "ruff-cache"} or name.startswith(
-            "server_instance_"
-        )
+        managed = name in {
+            "pytest",
+            "pytest_tmp",
+            "pip-audit-cache",
+            "pip-cache",
+            "ruff-cache",
+        } or name.startswith("server_instance_")
         if not managed:
             continue
         with contextlib.suppress(OSError):
@@ -430,6 +455,7 @@ def _run(
     env = os.environ.copy()
     if extra_env:
         env.update(extra_env)
+    cmd = leased_python_command(cmd, env.get("IJT_RUN_LEASES"))
     try:
         with subprocess.Popen(
             [str(c) for c in cmd],
@@ -657,15 +683,37 @@ def _relaunch_if_needed() -> None:
     # Tell the re-launched process to skip install (already done above)
     env = os.environ.copy()
     env["SKIP_VENV_INSTALL"] = "1"
-    # subprocess.run() + sys.exit() instead of os.execve():
+    # Popen() + sys.exit() instead of os.execve():
     # On Windows, os.execve uses P_OVERLAY (CreateProcess + ExitProcess), creating a
     # grandchild that inherits stdout/stderr pipe write-handles. Any parent using
     # Popen(stdout=PIPE).communicate() then blocks forever because the grandchild
-    # keeps those handles open. subprocess.run() keeps the current process alive until
-    # the child finishes, so pipe handles close in the correct order on all platforms.
+    # keeps those handles open. Waiting for the child keeps pipe handles ordered and
+    # lets it flush reports after Ctrl+C before the launcher exits.
     script_path = str(Path(__file__).resolve())
-    result = subprocess.run([str(venv_py), script_path, *sys.argv[1:]], env=env, check=False, cwd=str(_HERE))
-    sys.exit(result.returncode)
+    process = subprocess.Popen([str(venv_py), script_path, *sys.argv[1:]], env=env, cwd=str(_HERE))
+    try:
+        return_code = process.wait()
+    except KeyboardInterrupt:
+        logger.warning("Ctrl+C received during venv relaunch. Waiting up to 30s for the runner to finish.")
+        try:
+            return_code = process.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            logger.error("The relaunched runner did not finish. Terminating its process tree.")
+            _kill_proc_tree(process.pid)
+            try:
+                return_code = process.wait(timeout=5)
+            except (subprocess.TimeoutExpired, KeyboardInterrupt):
+                return_code = 2
+        except KeyboardInterrupt:
+            logger.warning("A second Ctrl+C forced termination of the relaunched runner.")
+            _kill_proc_tree(process.pid)
+            try:
+                return_code = process.wait(timeout=5)
+            except (subprocess.TimeoutExpired, KeyboardInterrupt):
+                return_code = 2
+        if return_code == 0:
+            return_code = 2
+    sys.exit(return_code)
 
 
 # ---------------------------------------------------------------------------
@@ -998,7 +1046,16 @@ def _step_ruff_format() -> _StepResult:
         result.duration = time.monotonic() - t0
         return result
     rc, output = _run(
-        [sys.executable, "-m", "ruff", "format", "--check", ".", "--cache-dir", str(_TMP_DIR / "ruff-cache")]
+        [
+            sys.executable,
+            "-m",
+            "ruff",
+            "format",
+            "--check",
+            ".",
+            "--cache-dir",
+            str(_TMP_DIR / "ruff-cache"),
+        ]
     )
     result.duration = time.monotonic() - t0
     result.ok = rc == 0
@@ -1480,6 +1537,7 @@ def _default_live_coverage_args() -> list[str]:
 def run_pytest(extra_args: list[str]) -> int:
     """Run pytest inside the virtual environment and return its exit code."""
     cmd = [str(_venv_python(VENV)), "-m", "pytest"] + extra_args
+    cmd = leased_python_command(cmd, os.environ.get("IJT_RUN_LEASES"))
     logger.info("Running: %s", " ".join(str(c) for c in cmd))
     result = subprocess.run(cmd, cwd=_HERE, check=False)
     return result.returncode
@@ -1546,7 +1604,11 @@ def _default_excel_mode() -> str:
 
 def _summarize_skip_reason(message: str) -> str:
     """Return the compact skip reason shown in the runner summary."""
-    from helpers.cu_registry import cu_key_for_method, format_cu_not_supported, format_method_not_supported
+    from helpers.cu_registry import (
+        cu_key_for_method,
+        format_cu_not_supported,
+        format_method_not_supported,
+    )
     from helpers.report_scoring import format_primary_reason_note
 
     msg = message.removeprefix("Skipped: ").strip()
@@ -1826,7 +1888,9 @@ def _step_target_run(plan: RunPlan, *, excel_mode: str = "always", excel_out: st
     directory instead of overwriting shared simulator artifacts.
     """
     from helpers.cu_coverage_report import INCOMPLETE_EXIT_CODE
-    from helpers.target_server_execution import run_automated, run_preflight
+    from helpers.target_server_execution import configure_colour, run_automated, run_preflight
+
+    configure_colour(_USE_COLOUR and "NO_COLOR" not in os.environ)
 
     label = "[TARGET SERVER] preflight" if plan.preflight_only else "[TARGET SERVER] CU run"
     result = _StepResult(label)
@@ -1842,7 +1906,7 @@ def _step_target_run(plan: RunPlan, *, excel_mode: str = "always", excel_out: st
     # (or junction) is updated to point to the newest run.
     base_output = plan.output_dir or plan.profile.output_dir_path(base_dir=_HERE)
     profile_name = _filesystem_profile_name(plan.profile.source_path)
-    output_dir = _make_unique_run_dir(base_output, profile_name)
+    output_dir = _ISOLATED_RESULTS or _make_unique_run_dir(base_output, profile_name)
 
     _log(f"  Endpoint:      {plan.endpoint or '<not set>'}  (source: {plan.endpoint_source})")
     _log(f"  Capabilities:  {plan.capabilities_file or '<default>'}  (source: {plan.capabilities_source})")
@@ -1925,7 +1989,12 @@ def _subcommand_inspect(endpoint: str, profile_path: str | None) -> int:
             return 2
 
     if not endpoint or "<" in endpoint:
-        _log(_c(_ANSI_RED, "[ERROR] inspect requires a reachable endpoint (--endpoint or profile target.endpoint)"))
+        _log(
+            _c(
+                _ANSI_RED,
+                "[ERROR] inspect requires a reachable endpoint (--endpoint or profile target.endpoint)",
+            )
+        )
         return 2
 
     _section(f"inspect — {endpoint}")
@@ -1975,7 +2044,12 @@ def _subcommand_init_profile(endpoint: str, output_path: str) -> int:
 
     out = Path(output_path)
     if out.exists():
-        _log(_c(_ANSI_RED, f"[ERROR] Output file already exists: {out}. Remove it or choose another path."))
+        _log(
+            _c(
+                _ANSI_RED,
+                f"[ERROR] Output file already exists: {out}. Remove it or choose another path.",
+            )
+        )
         return 2
 
     _section(f"init-profile — {endpoint}")
@@ -2026,7 +2100,12 @@ def _subcommand_init_profile(endpoint: str, output_path: str) -> int:
 def _subcommand_refresh_profile(profile_path: str) -> int:
     """Read the live catalog and review an atomic local process-reference refresh."""
     if not sys.stdin.isatty():
-        _log(_c(_ANSI_RED, "[ERROR] refresh-profile requires an interactive terminal; no changes made."))
+        _log(
+            _c(
+                _ANSI_RED,
+                "[ERROR] refresh-profile requires an interactive terminal; no changes made.",
+            )
+        )
         return 2
     # Reuse the prepared environment, without installing tools or cleaning artifacts.
     _relaunch_if_needed()
@@ -2036,7 +2115,10 @@ def _subcommand_refresh_profile(profile_path: str) -> int:
     import yaml
     from asyncua.ua.uaerrors import UaError
 
-    from helpers.connection_security import connection_security_from_manifest, default_credential_prompt
+    from helpers.connection_security import (
+        connection_security_from_manifest,
+        default_credential_prompt,
+    )
     from helpers.profile_refresh import guide_process_refresh, parse_refresh_manifest
     from helpers.target_server_execution import async_discover_target_server
 
@@ -2101,15 +2183,14 @@ def _filesystem_profile_name(source_path: str | None) -> str:
 def _make_unique_run_dir(base_dir: Path, profile_name: str) -> Path:
     """Return a timestamped subdirectory under *base_dir* for one target run.
 
-    Pattern: <base_dir>/<profile_name>/<YYYYMMDD-HHMMSS>/
+    Pattern: <base_dir>/<profile_name>/<YYYYMMDD-HHMMSS>-<unique-id>/
     A ``latest`` symlink (or junction on Windows) is updated to point to it.
     """
     import datetime
 
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     profile_name = _safe_dir_component(profile_name)
-    run_dir = base_dir / profile_name / stamp
-    run_dir.mkdir(parents=True, exist_ok=True)
+    run_dir = unique_directory(base_dir / profile_name, prefix=f"{stamp}-")
 
     latest_link = base_dir / profile_name / "latest"
     # Write a ``latest-run.json`` inside the new dir so the path is always
@@ -2160,7 +2241,10 @@ def _handle_subcommands(argv: list[str] | None = None) -> int | None:
         )
         sub_parser.add_argument("--endpoint", metavar="URL", default="", help="OPC UA server endpoint URL")
         sub_parser.add_argument(
-            "--profile", metavar="FILE", default=None, help="*.sut.yaml manifest (endpoint taken from it)"
+            "--profile",
+            metavar="FILE",
+            default=None,
+            help="*.sut.yaml manifest (endpoint taken from it)",
         )
         parsed = sub_parser.parse_args(rest)
         return _subcommand_inspect(parsed.endpoint, parsed.profile)
@@ -2212,6 +2296,12 @@ def _build_parser() -> argparse.ArgumentParser:
     group = p.add_mutually_exclusive_group()
     group.add_argument("--phase1", action="store_true", help="Static analysis only (no server)")
     group.add_argument("--phase2", action="store_true", help="Live tests only (server must be up)")
+    p.add_argument(
+        "--isolated-run",
+        action="store_true",
+        help="Run in a private workspace, automatically preparing the shared test environment if needed.",
+    )
+    p.add_argument("--target-alias", default="", help="Local operator label for an isolated target run.")
     group.add_argument(
         "--preflight-only",
         action="store_true",
@@ -2396,13 +2486,16 @@ def main() -> int:
     _VERBOSE = bool(args.verbose)
     _AUTO_INSTALL_TOOLS = bool(args.auto_install_tools)
 
-    # Step 1: Ensure venv exists and all dependencies are installed
-    ensure_venv()
-    install_requirements()
-    _ensure_precommit_hooks()
+    if args.isolated_run:
+        _AUTO_INSTALL_TOOLS = False
+    else:
+        # Step 1: Ensure venv exists and all dependencies are installed
+        ensure_venv()
+        install_requirements()
+        _ensure_precommit_hooks()
 
-    # Step 2: Re-exec under the venv Python so all tools use the same interpreter
-    _relaunch_if_needed()
+        # Step 2: Re-exec under the venv Python so all tools use the same interpreter
+        _relaunch_if_needed()
 
     # Step 3: Resolve the run plan (profile loading needs the venv's PyYAML, so this
     # must happen after the relaunch above). One resolution, used for every decision
@@ -2412,7 +2505,7 @@ def main() -> int:
     from helpers.target_server_cu_config import TargetServerConfigError
 
     try:
-        plan = resolve_run_plan(args)
+        plan = _ISOLATED_PLAN or resolve_run_plan(args)
     except RunnerConfigError as exc:
         _log(_c(_ANSI_RED, f"[ERROR] Invalid CLI usage: {exc}"))
         return 2
@@ -2434,7 +2527,12 @@ def main() -> int:
     if getattr(args, "discover_target", False):
         endpoint = plan.endpoint
         if not endpoint or "<" in endpoint:
-            _log(_c(_ANSI_RED, "[ERROR] --discover-target requires a valid --endpoint or profile target.endpoint"))
+            _log(
+                _c(
+                    _ANSI_RED,
+                    "[ERROR] --discover-target requires a valid --endpoint or profile target.endpoint",
+                )
+            )
             return 2
         from helpers.target_server_execution import run_discover_target
 
@@ -2446,7 +2544,12 @@ def main() -> int:
         return run_discover_target(endpoint, security=discovery_security)
 
     if plan.used_deprecated_profile_flag:
-        _log(_c(_ANSI_YELLOW, "  [DEPRECATED] --target-server-profile is deprecated; use --profile instead."))
+        _log(
+            _c(
+                _ANSI_YELLOW,
+                "  [DEPRECATED] --target-server-profile is deprecated; use --profile instead.",
+            )
+        )
     if getattr(args, "target_server_preflight_strict", False):
         _log(
             _c(
@@ -2459,8 +2562,7 @@ def main() -> int:
     run_phase1 = plan.run_phase1
     run_target = plan.run_target
 
-    _safe_rmtree(_RESULTS_DIR)
-    _RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    _prepare_results_dir()
 
     # Build pytest arg list from CLI flags + any raw remainder args
     extra_pytest_args = _clean_pytest_remainder(args.pytest_args)
@@ -2601,7 +2703,13 @@ def _cleanup_caches(root: Path) -> None:
     if _deletes_disabled():
         logger.info("[cleanup] Preserving caches because IJT_RUNNER_NO_DELETE=1")
         return
-    _SKIP = {"node_modules", ".git", ".state", "test-results", "tmp"}  # tmp is handled by _prepare_tmp_dir()
+    _SKIP = {
+        "node_modules",
+        ".git",
+        ".state",
+        "test-results",
+        "tmp",
+    }  # tmp is handled by _prepare_tmp_dir()
     _CACHE_DIRS = {"__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache", "htmlcov"}
     for dirpath, dirs, files in os.walk(root, topdown=True):
         dirs[:] = [d for d in dirs if d not in _SKIP and not d.startswith(".venv") and not d.startswith("venv")]
@@ -2615,5 +2723,240 @@ def _cleanup_caches(root: Path) -> None:
                     _safe_unlink(Path(dirpath) / f)
 
 
+def _prepared_environment_path() -> Path:
+    return _OWNERSHIP_DIR / f"prepared-{VENV.name}.json"
+
+
+def _verify_prepared_environment() -> None:
+    try:
+        expected = environment_fingerprint(_HERE, _venv_python(VENV))
+        recorded = json.loads(_prepared_environment_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("The shared test environment has not been prepared for these dependencies.") from exc
+    if not isinstance(recorded, dict) or recorded.get("fingerprint") != expected:
+        raise RuntimeError("The prepared environment changed.")
+
+
+@contextmanager
+def _prepared_environment() -> Iterator[None]:
+    with ExitStack() as held:
+        # Serialize first-time setup, not the tests that follow it.
+        with resource_lock(_OWNERSHIP_DIR / "environment-start.lock", timeout=120):
+            try:
+                _verify_prepared_environment()
+            except RuntimeError as exc:
+                if os.environ.get("SKIP_VENV_INSTALL") == "1":
+                    raise RuntimeError(
+                        f"{exc} Unset SKIP_VENV_INSTALL and rerun after other Test Client runs stop."
+                    ) from exc
+                _log(f"Preparing shared test environment automatically: {exc}")
+                try:
+                    with resource_lock(_OWNERSHIP_DIR / "test-client.lock"):
+                        dependencies = {name: (_HERE / name).read_bytes() for name in ("pyproject.toml", "uv.lock")}
+                        _sync_environment(VENV)
+                        if any((_HERE / name).read_bytes() != content for name, content in dependencies.items()):
+                            raise RuntimeError("Dependency files changed during preparation. Rerun the command.")
+                        _prepared_environment_path().write_text(
+                            json.dumps(
+                                {
+                                    "fingerprint": environment_fingerprint(_HERE, _venv_python(VENV)),
+                                    "generation": os.urandom(16).hex(),
+                                }
+                            ),
+                            encoding="utf-8",
+                        )
+                except ResourceInUse as busy:
+                    raise RuntimeError(
+                        "The test environment needs an update, but another run is using it. "
+                        "Stop the other Test Client runs and rerun this command."
+                    ) from busy
+            held.enter_context(resource_lock(_OWNERSHIP_DIR / "test-client.lock", shared=True))
+        yield
+
+
+def _newest_report_mtime(directory: Path) -> float:
+    newest = directory.stat(follow_symlinks=False).st_mtime
+    pending = [directory]
+    while pending:
+        current = pending.pop()
+        if current.is_symlink() or current.is_junction():
+            raise OSError(f"Report directory contains a linked directory: {current}")
+        with os.scandir(current) as entries:
+            for entry in entries:
+                path = Path(entry.path)
+                if entry.is_symlink() or path.is_junction():
+                    raise OSError(f"Report directory contains a linked artifact: {path}")
+                newest = max(newest, entry.stat(follow_symlinks=False).st_mtime)
+                if entry.is_dir(follow_symlinks=False):
+                    pending.append(path)
+    return newest
+
+
+def _prune_lane_reports(active: Path) -> None:
+    if _deletes_disabled():
+        return
+    lane = active.parent
+    root = _HERE / "test-results" / "runs"
+    if lane.parent != root:
+        return
+    locks = lane / ".run-locks"
+    try:
+        if any(path.is_symlink() or path.is_junction() for path in (root.parent, root, lane, locks)):
+            raise OSError(f"Linked report lane or ownership directory: {lane}")
+        with resource_lock(lane / ".retention.lock"), ExitStack() as held:
+            completed: list[tuple[float, Path]] = []
+            for candidate in sorted(lane.iterdir()):
+                if candidate == active or not re.fullmatch(r"[0-9a-f]{32}", candidate.name):
+                    continue
+                try:
+                    if candidate.is_symlink() or candidate.is_junction() or not candidate.is_dir():
+                        continue
+                    marker = candidate / "run-state.json"
+                    lock = locks / f"{candidate.name}.lock"
+                    if marker.is_symlink() or lock.is_symlink() or not marker.is_file() or not lock.is_file():
+                        continue
+                    state = json.loads(marker.read_text(encoding="utf-8"))
+                    if not isinstance(state, dict) or state.get("runner") != "ijt-test-client":
+                        continue
+                    if state.get("status") not in {"passed", "not_passed"}:
+                        continue
+                    held.enter_context(resource_lock(lock))
+                    completed.append((_newest_report_mtime(candidate), candidate))
+                except (OSError, ValueError, RuntimeError) as exc:
+                    logger.warning(
+                        "Old reports retained because ownership or age could not be verified: %s: %s", candidate, exc
+                    )
+            if not completed:
+                return
+            newest_completed = max(completed, key=lambda item: (item[0], item[1].name))[1]
+            cutoff = time.time() - _RUN_RETENTION_SECONDS
+            for modified, candidate in completed:
+                if candidate == newest_completed or modified >= cutoff:
+                    continue
+                try:
+                    # The lease stays outside the deleted tree, including on Windows.
+                    shutil.rmtree(candidate)
+                except OSError as exc:
+                    logger.warning("Old reports retained because deletion could not finish: %s: %s", candidate, exc)
+    except (OSError, RuntimeError) as exc:
+        logger.warning("Report retention skipped because lane ownership could not be verified: %s: %s", lane, exc)
+
+
+def _run_isolated(args: argparse.Namespace) -> int:
+    global _TMP_DIR, _RESULTS_DIR, _DEFAULT_JUNIT, _DEFAULT_EXCEL_OUT, _ISOLATED_RESULTS, _ISOLATED_PLAN
+
+    if args.junit_xml or args.excel_out or args.auto_install_tools or args.discover_target:
+        raise ValueError(
+            "--isolated-run requires --no-auto-install-tools. "
+            "Do not override --junit-xml or --excel-out or request discovery."
+        )
+    with ExitStack() as stack:
+        stack.enter_context(resource_lock(_OWNERSHIP_DIR / "checkout.lock", shared=True))
+        stack.enter_context(_prepared_environment())
+        _relaunch_if_needed()
+        from helpers.runner_plan import resolve_run_plan
+
+        plan = resolve_run_plan(args)
+        if plan.run_target and plan.profile is None and (args.profile or args.endpoint):
+            raise ValueError("Cannot isolate an unresolved target profile.")
+        endpoint = plan.endpoint if not plan.launch_simulator and plan.endpoint else _DEFAULT_SERVER_URL
+        host, port, keys = target_identity(endpoint) if plan.run_target else ("quality", 0, ())
+        source = plan.profile.source_path if plan.profile is not None else None
+        alias = _safe_dir_component(args.target_alias or _filesystem_profile_name(source))
+        target_name = _safe_dir_component(f"{alias}-{host}-{port}")
+        base_output = plan.output_dir or (_HERE / "test-results" / "runs")
+        target_paths = stack.enter_context(claim_targets(_OWNERSHIP_DIR, keys)) if keys else []
+        _verify_prepared_environment()
+        _ISOLATED_PLAN = plan
+        _ISOLATED_RESULTS = unique_directory(base_output.resolve() / target_name)
+        _RESULTS_DIR = _ISOLATED_RESULTS
+        _TMP_DIR = _HERE / "tmp" / "runs" / _ISOLATED_RESULTS.name
+        _TMP_DIR.mkdir(parents=True, exist_ok=False)
+        run_lock = _TMP_DIR / "run.lock"
+        stack.enter_context(resource_lock(run_lock, shared=True))
+        report_lock = _RESULTS_DIR.parent / ".run-locks" / f"{_RESULTS_DIR.name}.lock"
+        stack.enter_context(resource_lock(report_lock, shared=True))
+        leases = [
+            _OWNERSHIP_DIR / "checkout.lock",
+            _OWNERSHIP_DIR / "test-client.lock",
+            *target_paths,
+            report_lock,
+            run_lock,
+        ]
+        _DEFAULT_JUNIT = _RESULTS_DIR / "pytest-live.xml"
+        _DEFAULT_EXCEL_OUT = _RESULTS_DIR / "report.xlsx"
+        preserve_temp = _deletes_disabled()
+        state = _TMP_DIR / "run-state.json"
+        state.write_text(json.dumps({"status": "running", "reports": str(_RESULTS_DIR)}), encoding="utf-8")
+        report_state = _RESULTS_DIR / "run-state.json"
+        report_state.write_text(json.dumps({"runner": "ijt-test-client", "status": "running"}), encoding="utf-8")
+        if plan.output_dir is None:
+            _prune_lane_reports(_RESULTS_DIR)
+        os.environ.update(
+            {
+                "IJT_ISOLATED_RUN_TMP": str(_TMP_DIR),
+                "IJT_RUNNER_NO_DELETE": "1",
+                "IJT_RUN_LEASES": json.dumps([str(path) for path in leases]),
+                "IJT_RUN_TARGET_TOKENS": json.dumps(
+                    {str(path): path.read_bytes()[1:].decode("ascii") for path in target_paths}
+                ),
+                "IJT_RUN_ENVIRONMENT": json.dumps(
+                    {
+                        "path": str(_prepared_environment_path()),
+                        "content": _prepared_environment_path().read_text(encoding="utf-8"),
+                    }
+                ),
+                "SKIP_VENV_INSTALL": "1",
+                "COVERAGE_FILE": str(_TMP_DIR / ".coverage"),
+                "MYPY_CACHE_DIR": str(_TMP_DIR / "mypy-cache"),
+                "RUFF_CACHE_DIR": str(_TMP_DIR / "ruff-cache"),
+                "TMP": str(_TMP_DIR),
+                "TEMP": str(_TMP_DIR),
+                "TMPDIR": str(_TMP_DIR),
+            }
+        )
+        logger.info("Isolated target: %s (%s:%s)", alias, host, port)
+        logger.info("Run-owned workspace: %s", _TMP_DIR)
+        code = main()
+        finished = {"runner": "ijt-test-client", "status": "passed" if code == 0 else "not_passed", "exit_code": code}
+        state.write_text(json.dumps(finished), encoding="utf-8")
+        report_state.write_text(json.dumps(finished), encoding="utf-8")
+    if code == 0 and not preserve_temp:
+        # Closing our own handle is necessary before deleting its file on Windows.
+        # Descendant pytest processes retain shared leases until they really exit.
+        try:
+            with resource_lock(run_lock):
+                pass
+            shutil.rmtree(_TMP_DIR)
+        except (OSError, RuntimeError) as exc:
+            logger.warning("Run temp retained because cleanup could not safely finish: %s", exc)
+    else:
+        _log(f"Run temp retained for diagnosis: {_TMP_DIR}")
+    return code
+
+
+def entrypoint() -> int:
+    argv = sys.argv[1:]
+    if argv and argv[0] in {"inspect", "init-profile", "refresh-profile"}:
+        with resource_lock(_OWNERSHIP_DIR / "test-client.lock"):
+            _prepared_environment_path().unlink(missing_ok=True)
+            return main()
+    args = _build_parser().parse_args(argv[1:] if argv and argv[0] == "run" else argv)
+    try:
+        if args.isolated_run:
+            return _run_isolated(args)
+        # Prepare a missing interpreter before relaunch, never while a lane is active.
+        with resource_lock(_OWNERSHIP_DIR / "test-client.lock"):
+            if not _venv_python(VENV).is_file():
+                ensure_venv()
+        _relaunch_if_needed()
+        with resource_lock(_OWNERSHIP_DIR / "test-client.lock"):
+            _prepared_environment_path().unlink(missing_ok=True)
+            return main()
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        _log(f"[ERROR] {exc}")
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(entrypoint())

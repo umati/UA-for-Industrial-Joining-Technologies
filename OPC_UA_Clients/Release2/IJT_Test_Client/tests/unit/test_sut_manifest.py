@@ -1339,14 +1339,19 @@ class TestPresetsAndCommittedManifests:
         assert not (resolve_claimed_cus(unclaimed) & optional)
         assert len(resolve_claimed_cus(unclaimed)) == 75
 
-    def test_manual_trigger_preset_keeps_full_coverage_claims(self):
+    def test_manual_trigger_preset_reuses_remote_start_claims_except_actuation(self):
         from helpers.profile_loader import load_all_cus_from_facets, resolve_claimed_cus
 
+        remote_claims = build_preset("remote_start_multi_operation").capability_claims
         claims = build_preset("manual_trigger").capability_claims
-        assert claims.active_profile == "full_specification_coverage"
+        assert claims.active_profile == remote_claims.active_profile
+        assert claims.supported_facets == remote_claims.supported_facets
         assert set(claims.cu_overrides) == load_all_cus_from_facets()
-        assert resolve_claimed_cus(claims) == load_all_cus_from_facets()
-        assert claims.cu_overrides["start_selected_joining"] == "manual_required"
+        assert resolve_claimed_cus(claims) == resolve_claimed_cus(remote_claims) - {"start_selected_joining"}
+        assert claims.cu_overrides["start_selected_joining"] == "unsupported"
+        for cu, status in remote_claims.cu_overrides.items():
+            if cu != "start_selected_joining":
+                assert claims.cu_overrides[cu] == status
 
     def test_remote_start_preset_matches_its_documented_workflow(self):
         profile = build_preset("remote_start_multi_operation").to_execution_profile()
@@ -1363,10 +1368,29 @@ class TestPresetsAndCommittedManifests:
 
     def test_manual_trigger_preset_waits_for_the_operator(self):
         profile = build_preset("manual_trigger").to_execution_profile()
+        remote = build_preset("remote_start_multi_operation").to_execution_profile()
         assert profile.triggers.result.mode == "manual_trigger"
-        assert profile.workflow_execution.max_start_invocations == 1
-        assert profile.workflow_execution.consecutive_start_delay_seconds == 0.25
+        assert profile.workflow_execution.max_start_invocations == 8
+        assert profile.workflow_execution.max_total_start_invocations == 24
+        assert profile.workflow_execution.consecutive_start_delay_seconds == 1.0
+        assert profile.workflow_execution.approved_workflows == remote.workflow_execution.approved_workflows
+        assert profile.workflow_execution.allow_discovered_processes is True
+        assert profile.workflow_execution.expected_results.classification == "job"
+        assert profile.triggers.event.mode == "workflow_actions"
+        assert profile.triggers.event.actions == remote.triggers.event.actions
+        assert profile.triggers.condition.mode == "none"
+        assert profile.workflow_execution.evidence_reuse.enabled is True
+        assert profile.workflow_execution.evidence_reuse.scope == "current_run"
         assert profile.cu_execution.allow_manual_steps is True
+        assert profile.cu_execution.state_changing_methods.allow_state_changing_method("SelectJoiningProcess")
+        assert not profile.cu_execution.state_changing_methods.allow_state_changing_method("StartSelectedJoining")
+        assert profile.cu_execution.state_changing_methods.allowed_methods == tuple(
+            method
+            for method in remote.cu_execution.state_changing_methods.allowed_methods
+            if method != "StartSelectedJoining"
+        )
+        assert profile.workflow_execution.expected_results.timeout_seconds == 60
+        assert profile.cu_execution.extension_fields["operator_timeout_seconds"] == 60
 
     @pytest.mark.parametrize(
         "manifest_path",

@@ -51,6 +51,26 @@ unit stage and is currently 95%.
 - Missing phase1 tools are auto-installed locally by default; CI keeps auto-install off by default for reproducibility.
 - Use `--no-auto-install-tools` to disable local auto-install, or `--auto-install-tools` to force-enable it.
 
+For opt-in isolated runs, follow the
+[parallel-run guide](TARGET_SERVER_CU_GUIDE.md#isolated-parallel-runs).
+Environment preparation is automatic and serialized only during startup.
+An active run holds a shared environment lease, so a dependency update must fail
+promptly rather than mutate that environment. Keep the actual pytest process
+leased after launcher exit, preserve failed-run temp, and do not reintroduce
+checkout-wide cleanup in isolated mode. Normal environment-writing runs
+invalidate the reuse receipt before starting.
+Live-target launch tests must cover the real `python -u -m pytest` command,
+preserving unbuffered output while routing through the shared lease helper.
+Before importing tests, child processes also verify controller-campaign and
+environment generations so a delayed child cannot join a replacement campaign
+or use an environment changed after its launcher exited.
+Default isolated lanes retain finished reports for 24 hours, always keeping the
+newest unlocked finished run. Recognize owned terminal markers, measure the
+newest artifact mtime, and keep the external `.run-locks/<run-id>.lock` lease
+held during deletion for Windows safety. Never prune custom output directories,
+active/crashed/unknown runs or linked artifacts. Honor the original no-delete
+setting before isolated mode enables its internal cleanup bypass.
+
 ### Environment Variables
 
 | Variable | Default | Description |
@@ -351,7 +371,7 @@ approved evidence routes and qualification requirements.
 |---|---|---|
 | `simulate_methods` | `SimulatorResultTrigger` / `SimulatorEventTrigger` (existing) | A server exposing the simulator helper methods. The helper nodes are located under `JoiningSystem/Simulations` exactly as the default simulator fixtures do; when they are absent the run stops with a configuration error instead of degrading to `ExternalResultTrigger`. |
 | `start_selected_joining` | `StartSelectedJoiningResultTrigger` | Target server with OPC UA automation |
-| `manual_trigger` | `ManualResultTrigger` | Physical tool trigger; guided mode prompts |
+| `manual_trigger` | `ManualResultTrigger` | Guided mode prompts for each physical operation and advances on fresh correlated evidence |
 | `observe_only` | `ExternalResultTrigger` | Passive evidence; no trigger needed |
 | `none` | `ExternalResultTrigger` | No evidence path; dependent CUs blocked |
 
@@ -373,12 +393,22 @@ python run_all_tests.py --profile target_server_cu_profiles/controller_remote_st
 # Preflight + specs + evidence only, skipping Phase 1:
 python run_all_tests.py --phase2 --profile target_server_cu_profiles/controller_remote_start.sut.yaml
 
-# Guided run with interactive prompts:
-python run_all_tests.py --phase2 --profile controller.sut.yaml --mode guided --interactive-prompts
+# Guided physical-trigger run using the shared scenario preset:
+python run_all_tests.py --phase2 --profile target_server_cu_profiles/controller_manual_trigger.sut.yaml --endpoint opc.tcp://<host>:40451 --mode guided --verbose --spec-tests-timeout 3600
+
+# Remote-start run using its shared scenario preset:
+python run_all_tests.py --phase2 --profile target_server_cu_profiles/controller_remote_start.sut.yaml --endpoint opc.tcp://<host>:40451 --spec-tests-timeout 3600
 
 # Override endpoint (suppresses simulator auto-launch):
 python run_all_tests.py --preflight-only --profile target_server_cu_profiles/template.sut.yaml --endpoint opc.tcp://10.0.0.1:40451
 ```
+
+For a manual-trigger run, the console prompt identifies the Tool, process,
+expected result classification, and operation index. Perform the physical
+trigger when prompted. No Enter key is needed afterward because the workflow
+advances on a fresh correlated result. See the [Target Server CU Guide](TARGET_SERVER_CU_GUIDE.md#choose-and-run-a-shared-scenario-preset)
+for shared-preset use, runtime endpoint overrides, preflight, and the limited
+cases where a local manifest is needed.
 
 Preflight is always strict: a profile with a blocking configuration issue
 (including an unresolved/placeholder endpoint) fails the run — it is never

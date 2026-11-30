@@ -551,6 +551,50 @@ class TestGetLatestResultAfterSecondTrigger:
 _single: Any = importlib.import_module("specification_tests.test_single_result_data")
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("special_result", [False, True])
+async def test_schema_helper_reuses_default_content_but_requires_fresh_special_result(special_result):
+    result_type = (
+        _single.ResultType.MULTI_STEP_NOK_FAILING_STEP if special_result else _single.ResultType.MULTI_STEP_OK_RESULT
+    )
+    with patch("helpers.result_collector.collect_single_evidence", new=AsyncMock(return_value=None)) as collect:
+        await _single._get_result(None, None, {}, result_type=result_type)
+    assert collect.call_args.kwargs["fresh"] is special_result
+
+
+@pytest.mark.asyncio
+async def test_nok_without_errors_is_structured_missing_evidence_not_a_server_failure():
+    from helpers.cu_coverage_report import WorkflowEvidenceUnavailable
+
+    result = SimpleNamespace(ResultContent=[SimpleNamespace(Errors=[])])
+    with (
+        patch.object(_single, "_get_result", new=AsyncMock(return_value=(result, None))),
+        pytest.raises(WorkflowEvidenceUnavailable) as missing,
+    ):
+        await _single.test_nok_result_error_information_fields_are_valid(None, None, {})
+    assert missing.value.ijt_properties["ijt_reason_code"] == "error_result_evidence_missing"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("valid", [False, True])
+async def test_error_datatype_check_resolves_the_actual_namespace_and_does_not_silently_skip(valid):
+    from asyncua import ua
+
+    from helpers.namespaces import IJTTypes
+
+    node = SimpleNamespace(
+        read_node_class=AsyncMock(return_value=ua.NodeClass.DataType if valid else ua.NodeClass.Object),
+        read_browse_name=AsyncMock(return_value=ua.QualifiedName("ErrorInformationDataType", 9)),
+    )
+    client = SimpleNamespace(get_node=MagicMock(return_value=node))
+    if valid:
+        await _single.test_error_information_data_type_present_in_address_space(client, {NS_IJT_BASE: 9})
+    else:
+        with pytest.raises(AssertionError, match="NodeClass"):
+            await _single.test_error_information_data_type_present_in_address_space(client, {NS_IJT_BASE: 9})
+    client.get_node.assert_called_once_with(ua.NodeId(IJTTypes.ERROR_INFORMATION_DATA_TYPE, 9))
+
+
 def _event_collector(events: list) -> MagicMock:
     collector = MagicMock()
     collector.__aenter__ = AsyncMock(return_value=collector)
@@ -558,6 +602,39 @@ def _event_collector(events: list) -> MagicMock:
     collector.subscribe = AsyncMock(return_value=None)
     collector.collect = AsyncMock(return_value=events)
     return collector
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["event", "condition", "condition_method"])
+async def test_missing_physical_procedure_retains_reason_code_in_specification_helpers(kind):
+    from helpers.cu_coverage_report import WorkflowEvidenceUnavailable
+    from helpers.target_server_triggers import TargetServerTriggerOutcome
+
+    module = importlib.import_module(
+        "specification_tests.test_joining_system_condition_methods"
+        if kind == "condition_method"
+        else "specification_tests.test_events"
+    )
+    reason_code = "physical_event_action_missing" if kind == "event" else "physical_condition_action_missing"
+    outcome = TargetServerTriggerOutcome(
+        triggered=False, reason_code=reason_code, execution_outcome="blocked", skip_reason="No approved procedure"
+    )
+    trigger = SimpleNamespace(
+        trigger_event=AsyncMock(return_value=outcome), trigger_condition=AsyncMock(return_value=outcome)
+    )
+    collector = _event_collector([])
+    with (
+        patch.object(module, "EventCollector", return_value=collector),
+        pytest.raises(WorkflowEvidenceUnavailable) as missing,
+    ):
+        if kind == "event":
+            await module._collect_events_after_trigger(MagicMock(), trigger, object(), 1)
+        elif kind == "condition":
+            await module._collect_condition_events(MagicMock(), trigger, 3)
+        else:
+            await module._raise_condition_and_collect(MagicMock(), trigger, 3, 1)
+    assert missing.value.ijt_properties["ijt_reason_code"] == reason_code
+    collector.collect.assert_not_awaited()
 
 
 class TestResultReadyEventEvidence:

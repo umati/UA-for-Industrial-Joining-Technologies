@@ -23,7 +23,13 @@ from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from helpers.cu_coverage_report import INCOMPLETE_EXIT_CODE, qualification_disposition, run_assessment
+from helpers.cu_coverage_report import (
+    INCOMPLETE_EXIT_CODE,
+    build_run_overview,
+    qualification_disposition,
+    render_run_overview,
+    run_assessment,
+)
 from helpers.cu_test_counts import (
     TestCountSummary,
     load_test_count_summary,
@@ -45,6 +51,7 @@ from helpers.target_server_cu_config import (
     TargetServerCuProfile,
 )
 from helpers.target_server_readiness import (
+    REASON_MANUAL_TRIGGER_REQUIRED,
     PreflightReport,
     ReadinessOutcome,
     check_endpoint_reachable,
@@ -275,6 +282,7 @@ def _write_evidence_report(
         "preflight": preflight_report.to_dict(),
         **(extra or {}),
     }
+    report_data["run_overview"] = _run_overview(extra)
     disposition = report_data.get("qualification", {}).get("outcome")
     if disposition:
         report_data["canonical_outcome"] = {
@@ -290,8 +298,31 @@ def _write_evidence_report(
             "not_tested": "Not Tested",
         }[disposition]
     report_path = output_dir / "target-server-cu-report.json"
-    report_path.write_text(json.dumps(report_data, indent=2, default=str), encoding="utf-8")
+    report_path.write_text(
+        json.dumps(_shared_report_value(report_data, profile, output_dir), indent=2, default=str),
+        encoding="utf-8",
+    )
     return report_path
+
+
+def _shared_report_value(value: object, profile: TargetServerCuProfile, output_dir: Path) -> object:
+    """Keep local paths usable in memory, but do not publish their parent directories."""
+    if not profile.reporting.sanitize_shared_artifacts:
+        return value
+    if isinstance(value, dict):
+        return {key: _shared_report_value(item, profile, output_dir) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_shared_report_value(item, profile, output_dir) for item in value]
+    if isinstance(value, (str, Path)):
+        text = str(value)
+        path = Path(text)
+        if "\n" not in text and path.is_absolute():
+            try:
+                return str(path.relative_to(output_dir))
+            except ValueError:
+                return path.name
+        return text.replace(str(output_dir), ".").replace(output_dir.as_posix(), ".")
+    return value
 
 
 def _spec_test_counts(extra: dict | None) -> TestCountSummary | None:
@@ -300,6 +331,30 @@ def _spec_test_counts(extra: dict | None) -> TestCountSummary | None:
     if not isinstance(spec_tests, dict):
         return None
     return load_test_count_summary(spec_tests.get("cu_coverage_json"), spec_tests.get("junit_xml"))
+
+
+def _run_overview(extra: dict | None) -> dict:
+    spec = (extra or {}).get("spec_tests") or {}
+    coverage = {}
+    path = spec.get("cu_coverage_json")
+    if path:
+        try:
+            loaded = json.loads(Path(path).read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                coverage = loaded
+            else:
+                logging.getLogger(__name__).warning(
+                    "Run overview cannot load CU evidence: expected a JSON object in %s", path
+                )
+        except (OSError, ValueError) as exc:
+            logging.getLogger(__name__).warning("Run overview cannot load CU evidence: %s", exc)
+    counts = _spec_test_counts(extra)
+    return build_run_overview(
+        coverage,
+        (extra or {}).get("assessment", {}),
+        (extra or {}).get("qualification", {}),
+        counts.junit if counts is not None else None,
+    )
 
 
 def _write_human_summary(
@@ -328,6 +383,7 @@ def _write_human_summary(
         "",
     ]
     test_counts = _spec_test_counts(extra)
+    lines.extend(render_run_overview(_run_overview(extra)))
     for key, value in (extra or {}).get("assessment", {}).items():
         lines.append(f"  {key.replace('_', ' ').capitalize()}: {str(value).upper()}")
     excluded = (extra or {}).get("qualification", {}).get("scope_excluded_claimed_cus", [])
@@ -342,7 +398,7 @@ def _write_human_summary(
     if test_counts is not None:
         lines.extend(render_text_lines(test_counts))
     summary_path = output_dir / "target-server-cu-summary.txt"
-    summary_path.write_text("\n".join(lines), encoding="utf-8")
+    summary_path.write_text(str(_shared_report_value("\n".join(lines), profile, output_dir)), encoding="utf-8")
     return summary_path
 
 
@@ -402,6 +458,7 @@ def _write_markdown_summary(
         ]
     for key, value in (extra or {}).get("assessment", {}).items():
         lines.insert(8, f"- **{key.replace('_', ' ').capitalize()}:** `{str(value).upper()}`")
+    lines[2:2] = ["```text", *render_run_overview(_run_overview(extra)), "```", ""]
     for check in preflight_report.checks:
         status_icon = (
             "✅" if check.outcome == OUTCOME_PASSED else ("⚠️" if check.outcome == OUTCOME_MANUAL_REQUIRED else "❌")
@@ -465,7 +522,7 @@ def _write_markdown_summary(
 
     lines.append("")
     md_path = output_dir / "target-server-cu-summary.md"
-    md_path.write_text("\n".join(lines), encoding="utf-8")
+    md_path.write_text(str(_shared_report_value("\n".join(lines), profile, output_dir)), encoding="utf-8")
     return md_path
 
 
@@ -488,7 +545,14 @@ _CLASSIFICATION_NAME_HINTS: tuple[tuple[str, str], ...] = (
 )
 
 # Classification keys offered in the suggested YAML snippet, in output order.
-_SUGGESTED_SELECTION_KEYS: tuple[str, ...] = ("single", "sync", "batch", "job", "stitching", "intervention")
+_SUGGESTED_SELECTION_KEYS: tuple[str, ...] = (
+    "single",
+    "sync",
+    "batch",
+    "job",
+    "stitching",
+    "intervention",
+)
 
 
 def classify_discovered_process(process: dict) -> str:
@@ -581,7 +645,11 @@ async def async_discover_target_server(
     from asyncua import Client, ua
 
     from helpers.namespaces import BN, NS_DI, NS_IJT_BASE
-    from helpers.node_discovery import find_child_by_browse_name, find_joining_system, read_tool_product_instance_uri
+    from helpers.node_discovery import (
+        find_child_by_browse_name,
+        find_joining_system,
+        read_tool_product_instance_uri,
+    )
 
     discovery_data: dict = {
         "endpoint": endpoint,
@@ -674,7 +742,10 @@ async def async_discover_target_server(
                     for entity in raw_entities or []:
                         if getattr(entity, "Name", "") == "SelectionName":
                             associated_names.append(
-                                {"Name": "SelectionName", "EntityId": str(getattr(entity, "EntityId", "") or "")}
+                                {
+                                    "Name": "SelectionName",
+                                    "EntityId": str(getattr(entity, "EntityId", "") or ""),
+                                }
                             )
                     names = sorted((selection_names(meta) if meta is not None else set()) | selection_names(p))
                     discovery_data["processes"].append(
@@ -1006,6 +1077,7 @@ def _build_spec_test_command(
     exclude_simulation: bool = True,
     test_timeout_seconds: int = 120,
     verbose: bool = False,
+    tee_output: bool = False,
 ) -> list[str]:
     """Build the pytest command for a target server specification_tests/ run.
 
@@ -1025,6 +1097,9 @@ def _build_spec_test_command(
         Per-test pytest timeout, sized for the configured target workflow.
     verbose:
         When True, passes ``-v`` instead of ``-q`` to pytest.
+    tee_output:
+        When True, stream captured pytest output to the real console as it is
+        produced. Guided manual-trigger prompts must be visible immediately.
     """
     cmd: list[str] = [
         python_exe,
@@ -1038,6 +1113,8 @@ def _build_spec_test_command(
         f"--junit-xml={junit_xml}",
         f"--timeout={test_timeout_seconds}",
     ]
+    if tee_output:
+        cmd += ["--capture=tee-sys"]
     if exclude_simulation:
         cmd += ["-m", "not simulation"]
     return cmd
@@ -1096,6 +1173,29 @@ def run_live_spec_tests(
         _log("  specification_tests/ directory not found — live run skipped.")
         return 0, {"status": "skipped", "reason": "spec_dir_not_found"}
 
+    manual_guided = (
+        mode.lower() == "guided"
+        and profile.triggers.result.mode == "manual_trigger"
+        and profile.cu_execution.allow_manual_steps
+    )
+    if manual_guided:
+        try:
+            interactive_terminal = sys.stdin.isatty() and sys.stdout.isatty()
+        except (AttributeError, OSError):
+            interactive_terminal = False
+        if not interactive_terminal:
+            message = (
+                "Guided manual-trigger mode requires an interactive stdin/stdout terminal. "
+                "No specification tests were started."
+            )
+            _log(_c(_ANSI_RED, f"  [ERROR] {message}"))
+            return 1, {
+                "status": "error",
+                "reason": "interactive_terminal_required",
+                "error": message,
+                "mode": mode,
+            }
+
     python_exe = _find_venv_python(base_dir)
     env = _build_spec_test_env(profile, base_dir=base_dir, interactive_prompts=interactive_prompts)
 
@@ -1110,38 +1210,71 @@ def run_live_spec_tests(
     env["OPCUA_TARGET_SERVER_MODE"] = mode
     env["IJT_CU_COVERAGE_REPORT_FILE"] = str(cu_report)
     env["IJT_WORKFLOW_ACTIONS_FILE"] = str(output_dir / "workflow-actions.jsonl")
+    env.pop("IJT_MANUAL_INTERACTIVE", None)
+    if manual_guided:
+        env["IJT_MANUAL_INTERACTIVE"] = "1"
+    if manual_guided and _USE_COLOUR and "NO_COLOR" not in env:
+        # pytest's tee-sys capture is not a TTY, even when the operator console is.
+        env["FORCE_COLOR"] = "1"
 
+    operator_timeout = float(profile.cu_execution.extension_fields.get("operator_timeout_seconds", 60.0))
+    active_result_timeout = float(profile.workflow_execution.expected_results.timeout_seconds)
+    operation_timeout = (
+        min(operator_timeout, active_result_timeout)
+        if profile.triggers.result.mode == "manual_trigger"
+        else active_result_timeout
+    )
+    operation_count = (
+        max(3, profile.workflow_execution.max_start_invocations)
+        if manual_guided
+        else profile.workflow_execution.max_start_invocations
+    )
+    per_test_timeout = math.ceil(
+        min(
+            timeout_seconds,
+            max(
+                120,
+                (
+                    4 * profile.cu_execution.default_timeout_seconds
+                    + operation_count * (profile.cu_execution.default_timeout_seconds + operation_timeout)
+                    + 30
+                ),
+            ),
+        )
+    )
     cmd = _build_spec_test_command(
         python_exe,
         spec_dir,
         junit_xml,
         exclude_simulation=exclude_simulation,
-        test_timeout_seconds=math.ceil(
-            min(
-                timeout_seconds,
-                max(
-                    120,
-                    (
-                        4 * profile.cu_execution.default_timeout_seconds
-                        + profile.workflow_execution.max_start_invocations
-                        * (
-                            profile.cu_execution.default_timeout_seconds
-                            + profile.workflow_execution.expected_results.timeout_seconds
-                        )
-                        + 30
-                    ),
-                ),
-            ),
-        ),
+        test_timeout_seconds=per_test_timeout,
         verbose=verbose,
+        tee_output=manual_guided,
     )
+    if manual_guided and _USE_COLOUR and "NO_COLOR" not in env:
+        cmd.append("--color=yes")
+    if env.get("IJT_RUN_LEASES"):
+        from runner_ownership import leased_python_command
+
+        cmd = leased_python_command(cmd, env["IJT_RUN_LEASES"])
 
     _log(f"\n  Python:           {python_exe}")
     _log(f"  Test suite:       {spec_dir.name}/")
     _log(f"  OPCUA_SERVER_URL: {endpoint}")
     _log(f"  Capabilities:     {env.get('OPCUA_CAPABILITIES_FILE', '(none)')}")
     _log(f"  JUnit XML:        {junit_xml}")
-    _log(f"  Timeout:          {timeout_seconds}s")
+    _log(f"  Per-test timeout: {per_test_timeout}s")
+    _log(f"  Outer suite timeout: {timeout_seconds}s")
+    if manual_guided:
+        _log(
+            "  Warning: the outer suite timeout is a hard cutoff and may stop this guided run "
+            "before all selected tests finish."
+        )
+        _log(
+            f"  Operator result deadline: {operation_timeout:g}s "
+            f"(min of operator_seconds={operator_timeout:g}s and "
+            f"active_result_seconds={active_result_timeout:g}s)."
+        )
     if exclude_simulation:
         _log("  Marker filter:    not simulation")
     _log("")
@@ -1149,25 +1282,56 @@ def run_live_spec_tests(
     t0 = time.monotonic()
     rc = 1
     timed_out = False
+    aborted = False
     error_msg: str | None = None
+    process: subprocess.Popen | None = None
 
     try:
-        result = subprocess.run(
+        process = subprocess.Popen(
             cmd,
             cwd=str(base_dir),
             env=env,
-            check=False,
-            timeout=timeout_seconds,
         )
-        rc = result.returncode
+        rc = process.wait(timeout=timeout_seconds)
     except subprocess.TimeoutExpired:
         _log(_c(_ANSI_RED, f"\n  [TIMEOUT] Spec tests exceeded {timeout_seconds}s — terminated."))
         timed_out = True
+        if process is not None:
+            process.kill()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                _log(_c(_ANSI_RED, "  [TIMEOUT] Pytest did not exit after termination."))
         rc = 1
+    except KeyboardInterrupt:
+        aborted = True
+        _log("\n  [ABORT] Ctrl+C received. Waiting up to 30s for pytest teardown and report flush.")
+        if process is not None:
+            try:
+                process.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                _log("  [ABORT] Pytest did not finish in time. Terminating the pytest process.")
+                process.kill()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    _log("  [ABORT] Pytest did not exit after termination.")
+            except KeyboardInterrupt:
+                _log("  [ABORT] A second Ctrl+C forced pytest termination.")
+                process.kill()
+                try:
+                    process.wait(timeout=5)
+                except (subprocess.TimeoutExpired, KeyboardInterrupt):
+                    _log("  [ABORT] Pytest did not exit after termination.")
+        rc = 2
     except Exception as exc:  # noqa: BLE001
         error_msg = str(exc)
         _log(_c(_ANSI_RED, f"\n  [ERROR] Failed to run spec tests: {exc}"))
         rc = 1
+
+    if rc == 2:
+        aborted = True
+        _log("  [ABORT] Pytest reported an interrupted session.")
 
     elapsed = time.monotonic() - t0
     qualification = {"outcome": "incomplete", "issues": ["Missing run-scoped CU coverage."]}
@@ -1183,7 +1347,11 @@ def run_live_spec_tests(
             assessment = run_assessment(coverage, rc) if isinstance(coverage, dict) else assessment
         except (OSError, ValueError, TypeError) as exc:
             qualification = {"outcome": "incomplete", "issues": [f"Unreadable CU coverage: {exc}"]}
-    if timed_out or error_msg:
+    if aborted and qualification.get("outcome") != "failed":
+        issues = list(qualification.get("issues", []))
+        issues.append("The live specification test run was interrupted before completion.")
+        qualification = {"outcome": "incomplete", "issues": issues}
+    if timed_out or aborted or error_msg:
         assessment["execution_health"] = "failed"
     if rc in {0, INCOMPLETE_EXIT_CODE}:
         rc = (
@@ -1195,8 +1363,8 @@ def run_live_spec_tests(
         )
 
     metadata: dict = {
-        "status": "timeout" if timed_out else ("error" if error_msg else "completed"),
-        "outcome": "passed" if rc == 0 else "incomplete" if rc == INCOMPLETE_EXIT_CODE else "failed",
+        "status": "aborted" if aborted else "timeout" if timed_out else ("error" if error_msg else "completed"),
+        "outcome": "incomplete" if aborted or rc == INCOMPLETE_EXIT_CODE else "passed" if rc == 0 else "failed",
         "qualification": qualification,
         "assessment": assessment,
         "exit_code": rc,
@@ -1232,7 +1400,10 @@ def _add_live_process_selector_checks(
 
     import asyncio
 
-    from helpers.connection_security import ConnectionSecurity, connection_security_from_manifest_path
+    from helpers.connection_security import (
+        ConnectionSecurity,
+        connection_security_from_manifest_path,
+    )
 
     security = ConnectionSecurity(endpoint=profile.target.endpoint)
     source_path = Path(profile.source_path)
@@ -1293,11 +1464,11 @@ def _add_live_process_selector_checks(
 
 
 def _automated_run_has_joining_process_workflow(profile: TargetServerCuProfile) -> bool:
-    """Whether automated execution may select or mutate a JoiningProcess."""
+    """Whether this run may select or mutate a JoiningProcess."""
     approved_workflows = set(profile.workflow_execution.approved_workflows)
     workflow_actions = set(profile.triggers.event.actions.values())
     return (
-        profile.triggers.result.mode == "start_selected_joining"
+        profile.triggers.result.mode in {"start_selected_joining", "manual_trigger"}
         or bool(
             approved_workflows
             & {
@@ -1474,7 +1645,15 @@ def run_automated(
     elif manual_checks and mode == "guided":
         _log(_c(_ANSI_YELLOW, f"\n  {len(manual_checks)} check(s) require manual action."))
         if interactive_prompts:
-            for c in manual_checks:
+            checks_requiring_confirmation = [
+                check
+                for check in manual_checks
+                if not (
+                    profile.triggers.result.mode == "manual_trigger"
+                    and check.reason_code == REASON_MANUAL_TRIGGER_REQUIRED
+                )
+            ]
+            for c in checks_requiring_confirmation:
                 _log(f"\n  [MANUAL REQUIRED] {c.check_name}")
                 _log(f"  Action: {c.detail}")
                 try:
@@ -1571,7 +1750,12 @@ def run_automated(
                 _log(_c(_ANSI_GREEN, "\n  Live specification_tests: PASSED"))
             elif spec_rc == INCOMPLETE_EXIT_CODE:
                 outcome_summary = "INCOMPLETE"
-                _log(_c(_ANSI_YELLOW, "\n  Live specification_tests: INCOMPLETE — required coverage is unresolved."))
+                _log(
+                    _c(
+                        _ANSI_YELLOW,
+                        "\n  Live specification_tests: COMPLETED - requirement gaps remain.",
+                    )
+                )
             else:
                 outcome_summary = "SPEC_TESTS_FAILED"
                 _log(_c(_ANSI_RED, "\n  Live specification_tests: FAILED"))
@@ -1607,7 +1791,7 @@ def run_automated(
                 else "passed"
                 if spec_rc == 0
                 else "incomplete"
-                if spec_rc == INCOMPLETE_EXIT_CODE
+                if spec_rc == INCOMPLETE_EXIT_CODE or (spec_meta and spec_meta.get("status") == "aborted")
                 else "failed"
             ),
             "blocked_workflows": [check.check_name for check in blocking],
@@ -1660,7 +1844,7 @@ def run_automated(
                 else "passed"
                 if spec_rc == 0
                 else "incomplete"
-                if spec_rc == INCOMPLETE_EXIT_CODE
+                if spec_rc == INCOMPLETE_EXIT_CODE or (spec_meta and spec_meta.get("status") == "aborted")
                 else "failed"
             ),
             "blocked_workflows": [check.check_name for check in blocking],
@@ -1674,7 +1858,8 @@ def run_automated(
                 else "failed"
                 if inventory_failed or outcome_summary == "COVERAGE_EVIDENCE_FAILED"
                 else extra["assessment"].get(
-                    "execution_health", "passed" if spec_rc in {0, INCOMPLETE_EXIT_CODE} else "failed"
+                    "execution_health",
+                    "passed" if spec_rc in {0, INCOMPLETE_EXIT_CODE} else "failed",
                 )
             ),
             "requirement_qualification": extra["qualification"]["outcome"],
@@ -1683,6 +1868,8 @@ def run_automated(
     )
     for key, value in extra["assessment"].items():
         _log(f"  {key.replace('_', ' ').capitalize()}: {str(value).upper()}")
+    for line in render_run_overview(_run_overview(extra)):
+        _log("  " + line)
     _write_evidence_report(output_dir, profile, cfg_report, mode, run_start, extra)
     _write_human_summary(output_dir, profile, cfg_report, mode, run_start, outcome_summary, extra)
     _write_markdown_summary(output_dir, profile, cfg_report, mode, run_start, outcome_summary, extra)
@@ -1692,6 +1879,9 @@ def run_automated(
     _log(f"  Markdown report: {md_summary_path}")
     _log("")
 
+    if spec_meta and spec_meta.get("status") == "aborted":
+        _log(_c(_ANSI_YELLOW, "  Target Server run ABORTED — available evidence was retained."))
+        return 2
     if spec_rc == INCOMPLETE_EXIT_CODE:
         _log(_c(_ANSI_YELLOW, "  Target Server qualification INCOMPLETE — not a compliance PASS."))
         return INCOMPLETE_EXIT_CODE

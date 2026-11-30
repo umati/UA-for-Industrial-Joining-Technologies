@@ -370,8 +370,9 @@ MANIFEST_SCHEMA: tuple[SectionSpec, ...] = (
             FieldSpec(
                 "max_start_invocations",
                 "int",
-                "Maximum accepted StartSelectedJoining RPC calls for a multi-operation compound process "
-                "(Job/Batch/Sync) before stopping. Program processes are always capped at 1 start. "
+                "Maximum accepted StartSelectedJoining RPC calls, or prompted physical operator actions "
+                "in manual-trigger mode, for a multi-operation compound process (Job/Batch/Sync) before stopping. "
+                "Program processes are always capped at 1 operation. "
                 "Execution exits early when the selected process's own terminal completed result arrives.",
                 default=6,
                 min_value=1,
@@ -387,8 +388,9 @@ MANIFEST_SCHEMA: tuple[SectionSpec, ...] = (
             FieldSpec(
                 "max_total_start_invocations",
                 "int",
-                "Maximum attempted StartSelectedJoining calls across all candidates in one workflow. "
-                "Failed or uncertain calls also consume this budget.",
+                "Maximum attempted StartSelectedJoining calls, or prompted physical operator actions in "
+                "manual-trigger mode, across all candidates in one workflow. Failed or uncertain attempts "
+                "also consume this budget.",
                 default=6,
                 min_value=1,
             ),
@@ -396,8 +398,9 @@ MANIFEST_SCHEMA: tuple[SectionSpec, ...] = (
                 "max_start_invocations_by_result_classification",
                 "int_map",
                 (
-                    "Additional start ceilings keyed by the selected process's terminal result classification, "
-                    "not by a requested child result. These are safety limits, never process sizes. "
+                    "Additional operation ceilings keyed by the selected process's terminal result classification, "
+                    "not by a requested child result. In manual-trigger mode these also bound prompted physical "
+                    "actions. These are safety limits, never process sizes. "
                     "Execution stops INCOMPLETE if the selected parent cannot finish within the smallest "
                     "applicable classification, workflow and total ceilings."
                 ),
@@ -408,8 +411,9 @@ MANIFEST_SCHEMA: tuple[SectionSpec, ...] = (
                 "consecutive_start_delay_seconds",
                 "number",
                 "Delay in seconds after successful SelectJoiningProcess calls before workflow actuation, "
-                "and between consecutive StartSelectedJoining invocations for compound processes "
-                "(Job/Batch/Sync). Allows controller state settlement and event drain (default: 0.25s). "
+                "and as an event-drain interval between consecutive remote starts or prompted physical "
+                "operations for compound processes (Job/Batch/Sync). Allows controller state settlement "
+                "and event drain (default: 0.25s). "
                 "Queue inspection and this delay reduce extra-start races but cannot eliminate the "
                 "non-atomic check-to-start window.",
                 default=0.25,
@@ -2310,41 +2314,27 @@ _PRESETS: Mapping[str, dict[str, Any]] = {
     "manual_trigger": {
         "name": "Generic manually triggered controller",
         "description": (
-            "Example with placeholder connection details for a controller where joining results are produced by a "
-            "physical operator/tool trigger rather than a remote StartSelectedJoining. The client "
-            "subscribes first and then waits for the operator. Replace <target-server-host> and keep "
-            "any manifest holding real identifiers outside the repository."
+            "Uses the remote-start preset's reviewed compliance scope and workflows, with a physical "
+            "operator/tool trigger instead of StartSelectedJoining. The remote-start CU is unsupported "
+            "in this preset. The client prompts for each bounded "
+            "physical operation. Replace <target-server-host> and keep any manifest holding real "
+            "identifiers outside the repository."
         ),
-        "lifecycle": {"mode": "external"},
-        "connection": {"endpoint": "opc.tcp://<target-server-host>:40451"},
-        "authentication": {"source": "prompt"},
         "capability_claims": {
-            "active_profile": "full_specification_coverage",
-            "cu_overrides": {"start_selected_joining": "manual_required"},
-        },
-        "workflows": {
-            "approved": ["manual_operator_single_result"],
-            "max_start_invocations": 1,
-            "consecutive_start_delay_seconds": 0.25,
-            "expected_results": {"classification": "single", "final_result_required": True},
-            "cleanup": {"policy": "best_effort_with_evidence", "deselect_process": False},
+            "cu_overrides": {"start_selected_joining": "unsupported"},
         },
         "triggers": {
             "result": {"mode": "manual_trigger"},
-            "event": {"mode": "observe_only"},
-            "condition": {"mode": "observe_only"},
         },
         "execution_policy": {
             "default_mode": "guided",
             "allow_manual_steps": True,
-            "precondition_failure_policy": "blocked",
-            "state_changing_methods": {"default_policy": "require_explicit_opt_in", "allowed_methods": []},
         },
         "timeouts": {
             "passive_observation_seconds": 5.0,
-            "active_result_seconds": 180.0,
+            "active_result_seconds": 60.0,
             "workflow_seconds": 600.0,
-            "operator_seconds": 180.0,
+            "operator_seconds": 60.0,
             "method_call_seconds": 15.0,
         },
         "scoring": {"mode": "strict_profile"},
@@ -2384,7 +2374,15 @@ def preset_data(name: str) -> dict[str, Any]:
     if name not in _PRESETS:
         raise SutManifestError(f"Unknown preset '{name}'. Available presets: {list(preset_names())}")
     data = _schema_defaults()
+    if name == "manual_trigger":
+        # Keep the manual profile on the same reviewed compliance baseline.
+        data = _deep_merge(data, _PRESETS["remote_start_multi_operation"])
     data = _deep_merge(data, _PRESETS[name])
+    if name == "manual_trigger":
+        methods = data["execution_policy"]["state_changing_methods"]["allowed_methods"]
+        data["execution_policy"]["state_changing_methods"]["allowed_methods"] = [
+            method for method in methods if method != "StartSelectedJoining"
+        ]
     raw = data["capability_claims"]
     raw["cu_overrides"] = complete_cu_overrides(
         CapabilityClaims(

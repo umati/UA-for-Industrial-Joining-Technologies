@@ -55,7 +55,9 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import os
+import sys
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Coroutine, Iterator
@@ -63,7 +65,7 @@ from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field, replace
 from functools import wraps
 from pathlib import Path
-from typing import Any, Concatenate, ParamSpec, TypeVar
+from typing import TYPE_CHECKING, Any, Concatenate, ParamSpec, TypeVar
 
 from helpers.namespaces import (
     BN,
@@ -89,7 +91,11 @@ from helpers.trigger import (
 
 logger = logging.getLogger(__name__)
 
+if TYPE_CHECKING:
+    from helpers.result_collector import CorrelatedOperationOutcome
+
 _DEFAULT_TARGET_SERVER_TIMEOUT = 120.0  # real joining operations can be slow
+_MANUAL_WAIT_STATUS_INTERVAL_S = 5.0
 
 
 def _process_classification(process: Any) -> JoiningProcessClassification | None:
@@ -138,7 +144,8 @@ class TargetServerTriggerOutcome(TriggerOutcome):
         joining_process_origin_id: Joining process origin ID selected.
         operation_count:        Alias of ``starts_issued``, kept for backward
                                 compatibility with existing callers/reports.
-        starts_issued:          StartSelectedJoining calls the server accepted.
+        starts_issued:          Accepted RPC starts in automated mode, or completed
+                                physical operation prompts in manual-trigger mode.
         results_confirmed:      Correlated results this trigger actually observed.
                                 0 when the trigger did not subscribe for
                                 completion evidence (single-operation runs leave
@@ -225,12 +232,31 @@ _WorkflowReceiver = TypeVar("_WorkflowReceiver")
 def _owned_workflow(
     action: Callable[Concatenate[_WorkflowReceiver, _WorkflowArgs], Awaitable[_WorkflowResult]],
 ) -> Callable[Concatenate[_WorkflowReceiver, _WorkflowArgs], Coroutine[Any, Any, _WorkflowResult]]:
+    manual_actions = {"_trigger_operations", "trigger_counter_effect", "_run_abort_workflow", "_run_reset_workflow"}
+
     @wraps(action)
     async def invoke(
         receiver: _WorkflowReceiver, *args: _WorkflowArgs.args, **kwargs: _WorkflowArgs.kwargs
     ) -> _WorkflowResult:
         with _RUN_SCOPED_EVIDENCE.workflow(receiver):
-            return await action(receiver, *args, **kwargs)
+            try:
+                result = await action(receiver, *args, **kwargs)
+            except (asyncio.CancelledError, KeyboardInterrupt) as exc:
+                if action.__name__ in manual_actions:
+                    abort = getattr(receiver, "_manual_abort_outcome", None)
+                    stop = getattr(receiver, "_stop_manual_workflow", None)
+                    if callable(abort) and callable(stop):
+                        stop(abort(exc), fail_active_test=not isinstance(exc, KeyboardInterrupt))
+                raise
+
+            normalize = getattr(receiver, "_normalize_workflow_outcome", None)
+            if callable(normalize) and isinstance(result, TargetServerTriggerOutcome):
+                result = normalize(result)
+            if action.__name__ in manual_actions:
+                stop = getattr(receiver, "_stop_manual_workflow", None)
+                if callable(stop) and isinstance(result, TargetServerTriggerOutcome):
+                    stop(result)
+            return result
 
     return invoke
 
@@ -251,6 +277,34 @@ class RunScopedEvidenceStore:
         self._external_identifier_results: dict[tuple[str, str, str], Any] = {}
         self._intervention_workflow_outcomes: dict[tuple[str, str, str], TargetServerTriggerOutcome] = {}
         self._last_selected_process: dict[tuple[str, str], str] = {}
+        self._manual_actions: dict[int, bool] = {}
+        self._manual_workflow_failures = 0
+
+    def next_manual_action(self) -> int:
+        action = len(self._manual_actions) + 1
+        self._manual_actions[action] = False
+        return action
+
+    def confirm_manual_action(self, action: int) -> None:
+        if action in self._manual_actions:
+            self._manual_actions[action] = True
+
+    def manual_operator_summary(self) -> dict[str, int | str]:
+        prompts = len(self._manual_actions)
+        confirmed = sum(self._manual_actions.values())
+        return {
+            "outcome": (
+                "not_tested"
+                if not prompts
+                else "passed"
+                if prompts == confirmed and not self._manual_workflow_failures
+                else "incomplete"
+            ),
+            "prompts": prompts,
+            "confirmed": confirmed,
+            "unconfirmed": prompts - confirmed,
+            "workflow_failures": self._manual_workflow_failures,
+        }
 
     def current_workflow(self) -> ControlledWorkflowScope | None:
         task = asyncio.current_task()
@@ -414,6 +468,8 @@ class RunScopedEvidenceStore:
         self._external_identifier_results.clear()
         self._intervention_workflow_outcomes.clear()
         self._last_selected_process.clear()
+        self._manual_actions.clear()
+        self._manual_workflow_failures = 0
 
 
 _RUN_SCOPED_EVIDENCE = RunScopedEvidenceStore()
@@ -459,6 +515,10 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
         passive ``triggers.result.timeout_seconds`` observation budget: a remote
         StartSelectedJoining has to be given the time a real joining cycle needs.
         """
+        if self._manual_mode:
+            if self._manual_operation_deadline is not None:
+                return max(0.0, self._manual_operation_deadline - time.monotonic())
+            return self._manual_operation_timeout_s
         return self._profile.workflow_execution.expected_results.timeout_seconds
 
     @property
@@ -486,6 +546,9 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
         ns_ijt: int | None = None,
         ns_di: int | None = None,
         subscription_client: Any = None,
+        *,
+        allow_waiting: bool = False,
+        manual_stop_callback: Callable[[TargetServerTriggerOutcome, bool], None] | None = None,
     ) -> None:
         self._client = client
         self._joining_system = joining_system_node
@@ -495,6 +558,16 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
         self._profile = profile
         self.associated_entity_expectations = profile.workflow_execution.expected_results.associated_entities
         self._subscription_client = subscription_client
+        self._allow_waiting = allow_waiting
+        self._manual_stop_callback = manual_stop_callback
+        self._manual_operation_deadline: float | None = None
+        self._manual_operation_index = 1
+        self._manual_action_number = 0
+        self._manual_operation_limit = 1
+        self._manual_process_name = ""
+        self._manual_expected_classification: str | int | None = None
+        self._manual_process_classification: str | int | None = None
+        self._manual_prompted = False
         self._last_method_failure = ""
         self._pending_evidence_key: WorkflowEvidenceKey | None = None
         self._start_attempts = 0
@@ -507,6 +580,282 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
         self._last_method_result: Any | None = None
         self._observed_server_epoch: tuple[str, ...] = ()
         self._preparation_failures: dict[str, TargetServerTriggerOutcome] = {}
+
+    @property
+    def _manual_mode(self) -> bool:
+        return self._profile.triggers.result.mode == "manual_trigger"
+
+    @property
+    def _manual_operation_timeout_s(self) -> float:
+        operator_timeout = float(self._profile.cu_execution.extension_fields.get("operator_timeout_seconds", 60.0))
+        result_timeout = float(self._profile.workflow_execution.expected_results.timeout_seconds)
+        return min(operator_timeout, result_timeout)
+
+    @property
+    def _result_actuation_allowed(self) -> bool:
+        if self._manual_mode:
+            return self._allow_waiting and self._profile.cu_execution.allow_manual_steps
+        return (
+            self._profile.triggers.result.mode == "start_selected_joining"
+            and self._profile.cu_execution.state_changing_methods.allow_state_changing_method("StartSelectedJoining")
+        )
+
+    def _prepare_manual_operation(
+        self,
+        process: Any,
+        expected_classification: str | int | None,
+        operation_index: int,
+        operation_limit: int | None = None,
+    ) -> None:
+        if not self._manual_mode:
+            return
+        self._manual_process_name = self._process_field(
+            process, "JoiningProcessName", "Name", "BrowseName", "SelectionName"
+        )
+        self._manual_expected_classification = expected_classification
+        self._manual_process_classification = self._process_result_classification(process)
+        self._manual_operation_index = operation_index
+        self._manual_operation_limit = (
+            operation_limit
+            if operation_limit is not None
+            else min(self._process_start_limit(process), self._profile.workflow_execution.max_total_start_invocations)
+        )
+        self._manual_operation_deadline = None
+
+    def _normalize_workflow_outcome(self, outcome: TargetServerTriggerOutcome) -> TargetServerTriggerOutcome:
+        if not self._manual_mode:
+            return outcome
+        method = "ManualOperatorTrigger" if outcome.method == "StartSelectedJoining" else outcome.method
+        reason_code = outcome.reason_code
+        if outcome.mutation_attempted and not outcome.triggered:
+            if reason_code in {"operation_evidence_timeout", "workflow_deadline_exhausted"}:
+                reason_code = "manual_trigger_timeout"
+            elif reason_code in {
+                "result_capture_overflow",
+                "result_evidence_incomplete",
+                "accepted_start_settlement_unproven",
+                "unexpected_terminal_result",
+                "mutation_outcome_unknown",
+                "workflow_execution_error",
+                "counter_baseline_operation_unproven",
+            }:
+                reason_code = "manual_trigger_result_unconfirmed"
+        return replace(outcome, method=method, trigger_mode="manual_trigger", reason_code=reason_code)
+
+    def _manual_abort_outcome(self, error: BaseException) -> TargetServerTriggerOutcome:
+        return TargetServerTriggerOutcome(
+            triggered=False,
+            method="ManualOperatorTrigger",
+            trigger_mode="manual_trigger",
+            product_instance_uri=self._current_tool_piu,
+            joining_process_id=self._current_process_id,
+            mutation_attempted=self._manual_prompted or self._mutation_attempted(),
+            execution_outcome="inconclusive" if self._manual_prompted else "failed",
+            reason_code="manual_trigger_aborted",
+            skip_reason=f"Guided manual trigger was interrupted by {type(error).__name__}.",
+        )
+
+    def _stop_manual_workflow(self, outcome: TargetServerTriggerOutcome, *, fail_active_test: bool = True) -> None:
+        if self._manual_mode and self._manual_prompted and outcome.triggered:
+            self._write_manual_status(
+                "WORKFLOW COMPLETE - No tightening needed. Wait for the next ACTION REQUIRED prompt.", "32"
+            )
+        if (
+            not self._manual_mode
+            or not outcome.mutation_attempted
+            or outcome.triggered
+            or not outcome.reason_code.startswith("manual_trigger_")
+        ):
+            return
+        self._write_manual_status(
+            "RUN STOPPED - Result evidence is unconfirmed. DO NOT TIGHTEN or restart blindly.", "31"
+        )
+        _RUN_SCOPED_EVIDENCE._manual_workflow_failures += 1
+        if self._manual_stop_callback is not None:
+            self._manual_stop_callback(outcome, fail_active_test)
+
+    @staticmethod
+    def _manual_colour(text: str, colour: str) -> str:
+        if "NO_COLOR" in os.environ:
+            return text
+        use_colour = os.environ.get("FORCE_COLOR", "") not in {"", "0"}
+        if not use_colour:
+            try:
+                use_colour = bool(sys.stdout.isatty())
+            except (AttributeError, OSError):
+                use_colour = False
+        return f"\x1b[1;{colour}m{text}\x1b[0m" if use_colour else text
+
+    def _write_manual_status(self, text: str, colour: str) -> None:
+        sys.stdout.write(self._manual_colour(f"  {text}", colour) + "\n")
+        sys.stdout.flush()
+
+    async def _observe_manual_operation(
+        self, observation: Awaitable[CorrelatedOperationOutcome]
+    ) -> CorrelatedOperationOutcome:
+        if not self._manual_mode or self._manual_operation_deadline is None:
+            return await observation
+
+        def waiting_status() -> None:
+            remaining = math.ceil(self.active_result_timeout_s)
+            self._write_manual_status(
+                f"WAITING FOR RESULT - Prompt {self._manual_operation_index} | {remaining}s left"
+                " | After ONE tightening, WAIT. Do NOT repeat it.",
+                "36",
+            )
+
+        async def heartbeat() -> None:
+            while True:
+                await asyncio.sleep(_MANUAL_WAIT_STATUS_INTERVAL_S)
+                waiting_status()
+
+        waiting_status()
+        status_task = asyncio.create_task(heartbeat())
+        try:
+            result = await observation
+        finally:
+            status_task.cancel()
+            try:
+                await status_task
+            except asyncio.CancelledError:
+                pass
+
+        if not result.operation_confirmed or result.timed_out or result.queue_overflow_count:
+            self._write_manual_status(
+                f"STOP - Prompt {self._manual_operation_index} result is UNCONFIRMED. DO NOT TIGHTEN again.", "31"
+            )
+        elif result.operation_result is not None:
+            _RUN_SCOPED_EVIDENCE.confirm_manual_action(self._manual_action_number)
+            self._record_workflow_action(
+                "manual_action_confirmed",
+                self._current_tool_piu,
+                self._current_process_id,
+                action_number=self._manual_action_number,
+                operation_index=self._manual_operation_index,
+            )
+            self._write_manual_status(
+                f"RESULT RECEIVED - Prompt {self._manual_operation_index} tightening confirmed."
+                f" Action #{self._manual_action_number}."
+                " WAIT - DO NOT TIGHTEN until a NEW prompt.",
+                "32",
+            )
+        elif result.terminal_result is not None:
+            self._write_manual_status(
+                "PROCESS RESULT RECEIVED - Checking workflow outcome. WAIT - DO NOT TIGHTEN.", "36"
+            )
+        return result
+
+    async def _verify_manual_evidence(self, observation: Awaitable[_WorkflowResult]) -> _WorkflowResult:
+        if not self._manual_mode:
+            return await observation
+
+        def status() -> None:
+            self._write_manual_status(
+                "VERIFYING PARENT/REFERENCE EVIDENCE - DO NOT TIGHTEN. No operator action is needed.", "36"
+            )
+
+        async def heartbeat() -> None:
+            while True:
+                await asyncio.sleep(_MANUAL_WAIT_STATUS_INTERVAL_S)
+                status()
+
+        status()
+        task = asyncio.create_task(heartbeat())
+        try:
+            return await observation
+        finally:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+
+    def _write_manual_trigger_prompt(self, piu: str) -> None:
+        process_id = self._current_process_id or "(unknown)"
+        process_name = self._manual_process_name or process_id
+        requested = self._normalize_classification(self._manual_expected_classification) or "unknown"
+        process_classification = self._normalize_classification(self._manual_process_classification) or "unknown"
+        budget = self._manual_operation_timeout_s
+        border = "=" * 60
+        heading = "  ACTION REQUIRED: PRESS TOOL TRIGGER NOW - ONCE"
+        lines = [
+            "",
+            border,
+            self._manual_colour(heading, "33"),
+            f"  Action #{self._manual_action_number} - Complete ONE tightening, then RELEASE the trigger.",
+            f"  Prompt: {self._manual_operation_index} | Safety limit: {self._manual_operation_limit}"
+            " (NOT a tightening target)"
+            f" | Result deadline: {budget:g} seconds",
+            f"  Selected process: {process_name} [{process_id}] | Expected: {requested}",
+            "Diagnostic details:",
+            f"Tool PIU: {piu} | Joining process: {process_name} [{process_id}]",
+            f"Expected evidence: {requested} | Selected process terminal classification: {process_classification}",
+            "  WAIT. Do NOT tighten again until a NEW numbered ACTION REQUIRED prompt.",
+            "  Do not press Enter. Ctrl+C stops the run.",
+            border,
+            "",
+        ]
+        text = "\n".join(lines)
+        try:
+            interactive = bool(sys.stdout.isatty())
+        except (AttributeError, OSError):
+            interactive = False
+        if os.environ.get("IJT_NO_BELL") != "1" and (interactive or os.environ.get("IJT_MANUAL_INTERACTIVE") == "1"):
+            sys.stdout.write("\a")
+        sys.stdout.write(text)
+        sys.stdout.flush()
+
+    def _request_manual_trigger(self, piu: str) -> bool:
+        if not self._allow_waiting or not self._profile.cu_execution.allow_manual_steps:
+            self._last_method_failure = (
+                "Manual triggering requires guided mode and execution_policy.allow_manual_steps=true."
+            )
+            self._last_method_result = None
+            return False
+        if not piu or not self._current_process_id or self._manual_expected_classification is None:
+            self._last_method_failure = (
+                "Manual triggering requires a resolved Tool PIU, joining process ID, and expected classification."
+            )
+            self._last_method_result = None
+            return False
+        if self._start_attempts >= self._profile.workflow_execution.max_total_start_invocations:
+            self._last_method_failure = "Total workflow operation budget exhausted."
+            self._last_method_result = None
+            return False
+
+        self._start_attempts += 1
+        self._manual_action_number = _RUN_SCOPED_EVIDENCE.next_manual_action()
+        self._manual_prompted = True
+        self._manual_operation_deadline = None
+        self._record_workflow_action(
+            "manual_trigger_attempt",
+            piu,
+            self._current_process_id,
+            attempt=self._start_attempts,
+            total_budget=self._profile.workflow_execution.max_total_start_invocations,
+        )
+        self._write_manual_trigger_prompt(piu)
+        self._manual_operation_deadline = time.monotonic() + self._manual_operation_timeout_s
+        self._record_workflow_action(
+            "manual_trigger_prompt_visible",
+            piu,
+            self._current_process_id,
+            operation_index=self._manual_operation_index,
+            action_number=self._manual_action_number,
+            operation_limit=self._manual_operation_limit,
+            timeout_seconds=self._manual_operation_timeout_s,
+            expected_classification=self._normalize_classification(self._manual_expected_classification),
+            process_classification=self._normalize_classification(self._manual_process_classification),
+        )
+        self._dispatch_mutation(
+            "ManualOperatorTrigger",
+            piu,
+            self._current_process_id,
+            action="manual_action_requested",
+        )
+        self._last_method_failure = ""
+        self._last_method_result = None
+        return True
 
     async def _ensure_baseline(
         self, jpm: Any, piu: str, process: Any, fingerprint: tuple
@@ -743,11 +1092,11 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
         )
         return result
 
-    def _dispatch_mutation(self, method: str, piu: str, process_id: str) -> None:
+    def _dispatch_mutation(self, method: str, piu: str, process_id: str, *, action: str = "method_dispatch") -> None:
         if not _RUN_SCOPED_EVIDENCE.claim_scope(piu):
             raise RuntimeError("Another task owns the Tool scope. No RPC was dispatched.")
         self._current_tool_piu = piu
-        self._record_workflow_action("method_dispatch", piu, process_id, method=method)
+        self._record_workflow_action(action, piu, process_id, method=method)
         _RUN_SCOPED_EVIDENCE.mark_unfinished(
             self._profile.target.endpoint,
             piu,
@@ -955,19 +1304,22 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
             progression = await observe(0.0)
             if progression.terminal_result is not None:
                 break
+            self._prepare_manual_operation(process, classification, starts_issued + 1)
             if not await self._start_selected_joining(jpm, piu, self._profile.triggers.result.deselect_after_joining):
                 return failure("parent_completion_start_unconfirmed", self._last_method_failure)
             prior_starts = starts_issued
             starts_issued += 1
-            observation = await collector.collect_correlated_operation_outcome(
-                requested_result_classification=classification,
-                predicate=predicate,
-                operation_predicate=predicate,
-                operation_context_predicate=lambda result: self._result_matches_tool_context(result, piu),
-                ownership_after_result_count=ownership_after_result_count,
-                operation_timeout_s=self.active_result_timeout_s,
-                terminal_drain_seconds=self._profile.workflow_execution.consecutive_start_delay_seconds,
-                expected_terminal_state=expected_state,
+            observation = await self._observe_manual_operation(
+                collector.collect_correlated_operation_outcome(
+                    requested_result_classification=classification,
+                    predicate=predicate,
+                    operation_predicate=predicate,
+                    operation_context_predicate=lambda result: self._result_matches_tool_context(result, piu),
+                    ownership_after_result_count=ownership_after_result_count,
+                    operation_timeout_s=self.active_result_timeout_s,
+                    terminal_drain_seconds=self._profile.workflow_execution.consecutive_start_delay_seconds,
+                    expected_terminal_state=expected_state,
+                )
             )
             if observation.timed_out or not observation.operation_confirmed:
                 return failure(
@@ -2734,6 +3086,8 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
     async def trigger_counter_effect(
         self, effect_index: int = 0, *, verify_delta: bool = False
     ) -> TargetServerTriggerOutcome:
+        self._manual_prompted = False
+        self._manual_operation_deadline = None
         self._counter_attempt_key = None
         scope = _RUN_SCOPED_EVIDENCE.current_workflow()
         if scope is not None and not scope.dispatches:
@@ -3165,11 +3519,8 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                 baseline_capture = await collector.collect_evidence(baseline_ready, self.passive_observation_timeout_s)
                 if not baseline_ready(baseline_capture.all_results) and baseline_capture.is_lossless:
                     can_start = (
-                        self._profile.triggers.result.mode == "start_selected_joining"
+                        self._result_actuation_allowed
                         and "remote_start_multi_operation_job" in self._profile.workflow_execution.approved_workflows
-                        and self._profile.cu_execution.state_changing_methods.allow_state_changing_method(
-                            "StartSelectedJoining"
-                        )
                         and self._process_start_limit(process) > self._start_attempts
                         and self._profile.workflow_execution.max_total_start_invocations > self._start_attempts
                     )
@@ -3182,6 +3533,7 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                                 reason_code="target_changed",
                                 skip_reason="Counter target changed before baseline acquisition.",
                             )
+                        self._prepare_manual_operation(process, expected_classification, 1)
                         if not await self._start_selected_joining(
                             jpm_node, piu, self._profile.triggers.result.deselect_after_joining
                         ):
@@ -3198,14 +3550,18 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                         baseline_starts = 1
                         process_classification = self._process_result_classification(process)
                         context = lambda candidate: self._result_matches_context(candidate, piu, process_id)
-                        operation = await collector.collect_correlated_operation_outcome(
-                            requested_result_classification=process_classification,
-                            predicate=context,
-                            operation_predicate=context,
-                            operation_context_predicate=lambda result: self._result_matches_tool_context(result, piu),
-                            operation_timeout_s=self.active_result_timeout_s,
-                            terminal_drain_seconds=self._profile.workflow_execution.consecutive_start_delay_seconds,
-                            expected_terminal_state=expected_state,
+                        operation = await self._observe_manual_operation(
+                            collector.collect_correlated_operation_outcome(
+                                requested_result_classification=process_classification,
+                                predicate=context,
+                                operation_predicate=context,
+                                operation_context_predicate=lambda result: self._result_matches_tool_context(
+                                    result, piu
+                                ),
+                                operation_timeout_s=self.active_result_timeout_s,
+                                terminal_drain_seconds=self._profile.workflow_execution.consecutive_start_delay_seconds,
+                                expected_terminal_state=expected_state,
+                            )
                         )
                         if operation.timed_out or not operation.operation_confirmed:
                             return TargetServerTriggerOutcome(
@@ -3430,6 +3786,7 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                 _COUNTER_ATTEMPTS[attempt_key] = None
 
             previous = _RUN_SCOPED_EVIDENCE.unfinished(self._profile.target.endpoint, piu)
+            self._manual_operation_deadline = None
             result = await find_and_call_method(
                 jpm_node,
                 effect.method,
@@ -4422,10 +4779,16 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
         if jpm_node is None:
             return None
         piu = await self._resolve_tool_piu()
+        if self._unfinished_process_outcome(piu) is not None:
+            return None
         processes = await self._get_joining_process_list(jpm_node, piu)
         selection, _ = self._get_selection_for_classification(classification)
         if operation_count is None:
-            operation_count = self._profile.workflow_execution.max_start_invocations
+            operation_count = (
+                1
+                if classification == ResultClassification.SINGLE_RESULT
+                else self._profile.workflow_execution.max_start_invocations
+            )
         operation_count = min(operation_count, self._profile.workflow_execution.max_start_invocations)
         for candidate in self._choose_joining_processes(processes, classification):
             process_id = self._process_field(
@@ -4943,7 +5306,10 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
         return outcome
 
     async def _start_selected_joining(self, jpm_node: Any, piu: str, deselect_after: bool) -> bool:
-        """Call StartSelectedJoining(piu, deselect_after) and return True on success."""
+        """Perform the configured remote or guided physical result actuation."""
+        if self._manual_mode:
+            return self._request_manual_trigger(piu)
+
         from asyncua import ua
 
         from helpers.method_caller import find_and_call_method
@@ -5075,6 +5441,19 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
 
         selection, _ = self._get_selection_for_classification(classification)
         candidates = candidates[: self._profile.workflow_execution.max_candidates]
+        if self._manual_mode and selection.policy == "all_compatible" and len(candidates) > 1:
+            return TargetServerTriggerOutcome(
+                triggered=False,
+                method="ManualOperatorTrigger",
+                trigger_mode="manual_trigger",
+                product_instance_uri=piu,
+                reason_code="manual_candidate_scope_ambiguous",
+                execution_outcome="blocked",
+                skip_reason=(
+                    "Manual-trigger mode requires one selected joining process per workflow. "
+                    "The all_compatible selection resolves to multiple candidates."
+                ),
+            )
         self._record_workflow_action(
             "candidate_scope",
             piu,
@@ -5338,7 +5717,7 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
         from contextlib import AsyncExitStack
 
         from helpers.namespaces import NS_IJT_BASE
-        from helpers.result_collector import ResultCollector, is_partial, is_terminal_matching_state
+        from helpers.result_collector import ResultCollector, ResultEventCapture, is_partial, is_terminal_matching_state
 
         async with AsyncExitStack() as stack:
             completed_operations = 0
@@ -5406,6 +5785,7 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                 completion_collector.discard_pending()
 
             for operation_number in range(1, max_starts + 1):
+                self._prepare_manual_operation(target_process, requested_result_cls, operation_number, max_starts)
                 if completion_collector is not None and operation_number > 1:
                     pending_terminal = completion_collector.collect_pending_terminal(
                         process_result_cls,
@@ -5444,16 +5824,16 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                         break
                 started = await self._start_selected_joining(jpm_node, piu, deselect)
                 if not started:
-                    # The failing start was never accepted, so neither it nor a
-                    # result for it counts as evidence.
+                    # No operation was accepted, so no result can count as evidence.
+                    action_name = "manual physical trigger" if self._manual_mode else "StartSelectedJoining"
                     return TargetServerTriggerOutcome(
                         triggered=False,
                         skip_reason=(
-                            f"StartSelectedJoining failed on operation {operation_number}/{max_starts} "
+                            f"{action_name} failed on operation {operation_number}/{max_starts} "
                             f"for process '{jp_id}', PIU='{piu}': {self._last_method_failure}"
                         ),
-                        method="StartSelectedJoining",
-                        trigger_mode="start_selected_joining",
+                        method="ManualOperatorTrigger" if self._manual_mode else "StartSelectedJoining",
+                        trigger_mode="manual_trigger" if self._manual_mode else "start_selected_joining",
                         product_instance_uri=piu,
                         joining_process_id=jp_id,
                         joining_process_origin_id=jp_origin,
@@ -5480,14 +5860,17 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                     ),
                 )
                 if completion_collector is not None:
-                    obs = await completion_collector.collect_correlated_operation_outcome(
-                        requested_result_classification=process_result_cls,
-                        predicate=terminal_predicate,
-                        operation_timeout_s=self.active_result_timeout_s,
-                        terminal_drain_seconds=pacing,
-                        operation_predicate=operation_predicate,
-                        operation_context_predicate=lambda result: self._result_matches_tool_context(result, piu),
-                        expected_terminal_state=expected_state,
+                    operation_timeout = self.active_result_timeout_s
+                    obs = await self._observe_manual_operation(
+                        completion_collector.collect_correlated_operation_outcome(
+                            requested_result_classification=process_result_cls,
+                            predicate=terminal_predicate,
+                            operation_timeout_s=operation_timeout,
+                            terminal_drain_seconds=pacing,
+                            operation_predicate=operation_predicate,
+                            operation_context_predicate=lambda result: self._result_matches_tool_context(result, piu),
+                            expected_terminal_state=expected_state,
+                        )
                     )
                     if obs.timed_out:
                         # This start was accepted but produced no correlated result
@@ -5500,8 +5883,8 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                                 if obs.queue_overflow_count
                                 else "No correlated result confirming the selected Tool and JoiningProcess "
                                 f"arrived on operation {operation_number}/{max_starts} within "
-                                f"{self.active_result_timeout_s:.1f}s. The accepted start remains unconfirmed; "
-                                "inspect retained method and result evidence before retrying."
+                                f"{operation_timeout:.1f}s. The accepted operation remains unconfirmed; "
+                                "inspect retained workflow-action and result evidence before retrying."
                             ),
                             method="StartSelectedJoining",
                             trigger_mode="start_selected_joining",
@@ -5530,20 +5913,25 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                         completed_operations = operation_number
                         break
 
+            self._manual_operation_deadline = None
             if completion_collector is not None and requested_result_cls is not None:
                 observation_budget = self.active_result_timeout_s
+                verification_deadline = asyncio.get_running_loop().time() + observation_budget
                 if self._workflow_deadline is not None:
                     observation_budget = min(
                         observation_budget,
                         max(0.0, self._workflow_deadline - asyncio.get_running_loop().time()),
                     )
-                process_progression = await completion_collector.collect_progression(
-                    process_result_cls,
-                    timeout_s=observation_budget,
-                    require_partials=require_partials if requested_result_cls == process_result_cls else False,
-                    expected_terminal_state=expected_state,
-                    allow_partial_references=self.allow_partial_referenced_children,
-                    predicate=terminal_predicate,
+                process_progression = await self._verify_manual_evidence(
+                    completion_collector.collect_progression(
+                        process_result_cls,
+                        timeout_s=observation_budget,
+                        require_partials=require_partials if requested_result_cls == process_result_cls else False,
+                        expected_terminal_state=expected_state,
+                        allow_partial_references=self.allow_partial_referenced_children,
+                        require_reference_closure=requested_result_cls == process_result_cls,
+                        predicate=terminal_predicate,
+                    )
                 )
                 terminal_result_confirmed = process_progression.terminal_result is not None
                 result_progression = process_progression
@@ -5552,17 +5940,47 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                         _RUN_SCOPED_EVIDENCE.mark_completed(self._profile.target.endpoint, piu)
                     _RUN_SCOPED_EVIDENCE._prepared.pop(piu, None)
                     if requested_result_cls != process_result_cls:
-                        result_progression = ResultCollector.progression_from_capture(
-                            ResultCollector.related_capture(process_progression),
-                            requested_result_cls,
-                            require_partials=require_partials,
+
+                        def requested_progression(results):
+                            parent = replace(process_progression, all_results=results)
+                            return ResultCollector.progression_from_capture(
+                                ResultCollector.related_capture(parent),
+                                requested_result_cls,
+                                require_partials=require_partials,
+                                expected_terminal_state=expected_state,
+                                allow_partial_references=self.allow_partial_referenced_children,
+                                predicate=lambda result: (
+                                    is_partial(result)
+                                    or is_terminal_matching_state(result, requested_result_cls, expected_state)
+                                ),
+                            )
+
+                        remaining = max(0.0, verification_deadline - asyncio.get_running_loop().time())
+                        if self._workflow_deadline is not None:
+                            remaining = min(
+                                remaining, max(0.0, self._workflow_deadline - asyncio.get_running_loop().time())
+                            )
+                        capture = ResultEventCapture(
+                            all_results=process_progression.all_results,
+                            source_events=process_progression.source_events,
+                            duplicate_event_count=process_progression.duplicate_event_count,
+                            queue_overflow_count=process_progression.queue_overflow_count,
+                        )
+                        if not requested_progression(capture.all_results).is_complete:
+                            capture = await self._verify_manual_evidence(
+                                completion_collector.collect_evidence(
+                                    lambda results: requested_progression(results).is_complete,
+                                    timeout_s=remaining,
+                                )
+                            )
+                        process_progression = ResultCollector.progression_from_capture(
+                            capture,
+                            process_result_cls,
                             expected_terminal_state=expected_state,
                             allow_partial_references=self.allow_partial_referenced_children,
-                            predicate=lambda result: (
-                                is_partial(result)
-                                or is_terminal_matching_state(result, requested_result_cls, expected_state)
-                            ),
+                            predicate=terminal_predicate,
                         )
+                        result_progression = requested_progression(capture.all_results)
 
         if process_progression is not None:
             mismatch = self._unexpected_terminal_outcome(
@@ -5600,6 +6018,7 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
         if completion_collector is not None and (
             not terminal_result_confirmed or result_progression is None or not result_progression.is_complete
         ):
+            operation_label = "manual operation" if self._manual_mode else "start"
             if result_progression is not None and result_progression.final_result is not None:
                 evidence_reason = (
                     f"A completed result with requested classification {requested_result_cls} was captured, "
@@ -5620,9 +6039,9 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                 )
             return TargetServerTriggerOutcome(
                 triggered=False,
-                skip_reason=f"Process '{jp_id}' accepted {completed_operations} start(s). {evidence_reason}",
-                method="StartSelectedJoining",
-                trigger_mode="start_selected_joining",
+                skip_reason=f"Process '{jp_id}' completed {completed_operations} {operation_label}(s). {evidence_reason}",
+                method="ManualOperatorTrigger" if self._manual_mode else "StartSelectedJoining",
+                trigger_mode="manual_trigger" if self._manual_mode else "start_selected_joining",
                 product_instance_uri=piu,
                 joining_process_id=jp_id,
                 joining_process_origin_id=jp_origin,
@@ -5637,7 +6056,8 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
             )
 
         logger.debug(
-            "StartSelectedJoining succeeded: PIU=%s, process=%s, starts=%d, results confirmed=%d",
+            "%s succeeded: PIU=%s, process=%s, operations=%d, results confirmed=%d",
+            "ManualOperatorTrigger" if self._manual_mode else "StartSelectedJoining",
             piu,
             jp_id,
             completed_operations,
@@ -5668,8 +6088,23 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
         require_partials: bool = False,
     ) -> TriggerOutcome:
         """Trigger the approved candidate scope for the requested operation count."""
+        self._manual_prompted = False
+        self._manual_operation_deadline = None
+        if self._manual_mode and (not self._allow_waiting or not self._profile.cu_execution.allow_manual_steps):
+            return TargetServerTriggerOutcome(
+                triggered=False,
+                skip_reason=("Manual triggering requires guided mode and execution_policy.allow_manual_steps=true."),
+                method="ManualOperatorTrigger",
+                trigger_mode="manual_trigger",
+                reason_code="manual_steps_not_enabled",
+                execution_outcome="blocked",
+            )
         method_timeout = self._profile.cu_execution.default_timeout_seconds
-        result_timeout = self._profile.workflow_execution.expected_results.timeout_seconds
+        result_timeout = (
+            self._manual_operation_timeout_s
+            if self._manual_mode
+            else (self._profile.workflow_execution.expected_results.timeout_seconds)
+        )
         max_candidates = self._profile.workflow_execution.max_candidates
         max_starts = min(
             self._profile.workflow_execution.max_total_start_invocations,
@@ -5697,20 +6132,24 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
         except asyncio.TimeoutError:
             return TargetServerTriggerOutcome(
                 triggered=False,
-                skip_reason=(f"StartSelectedJoining workflow timed out after {workflow_timeout}s"),
-                method="StartSelectedJoining",
-                trigger_mode="start_selected_joining",
+                skip_reason=(
+                    f"{'Manual result workflow' if self._manual_mode else 'StartSelectedJoining workflow'} "
+                    f"timed out after {workflow_timeout}s"
+                ),
+                method="ManualOperatorTrigger" if self._manual_mode else "StartSelectedJoining",
+                trigger_mode="manual_trigger" if self._manual_mode else "start_selected_joining",
                 mutation_attempted=self._mutation_attempted(),
                 execution_outcome="inconclusive" if self._mutation_attempted() else "blocked",
                 reason_code="workflow_deadline_exhausted",
             )
         except Exception as exc:  # noqa: BLE001
-            logger.exception("StartSelectedJoining workflow failed")
+            action_name = "Manual result workflow" if self._manual_mode else "StartSelectedJoining workflow"
+            logger.exception("%s failed", action_name)
             return TargetServerTriggerOutcome(
                 triggered=False,
-                skip_reason=f"StartSelectedJoining workflow failed: {exc}",
-                method="StartSelectedJoining",
-                trigger_mode="start_selected_joining",
+                skip_reason=f"{action_name} failed: {exc}",
+                method="ManualOperatorTrigger" if self._manual_mode else "StartSelectedJoining",
+                trigger_mode="manual_trigger" if self._manual_mode else "start_selected_joining",
                 mutation_attempted=self._mutation_attempted(),
                 execution_outcome="inconclusive" if self._mutation_attempted() else "blocked",
                 reason_code="workflow_execution_error",
@@ -5753,6 +6192,8 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
 
     @_owned_workflow
     async def _run_abort_workflow(self) -> TargetServerTriggerOutcome:
+        self._manual_prompted = False
+        self._manual_operation_deadline = None
         return await self._run_sequence_workflow(self._execute_abort_workflow)
 
     async def _execute_abort_workflow(self) -> TargetServerTriggerOutcome:
@@ -5772,10 +6213,19 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
 
         sc = self._profile.cu_execution.state_changing_methods
         for method in ("SelectJoiningProcess", "StartSelectedJoining", "AbortJoiningProcess"):
-            if not sc.allow_state_changing_method(method):
+            allowed = (
+                self._result_actuation_allowed
+                if method == "StartSelectedJoining" and self._manual_mode
+                else sc.allow_state_changing_method(method)
+            )
+            if not allowed:
                 return TargetServerTriggerOutcome(
                     triggered=False,
-                    skip_reason=f"{method} is not in the allowed state-changing methods list.",
+                    skip_reason=(
+                        "Manual triggering requires guided mode and execution_policy.allow_manual_steps=true."
+                        if method == "StartSelectedJoining" and self._manual_mode
+                        else f"{method} is not in the allowed state-changing methods list."
+                    ),
                     method=method,
                     trigger_mode="start_selected_joining",
                 )
@@ -5902,6 +6352,7 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
 
             # Step 1: Start operation 1
             deselect = self._profile.triggers.result.deselect_after_joining
+            self._prepare_manual_operation(target_process, ResultClassification.SINGLE_RESULT, 1)
             started = await self._start_selected_joining(jpm_node, piu, deselect)
             if not started:
                 return TargetServerTriggerOutcome(
@@ -5914,13 +6365,15 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                 )
 
             # Wait for operation 1 SingleResult to establish active sequence state
-            obs = await collector.collect_correlated_operation_outcome(
-                requested_result_classification=res_cls,
-                predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
-                operation_timeout_s=self.active_result_timeout_s,
-                terminal_drain_seconds=0.1,
-                operation_predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
-                operation_context_predicate=lambda result: self._result_matches_tool_context(result, piu),
+            obs = await self._observe_manual_operation(
+                collector.collect_correlated_operation_outcome(
+                    requested_result_classification=res_cls,
+                    predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
+                    operation_timeout_s=self.active_result_timeout_s,
+                    terminal_drain_seconds=0.1,
+                    operation_predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
+                    operation_context_predicate=lambda result: self._result_matches_tool_context(result, piu),
+                )
             )
             if obs.terminal_result is None:
                 queued = collector.collect_pending_terminal(
@@ -5992,6 +6445,7 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                 jp_id,
                 virtual_station_product_instance_uri=abort_station,
             )
+            self._manual_operation_deadline = None
             abort_result = await find_and_call_method(
                 jpm_node,
                 BN.ABORT_JOINING_PROCESS,
@@ -6120,6 +6574,8 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
 
     @_owned_workflow
     async def _run_reset_workflow(self) -> TargetServerTriggerOutcome:
+        self._manual_prompted = False
+        self._manual_operation_deadline = None
         return await self._run_sequence_workflow(self._execute_reset_workflow)
 
     async def _execute_reset_workflow(self) -> TargetServerTriggerOutcome:
@@ -6134,10 +6590,19 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
 
         sc = self._profile.cu_execution.state_changing_methods
         for method in ("SelectJoiningProcess", "StartSelectedJoining", "ResetJoiningProcess"):
-            if not sc.allow_state_changing_method(method):
+            allowed = (
+                self._result_actuation_allowed
+                if method == "StartSelectedJoining" and self._manual_mode
+                else sc.allow_state_changing_method(method)
+            )
+            if not allowed:
                 return TargetServerTriggerOutcome(
                     triggered=False,
-                    skip_reason=f"{method} is not in the allowed state-changing methods list.",
+                    skip_reason=(
+                        "Manual triggering requires guided mode and execution_policy.allow_manual_steps=true."
+                        if method == "StartSelectedJoining" and self._manual_mode
+                        else f"{method} is not in the allowed state-changing methods list."
+                    ),
                     method=method,
                     trigger_mode="start_selected_joining",
                 )
@@ -6264,6 +6729,7 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
             deselect = self._profile.triggers.result.deselect_after_joining
 
             # Step 1: Start operation 1 to establish active sequence state
+            self._prepare_manual_operation(target_process, ResultClassification.SINGLE_RESULT, 1)
             started = await self._start_selected_joining(jpm_node, piu, deselect)
             if not started:
                 return TargetServerTriggerOutcome(
@@ -6274,13 +6740,15 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                     product_instance_uri=piu,
                     joining_process_id=jp_id,
                 )
-            obs = await collector.collect_correlated_operation_outcome(
-                requested_result_classification=res_cls,
-                predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
-                operation_timeout_s=self.active_result_timeout_s,
-                terminal_drain_seconds=0.1,
-                operation_predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
-                operation_context_predicate=lambda result: self._result_matches_tool_context(result, piu),
+            obs = await self._observe_manual_operation(
+                collector.collect_correlated_operation_outcome(
+                    requested_result_classification=res_cls,
+                    predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
+                    operation_timeout_s=self.active_result_timeout_s,
+                    terminal_drain_seconds=0.1,
+                    operation_predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
+                    operation_context_predicate=lambda result: self._result_matches_tool_context(result, piu),
+                )
             )
             if obs.terminal_result is None:
                 queued = collector.collect_pending_terminal(
@@ -6342,6 +6810,7 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                 jp_id,
                 virtual_station_product_instance_uri=reset_station,
             )
+            self._manual_operation_deadline = None
             reset_result = await find_and_call_method(
                 jpm_node,
                 BN.RESET_JOINING_PROCESS,
@@ -6367,6 +6836,7 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
 
             # Retain reset evidence, while draining it out of the restart action window.
             restart_boundary = len(collector.capture_pending().all_results)
+            self._prepare_manual_operation(target_process, ResultClassification.SINGLE_RESULT, 2)
             restarted = await self._start_selected_joining(jpm_node, piu, deselect)
             if not restarted:
                 return TargetServerTriggerOutcome(
@@ -6377,14 +6847,16 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
                     product_instance_uri=piu,
                     joining_process_id=jp_id,
                 )
-            restart_obs = await collector.collect_correlated_operation_outcome(
-                requested_result_classification=res_cls,
-                predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
-                operation_timeout_s=self.active_result_timeout_s,
-                terminal_drain_seconds=0.1,
-                operation_predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
-                operation_context_predicate=lambda result: self._result_matches_tool_context(result, piu),
-                ownership_after_result_count=restart_boundary,
+            restart_obs = await self._observe_manual_operation(
+                collector.collect_correlated_operation_outcome(
+                    requested_result_classification=res_cls,
+                    predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
+                    operation_timeout_s=self.active_result_timeout_s,
+                    terminal_drain_seconds=0.1,
+                    operation_predicate=lambda result: self._result_matches_context(result, piu, jp_id, jp_origin),
+                    operation_context_predicate=lambda result: self._result_matches_tool_context(result, piu),
+                    ownership_after_result_count=restart_boundary,
+                )
             )
             mismatch = self._unexpected_terminal_outcome(
                 restart_obs.terminal_result,
@@ -6557,66 +7029,43 @@ class StartSelectedJoiningResultTrigger(ResultTrigger):
 # ---------------------------------------------------------------------------
 
 
-class ManualResultTrigger(ResultTrigger):
-    """Observe-and-wait result trigger for physical/operator-driven joining operations.
+class ManualResultTrigger(StartSelectedJoiningResultTrigger):
+    """Run the shared result workflow with a guided physical-trigger actuator."""
 
-    Does not call any OPC UA method to start a joining operation.  Instead,
-    records operator instructions in the skip_reason so guided-mode runs can
-    display what action is needed.  In automated mode all calls return
-    triggered=False immediately.
-
-    Args:
-        profile:         Loaded target_server profile.
-        allow_waiting:   When True (guided/manual mode), a future version may
-                         support prompting and waiting. Currently always returns
-                         manual_required skip reason regardless.
-    """
-
-    @property
-    def is_simulator(self) -> bool:
-        return False
-
-    @property
-    def active_result_timeout_s(self) -> float:
-        """This trigger never starts an operation — observation budget only."""
-        return self._profile.triggers.result.timeout_seconds
-
-    @property
-    def passive_observation_timeout_s(self) -> float:
-        """Operator-observation budget from the profile result trigger config."""
-        return self._profile.triggers.result.timeout_seconds
-
-    def __init__(self, profile: TargetServerCuProfile, allow_waiting: bool = False) -> None:
-        self._profile = profile
-        self._allow_waiting = allow_waiting
-
-    def _manual_skip(self, context: str = "joining operation") -> TargetServerTriggerOutcome:
-        timeout = self._profile.triggers.result.timeout_seconds
-        return TargetServerTriggerOutcome(
-            triggered=False,
-            skip_reason=(
-                f"Manual trigger required for {context}. "
-                f"Please physically trigger the joining tool within {timeout:.0f}s. "
-                "Run in guided mode (--mode guided) to enable operator prompts."
-            ),
-            method="ManualTrigger",
-            trigger_mode="manual_trigger",
+    def __init__(
+        self,
+        profile: TargetServerCuProfile,
+        allow_waiting: bool = False,
+        *,
+        client: Any = None,
+        joining_system_node: Any = None,
+        ns_app: int = 0,
+        ns_ijt: int | None = None,
+        ns_di: int | None = None,
+        subscription_client: Any = None,
+        manual_stop_callback: Callable[[TargetServerTriggerOutcome, bool], None] | None = None,
+    ) -> None:
+        super().__init__(
+            client,
+            joining_system_node,
+            ns_app,
+            profile,
+            ns_ijt=ns_ijt,
+            ns_di=ns_di,
+            subscription_client=subscription_client,
+            allow_waiting=allow_waiting,
+            manual_stop_callback=manual_stop_callback,
         )
 
-    async def trigger_single(self, result_type: int, include_traces: bool = False) -> TriggerOutcome:
-        return self._manual_skip("single result")
-
-    async def trigger_batch_or_sync(
-        self,
-        classification: int,
-        num_children: int = 3,
-        include_traces: bool = False,
-        send_as_refs: bool = False,
-    ) -> TriggerOutcome:
-        return self._manual_skip("batch/sync result")
-
-    async def trigger_job(self, send_as_refs: bool = False) -> TriggerOutcome:
-        return self._manual_skip("job result")
+    def _manual_skip(self, context: str) -> TargetServerTriggerOutcome:
+        return TargetServerTriggerOutcome(
+            triggered=False,
+            skip_reason=f"Guided manual triggering does not support {context}.",
+            method="ManualOperatorTrigger",
+            trigger_mode="manual_trigger",
+            reason_code="manual_operation_not_supported",
+            execution_outcome="blocked",
+        )
 
     async def trigger_bulk_results(
         self,
@@ -6627,13 +7076,15 @@ class ManualResultTrigger(ResultTrigger):
         min_duration_ms: int = 100,
         update_vars: bool = True,
     ) -> TriggerOutcome:
-        return self._manual_skip("bulk result sequence")
+        return self._manual_skip("bulk result sequences")
 
     async def trigger_abort_job(self) -> TriggerOutcome:
-        return self._manual_skip("abort job workflow")
+        outcome = await super().trigger_abort_job()
+        return replace(outcome, trigger_mode="manual_trigger")
 
     async def trigger_reset_job(self) -> TriggerOutcome:
-        return self._manual_skip("reset job workflow")
+        outcome = await super().trigger_reset_job()
+        return replace(outcome, trigger_mode="manual_trigger")
 
 
 # ---------------------------------------------------------------------------
@@ -6728,10 +7179,12 @@ class WorkflowActionEventTrigger(EventTrigger):
             return await self._driver.run_identifier_round_trip(
                 structured=workflow == "structured_identifier_round_trip"
             )
-        return TriggerOutcome(
+        return TargetServerTriggerOutcome(
             triggered=False,
             skip_reason=f"No deterministic physical action is configured for event type {event_type}.",
             method="WorkflowActionEventTrigger",
+            reason_code="physical_event_action_missing",
+            execution_outcome="blocked",
         )
 
     async def trigger_bulk_events(
@@ -6749,10 +7202,12 @@ class WorkflowActionEventTrigger(EventTrigger):
         )
 
     async def trigger_condition(self, event_type: int) -> TriggerOutcome:
-        return TriggerOutcome(
+        return TargetServerTriggerOutcome(
             triggered=False,
             skip_reason="No deterministic physical condition action is configured.",
             method="WorkflowActionEventTrigger",
+            reason_code="physical_condition_action_missing",
+            execution_outcome="blocked",
         )
 
 
@@ -6896,6 +7351,7 @@ def make_target_server_result_trigger(
     ns_di: int | None = None,
     subscription_client: Any = None,
     allow_waiting: bool = False,
+    manual_stop_callback: Callable[[TargetServerTriggerOutcome, bool], None] | None = None,
     simulate_results_folder: Any = None,
 ) -> ResultTrigger:
     """Return the appropriate result trigger based on the profile trigger config.
@@ -6967,7 +7423,19 @@ def make_target_server_result_trigger(
 
     if mode == "manual_trigger":
         logger.debug("TargetServer result trigger: ManualResultTrigger (allow_waiting=%s)", allow_waiting)
-        return configured(ManualResultTrigger(profile, allow_waiting=allow_waiting))
+        return configured(
+            ManualResultTrigger(
+                profile,
+                allow_waiting=allow_waiting,
+                client=client,
+                joining_system_node=joining_system_node,
+                ns_app=ns_app,
+                ns_ijt=ns_ijt,
+                ns_di=ns_di,
+                subscription_client=subscription_client,
+                manual_stop_callback=manual_stop_callback,
+            )
+        )
 
     logger.debug("TargetServer result trigger: ExternalResultTrigger (mode=%s)", mode)
     return configured(ExternalResultTrigger())
@@ -7064,6 +7532,7 @@ async def build_target_server_result_trigger(
     ns_di: int | None = None,
     subscription_client: Any = None,
     allow_waiting: bool = False,
+    manual_stop_callback: Callable[[TargetServerTriggerOutcome, bool], None] | None = None,
 ) -> ResultTrigger:
     """Discover any needed simulator helper node, then build the result trigger.
 
@@ -7083,6 +7552,7 @@ async def build_target_server_result_trigger(
         ns_di=ns_di,
         subscription_client=subscription_client,
         allow_waiting=allow_waiting,
+        manual_stop_callback=manual_stop_callback,
         simulate_results_folder=folder,
     )
 
