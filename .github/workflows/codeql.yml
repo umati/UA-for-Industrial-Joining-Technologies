@@ -3,11 +3,25 @@ name: "Security — CodeQL"
 on:
   push:
     branches: ["main"]
+    paths-ignore:
+      - 'SECURITY.md'
+      - 'CONTRIBUTING.md'
+      - 'LICENSE'
+      - 'LICENSE.*'
   pull_request:
     branches: ["main"]
+    # All three Analyze checks are required by the main branch ruleset.
+    # Do not path-filter PRs, which would leave required checks pending.
   schedule:
     # Weekly scan every Monday at 07:00 UTC
     - cron: "0 7 * * 1"
+
+concurrency:
+  group: codeql-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   analyze:

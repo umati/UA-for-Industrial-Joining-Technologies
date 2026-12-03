@@ -81,6 +81,8 @@ concurrency:
 
 env:
   IMAGE_NAME: ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci
+  DOCKER_BUILD_RECORD_UPLOAD: "false"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   build:
@@ -342,6 +344,7 @@ jobs:
             OPC_UA_Clients/Release2/IJT_Web_Client/test-results/**
             test-results/**
           if-no-files-found: ignore
+          retention-days: 3
 
       - name: Job summary
         if: always()
@@ -585,4 +588,4 @@ jobs:
             OPC_UA_Clients/Release2/IJT_Web_Client/test-results/**
             test-results/**
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 3

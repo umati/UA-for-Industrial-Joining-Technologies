@@ -2876,6 +2876,156 @@ def test_ci_npm_audit_outages_are_advisory_but_findings_still_block() -> None:
     assert "IJT_NPM_AUDIT_MODE: offline" in private_workflow
 
 
+def test_private_envelope_sync_uses_separate_tokens_and_non_force_pushes() -> None:
+    import yaml
+
+    workflow = yaml.safe_load(
+        (_runner.REPO_ROOT / ".github" / "workflows" / "internal-private-envelope.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    job = workflow["jobs"]["private-envelope-validation"]
+    checkout = next(
+        step for step in job["steps"] if step.get("uses", "").startswith("actions/checkout@")
+    )
+    assert checkout["with"]["persist-credentials"] is False
+    assert "token" not in checkout["with"]
+    assert workflow["permissions"] == {"contents": "read"}
+    assert workflow["concurrency"] == {
+        "group": "private-envelope-validation",
+        "cancel-in-progress": False,
+    }
+    assert job["permissions"] == {"contents": "write", "pull-requests": "write"}
+    sync = next(
+        step
+        for step in job["steps"]
+        if step.get("name") == "Validate and sync latest Envelope main"
+    )
+    script = sync["run"]
+    commands = script.replace("\\\n", " ")
+    push = next(line for line in commands.splitlines() if "push origin" in line)
+    assert "http.https://github.com/.extraheader=${PUSH_AUTH}" in push
+    assert 'echo "::add-mask::${PUSH_AUTH#AUTHORIZATION: basic }"' in script
+    assert 'echo "::add-mask::${PUSH_AUTH}"' in script
+    assert not re.search(r"--force(?:-with-lease)?\b", script)
+    assert "set -euo pipefail" in script
+    assert "|| exit 0" not in script
+    assert '|| echo "::warning::' not in script
+
+
+def test_ci_actionlint_download_verifies_sha256_before_extract() -> None:
+    import yaml
+
+    workflow = yaml.safe_load(
+        (_runner.REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    )
+    install = next(
+        step
+        for step in workflow["jobs"]["actionlint"]["steps"]
+        if step.get("name") == "Install actionlint"
+    )
+    script = install["run"]
+    assert re.search(r'ACTIONLINT_SHA256="[0-9a-f]{64}"', script)
+    assert "sha256sum -c -" in script
+    assert script.index("sha256sum -c -") < script.index("tar xzf actionlint.tar.gz")
+
+
+def test_private_envelope_sync_validates_exact_pin_and_reuses_existing_work() -> None:
+    import yaml
+
+    workflow = yaml.safe_load(
+        (_runner.REPO_ROOT / ".github" / "workflows" / "internal-private-envelope.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    steps = workflow["jobs"]["private-envelope-validation"]["steps"]
+    sync = next(
+        step for step in steps if step.get("name") == "Validate and sync latest Envelope main"
+    )
+    script = sync["run"]
+    checkout = 'checkout --detach "${LATEST_SHA}"'
+    validation = "python run_all_tests.py --suite web-client-static-js --private-modules require"
+    assert 'fetch --no-tags origin "${LATEST_SHA}"' in script
+    assert script.index(checkout) < script.index(validation) < script.index("gh pr list")
+    assert script.index("gh pr list") < script.index("git commit")
+    assert 'if [ "${REMOTE_PIN}" != "${LATEST_SHA}" ]; then' in script
+    assert script.index("REMOTE_PIN=") < script.index("gh pr create")
+    assert script.index('if [ "${REMOTE_PIN}" != "${LATEST_SHA}" ]; then') < script.index(
+        "Synchronization PR #${OPEN_PR} is already open."
+    )
+    assert "--remote --checkout" not in script
+
+
+@pytest.mark.parametrize(
+    ("scenario", "succeeds"), [("matching", True), ("different", False), ("missing", False)]
+)
+def test_private_envelope_existing_pr_checks_pin_before_reuse(
+    tmp_path: Path, workflow_bash: str, scenario: str, succeeds: bool
+) -> None:
+    import yaml
+
+    workflow = yaml.safe_load(
+        (_runner.REPO_ROOT / ".github" / "workflows" / "internal-private-envelope.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    step = next(
+        step
+        for step in workflow["jobs"]["private-envelope-validation"]["steps"]
+        if step.get("name") == "Validate and sync latest Envelope main"
+    )
+    mock_commands = r"""
+python() { :; }
+gh() {
+  [[ "$*" == "pr list "* ]] || return 99
+  echo 7
+}
+git() {
+  printf '%s\n' "$*" >> git-attempts.txt
+  case "$*" in
+    *"ls-remote --heads origin "*)
+      if [ "$MOCK_SCENARIO" != "missing" ]; then
+        printf '%s\trefs/heads/mock-branch\n' "$MOCK_BRANCH_SHA"
+      fi ;;
+    "rev-parse "*)
+      if [ "$MOCK_SCENARIO" = "different" ]; then
+        echo "$MOCK_BRANCH_SHA"
+      else
+        echo "$LATEST_SHA"
+      fi ;;
+    *"fetch --no-tags "*|*"checkout --detach "*) return 0 ;;
+    *) echo "Unexpected mock git command: $*" >&2; return 99 ;;
+  esac
+}
+"""
+    result = subprocess.run(
+        [workflow_bash, "-c", mock_commands + step["run"]],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "GITHUB_REPOSITORY": "example/repository",
+            "GH_TOKEN": "mock-token",
+            "GH_APP_TOKEN": "mock-app-token",
+            "LATEST_SHA": "a" * 40,
+            "MOCK_BRANCH_SHA": "b" * 40,
+            "MOCK_SCENARIO": scenario,
+        },
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert (result.returncode == 0) is succeeds, result.stdout + result.stderr
+    commands = (tmp_path / "git-attempts.txt").read_text()
+    assert "push origin" not in commands
+    assert "commit -m" not in commands
+    if succeeds:
+        assert "rev-parse " in commands
+        assert "Synchronization PR #7 is already open" in result.stdout
+    else:
+        assert "::error::" in result.stdout
+
+
 def test_dependency_security_workflow_separates_monitoring_and_release_policy() -> None:
     workflow = (_runner.REPO_ROOT / ".github" / "workflows" / "dependency-security.yml").read_text(
         encoding="utf-8"
@@ -2899,6 +3049,87 @@ def test_ci_web_client_docker_smoke_uses_immutable_stack_without_remote_cache() 
     assert "docker-compose.smoke.yml" in docker_job
     assert "cache-from:" not in docker_job
     assert "cache-to:" not in docker_job
+
+
+def test_integration_web_client_docker_exports_cache_only_from_trusted_main() -> None:
+    import yaml
+
+    workflow_path = _runner.REPO_ROOT / ".github" / "workflows" / "integration.yml"
+    workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
+    builds = [
+        step
+        for step in workflow["jobs"]["webclient-docker"]["steps"]
+        if step.get("uses", "").startswith("docker/build-push-action@")
+    ]
+    assert {step["with"]["target"] for step in builds} == {"test", "production"}
+    for step in builds:
+        scope = f"webclient-docker-{step['with']['target']}"
+        assert step["with"]["cache-from"] == f"type=gha,scope={scope}"
+        assert step["with"]["cache-to"] == (
+            "${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' "
+            f"&& 'type=gha,scope={scope},mode=max' || '' }}}}"
+        )
+
+
+def test_integration_docker_scopes_keep_server_consumers_and_web_targets_separate() -> None:
+    import yaml
+
+    workflow = yaml.safe_load(
+        (_runner.REPO_ROOT / ".github" / "workflows" / "integration.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    jobs = workflow["jobs"]
+    server_builds = [
+        step["with"]
+        for step in jobs["server-smoke-docker"]["steps"]
+        if step.get("uses", "").startswith("docker/build-push-action@")
+    ]
+    assert len(server_builds) == 2
+    server_cache = server_builds[0]["cache-from"]
+    assert all(build["cache-from"] == server_cache for build in server_builds)
+    assert next(build["cache-to"] for build in server_builds if "cache-to" in build).startswith(
+        f"{server_cache},"
+    )
+    for name in ("csharp-client-opcua-security", "console-client-opcua-security"):
+        build = next(
+            step["with"]
+            for step in jobs[name]["steps"]
+            if step.get("uses", "").startswith("docker/build-push-action@")
+        )
+        assert build["cache-from"] == server_cache
+    caches = {server_cache}
+    caches.update(
+        step["with"]["cache-from"]
+        for step in jobs["webclient-docker"]["steps"]
+        if step.get("uses", "").startswith("docker/build-push-action@")
+    )
+    assert len(caches) == 3
+    assert all("scope=" in cache for cache in caches)
+
+
+@pytest.mark.parametrize("workflow_name", ["ci", "integration", "build-browser-ci-image"])
+def test_docker_builds_do_not_upload_implicit_build_records(workflow_name: str) -> None:
+    import yaml
+
+    workflow = yaml.safe_load(
+        (_runner.REPO_ROOT / ".github" / "workflows" / f"{workflow_name}.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    builds = 0
+    for job in workflow["jobs"].values():
+        for step in job.get("steps", []):
+            if not step.get("uses", "").startswith("docker/build-push-action@"):
+                continue
+            builds += 1
+            effective_env = {
+                **workflow.get("env", {}),
+                **job.get("env", {}),
+                **step.get("env", {}),
+            }
+            assert effective_env.get("DOCKER_BUILD_RECORD_UPLOAD") == "false"
+    assert builds > 0
 
 
 def test_integration_web_client_uses_split_live_and_browser_matrices() -> None:
@@ -3121,6 +3352,241 @@ def test_integration_web_client_e2e_jobs_run_on_stock_ubuntu_runner() -> None:
             "Live `npx playwright install --with-deps` on the host runner is "
             "forbidden; Chromium + deps are baked into the ijt-browser-ci image."
         )
+
+
+@pytest.mark.parametrize("workflow_name", ["ci", "codeql"])
+def test_merge_gate_workflows_do_not_path_filter_pull_requests(workflow_name: str) -> None:
+    import yaml
+
+    workflow_path = _runner.REPO_ROOT / ".github" / "workflows" / f"{workflow_name}.yml"
+    workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
+    triggers = workflow.get("on", workflow.get(True, {}))
+    assert triggers["pull_request"]["branches"] == ["main"]
+    assert "paths" not in triggers["pull_request"]
+    assert "paths-ignore" not in triggers["pull_request"]
+
+
+@pytest.mark.parametrize("workflow_name", ["ci", "codeql"])
+def test_main_push_filters_keep_test_backed_markdown_eligible(workflow_name: str) -> None:
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    workflow = yaml.safe_load(
+        (_runner.REPO_ROOT / ".github" / "workflows" / f"{workflow_name}.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    triggers = workflow.get("on", workflow.get(True, {}))
+    ignored = triggers["push"].get("paths-ignore", [])
+    for path in (
+        "README.md",
+        "docs/TEST_TIERS.md",
+        "docs/DEVELOPMENT.md",
+        "docs/SKILLS.md",
+        "tests/reporting/fixtures/expected/ci_summary.md",
+        "OPC_UA_Clients/Release2/IJT_Test_Client/tests/unit/reporting/fixtures/expected/report.md",
+    ):
+        assert not any(fnmatchcase(path, pattern) for pattern in ignored), path
+
+
+@pytest.mark.parametrize("workflow_name", ["codeql", "dependency-security"])
+def test_security_workflows_cancel_superseded_prs_without_grouping_other_runs(
+    workflow_name: str,
+) -> None:
+    import yaml
+
+    workflow_path = _runner.REPO_ROOT / ".github" / "workflows" / f"{workflow_name}.yml"
+    workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
+    concurrency = workflow["concurrency"]
+    assert concurrency["cancel-in-progress"] == "${{ github.event_name == 'pull_request' }}"
+    assert concurrency["group"] == (
+        f"{workflow_name}-${{{{ github.event_name }}}}-"
+        "${{ github.event.pull_request.number || github.run_id }}"
+    )
+
+
+def test_integration_filters_cover_runtime_dependencies_not_unrelated_workflows() -> None:
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    workflow = yaml.safe_load(
+        (_runner.REPO_ROOT / ".github" / "workflows" / "integration.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    triggers = workflow.get("on", workflow.get(True, {}))
+    dependencies = {
+        "run_all_tests.py",
+        "scripts/tool_bootstrap.py",
+        "scripts/runner_ownership.py",
+        "scripts/ensure_hadolint.py",
+        ".hadolint.yaml",
+        ".python-version",
+        ".nvmrc",
+        ".uv-version",
+        "pyproject.toml",
+        "uv.lock",
+        ".github/scripts/compute_browser_image_fingerprint.py",
+        ".github/scripts/update_browser_ci_image_pin.py",
+    }
+    for job in workflow["jobs"].values():
+        for item in [job, *job.get("steps", [])]:
+            dependency = item.get("uses", "").removeprefix("./")
+            if dependency.startswith(".github/workflows/"):
+                dependencies.add(dependency)
+            elif dependency.startswith(".github/actions/"):
+                dependencies.add(f"{dependency}/action.yml")
+    for event in ("push", "pull_request"):
+        paths = triggers[event]["paths"]
+        for dependency in dependencies:
+            assert any(fnmatchcase(dependency, pattern) for pattern in paths), dependency
+        for unrelated in (
+            ".github/workflows/maintenance-retention.yml",
+            ".github/workflows/codeql.yml",
+            ".github/workflows/dependency-security.yml",
+            ".github/workflows/internal-private-envelope.yml",
+        ):
+            assert not any(fnmatchcase(unrelated, pattern) for pattern in paths), unrelated
+
+
+@pytest.fixture
+def workflow_bash() -> str:
+    bash = shutil.which("bash")
+    if os.name == "nt":
+        candidates = (
+            Path(shutil.which("git") or "").parent.parent / "bin" / "bash.exe",
+            Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")) / "Git" / "bin" / "bash.exe",
+        )
+        bash = next((str(candidate) for candidate in candidates if candidate.is_file()), None)
+    if bash is None:
+        pytest.skip("Bash is required to execute Linux workflow scripts")
+    return bash
+
+
+@pytest.mark.parametrize(
+    ("scenario", "expected_ids", "succeeds"),
+    [
+        ("closed", ["11", "15"], True),
+        ("dry-run", [], True),
+        ("active", [], True),
+        ("reopened", [], True),
+        ("denied", ["11"], False),
+        ("gone", ["11", "15"], True),
+        ("not-gone", ["11"], False),
+        ("invalid-count", [], False),
+        ("unknown-state", [], False),
+        ("invalid-recheck", [], False),
+        ("aged", ["11", "13", "15"], True),
+        ("active-aged", ["13"], True),
+    ],
+)
+def test_maintenance_cache_cleanup_executes_with_mock_api(
+    tmp_path: Path, workflow_bash: str, scenario: str, expected_ids: list[str], succeeds: bool
+) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    import yaml
+
+    workflow = yaml.safe_load(
+        (_runner.REPO_ROOT / ".github" / "workflows" / "maintenance-retention.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    step = next(
+        step
+        for step in workflow["jobs"]["retention"]["steps"]
+        if step.get("name") == "Delete closed-PR and stale Actions caches"
+    )
+    accessed = datetime.now(UTC).isoformat()
+    old_accessed = (datetime.now(UTC) - timedelta(days=30)).isoformat()
+    records = "\n".join(
+        f"{cache_id}\tkey-{cache_id}\t{ref}\t"
+        f"{old_accessed if scenario.endswith('aged') and cache_id in (11, 13, 15) else accessed}"
+        "\t1024"
+        for cache_id, ref in (
+            (11, "refs/pull/8/merge"),
+            (12, "refs/pull/9/merge"),
+            (13, "refs/heads/main"),
+            (14, "refs/tags/v1.0"),
+            (15, "refs/pull/8/head"),
+        )
+    )
+    mock_api = r"""
+mktemp() { printf '%s' 'cache-records.tsv'; }
+sleep() { :; }
+gh() {
+  [ "$1" = "api" ] || return 99
+  if [ "$2" = "-X" ]; then
+    [ "$3" = "DELETE" ] || return 99
+    printf '%s\n' "${4##*/}" >> delete-attempts.txt
+    case "$MOCK_SCENARIO" in
+      denied) echo 'gh: Must have admin rights (HTTP 403)' >&2; return 1 ;;
+      gone|not-gone) echo 'gh: Not Found (HTTP 404)' >&2; return 1 ;;
+    esac
+    return 0
+  fi
+  case "$2" in
+    */actions/runs\?*)
+      case "$MOCK_SCENARIO" in
+        active|active-aged) echo 1 ;;
+        invalid-count) echo null ;;
+        *) echo 0 ;;
+      esac ;;
+    */actions/caches)
+      if [[ "$*" == *"--method GET"* ]]; then
+        [[ "$*" == *"-f ref=refs/pull/8/"* ]] || return 99
+        if [ "$MOCK_SCENARIO" = "not-gone" ]; then echo 11; fi
+      else
+        printf '%s\n' "$MOCK_CACHE_RECORDS"
+      fi ;;
+    */pulls/8)
+      count=0
+      if [ -f pr-reads.txt ]; then read -r count < pr-reads.txt; fi
+      printf '%s\n' "$((count + 1))" > pr-reads.txt
+      if [ "$MOCK_SCENARIO" = "unknown-state" ]; then
+        echo null
+      elif [ "$MOCK_SCENARIO" = "invalid-recheck" ] && [ "$count" -gt 0 ]; then
+        echo null
+      elif [ "$MOCK_SCENARIO" = "reopened" ] && [ "$count" -gt 0 ]; then
+        echo open
+      else
+        echo closed
+      fi ;;
+    */pulls/9) echo open ;;
+    *) echo "Unexpected mock API request: $*" >&2; return 99 ;;
+  esac
+}
+"""
+    result = subprocess.run(
+        [workflow_bash, "-c", mock_api + step["run"]],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "GITHUB_REPOSITORY": "example/repository",
+            "GITHUB_STEP_SUMMARY": "summary.md",
+            "CACHE_MAX_AGE_DAYS": "14",
+            "DRY_RUN": "true" if scenario == "dry-run" else "false",
+            "MOCK_SCENARIO": scenario,
+            "MOCK_CACHE_RECORDS": records,
+        },
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert (result.returncode == 0) is succeeds, result.stdout + result.stderr
+    attempts = tmp_path / "delete-attempts.txt"
+    observed_ids = attempts.read_text().splitlines() if attempts.exists() else []
+    assert observed_ids == expected_ids
+    if not succeeds:
+        assert "::error::" in result.stdout
+    elif scenario == "dry-run":
+        assert "[DRY RUN] Would delete cache 11" in result.stdout
+        assert "No caches were deleted" in (tmp_path / "summary.md").read_text()
+    elif scenario == "gone":
+        assert "Cache 11 was already removed" in result.stdout
 
 
 def test_codeql_workflow_display_name_preserves_required_contexts() -> None:

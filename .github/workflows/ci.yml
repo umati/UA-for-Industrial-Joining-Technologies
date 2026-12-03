@@ -35,8 +35,15 @@ name: "CI — Unit, Static, and Smoke Gates"
 on:
   push:
     branches: [main]
+    paths-ignore:
+      # Test-backed documentation and Markdown fixtures must still run.
+      - 'SECURITY.md'
+      - 'CONTRIBUTING.md'
+      - 'LICENSE'
+      - 'LICENSE.*'
   pull_request:
     branches: [main]
+    # Keep PRs unfiltered so the aggregate merge check always completes.
   workflow_dispatch:
 
 permissions:
@@ -45,6 +52,7 @@ permissions:
 # Opt into Node.js 24 for all actions (suppresses the Node.js 20 deprecation warning)
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCKER_BUILD_RECORD_UPLOAD: "false"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -138,7 +146,7 @@ jobs:
         with:
           name: results-web-client-python
           path: OPC_UA_Clients/Release2/IJT_Web_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
       - name: Fail if Runner Failed
         if: always() && steps.web_python_runner.outcome == 'failure'
@@ -196,7 +204,7 @@ jobs:
         with:
           name: results-web-client-js
           path: OPC_UA_Clients/Release2/IJT_Web_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
       - name: Fail if Runner Failed
         if: always() && steps.web_js_runner.outcome == 'failure'
@@ -282,7 +290,7 @@ jobs:
         with:
           name: results-console-client
           path: OPC_UA_Clients/Release2/IJT_Console_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
       - name: Fail if Any Check Failed
         if: always() && (
@@ -381,7 +389,7 @@ jobs:
         with:
           name: results-node-client
           path: OPC_UA_Clients/Release1/IJT_Node_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
       - name: Fail if Any Check Failed
         if: always() && (
@@ -512,7 +520,7 @@ jobs:
     runs-on: windows-latest
     needs: [changes]
     # Full CI policy: changes job always enables this lane on push, PR, and manual dispatch.
-    # Nightly integration covers cross-component regressions.
+    # Weekly integration covers cross-component regressions.
     if: needs.changes.outputs.csharp == 'true' || github.event_name == 'workflow_dispatch'
     timeout-minutes: 20
     permissions:
@@ -695,7 +703,7 @@ jobs:
         with:
           name: results-csharp-unit
           path: OPC_UA_Clients/Release2/IJT_CSharp_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
       - name: Fail if Any Check Failed
         if: always() && (
@@ -793,7 +801,7 @@ jobs:
         with:
           name: results-test-client
           path: OPC_UA_Clients/Release2/IJT_Test_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
       - name: Fail if Any Check Failed
         if: always() && (
@@ -892,7 +900,7 @@ jobs:
         with:
           name: results-performance-client
           path: OPC_UA_Clients/Release2/IJT_Performance_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
       - name: Fail if Any Check Failed
         if: always() && (
@@ -975,7 +983,7 @@ jobs:
           path: |
             test-results/smoke.xml
             test-results/readiness/**
-          retention-days: 14
+          retention-days: 3
 
       - name: Stop OPC UA Server
         if: always()
@@ -1104,7 +1112,7 @@ jobs:
         with:
           name: timing-ci
           path: timing-results/
-          retention-days: 14
+          retention-days: 3
 
   # ───────────────────────────────────────────────────────────────────────────
   # GitHub Actions Workflow Lint (actionlint)
@@ -1124,9 +1132,12 @@ jobs:
 
       - name: Install actionlint
         run: |
+          set -euo pipefail
+          ACTIONLINT_SHA256="8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
           curl -sSfL --retry 5 --retry-delay 2 --retry-all-errors --retry-connrefused \
             -o actionlint.tar.gz \
             https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "${ACTIONLINT_SHA256}  actionlint.tar.gz" | sha256sum -c -
           tar xzf actionlint.tar.gz actionlint
 
       - name: Run actionlint
@@ -1208,7 +1219,7 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   # C# NuGet Vulnerability Scan — lightweight dependency gate.
   #   Runs on every CI push and PR as part of the full matrix.
-  #   Nightly drift is covered by integration.yml.
+  #   Weekly drift is covered by integration.yml.
   #   No build needed — just restore + scan.
   # ───────────────────────────────────────────────────────────────────────────
   csharp-vuln:
@@ -1260,8 +1271,7 @@ jobs:
   # has one readable gate result instead of requiring users to scan all
   # component jobs.
   #
-  # Ruleset 15294123 currently requires only the CodeQL Analyze contexts; this
-  # job is still kept as CI's own aggregate validation signal.
+  # The main ruleset requires this aggregate alongside the CodeQL Analyze checks.
   # "skipped" is treated as success (for example, a lane-level precondition).
   # "failure" or "cancelled" causes this job to fail.
   # ───────────────────────────────────────────────────────────────────────────

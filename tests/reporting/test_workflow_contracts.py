@@ -249,7 +249,11 @@ def test_ci_all_checks_comment_matches_current_ruleset_truth() -> None:
     workflow_text = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     old_comment = 'Rule: configure branch protection to require only "All checks passed".'
 
-    assert "Ruleset 15294123 currently requires only the CodeQL Analyze contexts" in workflow_text
+    assert (
+        "The main ruleset requires this aggregate alongside the CodeQL Analyze checks."
+        in workflow_text
+    )
+    assert "currently requires only the CodeQL Analyze contexts" not in workflow_text
     assert old_comment not in workflow_text
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 import pytest
@@ -49,6 +50,65 @@ def test_renovate_does_not_duplicate_github_actions_digest_prs() -> None:
     ]
     assert action_owner_rules, "renovate.json must explicitly document actions ownership"
     assert all(rule.get("enabled") is False for rule in action_owner_rules)
+
+
+def test_renovate_batches_routine_updates_without_grouping_major_changes() -> None:
+    config = _renovate()
+    assert config["schedule"] == ["before 7am on monday"]
+    assert config["timezone"] == "Europe/Stockholm"
+    assert config["updateNotScheduled"] is False
+    batches = {
+        rule["groupSlug"]: rule
+        for rule in _rules()
+        if rule.get("groupSlug")
+        in {
+            "web-client-npm-non-major",
+            "node-client-npm-non-major",
+            "python-non-major",
+            "nuget-non-major",
+        }
+    }
+    assert len(batches) == 4
+    for rule in batches.values():
+        assert set(rule["matchUpdateTypes"]) == {"minor", "patch"}
+        assert rule["automerge"] is False
+        assert "minimumReleaseAge" not in rule
+    assert batches["python-non-major"]["matchDatasources"] == ["pypi"]
+    assert batches["nuget-non-major"]["matchDatasources"] == ["nuget"]
+    for slug, path, other in (
+        ("web-client-npm-non-major", "Release2/IJT_Web_Client", "Release1/IJT_Node_Client"),
+        ("node-client-npm-non-major", "Release1/IJT_Node_Client", "Release2/IJT_Web_Client"),
+    ):
+        rule = batches[slug]
+        assert rule["matchManagers"] == ["npm"]
+        assert any(
+            fnmatchcase(f"OPC_UA_Clients/{path}/package.json", pattern)
+            for pattern in rule["matchFileNames"]
+        )
+        assert not any(
+            fnmatchcase(f"OPC_UA_Clients/{other}/package.json", pattern)
+            for pattern in rule["matchFileNames"]
+        )
+
+
+def test_renovate_coupled_groups_override_routine_batches() -> None:
+    rules = _rules()
+    for batch, coupled in (
+        ("web-client-npm-non-major", "stylelint-configs"),
+        ("web-client-npm-non-major", "playwright-monorepo"),
+        ("python-non-major", "uv-toolchain"),
+        ("python-non-major", "cryptography-pyopenssl"),
+        ("python-non-major", "python-dev-tools"),
+        ("python-non-major", "zizmor-lockstep"),
+    ):
+        batch_index = next(
+            index for index, rule in enumerate(rules) if rule.get("groupSlug") == batch
+        )
+        coupled_indices = [
+            index for index, rule in enumerate(rules) if rule.get("groupSlug") == coupled
+        ]
+        assert coupled_indices
+        assert all(batch_index < index for index in coupled_indices)
 
 
 def test_renovate_batches_docker_digest_updates_weekly() -> None:
@@ -365,6 +425,8 @@ def test_renovate_enables_dual_channel_vulnerability_remediation() -> None:
     assert alerts.get("automerge") is False, (
         "Security remediations stay manual-merge for industrial/OPC UA review"
     )
+    assert alerts.get("groupName") is None
+    assert alerts.get("updateNotScheduled") is True
     assert "minimumReleaseAge" not in alerts or alerts.get("minimumReleaseAge") in (
         None,
         "",

@@ -13,6 +13,10 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+concurrency:
+  group: dependency-security-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   dependency-review:
     name: PR Dependency Review
@@ -68,7 +72,7 @@ jobs:
           name: dependency-audit-${{ github.run_id }}
           path: dependency-audit.log
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 3
 
       - name: Record audit policy
         if: always()

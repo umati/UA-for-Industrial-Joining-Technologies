@@ -6,9 +6,14 @@ on:
     - cron: "17 3 * * *" # once daily at 03:17 UTC
 
 permissions:
-  contents: write
-  pull-requests: write
-  checks: write
+  contents: read
+
+concurrency:
+  group: private-envelope-validation
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   private-envelope-validation:
@@ -16,6 +21,9 @@ jobs:
     environment: private-envelope-validation
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
 
     steps:
       - name: Check GitHub App secret availability
@@ -46,7 +54,6 @@ jobs:
         with:
           persist-credentials: false
           submodules: false
-          token: ${{ steps.app_token.outputs.token }}
 
       - name: Initialize private Envelope submodule explicitly
         if: steps.app_secret_check.outputs.available == 'true'
@@ -89,6 +96,10 @@ jobs:
           set -euo pipefail
           CURRENT_PIN=$(git rev-parse :OPC_UA_Clients/Release2/IJT_Web_Client/src/javascripts/views/envelope)
           LATEST_REMOTE=$(git -c "url.https://x-access-token:${GH_APP_TOKEN}@github.com/.insteadOf=https://github.com/" ls-remote https://github.com/ijt-opcua-modules/IJT_Web_Client_Envelop_Plugin.git refs/heads/main | cut -f1)
+          if [[ ! "${LATEST_REMOTE}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Unable to resolve Envelope main to a full commit SHA."
+            exit 1
+          fi
           echo "Current pinned commit: ${CURRENT_PIN}"
           echo "Latest Envelope main:  ${LATEST_REMOTE}"
           if [ "${CURRENT_PIN}" != "${LATEST_REMOTE}" ]; then
@@ -114,30 +125,59 @@ jobs:
           IJT_NPM_AUDIT_MODE: offline
         run: |
           set -euo pipefail
+          ENVELOPE_PATH="OPC_UA_Clients/Release2/IJT_Web_Client/src/javascripts/views/envelope"
           echo "Updating Envelope submodule to latest remote main (${LATEST_SHA:0:7})..."
-          git -c "url.https://x-access-token:${GH_APP_TOKEN}@github.com/.insteadOf=https://github.com/" \
-            submodule update --remote --checkout -- OPC_UA_Clients/Release2/IJT_Web_Client/src/javascripts/views/envelope
+          git -C "${ENVELOPE_PATH}" \
+            -c "url.https://x-access-token:${GH_APP_TOKEN}@github.com/.insteadOf=https://github.com/" \
+            fetch --no-tags origin "${LATEST_SHA}"
+          git -C "${ENVELOPE_PATH}" checkout --detach "${LATEST_SHA}"
           python run_all_tests.py --suite web-client-static-js --private-modules require
           echo "Validation passed for latest Envelope main."
 
           BRANCH_NAME="automation/bump-envelope-${LATEST_SHA:0:7}"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -B "${BRANCH_NAME}"
-          git add OPC_UA_Clients/Release2/IJT_Web_Client/src/javascripts/views/envelope
-          COMMIT_MSG=$(printf "chore(submodule): bump Envelope plugin to %s\n\n1. Update Envelope submodule pointer to latest verified commit %s.\n2. Verified with python run_all_tests.py web-client-static-js suite." "${LATEST_SHA:0:7}" "${LATEST_SHA:0:7}")
-          git commit -m "${COMMIT_MSG}" || exit 0
-
-          echo "Attempting to push sync branch and create PR..."
-          if git push origin "${BRANCH_NAME}" --force; then
-            PR_BODY=$(printf "Automated synchronization of private Envelope submodule pointer to latest verified main commit %s.\n\nValidation: python run_all_tests.py suite web-client-static-js with private modules passed cleanly." "${LATEST_SHA}")
-            if ! gh pr view "${BRANCH_NAME}" >/dev/null 2>&1; then
-              gh pr create \
-                --title "chore(submodule): bump Envelope plugin to ${LATEST_SHA:0:7}" \
-                --body "${PR_BODY}" \
-                --base main \
-                --head "${BRANCH_NAME}" || echo "::warning::Unable to create PR automatically; check workflow write permissions."
+          OPEN_PR=$(gh pr list --repo "${GITHUB_REPOSITORY}" --base main \
+            --head "${BRANCH_NAME}" --state open --json number --jq '.[0].number // empty')
+          PUSH_AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 -w0)"
+          echo "::add-mask::${PUSH_AUTH#AUTHORIZATION: basic }"
+          echo "::add-mask::${PUSH_AUTH}"
+          REMOTE_BRANCH_SHA=$(git -c "http.https://github.com/.extraheader=${PUSH_AUTH}" \
+            ls-remote --heads origin "refs/heads/${BRANCH_NAME}" | cut -f1)
+          if [ -n "${REMOTE_BRANCH_SHA}" ]; then
+            git -c "http.https://github.com/.extraheader=${PUSH_AUTH}" \
+              fetch --no-tags --depth=1 origin "${REMOTE_BRANCH_SHA}"
+            REMOTE_PIN=$(git rev-parse "${REMOTE_BRANCH_SHA}:${ENVELOPE_PATH}")
+            if [ "${REMOTE_PIN}" != "${LATEST_SHA}" ]; then
+              echo "::error::Existing synchronization branch points to a different Envelope commit."
+              exit 1
+            fi
+            echo "Reusing existing synchronization branch after validating its Envelope pin."
+            if [ -n "${OPEN_PR}" ]; then
+              echo "Envelope validation passed. Synchronization PR #${OPEN_PR} is already open."
+              exit 0
             fi
           else
-            echo "::warning::Unable to push branch ${BRANCH_NAME}; check repository write permissions."
+            if [ -n "${OPEN_PR}" ]; then
+              echo "::error::Synchronization PR is open but its source branch is missing."
+              exit 1
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git checkout -b "${BRANCH_NAME}"
+            git add -- "${ENVELOPE_PATH}"
+            if git diff --cached --quiet -- "${ENVELOPE_PATH}"; then
+              echo "::error::Envelope drift was detected but no submodule change was staged."
+              exit 1
+            fi
+            COMMIT_MSG=$(printf "Update Envelope plugin to %s\n\n1. Update the Envelope pointer to verified commit %s.\n2. Validate the private Web Client static suite." "${LATEST_SHA:0:7}" "${LATEST_SHA}")
+            git commit -m "${COMMIT_MSG}"
+            git -c "http.https://github.com/.extraheader=${PUSH_AUTH}" \
+              push origin "${BRANCH_NAME}"
           fi
+
+          PR_BODY=$(printf "Automated synchronization of private Envelope submodule pointer to latest verified main commit %s.\n\nValidation: python run_all_tests.py suite web-client-static-js with private modules passed cleanly." "${LATEST_SHA}")
+          gh pr create \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Update Envelope plugin to ${LATEST_SHA:0:7}" \
+            --body "${PR_BODY}" \
+            --base main \
+            --head "${BRANCH_NAME}"

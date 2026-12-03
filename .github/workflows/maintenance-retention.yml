@@ -35,7 +35,7 @@ on:
         default: true
         type: boolean
       cache_max_age_days:
-        description: "Actions Cache: Days of inactivity before delete (Default: 14, enter 0 to purge all caches)"
+        description: "Actions Cache: Inactivity days (Default: 14, 0 purges caches except protected closed-PR caches)"
         required: false
         default: "14"
         type: string
@@ -64,6 +64,7 @@ permissions:
   actions: write
   contents: read
   deployments: write
+  pull-requests: read
 
 concurrency:
   group: maintenance-retention-${{ github.ref }}
@@ -79,7 +80,7 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - name: Delete stale Actions caches
+      - name: Delete closed-PR and stale Actions caches
         if: ${{ github.event_name == 'schedule' || inputs.target == 'all' || inputs.target == 'caches-only' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -99,6 +100,20 @@ jobs:
             cutoff_epoch="$(date -u -d "${CACHE_MAX_AGE_DAYS} days ago" +%s)"
           fi
 
+          active_pr_runs=false
+          for status in in_progress queued waiting pending requested; do
+            active_count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?event=pull_request&status=${status}&per_page=1" --jq '.total_count')"
+            if ! [[ "${active_count}" =~ ^[0-9]+$ ]]; then
+              echo "::error::Could not verify active PR workflow count."
+              exit 1
+            fi
+            if [ "${active_count}" -gt 0 ]; then
+              active_pr_runs=true
+              echo "[KEEP] Closed-PR caches are protected while PR workflows are ${status}."
+              break
+            fi
+          done
+
           deleted_count=0
           deleted_bytes=0
           kept_count=0
@@ -111,15 +126,56 @@ jobs:
             [ -n "${cache_id}" ] || continue
             last_epoch="$(date -u -d "${last_accessed}" +%s)"
 
-            if [ "${last_epoch}" -lt "${cutoff_epoch}" ]; then
+            closed_pr_number=""
+            if [[ "${cache_ref}" =~ ^refs/pull/([1-9][0-9]*)/(merge|head)$ ]]; then
+              pr_number="${BASH_REMATCH[1]}"
+              pr_state="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr_number}" --jq '.state')"
+              if ! [[ "${pr_state}" =~ ^(open|closed)$ ]]; then
+                echo "::error::Could not verify state of PR #${pr_number}."
+                exit 1
+              fi
+              if [ "${pr_state}" = "closed" ]; then
+                if [ "${active_pr_runs}" = "true" ]; then
+                  kept_count=$((kept_count + 1))
+                  continue
+                fi
+                closed_pr_number="${pr_number}"
+              fi
+            fi
+
+            if [ -n "${closed_pr_number}" ] || [ "${last_epoch}" -lt "${cutoff_epoch}" ]; then
+              if [ -n "${closed_pr_number}" ]; then
+                current_state="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${closed_pr_number}" --jq '.state')"
+                if ! [[ "${current_state}" =~ ^(open|closed)$ ]]; then
+                  echo "::error::Could not recheck state of PR #${closed_pr_number}."
+                  exit 1
+                fi
+                if [ "${current_state}" != "closed" ]; then
+                  echo "[KEEP] PR #${closed_pr_number} is no longer closed."
+                  kept_count=$((kept_count + 1))
+                  continue
+                fi
+              fi
               deleted_count=$((deleted_count + 1))
               deleted_bytes=$((deleted_bytes + size_bytes))
               if [ "${DRY_RUN:-false}" = "true" ]; then
                 echo "[DRY RUN] Would delete cache ${cache_id}: ${cache_key} (${cache_ref}), last accessed ${last_accessed}, ${size_bytes} bytes"
               else
                 echo "[DELETE] Cache ${cache_id}: ${cache_key} (${cache_ref}), last accessed ${last_accessed}, ${size_bytes} bytes"
-                if ! gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${cache_id}" >/dev/null; then
-                  echo "::warning::Could not delete cache ${cache_id}; it may already be gone."
+                if delete_output="$(gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${cache_id}" 2>&1)"; then
+                  :
+                elif [[ "${delete_output}" == *"(HTTP 404)"* ]]; then
+                  remaining="$(gh api "repos/${GITHUB_REPOSITORY}/actions/caches" --method GET \
+                    -f "ref=${cache_ref}" --paginate \
+                    --jq ".actions_caches[] | select(.id == ${cache_id}) | .id")"
+                  if [ -n "${remaining}" ]; then
+                    echo "::error::Cache ${cache_id} still exists but deletion returned HTTP 404."
+                    exit 1
+                  fi
+                  echo "::notice::Cache ${cache_id} was already removed."
+                else
+                  echo "::error::Cache deletion failed: ${delete_output}"
+                  exit 1
                 fi
                 sleep 0.1
               fi
@@ -148,6 +204,8 @@ jobs:
             echo "|---|---:|"
             echo "| Dry run | ${DRY_RUN:-false} |"
             echo "| Max age days | ${CACHE_MAX_AGE_DAYS} |"
+            echo "| Closed-PR cleanup | Enabled on the existing weekly run |"
+            echo "| Active PR workflows detected | ${active_pr_runs} |"
             echo "| Deleted candidates | ${deleted_count} |"
             echo "| Deleted candidate size | ${formatted_size} |"
             echo "| Kept recent caches | ${kept_count} |"

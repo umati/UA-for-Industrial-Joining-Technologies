@@ -6,8 +6,8 @@ All tests in this repository are classified into three tiers:
 
 | Tier | Workflow | Blocking | Runs on |
 |------|----------|----------|---------|
-| **ci** | `ci.yml` | ✅ Blocks every PR and push | Every commit |
-| **integration** | `integration.yml` | ℹ️ Non-blocking — tracked, not blocking | Nightly · Manual · Path-triggered |
+| **ci** | `ci.yml` | ✅ Required PR merge gate | PRs to `main` · Eligible `main` pushes · Manual |
+| **integration** | `integration.yml` | ℹ️ Non-blocking — tracked, not blocking | Weekly · Manual · Path-triggered |
 | **e2e** | Local only | ℹ️ Non-blocking — dev machine only | Local when server running |
 
 ---
@@ -53,12 +53,22 @@ developers can initialize it explicitly with `git submodule update --checkout
 --init --recursive -- OPC_UA_Clients\Release2\IJT_Web_Client\src\javascripts\views\envelope`
 or let Web Client `setup_project.py` perform its best-effort sync.
 Internal/private validation is separated into
-`.github/workflows/internal-private-envelope.yml`, which runs only by manual
-dispatch in protected environment `private-envelope-validation` with a private
+`.github/workflows/internal-private-envelope.yml`, which runs daily at 03:17 UTC
+and by manual dispatch in protected environment `private-envelope-validation` with a private
 GitHub App private key secret (`IJT_PRIVATE_ENVELOPE_APP_PRIVATE_KEY`) and enforces
 `--private-modules require`. The GitHub App installation must be authorized for
 `ijt-opcua-modules/IJT_Web_Client_Envelop_Plugin`, because the validation token
 is scoped to that private organization repo.
+IJT checkout uses its own `GITHUB_TOKEN`. When Envelope changes, validation
+checks the exact discovered commit before proposing a submodule-update PR.
+Synchronization uses an explicitly authenticated, non-force push and reuses
+an existing branch or open PR only after checking its exact Envelope pin.
+Push and PR failures fail the job.
+Private validation uses a shared concurrency group without cancelling the
+running job, to avoid racing on the same synchronization branch. Both the
+encoded credential and its complete authentication header are masked.
+These PRs require manual merge and may require **Approve workflows to run**
+before their `GITHUB_TOKEN`-created PR checks execute.
 The `pre-commit` CI job runs the repository hook configuration on all files and
 is part of the required check set. It skips only npm-backed JavaScript hooks
 because the dedicated Web and Node JavaScript jobs already run those checks
@@ -120,9 +130,13 @@ For full job descriptions, test baselines, and toolchain versions, see the **CI/
 
 ### Triggers
 
-- **Nightly** at 2am UTC
+- **Weekly** on Monday at 2am UTC
 - **Manual dispatch** (`workflow_dispatch`)
-- **Push / PR** touching server/client code paths **or any `.github/workflows/` file** (see path filters in `integration.yml`)
+- **Push / PR** touching server/client code, reporting, runtime pins, or integration's directly used workflows/actions (see path filters in `integration.yml`). Unrelated workflow-only edits do not trigger the live suite.
+
+Scheduled integration shares the existing cancellation group with `main`
+runs. A newer `main` run can cancel the weekly sweep, so scheduled completion
+is best-effort rather than guaranteed. This avoids overlapping runs.
 
 ### Zero-skip policy for live/integration tests
 
@@ -152,16 +166,92 @@ rather than ad-hoc bulk deletion:
 
 | Surface | Retention policy |
 |---------|------------------|
-| Actions caches | Delete caches not accessed for 14 days by default. These are rebuildable performance artifacts. |
-| Workflow runs | Keep the newest 500 runs and delete older completed runs after 60 days by default. Current and in-progress runs are preserved. |
+| Actions caches | The existing weekly run removes caches under `refs/pull/<number>/merge` or `/head` for live-verified closed PRs, without waiting for inactivity. It defers that cleanup while PR workflows are active and rechecks closed state before deletion. The existing 14-day inactivity cleanup remains separate. GitHub can evict caches earlier. |
+| Workflow runs | Keep the newest 50 runs and delete older completed runs after 60 days by default. Current and in-progress runs are preserved. |
 | `docker-hub` deployments | Keep the newest 50 records and delete older records after 30 days by default. These records are UI/audit noise from frequent Docker publication checks. |
 | Protected/internal deployments | Preserve all non-`docker-hub` environments, including `private-envelope-validation`, because they are useful security and validation evidence. |
-| Artifacts | Individual artifact uploads keep explicit `retention-days` values in their owning workflow, currently 14 days for routine CI evidence. |
+| Artifacts | Explicit test, timing, and audit uploads use `retention-days: 3`. The setting applies to new uploads only. Increasing it later does not restore expired artifacts. GitHub-managed Pages deployment artifacts have their own retention. |
 | `public-reports-state` (Public Observability Portal) | `publish-public-reports.yml` (`reporting/public_portal.py`) retains the newest 50 `main` runs (`ci` + `integration`) plus `v*` release tags, capped at 600 MB total, and force-pushes a single squashed orphan commit (`depth=1`) so pruned runs never accumulate in `.git/objects/pack`. |
 
 Run the workflow manually with `dry_run: true` before changing retention inputs.
 Do not broaden deployment cleanup without confirming the environment is
 disposable.
+Download needed diagnostics within three days. The public portal preserves
+selected reports, not complete artifact directories, browser diagnostics, or
+PR evidence. Expired source artifacts cannot be recovered by portal backfill.
+Closed-PR cleanup adds no per-PR workflow runs and does not target main,
+release, or open-PR caches under its closed-state rule. Existing inactivity
+cleanup retains its own scope. Reopened PRs may need cold builds after their
+closed-state caches have been deleted. API permission failures stop cache
+cleanup rather than being reported as successful deletions.
+
+### Metered usage safeguards
+
+Standard `ubuntu-latest` and `windows-latest` runners are free for this public
+repository under the current GitHub billing policy. Gross metered usage is not
+the net billed amount. Larger runners remain billable on public repositories.
+
+Actions caches have a separate 10 GB included allowance per repository.
+The repository's cache size eviction limit is an eviction threshold, not a
+spending cap. Confirm net cache charges and a budget with spending blocked at
+the intended limit with an organization billing manager before enabling
+additional cache storage. Artifact retention does not change cache retention.
+GHCR container image storage and bandwidth are currently free.
+See [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+and [GitHub Packages billing](https://docs.github.com/en/billing/concepts/product-billing/github-packages).
+
+Keep CI and CodeQL PR triggers unfiltered so required checks complete even on
+documentation-only PRs. The `Analyze (csharp)`,
+`Analyze (python)`, and `Analyze (javascript)` checks are required by the main
+branch ruleset. CodeQL cancels superseded scans of the same PR, while each
+non-PR run has an independent concurrency group.
+Main-branch CI and integration runs also publish the Public Observability
+Portal, so removing their push triggers changes report freshness.
+CI and CodeQL skip `main` pushes changing only root policy files
+(`SECURITY.md`, `CONTRIBUTING.md`, and license files). Test-backed documentation,
+the root README, and Markdown reporting fixtures remain eligible.
+
+Integration Web Client Docker tests read the Actions cache on all runs but
+export it only from non-PR runs on `main`. Browser CI image builds retain their
+cache export because the separate publish job uses it to avoid rebuilding.
+Disabling PR cache exports does not remove existing entries. Closed-PR entries
+are handled by weekly maintenance above. All component tests remain enabled.
+The server, Web Client test image, and Web Client production image have
+separate cache scopes, with matching imports, to prevent index overwrites.
+New scopes can cause initial cold builds and retain more cache data.
+Automatic Docker build-record uploads are disabled in CI, integration, and
+the browser-image workflow without changing explicit test uploads.
+CI verifies the pinned actionlint archive SHA-256 before extracting it.
+Dependency review cancels superseded PR runs, while scheduled/manual audits
+retain independent concurrency groups. Daily audits and compatibility checks
+are unchanged.
+
+### Dependency update cadence (`renovate.json`)
+
+Routine Renovate branches are created and refreshed before 07:00 on Monday
+in `Europe/Stockholm`. npm minor/patch updates are grouped separately for the
+Web and Node Clients, with separate PyPI and NuGet non-major groups. Existing
+toolchain, coupled-package, and Playwright groups take precedence. Existing
+release-age policies and major-version holds are unchanged.
+
+Security-alert PRs retain a separate, unscheduled, ungrouped remediation path
+without a release-age gate, including updates to existing security branches.
+Existing dependency holds still apply. Both routine and security PRs require
+manual merge. GitHub Actions updates remain owned by weekly grouped Dependabot.
+
+### Repository administrator setup
+
+In the `main` branch ruleset, add CI's exact check name `All checks passed` to
+the required checks alongside the three CodeQL checks. Workflow YAML changes
+alone do not enforce this merge rule. Confirm the check passes on a PR before
+making it required.
+
+In **Settings > Actions > General > Workflow permissions**, select
+**Read repository contents and packages permissions**. Repository workflows
+explicitly declare their write permissions for report publishing, GHCR,
+CodeQL, issue updates, private validation, and maintenance. Keep
+**Allow GitHub Actions to create and approve pull requests** unchanged because
+private validation uses pull-request write permissions.
 
 ---
 

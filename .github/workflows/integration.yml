@@ -12,7 +12,7 @@
 #   live-webclient       Web Client             Windows: local runner web-client-live-* matrix
 #   live-webclient-browser Web Client           Linux ubuntu-latest: web-client-e2e-* matrix; runs inside owned ghcr.io/.../ijt-browser-ci image (digest pinned in .github/docker/ijt-browser-ci/image-pin.json) with --network=none
 #   live-console         Console Client         Windows: Console Client live tests (port 40461)
-#   csharp-live          C# Client              Windows: xUnit live tests (port 40464) - nightly
+#   csharp-live          C# Client              Windows: xUnit live tests (port 40464)
 #   crypto-path-filter   OPC UA Security        Decides whether OPC UA security jobs should run
 #   csharp-client-opcua-security C# Client             Windows + Linux OPC UA security tests
 #   console-client-opcua-security Console Client       Windows + Linux OPC UA security tests
@@ -20,7 +20,7 @@
 # (zizmor promoted to ci.yml — removed from integration)
 #
 # Triggers:
-#   - Nightly at 2am UTC
+#   - Weekly on Monday at 2am UTC
 #   - Manual dispatch (workflow_dispatch)
 #   - Push / PR touching server or client code paths (see path filters below)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -29,7 +29,7 @@ name: "System Tests — Live OPC UA, Browser, Docker, Specification Testing"
 
 on:
   schedule:
-    - cron: '0 2 * * *'   # nightly at 2am UTC
+    - cron: '0 2 * * 1'   # weekly on Monday at 2am UTC
   workflow_dispatch:        # manual trigger
   push:
     branches: [main]
@@ -66,8 +66,23 @@ on:
       - 'reporting/**'
       - 'scripts/reporting/**'
       - 'scripts/tool_bootstrap.py'
-      # Any workflow file — zizmor audits all of .github/workflows/
-      - '.github/workflows/**'
+      - 'scripts/runner_ownership.py'
+      - 'scripts/ensure_hadolint.py'
+      - 'scripts/start_server_on_port.py'
+      - 'scripts/ijt_live_readiness.py'
+      - '.hadolint.yaml'
+      - 'run_all_tests.py'
+      # Runtime inputs and workflow dependencies used by integration.
+      - '.python-version'
+      - '.nvmrc'
+      - '.uv-version'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/actions/setup-uv-pypi/**'
+      - '.github/scripts/update_browser_ci_image_pin.py'
+      - '.github/workflows/integration.yml'
+      - '.github/workflows/build-browser-ci-image.yml'
+      - '.github/workflows/publish-public-reports.yml'
   pull_request:
     branches: [main]
     paths:
@@ -99,14 +114,30 @@ on:
       - 'reporting/**'
       - 'scripts/reporting/**'
       - 'scripts/tool_bootstrap.py'
-      # Any workflow file — zizmor audits all of .github/workflows/
-      - '.github/workflows/**'
+      - 'scripts/runner_ownership.py'
+      - 'scripts/ensure_hadolint.py'
+      - 'scripts/start_server_on_port.py'
+      - 'scripts/ijt_live_readiness.py'
+      - '.hadolint.yaml'
+      - 'run_all_tests.py'
+      # Runtime inputs and workflow dependencies used by integration.
+      - '.python-version'
+      - '.nvmrc'
+      - '.uv-version'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/actions/setup-uv-pypi/**'
+      - '.github/scripts/update_browser_ci_image_pin.py'
+      - '.github/workflows/integration.yml'
+      - '.github/workflows/build-browser-ci-image.yml'
+      - '.github/workflows/publish-public-reports.yml'
 
 permissions:
   contents: read
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCKER_BUILD_RECORD_UPLOAD: "false"
 
 concurrency:
   group: integration-${{ github.ref }}
@@ -118,7 +149,7 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   # OPC UA Security Path Filter
   #   Runs the OPC UA security tests only for
-  #   nightly/manual runs or PRs/pushes that touch crypto-relevant
+  #   scheduled/manual runs or PRs/pushes that touch crypto-relevant
   #   server/client paths.
   # ───────────────────────────────────────────────────────────────────────────
   crypto-path-filter:
@@ -225,7 +256,7 @@ jobs:
           context: OPC_UA_Servers/Release2
           tags: opcua-ijt-server:ci
           load: true
-          cache-from: type=gha
+          cache-from: type=gha,scope=opcua-server-docker
 
       - name: Build Docker image (Linux native binary, trusted cache write)
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -234,8 +265,8 @@ jobs:
           context: OPC_UA_Servers/Release2
           tags: opcua-ijt-server:ci
           load: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=opcua-server-docker
+          cache-to: type=gha,scope=opcua-server-docker,mode=max
 
       - name: Start OPC UA Server container
         run: |
@@ -301,7 +332,7 @@ jobs:
         with:
           name: results-server-smoke-docker
           path: test-results/smoke.xml
-          retention-days: 14
+          retention-days: 3
 
       - name: Dump container logs
         if: always()
@@ -351,8 +382,9 @@ jobs:
           target: test
           tags: ijt-web-client:test-ci
           load: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=webclient-docker-test
+          # PRs read the main cache without exporting separate copies.
+          cache-to: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'type=gha,scope=webclient-docker-test,mode=max' || '' }}
 
       - name: Run Python unit tests inside Docker
         run: |
@@ -378,7 +410,7 @@ jobs:
         with:
           name: results-webclient-docker
           path: test-results/
-          retention-days: 14
+          retention-days: 3
 
       - name: Build Web Client Docker image (production target)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
@@ -388,8 +420,8 @@ jobs:
           target: production
           tags: ijt-web-client:prod-ci
           load: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=webclient-docker-production
+          cache-to: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'type=gha,scope=webclient-docker-production,mode=max' || '' }}
 
       - name: Start production container and verify HTTP health
         # This job uses ``docker run -d`` rather than ``docker compose up``,
@@ -524,7 +556,7 @@ jobs:
             test-results/report.xlsx
             test-results/summary.md
             test-results/readiness/**
-          retention-days: 14
+          retention-days: 3
 
       - name: Stop OPC UA server
         if: always()
@@ -578,7 +610,7 @@ jobs:
         with:
           name: results-live-webclient-${{ matrix.suite }}
           path: OPC_UA_Clients/Release2/IJT_Web_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
   # ───────────────────────────────────────────────────────────────────────────
   # Web Client - Browser E2E Runner Matrix
@@ -910,7 +942,7 @@ jobs:
         with:
           name: results-live-webclient-${{ matrix.suite }}${{ matrix.shard_suffix || '' }}
           path: OPC_UA_Clients/Release2/IJT_Web_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
   # ───────────────────────────────────────────────────────────────────────────
   # Console Client - Windows Live Tests (port 40461)
@@ -973,7 +1005,7 @@ jobs:
         with:
           name: results-live-console
           path: OPC_UA_Clients/Release2/IJT_Console_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
       - name: Stop OPC UA server
         if: always()
@@ -1041,7 +1073,7 @@ jobs:
         with:
           name: results-live-performance
           path: OPC_UA_Clients/Release2/IJT_Performance_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
       - name: Stop OPC UA server
         if: always()
@@ -1049,8 +1081,8 @@ jobs:
         run: python scripts/start_server_on_port.py --port 40485 --stop
 
   # ───────────────────────────────────────────────────────────────────────────
-  # C# Client - Live Tests (nightly, port 40464)
-  #   Nightly drift detection for live C# behavior outside fast CI.
+  # C# Client - Live Tests (port 40464)
+  #   Scheduled drift detection for live C# behavior outside fast CI.
   #   Non-blocking: failures are visible but do not gate merges.
   #   Port 40464 is the C# client's dedicated port — see docs/TEST_TIERS.md.
   # ───────────────────────────────────────────────────────────────────────────
@@ -1112,7 +1144,7 @@ jobs:
           $scanExit = $LASTEXITCODE
           Write-Host $output
           if ($output -match "has the following vulnerable packages") {
-            Write-Host "##[warning]Vulnerable NuGet packages detected (nightly scan)."
+            Write-Host "##[warning]Vulnerable NuGet packages detected (integration scan)."
             exit 0
           }
           if ($scanExit -ne 0) {
@@ -1201,7 +1233,7 @@ jobs:
         with:
           name: results-csharp-live
           path: OPC_UA_Clients/Release2/IJT_CSharp_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
       - name: Fail if Tests Failed
         if: always() && (steps.build.outcome == 'failure' || steps.tests.outcome == 'failure')
@@ -1281,7 +1313,7 @@ jobs:
           context: OPC_UA_Servers/Release2
           tags: opcua-ijt-server:latest
           load: true
-          cache-from: type=gha
+          cache-from: type=gha,scope=opcua-server-docker
 
       - name: Run C# OPC UA security tests
         env:
@@ -1302,7 +1334,7 @@ jobs:
         with:
           name: results-csharp-client-opcua-security-${{ matrix.target }}
           path: OPC_UA_Clients/Release2/IJT_CSharp_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
   # ───────────────────────────────────────────────────────────────────────────
   # Console Client - OPC UA Security
@@ -1359,7 +1391,7 @@ jobs:
           context: OPC_UA_Servers/Release2
           tags: opcua-ijt-server:latest
           load: true
-          cache-from: type=gha
+          cache-from: type=gha,scope=opcua-server-docker
 
       - name: Run Console OPC UA security tests
         env:
@@ -1379,7 +1411,7 @@ jobs:
         with:
           name: results-console-client-opcua-security-${{ matrix.target }}
           path: OPC_UA_Clients/Release2/IJT_Console_Client/test-results/
-          retention-days: 14
+          retention-days: 3
 
   # ───────────────────────────────────────────────────────────────────────────
   # Combined Report — always runs after all jobs.
@@ -1485,7 +1517,7 @@ jobs:
         with:
           name: timing-system-tests
           path: timing-results/
-          retention-days: 14
+          retention-days: 3
 
   # ───────────────────────────────────────────────────────────────────────────
   # Public Observability Portal — publishes main-branch System Tests summary,
