@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>OPC UA IJT — Public CI &amp; System Tests Observability Portal</title>
+  <style>
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --panel-alt: #21262d;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #58a6ff;
+  --pass: #238636;
+  --fail: #da3633;
+  --warn: #9e6a03;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f8fa;
+    --panel: #ffffff;
+    --panel-alt: #f3f4f6;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --muted: #57606a;
+    --accent: #0969da;
+    --pass: #1a7f37;
+    --fail: #cf222e;
+    --warn: #9a6700;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container { max-width: 1380px; margin: 0 auto; padding: 20px 24px 48px; }
+.topbar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.topbar-title { font-weight: 600; font-size: 1.05rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); text-decoration: none; }
+.btn-primary { background: var(--pass); color: #fff; border-color: transparent; }
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.badge-pass {
+  background: rgba(35, 134, 54, 0.2);
+  color: #3fb950;
+  border: 1px solid var(--pass);
+}
+.badge-fail {
+  background: rgba(218, 54, 51, 0.2);
+  color: #f85149;
+  border: 1px solid var(--fail);
+}
+.badge-warn {
+  background: rgba(158, 106, 3, 0.2);
+  color: #d29922;
+  border: 1px solid var(--warn);
+}
+.badge-neutral {
+  background: var(--panel-alt);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 16px;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.tab-btn.active {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--border);
+}
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+.table-wrap { overflow-x: auto; margin: 12px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+th { background: var(--panel-alt); font-weight: 600; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background: var(--panel-alt);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+pre.code-block, pre.log-pre {
+  background: #010409;
+  color: #e6edf3;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin: 8px 0;
+}
+.logs-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .logs-layout { grid-template-columns: 1fr; }
+}
+.job-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+.job-item.active { border-color: var(--accent); font-weight: 600; }
+.step-details {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  background: var(--panel);
+}
+.step-details summary {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-weight: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.alert {
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent);
+  background: var(--panel-alt);
+  border-radius: 4px;
+  margin: 10px 0;
+}
+.meta-row {
+  color: var(--muted);
+  font-size: 0.88rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 6px;
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      🔬 umati / UA-for-Industrial-Joining-Technologies — Public CI &amp; System Tests Portal
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="https://github.com/umati/UA-for-Industrial-Joining-Technologies" target="_blank" rel="noopener">
+        📦 GitHub Repository
+      </a>
+      <a class="btn" href="https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions" target="_blank" rel="noopener">
+        ⚙️ GitHub Actions
+      </a>
+    </div>
+  </header>
+  <main class="container">
+    <div class="grid-2">
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h2 style="margin:0;font-size:1.1rem;">CI</h2><span class="badge badge-pass">✅ Passed</span></div><div class="meta-row" style="margin:10px 0 14px;"><span><strong>Latest Run:</strong> #1468</span><span><strong>Commit:</strong> <code>b30b4289</code></span><span><strong>UTC:</strong> <code>2026-12-05 17:08:38 UTC</code></span></div><div class="btn-row"><a class="btn" href="latest/ci/index.html">Open</a></div></div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h2 style="margin:0;font-size:1.1rem;">System Tests</h2><span class="badge badge-pass">✅ Passed</span></div><div class="meta-row" style="margin:10px 0 14px;"><span><strong>Latest Run:</strong> #1188</span><span><strong>Commit:</strong> <code>b30b4289</code></span><span><strong>UTC:</strong> <code>2026-12-05 17:10:49 UTC</code></span></div><div class="btn-row"><a class="btn" href="latest/integration/index.html">Open</a></div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.15rem;">
+          🗂️ Recent <code>main</code> Branch Runs (Zero Sign-In Required)
+        </h2>
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="filterRuns('all')">
+            All (50)
+          </button>
+          <button type="button" class="btn" onclick="filterRuns('ci')">
+            CI Only
+          </button>
+          <button type="button" class="btn" onclick="filterRuns('integration')">
+            System Tests Only
+          </button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="runs-table">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Run</th>
+              <th>Workflow</th>
+              <th>Branch</th>
+              <th>Commit</th>
+              <th>Published (UTC)</th>
+              <th>Direct Public Links</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/47545613801/index.html"><strong>#1188</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>b30b4289</code></td><td><code>2026-12-05 17:10:49 UTC</code></td><td><a href="runs/47545613801/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/47545613807/index.html"><strong>#1468</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>b30b4289</code></td><td><code>2026-12-05 17:08:38 UTC</code></td><td><a href="runs/47545613807/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/47108302338/index.html"><strong>#1187</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>8a38621e</code></td><td><code>2026-12-03 12:49:15 UTC</code></td><td><a href="runs/47108302338/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/47108302430/index.html"><strong>#1467</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>8a38621e</code></td><td><code>2026-12-03 12:47:30 UTC</code></td><td><a href="runs/47108302430/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/47106105319/index.html"><strong>#1186</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>3ab31217</code></td><td><code>2026-12-03 12:35:54 UTC</code></td><td><a href="runs/47106105319/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/47106105291/index.html"><strong>#1466</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>3ab31217</code></td><td><code>2026-12-03 12:34:35 UTC</code></td><td><a href="runs/47106105291/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/47090758099/index.html"><strong>#1185</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>da3759ab</code></td><td><code>2026-12-03 11:02:21 UTC</code></td><td><a href="runs/47090758099/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/47090757933/index.html"><strong>#1465</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>da3759ab</code></td><td><code>2026-12-03 10:59:28 UTC</code></td><td><a href="runs/47090757933/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/47065005509/index.html"><strong>#1184</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>9de897d3</code></td><td><code>2026-12-03 08:22:15 UTC</code></td><td><a href="runs/47065005509/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/47065005531/index.html"><strong>#1464</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>9de897d3</code></td><td><code>2026-12-03 08:20:12 UTC</code></td><td><a href="runs/47065005531/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46998537635/index.html"><strong>#1183</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>909fe9fe</code></td><td><code>2026-12-02 23:59:04 UTC</code></td><td><a href="runs/46998537635/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46843239119/index.html"><strong>#1181</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>909fe9fe</code></td><td><code>2026-12-02 08:59:09 UTC</code></td><td><a href="runs/46843239119/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46843239121/index.html"><strong>#1462</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>909fe9fe</code></td><td><code>2026-12-02 08:50:43 UTC</code></td><td><a href="runs/46843239121/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/46843197557/index.html"><strong>#1180</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>5ef562b5</code></td><td><code>2026-12-02 08:40:22 UTC</code></td><td><a href="runs/46843197557/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/46843197580/index.html"><strong>#1461</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>5ef562b5</code></td><td><code>2026-12-02 08:39:42 UTC</code></td><td><a href="runs/46843197580/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46732221000/index.html"><strong>#1176</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>09f6886d</code></td><td><code>2026-12-01 20:04:19 UTC</code></td><td><a href="runs/46732221000/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46732221503/index.html"><strong>#1457</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>09f6886d</code></td><td><code>2026-12-01 20:03:03 UTC</code></td><td><a href="runs/46732221503/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46717181161/index.html"><strong>#1174</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>26083adb</code></td><td><code>2026-12-01 18:45:09 UTC</code></td><td><a href="runs/46717181161/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46485016614/index.html"><strong>#1173</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>26083adb</code></td><td><code>2026-11-30 18:36:29 UTC</code></td><td><a href="runs/46485016614/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46485016480/index.html"><strong>#1455</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>26083adb</code></td><td><code>2026-11-30 18:34:31 UTC</code></td><td><a href="runs/46485016480/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46405860836/index.html"><strong>#1172</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>7140ed52</code></td><td><code>2026-11-30 11:10:38 UTC</code></td><td><a href="runs/46405860836/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46396456661/index.html"><strong>#1171</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>7140ed52</code></td><td><code>2026-11-30 10:12:36 UTC</code></td><td><a href="runs/46396456661/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46396456618/index.html"><strong>#1454</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>7140ed52</code></td><td><code>2026-11-30 10:10:28 UTC</code></td><td><a href="runs/46396456618/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/46396193754/index.html"><strong>#1170</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>4f95ffdf</code></td><td><code>2026-11-30 10:05:35 UTC</code></td><td><a href="runs/46396193754/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/46396230315/index.html"><strong>#1453</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>d662b026</code></td><td><code>2026-11-30 10:04:54 UTC</code></td><td><a href="runs/46396230315/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/46396193758/index.html"><strong>#1452</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>4f95ffdf</code></td><td><code>2026-11-30 10:03:09 UTC</code></td><td><a href="runs/46396193758/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46383469478/index.html"><strong>#1167</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>77721ac0</code></td><td><code>2026-11-30 09:03:10 UTC</code></td><td><a href="runs/46383469478/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46383469521/index.html"><strong>#1448</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>77721ac0</code></td><td><code>2026-11-30 08:46:31 UTC</code></td><td><a href="runs/46383469521/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/46383372586/index.html"><strong>#1165</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>247af4f7</code></td><td><code>2026-11-30 08:39:33 UTC</code></td><td><a href="runs/46383372586/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/46383372789/index.html"><strong>#1445</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>247af4f7</code></td><td><code>2026-11-30 08:38:55 UTC</code></td><td><a href="runs/46383372789/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46249432972/index.html"><strong>#1160</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>deaa7969</code></td><td><code>2026-11-29 09:57:18 UTC</code></td><td><a href="runs/46249432972/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46199663729/index.html"><strong>#1159</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>deaa7969</code></td><td><code>2026-11-28 23:10:21 UTC</code></td><td><a href="runs/46199663729/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46199663837/index.html"><strong>#1439</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>deaa7969</code></td><td><code>2026-11-28 23:08:14 UTC</code></td><td><a href="runs/46199663837/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46132105696/index.html"><strong>#1158</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>9d6fb02f</code></td><td><code>2026-11-28 09:53:45 UTC</code></td><td><a href="runs/46132105696/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46127382767/index.html"><strong>#1157</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>9d6fb02f</code></td><td><code>2026-11-28 08:52:45 UTC</code></td><td><a href="runs/46127382767/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46127382799/index.html"><strong>#1438</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>9d6fb02f</code></td><td><code>2026-11-28 08:51:55 UTC</code></td><td><a href="runs/46127382799/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/46127365722/index.html"><strong>#1437</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>eeea2ef7</code></td><td><code>2026-11-28 08:47:24 UTC</code></td><td><a href="runs/46127365722/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46090647318/index.html"><strong>#1155</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>de9ab8aa</code></td><td><code>2026-11-28 01:17:37 UTC</code></td><td><a href="runs/46090647318/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/46090647396/index.html"><strong>#1434</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>de9ab8aa</code></td><td><code>2026-11-28 01:05:20 UTC</code></td><td><a href="runs/46090647396/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/46090622680/index.html"><strong>#1154</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>c057b742</code></td><td><code>2026-11-28 00:58:48 UTC</code></td><td><a href="runs/46090622680/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/46090598298/index.html"><strong>#1432</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>52763a80</code></td><td><code>2026-11-28 00:58:02 UTC</code></td><td><a href="runs/46090598298/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/45982759155/index.html"><strong>#1152</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>b7b4a6b2</code></td><td><code>2026-11-27 10:37:21 UTC</code></td><td><a href="runs/45982759155/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/45801602341/index.html"><strong>#1150</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>b7b4a6b2</code></td><td><code>2026-11-26 10:34:27 UTC</code></td><td><a href="runs/45801602341/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/45711570062/index.html"><strong>#1149</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>b7b4a6b2</code></td><td><code>2026-11-25 22:29:48 UTC</code></td><td><a href="runs/45711570062/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/45711568830/index.html"><strong>#1427</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>b7b4a6b2</code></td><td><code>2026-11-25 22:20:56 UTC</code></td><td><a href="runs/45711568830/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/45711040850/index.html"><strong>#1426</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>ebaf6642</code></td><td><code>2026-11-25 22:16:17 UTC</code></td><td><a href="runs/45711040850/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-warn">⚠️ Cancelled</span></td><td><a href="runs/45711040932/index.html"><strong>#1148</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>ebaf6642</code></td><td><code>2026-11-25 22:15:38 UTC</code></td><td><a href="runs/45711040932/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/45599121643/index.html"><strong>#1146</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>c99f7999</code></td><td><code>2026-11-25 10:59:07 UTC</code></td><td><a href="runs/45599121643/index.html">Open</a></td></tr><tr data-workflow="integration"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/45498029597/index.html"><strong>#1144</strong></a></td><td>System Tests — Live OPC UA, Browser, Docker, Specification Testing</td><td><code>main</code></td><td><code>c99f7999</code></td><td><code>2026-11-24 22:14:34 UTC</code></td><td><a href="runs/45498029597/index.html">Open</a></td></tr><tr data-workflow="ci"><td><span class="badge badge-pass">✅ Passed</span></td><td><a href="runs/45498029767/index.html"><strong>#1423</strong></a></td><td>CI — Unit, Static, and Smoke Gates</td><td><code>main</code></td><td><code>c99f7999</code></td><td><code>2026-11-24 22:13:24 UTC</code></td><td><a href="runs/45498029767/index.html">Open</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <script>
+    function filterRuns(slug) {
+      document.querySelectorAll('#runs-table tbody tr[data-workflow]').forEach(row => {
+        const matches = (slug === 'all' || row.getAttribute('data-workflow') === slug);
+        row.style.display = matches ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>
