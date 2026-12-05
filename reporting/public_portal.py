@@ -799,11 +799,192 @@ def render_markdown_to_html(md_text: str) -> str:
     return "\n".join(out)
 
 
-_ROLLUP_JOB_NAMES = frozenset({"all checks passed"})
+_ROLLUP_JOB_NAMES: frozenset[str] = frozenset({"all checks passed", "all-required"})
+_META_JOB_NAMES: frozenset[str] = frozenset(
+    {
+        "all checks passed",
+        "all-required",
+        "changes",
+        "enable full ci matrix",
+        "opc ua security path filter",
+        "browser ci image - resolve plan",
+        "browser ci image - resolve digest",
+        "report",
+        "ci report",
+        "system tests report",
+        "publish",
+        "publish public ci report",
+        "publish public system tests report",
+        "publish public observability portal",
+    }
+)
+
+
+def _normalize_job_name(name: str) -> str:
+    """Strip leading non-alphanumeric symbols/emojis and lowercase a job name."""
+    return re.sub(r"^[^a-z0-9]+", "", name.strip().lower()).strip()
+
+
+def _is_rollup_job(name: str) -> bool:
+    return _normalize_job_name(name) in _ROLLUP_JOB_NAMES
+
+
+def _is_non_execution_meta_job(name: str) -> bool:
+    """Return True for reporting, rollup, publisher, or path-filter meta jobs."""
+    norm = _normalize_job_name(name)
+    if not norm:
+        return True
+    if norm in _META_JOB_NAMES:
+        return True
+    return norm.startswith("publish public ") or norm.endswith(" report")
 
 
 def _is_cancelled_conclusion(conclusion: str) -> bool:
     return conclusion.strip().lower() == "cancelled"
+
+
+def _is_incomplete_conclusion(conclusion: str) -> bool:
+    return conclusion.strip().lower() == "incomplete"
+
+
+def _timing_job_is_incomplete(timing_job: dict[str, Any]) -> bool:
+    conclusion = str(timing_job.get("conclusion", "")).strip().lower()
+    if _is_incomplete_conclusion(conclusion):
+        return True
+    stages = timing_job.get("stages", [])
+    stage_dicts = [s for s in stages if isinstance(s, dict)] if isinstance(stages, list) else []
+    if any(_is_incomplete_conclusion(str(stage.get("conclusion", ""))) for stage in stage_dicts):
+        return True
+    # Empty or conclusion-less timing records are incomplete evidence, never pass.
+    return not conclusion and not any(str(s.get("conclusion", "")).strip() for s in stage_dicts)
+
+
+def _timing_job_has_failure(timing_job: dict[str, Any]) -> bool:
+    if str(timing_job.get("conclusion", "")).strip().lower() in _FAILURE_CONCLUSIONS:
+        return True
+    stages = timing_job.get("stages", [])
+    if not isinstance(stages, list):
+        return False
+    return any(
+        isinstance(stage, dict)
+        and str(stage.get("conclusion", "")).strip().lower() in _FAILURE_CONCLUSIONS
+        for stage in stages
+    )
+
+
+def _timing_job_is_cancelled(timing_job: dict[str, Any]) -> bool:
+    if _is_cancelled_conclusion(str(timing_job.get("conclusion", ""))):
+        return True
+    stages = timing_job.get("stages", [])
+    if not isinstance(stages, list):
+        return False
+    return any(
+        isinstance(stage, dict) and _is_cancelled_conclusion(str(stage.get("conclusion", "")))
+        for stage in stages
+    )
+
+
+def _timing_job_has_positive_pass(timing_job: dict[str, Any]) -> bool:
+    """Return True only when a non-meta timing record demonstrates passing execution."""
+    name = str(timing_job.get("name", "")).strip()
+    if _is_non_execution_meta_job(name):
+        return False
+    if str(timing_job.get("conclusion", "")).strip().lower() != "success":
+        return False
+    stages = timing_job.get("stages")
+    if isinstance(stages, list) and stages:
+        return any(
+            isinstance(stage, dict)
+            and str(stage.get("conclusion", "")).strip().lower() == "success"
+            for stage in stages
+        )
+    return True
+
+
+def _timing_job_is_all_skipped(timing_job: dict[str, Any]) -> bool:
+    """Return True when a non-meta timing record represents skipped-only execution."""
+    name = str(timing_job.get("name", "")).strip()
+    if _is_non_execution_meta_job(name):
+        return False
+    conclusion = str(timing_job.get("conclusion", "")).strip().lower()
+    stages = timing_job.get("stages")
+    stage_dicts = [s for s in stages if isinstance(s, dict)] if isinstance(stages, list) else []
+    if stage_dicts:
+        stage_conclusions = [str(s.get("conclusion", "")).strip().lower() for s in stage_dicts]
+        return all(c == "skipped" for c in stage_conclusions) and conclusion in {
+            "",
+            "skipped",
+            "success",
+        }
+    return conclusion == "skipped"
+
+
+def _derive_auto_conclusion(
+    jobs: list[JobLogBundle],
+    timing_jobs: list[dict[str, Any]],
+    existing_summary_md: str,
+) -> str:
+    """Derive a fail-closed run conclusion from API jobs, timing records, and summary text.
+
+    Unified precedence: ``failure > incomplete > cancelled > success > skipped``.
+    Success requires positive passing evidence from at least one non-meta executed
+    job or timing record; reporting/rollup jobs, skipped jobs, neutral jobs, and
+    empty records never count as positive execution evidence.
+    """
+    real_job_failures = any(
+        job.conclusion in _FAILURE_CONCLUSIONS and not _is_rollup_job(job.name) for job in jobs
+    )
+    rollup_job_failures = any(
+        job.conclusion in _FAILURE_CONCLUSIONS and _is_rollup_job(job.name) for job in jobs
+    )
+    timing_real_failures = any(
+        _timing_job_has_failure(tj) and not _is_rollup_job(str(tj.get("name", "")))
+        for tj in timing_jobs
+    )
+    timing_rollup_failures = any(
+        _timing_job_has_failure(tj) and _is_rollup_job(str(tj.get("name", "")))
+        for tj in timing_jobs
+    )
+    any_incomplete = any(_is_incomplete_conclusion(job.conclusion) for job in jobs) or any(
+        _timing_job_is_incomplete(tj) for tj in timing_jobs
+    )
+    any_cancelled = any(_is_cancelled_conclusion(job.conclusion) for job in jobs) or any(
+        _timing_job_is_cancelled(tj) for tj in timing_jobs
+    )
+    has_positive_pass = any(
+        not _is_non_execution_meta_job(job.name) and job.conclusion.strip().lower() == "success"
+        for job in jobs
+    ) or any(_timing_job_has_positive_pass(tj) for tj in timing_jobs)
+
+    if (
+        real_job_failures
+        or timing_real_failures
+        or ((rollup_job_failures or timing_rollup_failures) and not any_cancelled)
+    ):
+        return "failure"
+    if any_incomplete:
+        return "incomplete"
+    if any_cancelled:
+        return "cancelled"
+    if has_positive_pass:
+        return "success"
+
+    if "> ❌" in existing_summary_md or "Jobs Failed" in existing_summary_md:
+        return "failure"
+
+    exec_jobs = [job for job in jobs if not _is_non_execution_meta_job(job.name)]
+    exec_timing = [
+        tj for tj in timing_jobs if not _is_non_execution_meta_job(str(tj.get("name", "")))
+    ]
+    if (exec_jobs or exec_timing) and (
+        all(job.conclusion.strip().lower() == "skipped" for job in exec_jobs)
+        and all(_timing_job_is_all_skipped(tj) for tj in exec_timing)
+    ):
+        return "skipped"
+
+    if "> ⚠️" in existing_summary_md and "Cancelled" in existing_summary_md:
+        return "cancelled"
+    return "incomplete"
 
 
 def _latest_run(runs: list[RunPortalMetadata]) -> RunPortalMetadata | None:
@@ -821,6 +1002,8 @@ def _status_badge(conclusion: str) -> tuple[str, str, str]:
         return ("✅", "Passed", "badge-pass")
     if norm in _FAILURE_CONCLUSIONS:
         return ("❌", "Failed", "badge-fail")
+    if norm == "incomplete":
+        return ("⚠️", "Incomplete", "badge-warn")
     if norm == "cancelled":
         return ("⚠️", "Cancelled", "badge-warn")
     if norm == "skipped":
@@ -1591,35 +1774,7 @@ def publish_run_to_portal(
 
     effective_conclusion = conclusion.strip().lower()
     if effective_conclusion in {"", "unknown", "auto"}:
-        real_failures = [
-            job
-            for job in jobs
-            if job.conclusion in _FAILURE_CONCLUSIONS
-            and job.name.strip().lower() not in _ROLLUP_JOB_NAMES
-        ]
-        cancelled_jobs = [job for job in jobs if _is_cancelled_conclusion(job.conclusion)]
-        if cancelled_jobs and not real_failures:
-            # The rollup job exits non-zero when a needed job was cancelled.
-            # That is not a product failure; the workflow itself was cancelled.
-            effective_conclusion = "cancelled"
-        elif real_failures or any(job.conclusion in _FAILURE_CONCLUSIONS for job in jobs):
-            effective_conclusion = "failure"
-        elif jobs:
-            effective_conclusion = "success"
-        elif any(
-            str(tj.get("conclusion", "")).lower() in _FAILURE_CONCLUSIONS for tj in timing_jobs
-        ):
-            effective_conclusion = "failure"
-        elif any(_is_cancelled_conclusion(str(tj.get("conclusion", ""))) for tj in timing_jobs):
-            effective_conclusion = "cancelled"
-        elif timing_jobs:
-            effective_conclusion = "success"
-        elif "> ❌" in existing_summary_md or "Jobs Failed" in existing_summary_md:
-            effective_conclusion = "failure"
-        elif "> ⚠️" in existing_summary_md:
-            effective_conclusion = "cancelled"
-        else:
-            effective_conclusion = "success"
+        effective_conclusion = _derive_auto_conclusion(jobs, timing_jobs, existing_summary_md)
 
     if existing_summary_md:
         summary_md = existing_summary_md

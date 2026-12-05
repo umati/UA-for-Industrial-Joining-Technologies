@@ -232,15 +232,18 @@ def local_runner_timing_payload(
     """Build a schema-v1 payload from root-runner SuiteResult objects."""
     stages: list[dict[str, Any]] = []
     for result in results:
-        if getattr(result, "skipped", False):
-            status = "skipped"
-            conclusion = "skipped"
-        elif getattr(result, "ok", False):
-            status = "completed"
-            conclusion = "success"
-        else:
+        if not getattr(result, "ok", False) and not getattr(result, "skipped", False):
             status = "completed"
             conclusion = "failure"
+        elif getattr(result, "incomplete", False):
+            status = "incomplete"
+            conclusion = "incomplete"
+        elif getattr(result, "skipped", False):
+            status = "skipped"
+            conclusion = "skipped"
+        else:
+            status = "completed"
+            conclusion = "success"
         stages.append(
             {
                 "name": _text(getattr(result, "name", ""), "unknown"),
@@ -254,13 +257,26 @@ def local_runner_timing_payload(
             }
         )
 
+    has_failure = any(stage["conclusion"] == "failure" for stage in stages)
+    has_incomplete = any(stage["conclusion"] == "incomplete" for stage in stages)
+    has_required_skip = any(
+        getattr(result, "skipped", False) and getattr(result, "required", True)
+        for result in results
+    )
+    if has_failure:
+        job_conclusion = "failure"
+    elif not stages or has_incomplete or has_required_skip:
+        job_conclusion = "incomplete"
+    elif all(stage["conclusion"] == "skipped" for stage in stages):
+        job_conclusion = "skipped"
+    else:
+        job_conclusion = "success"
+
     job = {
         "id": None,
         "name": "Local Root Runner",
         "status": "completed",
-        "conclusion": "success"
-        if all(stage["conclusion"] in {"success", "skipped"} for stage in stages)
-        else "failure",
+        "conclusion": job_conclusion,
         "started_at": "",
         "completed_at": "",
         "duration_seconds": round(float(total_seconds or 0.0), 3),

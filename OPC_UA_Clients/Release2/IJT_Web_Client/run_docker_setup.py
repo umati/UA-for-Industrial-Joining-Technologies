@@ -19,7 +19,9 @@ import argparse
 import hashlib
 import os
 import shutil
-import subprocess  # nosec B404 - invokes docker/compose with fixed argv
+
+# Invokes docker/compose with fixed argv.
+import subprocess  # nosec B404
 import sys
 from pathlib import Path
 

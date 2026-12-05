@@ -453,9 +453,233 @@ def test_auto_conclusion_without_jobs_uses_timing_then_summary(tmp_path: Path) -
     assert meta2.conclusion == "failure"
 
     meta3 = _publish_minimal(tmp_path / "s3", "3", 3, conclusion="")
-    assert meta3.conclusion == "success"
+    assert meta3.conclusion == "incomplete"
     fallback = (tmp_path / "s3" / "runs" / "3" / "summary.md").read_text(encoding="utf-8")
-    assert "status `success`" in fallback
+    assert "status `incomplete`" in fallback
+
+    timing_inc = tmp_path / "timing-incomplete"
+    timing_inc.mkdir()
+    (timing_inc / "timing-latest.json").write_text(
+        json.dumps({"jobs": [{"name": "Local Root Runner", "conclusion": "incomplete"}]}),
+        encoding="utf-8",
+    )
+    from reporting.public_portal import _status_badge
+
+    meta4 = _publish_minimal(tmp_path / "s4", "4", 4, conclusion="auto", timing_dir=timing_inc)
+    assert meta4.conclusion == "incomplete"
+    assert _status_badge("incomplete") == ("⚠️", "Incomplete", "badge-warn")
+
+    timing_stage_inc = tmp_path / "timing-stage-incomplete"
+    timing_stage_inc.mkdir()
+    (timing_stage_inc / "timing-latest.json").write_text(
+        json.dumps(
+            {
+                "jobs": [
+                    {
+                        "name": "Local Root Runner",
+                        "conclusion": "neutral",
+                        "stages": [{"name": "web-client-docker-unit", "conclusion": "incomplete"}],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    meta5 = _publish_minimal(
+        tmp_path / "s5", "5", 5, conclusion="auto", timing_dir=timing_stage_inc
+    )
+    assert meta5.conclusion == "incomplete"
+
+
+def test_auto_conclusion_reconciles_passing_api_jobs_with_incomplete_or_failed_timing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from reporting import public_portal
+
+    green_job = public_portal.JobLogBundle(
+        job_id=1,
+        name="Web Client - Python",
+        status="completed",
+        conclusion="success",
+        duration_seconds=5.0,
+        html_url="",
+        raw_log_relpath="",
+    )
+    monkeypatch.setattr(public_portal, "fetch_run_jobs_and_logs", lambda **_kw: [green_job])
+
+    timing_inc = tmp_path / "timing-inc"
+    timing_inc.mkdir()
+    (timing_inc / "timing-latest.json").write_text(
+        json.dumps({"jobs": [{"name": "Local Root Runner", "conclusion": "incomplete"}]}),
+        encoding="utf-8",
+    )
+    meta_inc = _publish_minimal(
+        tmp_path / "s-inc", "101", 101, conclusion="auto", timing_dir=timing_inc
+    )
+    assert meta_inc.conclusion == "incomplete"
+
+    timing_fail = tmp_path / "timing-fail"
+    timing_fail.mkdir()
+    (timing_fail / "timing-latest.json").write_text(
+        json.dumps({"jobs": [{"name": "Local Root Runner", "conclusion": "failure"}]}),
+        encoding="utf-8",
+    )
+    meta_fail = _publish_minimal(
+        tmp_path / "s-fail", "102", 102, conclusion="auto", timing_dir=timing_fail
+    )
+    assert meta_fail.conclusion == "failure"
+
+
+@pytest.mark.parametrize(
+    ("api_conclusions", "timing_jobs_payload", "expected"),
+    [
+        # Timing stage failure under a successful timing job must still fail.
+        (
+            [("Web Client - Python", "success")],
+            [
+                {
+                    "name": "Local Root Runner",
+                    "conclusion": "success",
+                    "stages": [{"name": "web-client-docker-unit", "conclusion": "failure"}],
+                }
+            ],
+            "failure",
+        ),
+        # Cancelled timing job or stage under green API jobs must not report success.
+        (
+            [("Web Client - Python", "success")],
+            [{"name": "Local Root Runner", "conclusion": "cancelled"}],
+            "cancelled",
+        ),
+        (
+            [("Web Client - Python", "success")],
+            [
+                {
+                    "name": "Local Root Runner",
+                    "conclusion": "success",
+                    "stages": [{"name": "web-client-docker-smoke", "conclusion": "cancelled"}],
+                }
+            ],
+            "cancelled",
+        ),
+        # Mixed cancelled + incomplete follows failure > incomplete > cancelled > success.
+        (
+            [("Console Client", "cancelled")],
+            [{"name": "Local Root Runner", "conclusion": "incomplete"}],
+            "incomplete",
+        ),
+        (
+            [("Console Client", "incomplete")],
+            [{"name": "Local Root Runner", "conclusion": "cancelled"}],
+            "incomplete",
+        ),
+        (
+            [("Console Client", "cancelled"), ("All checks passed", "failure")],
+            [{"name": "Local Root Runner", "conclusion": "incomplete"}],
+            "incomplete",
+        ),
+        # Real timing stage failure overrides cancelled API job.
+        (
+            [("Console Client", "cancelled")],
+            [
+                {
+                    "name": "Local Root Runner",
+                    "conclusion": "success",
+                    "stages": [{"name": "server-smoke", "conclusion": "failure"}],
+                }
+            ],
+            "failure",
+        ),
+        # Genuine all-green across both API jobs and timing stages reports success.
+        (
+            [("Web Client - Python", "success")],
+            [
+                {
+                    "name": "Local Root Runner",
+                    "conclusion": "success",
+                    "stages": [{"name": "web-client-docker-unit", "conclusion": "success"}],
+                }
+            ],
+            "success",
+        ),
+        # Only skipped jobs must NEVER become success.
+        ([("Web Client - Python", "skipped"), ("Console Client", "skipped")], [], "skipped"),
+        # Skipped test jobs plus successful reporting/rollup jobs must NEVER become success.
+        (
+            [
+                ("Web Client - Python", "skipped"),
+                ("📋 CI Report", "success"),
+                ("All checks passed", "success"),
+                ("Enable full CI matrix", "success"),
+            ],
+            [],
+            "skipped",
+        ),
+        # Only successful reporting/meta jobs with no executed test jobs -> incomplete.
+        ([("📋 CI Report", "success"), ("All checks passed", "success")], [], "incomplete"),
+        ([("📋 System Tests Report", "success")], [], "incomplete"),
+        # Reporting job failure IS a real failure (never masked as meta).
+        ([("📋 System Tests Report", "failure")], [], "failure"),
+        # Neutral job alone has no positive execution evidence -> incomplete.
+        ([("Web Client - Python", "neutral")], [], "incomplete"),
+        # Empty timing record alone or alongside jobs -> incomplete.
+        ([], [{}], "incomplete"),
+        ([("Web Client - Python", "success")], [{}], "incomplete"),
+        # Timing job with conclusion='success' but all stages skipped -> skipped (never success).
+        (
+            [],
+            [
+                {
+                    "name": "Local Root Runner",
+                    "conclusion": "success",
+                    "stages": [{"name": "web-client-docker-unit", "conclusion": "skipped"}],
+                }
+            ],
+            "skipped",
+        ),
+        # Normal path-filtered run: one real passing test job + skipped sibling -> success.
+        (
+            [
+                ("Web Client - Python", "success"),
+                ("Console Client", "skipped"),
+                ("📋 CI Report", "success"),
+            ],
+            [],
+            "success",
+        ),
+    ],
+)
+def test_auto_conclusion_mixed_source_outcome_matrix(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    api_conclusions: list[tuple[str, str]],
+    timing_jobs_payload: list[dict[str, object]],
+    expected: str,
+) -> None:
+    from reporting import public_portal
+
+    api_jobs = [
+        public_portal.JobLogBundle(
+            job_id=idx,
+            name=name,
+            status="completed",
+            conclusion=conc,
+            duration_seconds=1.0,
+            html_url="",
+            raw_log_relpath="",
+        )
+        for idx, (name, conc) in enumerate(api_conclusions, start=1)
+    ]
+    monkeypatch.setattr(public_portal, "fetch_run_jobs_and_logs", lambda **_kw: api_jobs)
+
+    timing_dir = tmp_path / "timing"
+    timing_dir.mkdir()
+    (timing_dir / "timing-latest.json").write_text(
+        json.dumps({"jobs": timing_jobs_payload}),
+        encoding="utf-8",
+    )
+    meta = _publish_minimal(tmp_path / "site", "200", 200, conclusion="auto", timing_dir=timing_dir)
+    assert meta.conclusion == expected
 
 
 def test_harvest_prefers_workflow_timing_bundle_over_subproject(tmp_path: Path) -> None:

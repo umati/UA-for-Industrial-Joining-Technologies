@@ -13,7 +13,8 @@ Architecture: Two-phase execution
                             - dotnet format, NuGet vulnerability scan (C# project)
                             - hadolint, yamllint (Server / Docker)
                           Extra root-level checks: repo-static-gitignore-check,
-                          repo-static-markdown-leak-check, GHA workflow validation.
+                          repo-static-markdown-leak-check, repo-static-root-tests,
+                          GHA workflow validation.
   Phase 1b (SERIAL)     -- timing-sensitive Web Client performance budgets.
                           Runs only after all parallel Phase 1a workers exit.
   Phase 2 (PARALLEL)   -- live integration tests, no shared server.
@@ -53,7 +54,7 @@ Environment variables:
   IJT_PRIVATE_MODULES  skip|auto|require policy forwarded to delegated
                        sub-runners (default: auto — run optional checks when
                        the submodule is present, silently skip when absent)
-  IJT_SUITE_TIMEOUT     Per-suite timeout in seconds (default: 600)
+  IJT_SUITE_TIMEOUT     Per-suite timeout in seconds (default: 600, Test Client static: 900)
   IJT_DOCKER_BUILD_TIMEOUT
                         Docker image build timeout in seconds (default: 1200)
   IJT_WEB_E2E_FEATURES_TIMEOUT
@@ -87,17 +88,23 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
+import textwrap
 import threading
 import time
+import uuid
 from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
-# Suppress __pycache__ / .pyc generation for this process and all child processes.
+# Suppress __pycache__ / .pyc generation and force unbuffered child stdout
+# so delegated runner banners stay ordered with subprocess output.
 os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
+os.environ.setdefault("PYTHONUNBUFFERED", "1")
 sys.dont_write_bytecode = True
 
 if str(Path(__file__).parent / "scripts") not in sys.path:
@@ -111,6 +118,7 @@ from tool_bootstrap import (
     import_simulator_extract,
     preparation_lock,
 )
+from verify_junit_report import parse_and_validate_junit_xml, verify_junit_report
 
 from reporting.timing_artifacts import local_runner_timing_payload, write_timing_bundle
 
@@ -213,13 +221,23 @@ def _banner(title: str) -> None:
     sys.stdout.flush()
 
 
-def _result_line(ok: bool, skipped: bool, name: str, duration: float, note: str = "") -> None:
-    if skipped:
-        icon, colour, status = "\u25cb", "\033[93m", " (skipped)"
-    elif ok:
-        icon, colour, status = "\u2714", "\033[92m", ""
-    else:
+def _result_line(
+    ok: bool,
+    skipped: bool,
+    name: str,
+    duration: float,
+    note: str = "",
+    *,
+    incomplete: bool = False,
+) -> None:
+    if not ok and not skipped:
         icon, colour, status = "\u2718", "\033[91m", " FAILED"
+    elif incomplete:
+        icon, colour, status = "\u25b2", "\033[93m", " INCOMPLETE"
+    elif skipped:
+        icon, colour, status = "\u25cb", "\033[93m", " (skipped)"
+    else:
+        icon, colour, status = "\u2714", "\033[92m", ""
     suffix = f"  {note}" if note else ""
     line = f"  {icon} {name}{status} ({duration:.1f}s){suffix}"
     sys.stdout.write(_c(colour, line) + "\n")
@@ -382,15 +400,37 @@ def _docker_cli_exclusive():
 # ---------------------------------------------------------------------------
 
 
+class SuiteStatus(StrEnum):
+    """Canonical 4-state suite outcome: FAILED > INCOMPLETE > SKIPPED > PASSED."""
+
+    PASSED = "passed"
+    FAILED = "failed"
+    SKIPPED = "skipped"
+    INCOMPLETE = "incomplete"
+
+
 @dataclass
 class SuiteResult:
     name: str
     ok: bool
     duration: float = 0.0
     skipped: bool = False
+    incomplete: bool = False
+    required: bool = True
     output: str = ""  # captured stdout+stderr; printed atomically after run
     notes: list[str] = field(default_factory=list)
     counts: str = ""  # parsed test counts, e.g. "490 passed, 3 skipped"
+
+    @property
+    def status(self) -> SuiteStatus:
+        """Resolve suite state with strict failure precedence."""
+        if not self.ok and not self.skipped:
+            return SuiteStatus.FAILED
+        if self.incomplete:
+            return SuiteStatus.INCOMPLETE
+        if self.skipped:
+            return SuiteStatus.SKIPPED
+        return SuiteStatus.PASSED
 
 
 @dataclass
@@ -566,6 +606,7 @@ def _emit_suite_output(result: SuiteResult) -> None:
         result.name,
         result.duration,
         note=" | ".join(result.notes) if result.notes else "",
+        incomplete=result.incomplete,
     )
     sys.stdout.flush()
 
@@ -662,19 +703,663 @@ def _parse_suite_counts(text: str) -> str:
     # Stage-result lines from child runners such as Web Client Docker smoke.
     # These are checks, not executable tests, so keep them out of aggregate
     # test totals by using "check(s)" instead of the test-outcome words.
-    pass_checks = len(re.findall(r"^\s*\[PASS\]\s+\S+", text, flags=re.MULTILINE))
-    fail_checks = len(re.findall(r"^\s*\[FAIL\]\s+\S+", text, flags=re.MULTILINE))
-    if pass_checks or fail_checks:
-        check_parts: list[str] = []
-        if pass_checks:
-            noun = "check" if pass_checks == 1 else "checks"
-            check_parts.append(f"{pass_checks} {noun} passed")
-        if fail_checks:
-            noun = "check" if fail_checks == 1 else "checks"
-            check_parts.append(f"{fail_checks} {noun} failed")
-        return ", ".join(check_parts)
+    stage_records = _parse_child_stage_records(text)
+    if stage_records:
+        pass_checks = sum(1 for status, *_ in stage_records if status == "PASS")
+        fail_checks = sum(1 for status, *_ in stage_records if status == "FAIL")
+        skip_checks = sum(1 for status, *_ in stage_records if status == "SKIP")
+        return _format_stage_check_counts(pass_checks, fail_checks, skip_checks)
 
     return ""
+
+
+_OPTIONAL_CHILD_STAGES: frozenset[str] = frozenset(
+    {
+        "npm-install",
+        "pip-install",
+        "playwright-install",
+        "private-module-static",
+        "private-envelope-performance",
+    }
+)
+
+_STAGE_SUMMARY_LINE_RE = re.compile(r"^\s*\[(PASS|FAIL|SKIP)\]\s+(\S+)\s+exit=(-?\d+)\b")
+_STAGE_BARE_LINE_RE = re.compile(r"^\s*\[(PASS|FAIL|SKIP)\]\s+(\S+)")
+_STAGE_NOTE_LINE_RE = re.compile(r"^\s+\^\s+(.+?)\s*$")
+_RESULT_VERDICT_RE = re.compile(r"^\s*Result:\s+(PASS|FAIL|INCOMPLETE)\b", re.MULTILINE)
+_KEYVAL_COUNTS_RE = re.compile(
+    r"\bpassed=(\d+)\b.*?\bfailed=(\d+)\b(?:.*?\bincomplete=(\d+)\b)?.*?\bskipped=(\d+)\b"
+)
+_SUMMARY_WORD = r"(?:passed|failed|error|errors|skipped|xfailed|xpassed|warnings?|deselected)"
+_PYTEST_SUMMARY_LINE_RE = re.compile(
+    rf"^\s*(?:=+\s+)?((?:\d+\s+{_SUMMARY_WORD})(?:,\s*\d+\s+{_SUMMARY_WORD})*)"
+    r"\s+in\s+[\d.]+s(?:\s+\([^)]+\))?(?:\s+=+)?\s*$",
+    re.MULTILINE,
+)
+_NONZERO_FAIL_WORD_RE = re.compile(r"\b[1-9]\d*\s+(?:failed|errors?)\b")
+_VITEST_FAIL_LINE_RE = re.compile(
+    r"^\s*(?:Tests|Test Files)\s+.*\b[1-9]\d*\s+failed\b",
+    re.MULTILINE,
+)
+_CSHARP_FAIL_LINE_RE = re.compile(
+    r"^\s*(?:Failed!\s*-\s*Failed:\s*[1-9]\d*,|Passed:\s*\d+,\s*Failed:\s*[1-9]\d*\b|Failed:\s*[1-9]\d*\s*$)",
+    re.MULTILINE,
+)
+_GENERIC_FAIL_LINE_RE = re.compile(
+    r"^\s*(?:Checks:|Result:\s+\w+)\s+.*(?<!=)\b[1-9]\d*\s+(?:failed|errors?)\b(?!\s*=)",
+    re.MULTILINE,
+)
+_PLAYWRIGHT_FAIL_LINE_RE = re.compile(
+    r"^\s*[1-9]\d*\s+failed(?:\s+\([\d.]+[ms]+\))?\s*$",
+    re.MULTILINE,
+)
+_KEYVAL_FAIL_LINE_RE = re.compile(
+    r"^\s*(?:Result:\s+\w+\s+|Summary:\s+)?passed=\d+\b.*?\bfailed=[1-9]\d*\b",
+    re.MULTILINE,
+)
+_SOME_TESTS_FAILED_LINE_RE = re.compile(
+    r"^\s*(?:[❌✖✗!]\s*)?SOME TESTS FAILED\b",
+    re.MULTILINE,
+)
+
+
+def _output_has_failure_summary(clean_out: str) -> bool:
+    """Return True if ANY anchored test-runner summary line in *clean_out* reports failures/errors.
+
+    Unlike ``_parse_suite_counts()`` (which chooses one display summary), this
+    scans every anchored pytest, Vitest, dotnet, Playwright, and runner summary
+    line so a larger passing summary cannot mask a smaller failing summary while
+    ignoring mid-sentence diagnostic log lines and retried ``1 flaky`` output.
+    """
+    for match in _PYTEST_SUMMARY_LINE_RE.finditer(clean_out):
+        if _NONZERO_FAIL_WORD_RE.search(match.group(1)):
+            return True
+    return any(
+        pattern.search(clean_out)
+        for pattern in (
+            _VITEST_FAIL_LINE_RE,
+            _CSHARP_FAIL_LINE_RE,
+            _GENERIC_FAIL_LINE_RE,
+            _PLAYWRIGHT_FAIL_LINE_RE,
+            _KEYVAL_FAIL_LINE_RE,
+        )
+    )
+
+
+def _format_stage_check_counts(passed: int, failed: int, skipped: int) -> str:
+    """Format child runner stage counts using check(s), separate from test totals."""
+    check_parts: list[str] = []
+    if passed:
+        noun = "check" if passed == 1 else "checks"
+        check_parts.append(f"{passed} {noun} passed")
+    if failed:
+        noun = "check" if failed == 1 else "checks"
+        check_parts.append(f"{failed} {noun} failed")
+    if skipped:
+        noun = "check" if skipped == 1 else "checks"
+        check_parts.append(f"{skipped} {noun} skipped")
+    return ", ".join(check_parts)
+
+
+def _parse_child_stage_records(text: str) -> list[tuple[str, str, int | None, list[str]]]:
+    """Extract child runner stage records ``(status, name, exit_code, notes)``.
+
+    Prefers structured summary lines carrying ``exit=<rc>`` so mid-run log tags
+    do not double-count against the child runner's summary table.
+    """
+    clean_lines = _strip_ansi(text).replace("\r", "\n").splitlines()
+
+    def _scan(require_exit: bool) -> list[tuple[str, str, int | None, list[str]]]:
+        pattern = _STAGE_SUMMARY_LINE_RE if require_exit else _STAGE_BARE_LINE_RE
+        records: list[tuple[str, str, int | None, list[str]]] = []
+        for line in clean_lines:
+            match = pattern.match(line)
+            if match:
+                status = match.group(1)
+                stage_name = match.group(2)
+                exit_code = int(match.group(3)) if require_exit else None
+                records.append((status, stage_name, exit_code, []))
+                continue
+            note_match = _STAGE_NOTE_LINE_RE.match(line)
+            if note_match and records:
+                records[-1][3].append(note_match.group(1))
+        return records
+
+    summary_records = _scan(require_exit=True)
+    if summary_records:
+        return summary_records
+    return _scan(require_exit=False)
+
+
+_WEB_CLIENT_FLAG_CONTRACTS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "--docker-unit-only": ("docker-unit-only", ("docker-unit",)),
+    "--docker-smoke-only": ("docker-smoke-only", ("docker-smoke",)),
+    "--docker-only": ("docker-only", ("docker-unit", "docker-smoke")),
+    "--performance-only": ("performance-only", ("private-envelope-performance",)),
+    "--phase1-python": ("phase1-python", ("python-lint", "python-unit", "infra-lint")),
+    "--phase1-js": ("phase1-js", ("js-lint", "js-unit")),
+    "--phase1": ("phase1", ("python-lint", "python-unit", "js-lint", "js-unit")),
+    "--python-opcua-only": ("target-only", ("python-opcua",)),
+    "--python-backend-only": ("target-only", ("python-backend",)),
+    "--python-lifecycle-only": ("target-only", ("python-lifecycle",)),
+    "--playwright-smoke-only": ("target-only", ("playwright-smoke",)),
+    "--playwright-features-only": ("target-only", ("playwright-features",)),
+    "--playwright-regression-only": ("target-only", ("playwright-regression",)),
+    "--compatibility-smoke-only": ("target-only", ("playwright-compatibility-smoke",)),
+}
+
+
+def _expected_child_contract(
+    runner_dir: Path,
+    phase_args: list[str],
+) -> tuple[str | None, str | None, tuple[str, ...]]:
+    """Return ``(expected_runner, expected_mode, expected_stages)`` for delegation."""
+    if runner_dir == WEB_CLIENT_DIR:
+        for flag in phase_args:
+            contract = _WEB_CLIENT_FLAG_CONTRACTS.get(flag)
+            if contract is not None:
+                mode, stages = contract
+                return "web-client", mode, stages
+        return "web-client", None, ()
+    return None, None, ()
+
+
+def _read_child_result_file(
+    path: Path,
+    *,
+    expected_token: str,
+    expected_runner: str | None = None,
+    expected_mode: str | None = None,
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Read and validate a per-invocation structured child result JSON file.
+
+    Returns ``(payload, None)`` when valid, ``(None, None)`` when the child did
+    not emit the optional structured file, or ``(None, error_reason)`` when the
+    file exists but is malformed, stale, mismatched, or internally contradictory.
+    """
+    if not path.exists():
+        return None, None
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return None, f"malformed child result artifact: {exc}"
+    if not isinstance(raw, dict):
+        return None, "malformed child result artifact: root JSON value must be an object"
+    if raw.get("schema_version") != 1:
+        return None, f"unsupported child result schema_version: {raw.get('schema_version')!r}"
+    if raw.get("run_token") != expected_token:
+        return None, "stale or mismatched child result run_token"
+    runner_name = raw.get("runner")
+    if not isinstance(runner_name, str) or not runner_name.strip():
+        return None, "malformed child result artifact: missing runner name"
+    if expected_runner is not None and runner_name != expected_runner:
+        return None, (
+            f"child result runner mismatch: expected {expected_runner!r}, got {runner_name!r}"
+        )
+    mode_name = raw.get("mode")
+    if not isinstance(mode_name, str) or not mode_name.strip():
+        return None, "malformed child result artifact: missing mode"
+    if expected_mode is not None and mode_name != expected_mode:
+        return None, f"child result mode mismatch: expected {expected_mode!r}, got {mode_name!r}"
+    status = raw.get("status")
+    if status not in {"passed", "failed", "skipped", "incomplete"}:
+        return None, f"invalid child result status: {status!r}"
+    exit_code = raw.get("exit_code")
+    if isinstance(exit_code, bool) or not isinstance(exit_code, int):
+        return None, f"invalid child result exit_code: {exit_code!r}"
+    stages = raw.get("stages")
+    if not isinstance(stages, list):
+        return None, "malformed child result artifact: stages must be a list"
+    for stage in stages:
+        if not isinstance(stage, dict):
+            return None, "malformed child result artifact: stage entry must be an object"
+        stage_name = stage.get("name")
+        if not isinstance(stage_name, str) or not stage_name.strip():
+            return None, "malformed child result artifact: stage missing name"
+        stage_status = stage.get("status")
+        if stage_status not in {"passed", "failed", "skipped"}:
+            return None, f"invalid child stage status: {stage_status!r}"
+        stage_rc = stage.get("exit_code")
+        if isinstance(stage_rc, bool) or not isinstance(stage_rc, int):
+            return None, (
+                f"malformed child result artifact: stage {stage_name!r} missing integer exit_code"
+            )
+        if stage_status in {"passed", "skipped"} and stage_rc != 0:
+            return None, (
+                f"contradictory child stage {stage_name!r}: "
+                f"status={stage_status!r} with exit_code={stage_rc}"
+            )
+        if stage_status == "failed" and stage_rc == 0:
+            return None, (
+                f"contradictory child stage {stage_name!r}: status='failed' with exit_code=0"
+            )
+        stage_notes = stage.get("notes", [])
+        if not isinstance(stage_notes, list) or not all(isinstance(n, str) for n in stage_notes):
+            return None, "malformed child result artifact: stage notes must be a list of strings"
+        if "optional" in stage and not isinstance(stage["optional"], bool):
+            return None, "malformed child result artifact: stage optional must be a boolean"
+    return raw, None
+
+
+def _format_stage_notes(stages: list[dict[str, Any]], *, fallback_label: str) -> list[str]:
+    notes: list[str] = []
+    for stage in stages:
+        stage_name = str(stage["name"])
+        stage_notes = [n.strip() for n in stage.get("notes", []) if n.strip()]
+        if stage_notes:
+            notes.append(f"{stage_name}: {', '.join(stage_notes)}")
+        else:
+            notes.append(f"{stage_name}: {fallback_label}")
+    return notes
+
+
+def _resolve_delegated_outcome(
+    *,
+    name: str,
+    rc: int,
+    out: str,
+    duration: float,
+    structured: dict[str, Any] | None,
+    structured_error: str | None,
+    expected_stages: tuple[str, ...] = (),
+    require_structured: bool = False,
+) -> SuiteResult:
+    """Resolve delegated child execution into a strict 4-state SuiteResult.
+
+    Enforces failure precedence, rejects stale/malformed artifacts and
+    contradictory zero-exit outputs, validates expected target stages and
+    per-stage exit codes, preserves stage vs executable test counts, and never
+    turns unknown or unexecuted status into PASS.
+    """
+    clean_out = _strip_ansi(out).replace("\r", "\n")
+    raw_counts = _parse_suite_counts(out)
+    cov = _parse_suite_coverage(out)
+    if cov and raw_counts and "coverage" not in raw_counts:
+        raw_counts = f"{raw_counts}; {cov} coverage"
+    counts = _clarify_suite_counts(name, raw_counts)
+
+    if structured_error is not None:
+        if rc != 0:
+            return SuiteResult(
+                name=name,
+                ok=False,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=[structured_error],
+            )
+        return SuiteResult(
+            name=name,
+            ok=True,
+            incomplete=True,
+            duration=duration,
+            output=out,
+            counts=counts,
+            notes=[structured_error],
+        )
+
+    stage_records = _parse_child_stage_records(out)
+    verdict_matches = _RESULT_VERDICT_RE.findall(clean_out)
+    final_verdict = verdict_matches[-1] if verdict_matches else None
+    outcome_counts = _test_outcome_counts_from_detail(counts)
+
+    if structured is not None:
+        stages = structured["stages"]
+        passed_stages = [s for s in stages if s["status"] == "passed"]
+        failed_stages = [s for s in stages if s["status"] == "failed"]
+        skipped_stages = [s for s in stages if s["status"] == "skipped"]
+        required_skipped = [s for s in skipped_stages if not s.get("optional", False)]
+        stage_by_name = {str(s["name"]): s for s in stages}
+        structured_status = str(structured["status"])
+        structured_rc = int(structured["exit_code"])
+
+        # Keep executable test counts when present; otherwise use stage check counts.
+        if not counts or not outcome_counts:
+            stage_counts = _format_stage_check_counts(
+                len(passed_stages), len(failed_stages), len(skipped_stages)
+            )
+            if stage_counts:
+                counts = stage_counts
+
+        log_has_fail_stage = any(status == "FAIL" for status, *_ in stage_records)
+        log_has_failure = (
+            log_has_fail_stage
+            or final_verdict == "FAIL"
+            or bool(_SOME_TESTS_FAILED_LINE_RE.search(clean_out))
+            or outcome_counts["failed"] > 0
+            or outcome_counts["errors"] > 0
+            or _output_has_failure_summary(clean_out)
+        )
+        nonzero_stage_rc = any(int(s["exit_code"]) != 0 for s in stages)
+        # Standalone child runners exit nonzero on skipped/incomplete so CI fails,
+        # while recording status="skipped"/"incomplete" and matching exit_code.
+        coordinated_nonpass_exit = (
+            rc != 0
+            and rc == structured_rc
+            and structured_status in {"skipped", "incomplete"}
+            and not failed_stages
+            and not nonzero_stage_rc
+            and not log_has_failure
+        )
+        if (
+            structured_status == "failed"
+            or failed_stages
+            or nonzero_stage_rc
+            or log_has_failure
+            or (rc != 0 and not coordinated_nonpass_exit)
+            or (rc == 0 and structured_rc != 0)
+        ):
+            notes = _format_stage_notes(failed_stages, fallback_label="failed")
+            if log_has_failure and structured_status != "failed" and not failed_stages:
+                notes.append(
+                    "contradictory child output: "
+                    "failure reported in output despite structured result"
+                )
+            elif rc == 0:
+                notes.append("contradictory child output: failure reported despite exit code 0")
+            elif structured_status == "passed" and rc != 0:
+                notes.append(f"contradictory child output: status='passed' despite exit code {rc}")
+            elif rc != structured_rc:
+                notes.append(
+                    "contradictory child output: "
+                    f"process exit {rc} != artifact exit {structured_rc}"
+                )
+            return SuiteResult(
+                name=name,
+                ok=False,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=notes,
+            )
+
+        if not stages:
+            return SuiteResult(
+                name=name,
+                ok=True,
+                incomplete=True,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=["child runner reported 0 stages"],
+            )
+
+        missing_targets = [target for target in expected_stages if target not in stage_by_name]
+        if missing_targets:
+            return SuiteResult(
+                name=name,
+                ok=True,
+                incomplete=True,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=[f"missing expected target stage(s): {', '.join(missing_targets)}"],
+            )
+
+        skipped_targets = [
+            stage_by_name[target]
+            for target in expected_stages
+            if stage_by_name[target]["status"] == "skipped"
+        ]
+
+        if not passed_stages and skipped_stages:
+            notes = _format_stage_notes(skipped_stages, fallback_label="skipped")
+            if structured_status == "passed":
+                notes.append("contradictory child output: status='passed' with only skipped stages")
+                return SuiteResult(
+                    name=name,
+                    ok=True,
+                    incomplete=True,
+                    duration=duration,
+                    output=out,
+                    counts=counts,
+                    notes=notes,
+                )
+            return SuiteResult(
+                name=name,
+                ok=True,
+                skipped=True,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=notes,
+            )
+
+        if required_skipped or skipped_targets or structured_status == "incomplete":
+            combined_skipped = required_skipped or skipped_targets
+            notes = _format_stage_notes(combined_skipped, fallback_label="skipped")
+            if not notes:
+                notes = ["child runner reported incomplete execution"]
+            return SuiteResult(
+                name=name,
+                ok=True,
+                incomplete=True,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=notes,
+            )
+
+        if structured_status == "skipped":
+            return SuiteResult(
+                name=name,
+                ok=True,
+                incomplete=True,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=["contradictory child output: status='skipped' despite passed stages"],
+            )
+
+        if (
+            final_verdict == "INCOMPLETE"
+            or "ALL STAGES SKIPPED" in clean_out
+            or "INCOMPLETE —" in clean_out
+        ):
+            return SuiteResult(
+                name=name,
+                ok=True,
+                incomplete=True,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=[
+                    "contradictory child output: non-pass summary verdict despite structured PASS"
+                ],
+            )
+
+        return SuiteResult(
+            name=name,
+            ok=True,
+            duration=duration,
+            output=out,
+            counts=counts,
+        )
+
+    # Fallback path when the child runner does not emit IJT_CHILD_RESULT_FILE.
+    if rc != 0:
+        notes = ["missing required child result artifact"] if require_structured else []
+        return SuiteResult(
+            name=name,
+            ok=False,
+            duration=duration,
+            output=out,
+            counts=counts,
+            notes=notes,
+        )
+
+    fail_records = [rec for rec in stage_records if rec[0] == "FAIL"]
+    pass_records = [rec for rec in stage_records if rec[0] == "PASS"]
+    skip_records = [rec for rec in stage_records if rec[0] == "SKIP"]
+
+    # Contradictory zero-exit failure checks (failure takes precedence over incomplete).
+    if (
+        fail_records
+        or final_verdict == "FAIL"
+        or bool(_SOME_TESTS_FAILED_LINE_RE.search(clean_out))
+        or outcome_counts["failed"] > 0
+        or outcome_counts["errors"] > 0
+        or _output_has_failure_summary(clean_out)
+    ):
+        fail_notes = [
+            f"{stage}: {', '.join(snotes)}" if snotes else f"{stage}: failed"
+            for _, stage, _, snotes in fail_records
+        ]
+        if require_structured:
+            fail_notes.append("missing required child result artifact")
+        fail_notes.append("contradictory child output: failure reported despite exit code 0")
+        return SuiteResult(
+            name=name,
+            ok=False,
+            duration=duration,
+            output=out,
+            counts=counts,
+            notes=fail_notes,
+        )
+
+    if require_structured:
+        return SuiteResult(
+            name=name,
+            ok=True,
+            incomplete=True,
+            duration=duration,
+            output=out,
+            counts=counts,
+            notes=["missing required child result artifact"],
+        )
+
+    if final_verdict == "INCOMPLETE":
+        return SuiteResult(
+            name=name,
+            ok=True,
+            incomplete=True,
+            duration=duration,
+            output=out,
+            counts=counts,
+            notes=["child runner reported INCOMPLETE"],
+        )
+
+    if stage_records:
+        seen_stage_names = {rec[1] for rec in stage_records}
+        missing_targets = [target for target in expected_stages if target not in seen_stage_names]
+        if missing_targets:
+            return SuiteResult(
+                name=name,
+                ok=True,
+                incomplete=True,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=[f"missing expected target stage(s): {', '.join(missing_targets)}"],
+            )
+        if not pass_records and skip_records:
+            skip_notes = [
+                f"{stage}: {', '.join(snotes)}" if snotes else f"{stage}: skipped"
+                for _, stage, _, snotes in skip_records
+            ]
+            if not counts:
+                counts = _format_stage_check_counts(0, 0, len(skip_records))
+            return SuiteResult(
+                name=name,
+                ok=True,
+                skipped=True,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=skip_notes,
+            )
+        required_skip_records = [
+            rec for rec in skip_records if rec[1] not in _OPTIONAL_CHILD_STAGES
+        ]
+        if required_skip_records:
+            skip_notes = [
+                f"{stage}: {', '.join(snotes)}" if snotes else f"{stage}: skipped"
+                for _, stage, _, snotes in required_skip_records
+            ]
+            return SuiteResult(
+                name=name,
+                ok=True,
+                incomplete=True,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=skip_notes,
+            )
+        return SuiteResult(
+            name=name,
+            ok=True,
+            duration=duration,
+            output=out,
+            counts=counts,
+        )
+
+    if _counts_are_only_skipped(counts):
+        return SuiteResult(
+            name=name,
+            ok=True,
+            skipped=True,
+            duration=duration,
+            output=out,
+            counts=counts,
+        )
+
+    kv_match = _KEYVAL_COUNTS_RE.search(clean_out)
+    if kv_match:
+        kv_passed = int(kv_match.group(1))
+        kv_failed = int(kv_match.group(2))
+        kv_incomplete = int(kv_match.group(3) or 0)
+        kv_skipped = int(kv_match.group(4))
+        if kv_failed > 0:
+            return SuiteResult(
+                name=name,
+                ok=False,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=["contradictory child output: failed steps reported despite exit code 0"],
+            )
+        if kv_incomplete > 0:
+            return SuiteResult(
+                name=name,
+                ok=True,
+                incomplete=True,
+                duration=duration,
+                output=out,
+                counts=counts,
+                notes=[f"child runner reported {kv_incomplete} incomplete step(s)"],
+            )
+        if kv_passed == 0 and kv_skipped > 0:
+            return SuiteResult(
+                name=name,
+                ok=True,
+                skipped=True,
+                duration=duration,
+                output=out,
+                counts=counts or _format_stage_check_counts(0, 0, kv_skipped),
+                notes=["all child runner steps were skipped"],
+            )
+
+    has_execution_evidence = bool(
+        counts or final_verdict == "PASS" or re.search(r"\.\.\.\s+PASS\b", clean_out)
+    )
+    if not has_execution_evidence:
+        return SuiteResult(
+            name=name,
+            ok=True,
+            incomplete=True,
+            duration=duration,
+            output=out,
+            counts=counts,
+            notes=["child exited 0 without verifiable test or stage results"],
+        )
+
+    return SuiteResult(
+        name=name,
+        ok=True,
+        duration=duration,
+        output=out,
+        counts=counts,
+    )
 
 
 _COVERAGE_PATTERNS: tuple[re.Pattern[str], ...] = (
@@ -802,6 +1487,12 @@ def _delegate_to_runner(
     env = {**os.environ}
     if extra_env:
         env.update(extra_env)
+    if runner_dir == WEB_CLIENT_DIR and (
+        not extra_env or "IJT_WEB_TEST_RESULTS_DIR" not in extra_env
+    ):
+        # Always isolate Web Client test-results per delegated suite so
+        # concurrent invocations never wipe each other's JUnit or timing files.
+        env["IJT_WEB_TEST_RESULTS_DIR"] = str(WEB_CLIENT_RESULTS_DIR / name)
     if runner_dir == TEST_CLIENT_DIR and os.environ.get("IJT_ROOT_PARALLEL_TARGETS") == "1":
         phase_args = [
             *phase_args,
@@ -811,26 +1502,37 @@ def _delegate_to_runner(
             name,
         ]
     run_timeout = timeout if timeout is not None else SUITE_TIMEOUT
-    rc, out = _run_captured(
-        [sys.executable, str(runner)] + phase_args,
-        cwd=runner_dir,
-        label=label,
-        env=env,
-        timeout=run_timeout,
+    expected_runner, expected_mode, expected_stages = _expected_child_contract(
+        runner_dir,
+        phase_args,
     )
-    raw_counts = _parse_suite_counts(out)
-    cov = _parse_suite_coverage(out)
-    if cov and raw_counts and "coverage" not in raw_counts:
-        raw_counts = f"{raw_counts}; {cov} coverage"
-    counts = _clarify_suite_counts(name, raw_counts)
-    skipped = rc == 0 and _counts_are_only_skipped(counts)
-    return SuiteResult(
+    run_token = uuid.uuid4().hex
+    with tempfile.TemporaryDirectory(prefix="ijt_child_result_") as result_dir:
+        result_file = Path(result_dir) / "result.json"
+        env["IJT_CHILD_RESULT_FILE"] = str(result_file)
+        env["IJT_CHILD_RUN_TOKEN"] = run_token
+        rc, out = _run_captured(
+            [sys.executable, str(runner)] + phase_args,
+            cwd=runner_dir,
+            label=label,
+            env=env,
+            timeout=run_timeout,
+        )
+        structured, structured_error = _read_child_result_file(
+            result_file,
+            expected_token=run_token,
+            expected_runner=expected_runner,
+            expected_mode=expected_mode,
+        )
+    return _resolve_delegated_outcome(
         name=name,
-        ok=(rc == 0),
-        skipped=skipped,
+        rc=rc,
+        out=out,
         duration=time.monotonic() - t0,
-        output=out,
-        counts=counts,
+        structured=structured,
+        structured_error=structured_error,
+        expected_stages=expected_stages,
+        require_structured=(expected_runner is not None),
     )
 
 
@@ -941,40 +1643,113 @@ def _ensure_docker_running() -> bool:
     return False
 
 
-def _docker_daemon_running(docker: str) -> bool:
-    try:
-        return (
-            subprocess.run(
+_DOCKER_PROBE_DIAG = threading.local()
+_DOCKER_PROBE_TIMEOUT_SECONDS = 20
+_DOCKER_PROBE_ATTEMPTS = 3
+
+
+def _summarize_subprocess_error(result: subprocess.CompletedProcess[str]) -> str:
+    """Return a concise single-line error snippet from a failed subprocess."""
+    for stream in (result.stderr, result.stdout):
+        if not stream:
+            continue
+        for line in stream.splitlines():
+            clean = line.strip()
+            if clean:
+                return clean[:200]
+    return ""
+
+
+def _probe_docker_daemon(docker: str) -> tuple[bool, str | None]:
+    """Probe Docker daemon liveness with bounded retries and diagnostic capture."""
+    last_diag: str | None = None
+    for attempt in range(1, _DOCKER_PROBE_ATTEMPTS + 1):
+        try:
+            result = subprocess.run(
                 [docker, "info"],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=20,
-            ).returncode
-            == 0
-        )
-    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
-        return False
+                capture_output=True,
+                text=True,
+                timeout=_DOCKER_PROBE_TIMEOUT_SECONDS,
+                check=False,
+            )
+        except FileNotFoundError as exc:
+            return False, f"docker executable not found: {exc}"
+        except subprocess.TimeoutExpired:
+            last_diag = (
+                f"docker info timed out after {_DOCKER_PROBE_TIMEOUT_SECONDS}s "
+                f"(attempt {attempt}/{_DOCKER_PROBE_ATTEMPTS})"
+            )
+        except OSError as exc:
+            last_diag = f"docker info OS error: {exc}"
+        else:
+            if result.returncode == 0:
+                return True, None
+            snippet = _summarize_subprocess_error(result)
+            last_diag = (
+                f"docker info exited {result.returncode}: {snippet}"
+                if snippet
+                else f"docker info exited {result.returncode}"
+            )
+        if attempt < _DOCKER_PROBE_ATTEMPTS:
+            time.sleep(0.5 * attempt)
+    return False, last_diag
+
+
+def _docker_daemon_running(docker: str) -> bool:
+    running, diag = _probe_docker_daemon(docker)
+    _DOCKER_PROBE_DIAG.daemon = diag
+    return running
+
+
+def _probe_docker_engine_ostype(docker: str) -> tuple[str | None, str | None]:
+    """Probe Docker daemon OSType with bounded retries and diagnostic capture."""
+    last_diag: str | None = None
+    for attempt in range(1, _DOCKER_PROBE_ATTEMPTS + 1):
+        try:
+            result = subprocess.run(
+                [docker, "info", "--format", "{{.OSType}}"],
+                capture_output=True,
+                text=True,
+                timeout=_DOCKER_PROBE_TIMEOUT_SECONDS,
+                check=False,
+            )
+        except FileNotFoundError as exc:
+            return None, f"docker executable not found: {exc}"
+        except subprocess.TimeoutExpired:
+            last_diag = (
+                f"docker info timed out after {_DOCKER_PROBE_TIMEOUT_SECONDS}s "
+                f"(attempt {attempt}/{_DOCKER_PROBE_ATTEMPTS})"
+            )
+        except OSError as exc:
+            last_diag = f"docker info OS error: {exc}"
+        else:
+            if result.returncode != 0:
+                snippet = _summarize_subprocess_error(result)
+                last_diag = (
+                    f"docker info exited {result.returncode}: {snippet}"
+                    if snippet
+                    else f"docker info exited {result.returncode}"
+                )
+            else:
+                ostype = (result.stdout or "").strip().lower()
+                if ostype:
+                    return ostype, None
+                last_diag = "docker info returned empty OSType"
+        if attempt < _DOCKER_PROBE_ATTEMPTS:
+            time.sleep(0.5 * attempt)
+    return None, last_diag
 
 
 def _docker_engine_ostype(docker: str) -> str | None:
     """Return Docker daemon OSType (linux/windows) when the daemon responds."""
-    try:
-        result = subprocess.run(
-            [docker, "info", "--format", "{{.OSType}}"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            timeout=10,
-            check=False,
-        )
-    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
-        return None
-    ostype = result.stdout.strip().lower()
-    return ostype or None
+    ostype, diag = _probe_docker_engine_ostype(docker)
+    _DOCKER_PROBE_DIAG.ostype = diag
+    return ostype
 
 
 def _docker_linux_engine_skip_note(docker: str) -> str | None:
     """Return a skip reason when Docker cannot build Linux images locally."""
+    _DOCKER_PROBE_DIAG.ostype = None
     ostype = _docker_engine_ostype(docker)
     if ostype == "linux":
         return None
@@ -983,7 +1758,31 @@ def _docker_linux_engine_skip_note(docker: str) -> str | None:
             "Docker is running Windows containers; switch Docker Desktop to "
             "Linux containers before running Linux-image suites"
         )
+    if ostype is not None:
+        return f"Docker daemon reported unexpected OSType: {ostype!r}"
+    diag = getattr(_DOCKER_PROBE_DIAG, "ostype", None)
+    if diag:
+        return f"Docker daemon OSType could not be determined ({diag})"
     return "Docker daemon OSType could not be determined"
+
+
+def _docker_linux_preflight(docker: str) -> tuple[str | None, bool]:
+    """Check Docker daemon and Linux engine while holding the shared CLI lock.
+
+    Returns ``(note, is_lock_error)``. ``note`` is None when ready.
+    """
+    try:
+        with _docker_cli_exclusive():
+            _DOCKER_PROBE_DIAG.daemon = None
+            if not _docker_daemon_running(docker):
+                diag = getattr(_DOCKER_PROBE_DIAG, "daemon", None)
+                note = (
+                    f"Docker daemon not running ({diag})" if diag else "Docker daemon not running"
+                )
+                return note, False
+            return _docker_linux_engine_skip_note(docker), False
+    except RuntimeError as exc:
+        return f"docker CLI lock unavailable: {exc}", True
 
 
 def _start_server(no_rebuild: bool = False) -> bool | None:
@@ -1673,6 +2472,7 @@ def _run_gha_checks() -> list[SuiteResult]:
                 name=sr.name,
                 ok=ok,
                 skipped=skipped,
+                required=not skipped,
                 notes=[sr.detail] if sr.detail else [],
             )
         )
@@ -1720,6 +2520,9 @@ def _suite_webclient_python_unit() -> SuiteResult:
         runner_dir=WEB_CLIENT_DIR,
         phase_args=["--phase1-python"],
         label="webclient runner (phase1-python)",
+        extra_env={
+            "IJT_WEB_TEST_RESULTS_DIR": str(WEB_CLIENT_RESULTS_DIR / "phase1-python"),
+        },
     )
 
 
@@ -1733,7 +2536,10 @@ def _suite_webclient_js_unit() -> SuiteResult:
         runner_dir=WEB_CLIENT_DIR,
         phase_args=["--phase1-js", "--skip-performance"],
         label="webclient runner (phase1-js)",
-        extra_env=_vitest_nested_env(),
+        extra_env={
+            **_vitest_nested_env(),
+            "IJT_WEB_TEST_RESULTS_DIR": str(WEB_CLIENT_RESULTS_DIR / "phase1-js"),
+        },
     )
 
 
@@ -1744,6 +2550,9 @@ def _suite_webclient_performance() -> SuiteResult:
         runner_dir=WEB_CLIENT_DIR,
         phase_args=["--performance-only"],
         label="webclient runner (isolated performance)",
+        extra_env={
+            "IJT_WEB_TEST_RESULTS_DIR": str(WEB_CLIENT_RESULTS_DIR / "performance"),
+        },
     )
 
 
@@ -1757,6 +2566,7 @@ def _suite_testclient_phase1() -> SuiteResult:
         runner_dir=TEST_CLIENT_DIR,
         phase_args=["--phase1"],
         label="testclient runner (phase1)",
+        timeout=_int_env("IJT_SUITE_TIMEOUT", 900),
     )
 
 
@@ -2009,6 +2819,118 @@ def _suite_md_hygiene() -> SuiteResult:
     return SuiteResult(name, True, time.monotonic() - t0, notes=notes)
 
 
+def _suite_root_python_tests() -> SuiteResult:
+    """Run all repo-root Python tests under ``tests/`` with strict JUnit verification."""
+    name = "repo-static-root-tests"
+    t0 = time.monotonic()
+    tests_dir = REPO_ROOT / "tests"
+    if not tests_dir.is_dir():
+        return SuiteResult(
+            name,
+            True,
+            time.monotonic() - t0,
+            incomplete=True,
+            notes=[f"root tests directory missing: {tests_dir}"],
+        )
+
+    prep_outputs: list[str] = []
+    import importlib.util
+
+    if importlib.util.find_spec("asyncua") is None and not _ensure_server_smoke_requirements(
+        sys.executable, prep_outputs, "Root Python Tests"
+    ):
+        return SuiteResult(
+            name,
+            False,
+            time.monotonic() - t0,
+            output="".join(prep_outputs),
+            notes=["failed to install asyncua requirements for root tests"],
+        )
+
+    results_dir = ROOT / "test-results" / "root-tests"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    junit_path = results_dir / "pytest.xml"
+    with contextlib.suppress(OSError):
+        junit_path.unlink(missing_ok=True)
+
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k
+        not in {
+            "IJT_PRIVATE_MODULES",
+            "IJT_ROOT_PARALLEL_TARGETS",
+            "IJT_WEB_TEST_RESULTS_DIR",
+            "IJT_CHILD_RESULT_FILE",
+            "IJT_CHILD_RUN_TOKEN",
+        }
+    }
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONUNBUFFERED"] = "1"
+
+    with tempfile.TemporaryDirectory(prefix="ijt_root_tests_") as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        cmd = [
+            sys.executable,
+            "-m",
+            "pytest",
+            "tests/",
+            "-q",
+            "--tb=short",
+            f"--junitxml={junit_path}",
+            "-o",
+            f"cache_dir={tmp_path / 'pytest-cache'}",
+            f"--basetemp={tmp_path / 'basetemp'}",
+        ]
+        rc, out = _run_captured(
+            cmd,
+            cwd=REPO_ROOT,
+            label="Root Python Tests",
+            env=env,
+            timeout=SUITE_TIMEOUT,
+        )
+
+    dt = time.monotonic() - t0
+    if rc == -1:
+        return SuiteResult(name, False, dt, output=out, notes=["timed out"])
+
+    if rc != 0:
+        counts_str = ""
+        notes: list[str] = [f"pytest tests/ exited {rc}"]
+        try:
+            parsed = parse_and_validate_junit_xml(junit_path)
+            parts: list[str] = []
+            if parsed.failures:
+                parts.append(f"{parsed.failures} failed")
+            if parsed.errors:
+                parts.append(f"{parsed.errors} errors")
+            if parsed.passed:
+                parts.append(f"{parsed.passed} passed")
+            if parsed.skipped:
+                parts.append(f"{parsed.skipped} skipped")
+            counts_str = ", ".join(parts)
+        except ValueError as exc:
+            notes.append(str(exc))
+        return SuiteResult(name, False, dt, output=out, counts=counts_str, notes=notes)
+
+    try:
+        verified = verify_junit_report(junit_path, label="Repo - Root Python Tests")
+    except ValueError as exc:
+        return SuiteResult(
+            name,
+            True,
+            dt,
+            incomplete=True,
+            output=out,
+            notes=[str(exc)],
+        )
+
+    counts_parts = [f"{verified.passed} passed"]
+    if verified.skipped:
+        counts_parts.append(f"{verified.skipped} skipped")
+    return SuiteResult(name, True, dt, output=out, counts=", ".join(counts_parts))
+
+
 # ---------------------------------------------------------------------------
 # Phase 2 suites -- live / integration (run in parallel, each owns its server)
 # ---------------------------------------------------------------------------
@@ -2115,20 +3037,6 @@ def _suite_server_linux_package_smoke() -> SuiteResult:
     docker = _find_cmd(["docker", "docker.exe"])
     if not docker:
         return SuiteResult(name, True, skipped=True, notes=["docker not in PATH"])
-    if not _docker_daemon_running(docker):
-        return SuiteResult(name, True, skipped=True, notes=["Docker daemon not running"])
-    linux_skip = _docker_linux_engine_skip_note(docker)
-    if linux_skip:
-        return SuiteResult(name, True, skipped=True, notes=[linux_skip])
-    if not _LINUX_PACKAGE_ZIP.exists():
-        return SuiteResult(
-            name,
-            False,
-            time.monotonic() - t0,
-            notes=[f"missing package: {_LINUX_PACKAGE_ZIP.name}"],
-        )
-    if not SMOKE_TEST.exists():
-        return SuiteResult(name, True, skipped=True, notes=["smoke_test.py not found"])
 
     image = "opcua-ijt-server:linux-package-smoke"
     container = "opcua_ijt_server_linux_package_smoke"
@@ -2137,6 +3045,25 @@ def _suite_server_linux_package_smoke() -> SuiteResult:
 
     try:
         with _docker_cli_exclusive():
+            _DOCKER_PROBE_DIAG.daemon = None
+            if not _docker_daemon_running(docker):
+                diag = getattr(_DOCKER_PROBE_DIAG, "daemon", None)
+                note = (
+                    f"Docker daemon not running ({diag})" if diag else "Docker daemon not running"
+                )
+                return SuiteResult(name, True, skipped=True, notes=[note])
+            linux_skip = _docker_linux_engine_skip_note(docker)
+            if linux_skip:
+                return SuiteResult(name, True, skipped=True, notes=[linux_skip])
+            if not _LINUX_PACKAGE_ZIP.exists():
+                return SuiteResult(
+                    name,
+                    False,
+                    time.monotonic() - t0,
+                    notes=[f"missing package: {_LINUX_PACKAGE_ZIP.name}"],
+                )
+            if not SMOKE_TEST.exists():
+                return SuiteResult(name, True, skipped=True, notes=["smoke_test.py not found"])
             return _server_linux_package_smoke_under_lock(
                 name=name,
                 t0=t0,
@@ -2397,8 +3324,6 @@ def _suite_console_opcua_security(*, target: str, sut: str, port: int) -> SuiteR
             target,
             "--opcua-security-sut",
             sut,
-            "--junit-xml",
-            f"test-results/opcua-security-{target}.xml",
         ],
         label=f"console runner (OPC UA security {target})",
         extra_env=_opcua_security_env(target=target, sut=sut, port=port),
@@ -2596,11 +3521,11 @@ def _suite_webclient_docker_unit() -> SuiteResult:
     docker = _find_cmd(["docker", "docker.exe"])
     if not docker:
         return SuiteResult(name, True, skipped=True, notes=["docker not in PATH"])
-    if not _docker_daemon_running(docker):
-        return SuiteResult(name, True, skipped=True, notes=["Docker daemon not running"])
-    linux_skip = _docker_linux_engine_skip_note(docker)
-    if linux_skip:
-        return SuiteResult(name, True, skipped=True, notes=[linux_skip])
+    preflight_note, lock_error = _docker_linux_preflight(docker)
+    if lock_error and preflight_note:
+        return SuiteResult(name, False, notes=[preflight_note])
+    if preflight_note:
+        return SuiteResult(name, True, skipped=True, notes=[preflight_note])
 
     return _delegate_to_runner(
         name=name,
@@ -2620,11 +3545,11 @@ def _suite_webclient_docker_smoke() -> SuiteResult:
     docker = _find_cmd(["docker", "docker.exe"])
     if not docker:
         return SuiteResult(name, True, skipped=True, notes=["docker not in PATH"])
-    if not _docker_daemon_running(docker):
-        return SuiteResult(name, True, skipped=True, notes=["Docker daemon not running"])
-    linux_skip = _docker_linux_engine_skip_note(docker)
-    if linux_skip:
-        return SuiteResult(name, True, skipped=True, notes=[linux_skip])
+    preflight_note, lock_error = _docker_linux_preflight(docker)
+    if lock_error and preflight_note:
+        return SuiteResult(name, False, notes=[preflight_note])
+    if preflight_note:
+        return SuiteResult(name, True, skipped=True, notes=[preflight_note])
 
     # Smoke-only: unit is a separate suite (web-client-docker-unit) so packaging
     # regressions fail independently of HTTP smoke in the root summary.
@@ -2723,6 +3648,12 @@ SUITE_REGISTRY: dict[str, SuiteSpec] = {
         display_name="Repo - Markdown Leak Check",
         group=SuiteGroup.REPO_CHECKS,
         runner=_suite_md_hygiene,
+    ),
+    "repo-static-root-tests": SuiteSpec(
+        id="repo-static-root-tests",
+        display_name="Repo - Root Python Tests",
+        group=SuiteGroup.REPO_CHECKS,
+        runner=_suite_root_python_tests,
     ),
     "server-static": SuiteSpec(
         id="server-static",
@@ -3111,25 +4042,46 @@ def _print_summary(results: list[SuiteResult], total_time: float) -> int:  # noq
 
     # ── Column content widths (each cell = " {content} " → adds 2 chars) ──────
     nw = max(max((len(_suite_display_name(r.name)) for r in results), default=14), 18)
-    sw = 6  # "Status" / center-padded "PASS" etc. → 8 chars per cell total
+    sw = 10  # "Status" / center-padded "PASS", "INCOMPLETE" etc.
     tw = 8  # time right-aligned                   → 10 chars per cell total
     test_totals = _test_outcome_counts_from_results(results)
     total_test_detail = _format_total_test_outcomes(test_totals)
-    # Detail column: auto-sized to fit the longest detail string (min 38)
+    # Detail column: auto-sized to fit details (min 38, capped at 76 so long
+    # failure notes wrap cleanly onto continuation rows instead of stretching
+    # the table past normal terminal widths).
+    max_dw = 76
     _all_details: list[str] = []
     for _r in results:
         _det = _detail_for_row(_r)
         _all_details.append(_det)
         for _note in _r.notes if _r.counts else _r.notes[1:]:
             _all_details.append(f"  \u2514 {_note}")
-    n_pass = sum(1 for r in results if r.ok and not r.skipped)
-    n_skip = sum(1 for r in results if r.skipped)
-    n_fail = sum(1 for r in results if not r.ok and not r.skipped)
+    n_pass = sum(1 for r in results if r.status is SuiteStatus.PASSED)
+    n_skip = sum(1 for r in results if r.status is SuiteStatus.SKIPPED)
+    n_fail = sum(1 for r in results if r.status is SuiteStatus.FAILED)
+    n_incomplete = sum(1 for r in results if r.status is SuiteStatus.INCOMPLETE)
+    n_required_skip = sum(1 for r in results if r.status is SuiteStatus.SKIPPED and r.required)
+    n_optional_skip = n_skip - n_required_skip
     suite_totals = (
         f"{len(results)} total suites; {n_pass} passed, {n_fail} failed, {n_skip} skipped"
     )
+    if n_incomplete:
+        suite_totals = f"{suite_totals}, {n_incomplete} incomplete"
     _all_details.extend([suite_totals, f"  \u2514 {total_test_detail}"])
-    dw = max(max((len(d) for d in _all_details), default=14), 38)
+    dw = min(max(max((len(d) for d in _all_details), default=14), 38), max_dw)
+
+    def _wrap_detail(
+        text: str, *, initial_indent: str = "", subsequent_indent: str = "  "
+    ) -> list[str]:
+        wrapped = textwrap.wrap(
+            text,
+            width=dw,
+            initial_indent=initial_indent,
+            subsequent_indent=subsequent_indent,
+            break_long_words=True,
+            break_on_hyphens=False,
+        )
+        return wrapped or [initial_indent]
 
     # Visible chars between the two outer │ borders in a spanning (section) row:
     #   (nw+2) + │ + (sw+2) + │ + (tw+2) + │ + (dw+2) = nw+sw+tw+dw+11
@@ -3169,12 +4121,14 @@ def _print_summary(results: list[SuiteResult], total_time: float) -> int:  # noq
 
     def _scell(r: SuiteResult) -> str:
         """Coloured status badge — exactly sw+2 visible chars."""
-        if r.skipped:
-            label, colour = "SKIP", "\033[93m"
-        elif r.ok:
-            label, colour = "PASS", "\033[92m"
-        else:
+        if r.status is SuiteStatus.FAILED:
             label, colour = "FAIL", "\033[91m"
+        elif r.status is SuiteStatus.INCOMPLETE:
+            label, colour = "INCOMPLETE", "\033[93m"
+        elif r.status is SuiteStatus.SKIPPED:
+            label, colour = "SKIP", "\033[93m"
+        else:
+            label, colour = "PASS", "\033[92m"
         return _c(colour, f" {label:^{sw}} ")
 
     def _section_row(label: str) -> str:
@@ -3202,15 +4156,20 @@ def _print_summary(results: list[SuiteResult], total_time: float) -> int:  # noq
         out(_section_row(label) + "\n")  # │  Label     │
         out(_hopen(LM, RM) + "\n")  # ├──┬──┬──┬──┤  re-open columns
         for r in rows:
-            if not r.ok and not r.skipped:
+            if r.status is SuiteStatus.FAILED:
                 overall = 1
             t = f"{r.duration:.1f}s"
-            det = _detail_for_row(r)
-            out(_row(_suite_display_name(r.name), _scell(r), t, det) + "\n")
+            det_lines = _wrap_detail(_detail_for_row(r))
+            out(_row(_suite_display_name(r.name), _scell(r), t, det_lines[0]) + "\n")
+            for cont in det_lines[1:]:
+                out(_row("", blank_s, "", cont) + "\n")
             # Show extra notes as indented continuation rows
             extra = r.notes if r.counts else r.notes[1:]
             for note in extra:
-                out(_row("", blank_s, "", f"  \u2514 {note}") + "\n")
+                for line in _wrap_detail(
+                    note, initial_indent="  \u2514 ", subsequent_indent="    "
+                ):
+                    out(_row("", blank_s, "", line) + "\n")
 
     _emit_group("GHA / Repo Checks", gha_rows)
     _emit_group("Phase 1a — Unit & Static (Parallel)", p1_rows)
@@ -3219,8 +4178,14 @@ def _print_summary(results: list[SuiteResult], total_time: float) -> int:  # noq
 
     # ── Totals row ────────────────────────────────────────────────────────────
     out(_hcols(LM, CR, RM) + "\n")
-    out(_row("TOTAL TIME (Parallel)", blank_s, f"{total_time:.1f}s", suite_totals) + "\n")
-    out(_row("", blank_s, "", f"  \u2514 {total_test_detail}") + "\n")
+    total_lines = _wrap_detail(suite_totals)
+    out(_row("TOTAL TIME (Parallel)", blank_s, f"{total_time:.1f}s", total_lines[0]) + "\n")
+    for cont in total_lines[1:]:
+        out(_row("", blank_s, "", cont) + "\n")
+    for line in _wrap_detail(
+        total_test_detail, initial_indent="  \u2514 ", subsequent_indent="    "
+    ):
+        out(_row("", blank_s, "", line) + "\n")
     out(_hcols(BL, BT, BR) + "\n\n")
 
     # ── Verdict ───────────────────────────────────────────────────────────────
@@ -3229,10 +4194,43 @@ def _print_summary(results: list[SuiteResult], total_time: float) -> int:  # noq
         out("  Slowest suites:\n")
         for index, result in enumerate(slowest, start=1):
             out(f"    {index}. {_suite_display_name(result.name)} ({result.duration:.1f}s)\n")
-    if overall == 0:
-        out(_c("\033[92m\033[1m", "  \u2714  ALL TESTS PASSED\n"))
-    else:
+    # Explicit full-run exit policy:
+    #   0: Every required suite executed and passed (legitimate optional test
+    #      skips inside a passing suite and optional local pre-flight skips are
+    #      permitted).
+    #   1: Any suite failed, was incomplete, or any required suite was skipped.
+    if n_fail > 0:
+        overall = 1
         out(_c("\033[91m\033[1m", "  \u2718  ONE OR MORE SUITES FAILED\n"))
+    elif n_incomplete > 0:
+        overall = 1
+        extra_skip = f", {n_skip} skipped" if n_skip else ""
+        out(
+            _c(
+                "\033[91m\033[1m",
+                f"  \u2718  RUN INCOMPLETE \u2014 {n_incomplete} incomplete{extra_skip}\n",
+            )
+        )
+    elif n_required_skip > 0:
+        overall = 1
+        noun = "suite" if n_required_skip == 1 else "suites"
+        out(
+            _c(
+                "\033[93m\033[1m",
+                f"  \u2718  NOT FULLY VALIDATED \u2014 {n_required_skip} required {noun} skipped\n",
+            )
+        )
+    elif n_optional_skip > 0:
+        overall = 0
+        out(
+            _c(
+                "\033[92m\033[1m",
+                f"  \u2714  ALL REQUIRED SUITES PASSED ({n_optional_skip} optional skipped)\n",
+            )
+        )
+    else:
+        overall = 0
+        out(_c("\033[92m\033[1m", "  \u2714  ALL TESTS PASSED\n"))
     out("\u2550" * 66 + "\n\n")
     sys.stdout.flush()
     return overall
@@ -3475,10 +4473,15 @@ def main() -> int:
             _emit_suite_output(result)
             total_time = time.monotonic() - t_total
             _write_timing_artifacts([result], total_time, _timing_mode(args))
-            if result.skipped:
-                log.error("Requested suite %s was NOT VALIDATED: %s", args.suite, result.output)
+            if result.status is SuiteStatus.INCOMPLETE:
+                detail = "; ".join(result.notes) if result.notes else result.output
+                log.error("Requested suite %s was INCOMPLETE: %s", args.suite, detail)
                 return 1
-            return 0 if result.ok else 1
+            if result.status is SuiteStatus.SKIPPED:
+                detail = "; ".join(result.notes) if result.notes else result.output
+                log.error("Requested suite %s was NOT VALIDATED: %s", args.suite, detail)
+                return 1
+            return 0 if result.status is SuiteStatus.PASSED else 1
 
         # -- Pre-flight + Phase 1a + Phase 1b -------------------------------
         if not args.phase2:
@@ -3523,6 +4526,7 @@ def _force_rmtree(path: Path) -> None:
 def _cleanup_caches(root: Path) -> None:
     """Remove cache/bytecode artifacts after run. Reports in test-results/ are preserved."""
     _SKIP = {"node_modules", ".git", ".state", "test-results"}
+    protected_clients = {TEST_CLIENT_DIR.resolve(), CONSOLE_DIR.resolve()}
     _CACHE_DIRS = {
         "__pycache__",
         ".pytest_cache",
@@ -3540,7 +4544,7 @@ def _cleanup_caches(root: Path) -> None:
             if d not in _SKIP
             and not d.startswith(".venv")
             and not d.startswith("venv")
-            and (Path(dirpath) / d).resolve() != TEST_CLIENT_DIR.resolve()
+            and (Path(dirpath) / d).resolve() not in protected_clients
         ]
         for d in list(dirs):
             if d in _CACHE_DIRS or d.startswith("pytest-cache-files-") or d.startswith(".dotnet"):

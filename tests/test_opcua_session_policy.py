@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -69,8 +70,7 @@ def test_legacy_enum_socket_state_is_detected_by_value() -> None:
     assert is_client_connected(client)
 
 
-@pytest.mark.asyncio
-async def test_connect_client_is_idempotent_for_active_session() -> None:
+def test_connect_client_is_idempotent_for_active_session() -> None:
     client = SimpleNamespace(
         uaclient=SimpleNamespace(
             has_session=True,
@@ -80,17 +80,16 @@ async def test_connect_client_is_idempotent_for_active_session() -> None:
         session_timeout=None,
     )
 
-    await connect_client(client)
+    asyncio.run(connect_client(client))
 
     client.connect.assert_not_awaited()
 
 
-@pytest.mark.asyncio
-async def test_disconnect_client_propagates_cleanup_failure() -> None:
+def test_disconnect_client_propagates_cleanup_failure() -> None:
     client = SimpleNamespace(disconnect=AsyncMock(side_effect=OSError("socket cleanup failed")))
 
     with pytest.raises(OSError, match="socket cleanup failed"):
-        await disconnect_client(client, settle_delay=0)
+        asyncio.run(disconnect_client(client, settle_delay=0))
 
 
 def test_generated_type_hints_preserve_allow_subtypes_metadata() -> None:

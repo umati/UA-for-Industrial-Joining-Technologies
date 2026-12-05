@@ -15,11 +15,18 @@ Key invariants tested:
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import json
+import os
+import subprocess
 import sys
+import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
+
+import pytest
 
 # ---------------------------------------------------------------------------
 # Import _StepResult from run_all_tests.py (the runner script, not a package)
@@ -162,8 +169,16 @@ def test_run_uses_own_process_group_on_posix(monkeypatch, tmp_path):
 def test_opcua_security_step_uses_configured_wall_clock_timeout(monkeypatch, tmp_path):
     calls: list[dict[str, Any]] = []
 
-    def _fake_run(_cmd, **kwargs):
+    def _fake_run(cmd, **kwargs):
         calls.append(kwargs)
+        for arg in cmd:
+            if isinstance(arg, str) and arg.startswith("--junitxml="):
+                Path(arg.split("=", 1)[1]).write_text(
+                    '<testsuites tests="1" failures="0" errors="0" skipped="0">'
+                    '<testsuite tests="1" failures="0" errors="0" skipped="0"><testcase name="t1"/></testsuite>'
+                    "</testsuites>\n",
+                    encoding="utf-8",
+                )
         return 0, "33 passed in 1.23s"
 
     monkeypatch.setattr(_mod, "_RESULTS_DIR", tmp_path)
@@ -176,6 +191,31 @@ def test_opcua_security_step_uses_configured_wall_clock_timeout(monkeypatch, tmp
     assert calls
     assert calls[0]["timeout"] == _mod._OPCUA_SECURITY_TIMEOUT_SEC
     assert calls[0]["timeout_label"] == "Console OPC UA security console-client-opcua-security-windows"
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_opcua_security_junit_path_supports_ci_and_isolated_runs(monkeypatch, tmp_path, explicit):
+    monkeypatch.setattr(_mod, "_RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(_mod, "_tool_available", lambda _name: True)
+    target = "console-client-opcua-security-windows"
+    requested = str(tmp_path / "ci-report.xml") if explicit else None
+
+    def _fake_sec_run(cmd, **_kwargs):
+        for arg in cmd:
+            if isinstance(arg, str) and arg.startswith("--junitxml="):
+                Path(arg.split("=", 1)[1]).write_text(
+                    '<testsuite tests="1" failures="0" errors="0" skipped="0"><testcase name="t1"/></testsuite>\n',
+                    encoding="utf-8",
+                )
+        return 0, "1 passed"
+
+    with patch.object(_mod, "_run", side_effect=_fake_sec_run) as run_cmd:
+        result = _mod._step_opcua_security_tests(target, "windows", 40477, junit_xml=requested)
+    assert result.ok
+    expected = requested or str(tmp_path / f"opcua-security-{target}.xml")
+    assert f"--junitxml={expected}" in run_cmd.call_args.args[0]
+    assert "--no-cov" not in run_cmd.call_args.args[0]
+    assert run_cmd.call_args.kwargs["extra_env"]["COVERAGE_FILE"] == str(tmp_path / ".coverage-security")
 
 
 def test_inside_venv_uses_prefix_not_resolved_executable(monkeypatch, tmp_path):
@@ -392,7 +432,14 @@ def test_live_tests_collect_coverage_xml_without_terminal_table(monkeypatch, tmp
     monkeypatch.setattr(_mod, "_is_port_reachable", lambda _host, _port: True)
     monkeypatch.setattr(_mod, "_tool_available", lambda _name: True)
 
-    with patch.object(_mod, "_run", return_value=(0, "1 passed")) as run_cmd:
+    def fake_run(*_args, **_kwargs):
+        (tmp_path / "pytest-live.xml").write_text(
+            '<testsuite tests="1" failures="0" errors="0" skipped="0"></testsuite>\n',
+            encoding="utf-8",
+        )
+        return 0, "1 passed"
+
+    with patch.object(_mod, "_run", side_effect=fake_run) as run_cmd:
         result = _mod._step_live_tests(None)
 
     assert result.ok
@@ -400,6 +447,503 @@ def test_live_tests_collect_coverage_xml_without_terminal_table(monkeypatch, tmp
     assert f"--cov-report=xml:{tmp_path / 'coverage-live.xml'}" in args
     assert "--cov-report=term-missing" not in args
     assert "--cov-fail-under=0" in args
+    assert run_cmd.call_args.kwargs["extra_env"]["COVERAGE_FILE"] == str(tmp_path / ".coverage-live")
+
+
+@pytest.mark.parametrize(("failed", "preserve"), [(False, False), (True, False), (False, True)])
+def test_run_workspace_cleanup_respects_result_and_preservation(monkeypatch, tmp_path, failed, preserve):
+    monkeypatch.setattr(_mod, "_HERE", tmp_path)
+    for name in ("_RESULTS_DIR", "_DEFAULT_JUNIT", "_TMP_DIR"):
+        monkeypatch.setattr(_mod, name, getattr(_mod, name))
+    monkeypatch.setattr(_mod, "_inside_venv", lambda: True)
+    monkeypatch.setattr(_mod, "_sanity_checks", lambda: [])
+    monkeypatch.setattr(_mod, "_ensure_server", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["run_all_tests.py", "--phase2"])
+    monkeypatch.setenv("IJT_CONSOLE_RUN_TMP", "")
+    monkeypatch.setenv("IJT_PRESERVE_TEST_ARTIFACTS", "1" if preserve else "0")
+
+    def fake_live(*_args, **_kwargs):
+        (_mod._TMP_DIR / "evidence").write_text("active", encoding="utf-8")
+        (_mod._RESULTS_DIR / ".coverage-live").write_text("coverage", encoding="utf-8")
+        result = _mod._StepResult("live")
+        result.ok = not failed
+        return result
+
+    monkeypatch.setattr(_mod, "_step_live_tests", fake_live)
+    assert _mod.main() == int(failed)
+    assert (_mod._RESULTS_DIR / ".coverage-live").is_file()
+    assert (_mod._TMP_DIR / "evidence").exists() == (failed or preserve)
+
+
+def test_simulator_tmp_dir_respects_env_override(monkeypatch, tmp_path):
+    override_root = tmp_path / "custom_sim_root"
+    nested_here = tmp_path / "repo" / "OPC_UA_Clients" / "Release2" / "IJT_Console_Client"
+    nested_here.mkdir(parents=True)
+    run_tmp = nested_here / "tmp" / "runs" / "30c98ea06e3342f58b5a236bd01de548"
+    monkeypatch.setattr(_mod, "_HERE", nested_here)
+    monkeypatch.setattr(_mod, "_TMP_DIR", run_tmp)
+    monkeypatch.setenv("IJT_SIMULATOR_TMP_DIR", str(override_root))
+    monkeypatch.delenv("IJT_PRESERVE_TEST_ARTIFACTS", raising=False)
+
+    sim_dir = _mod._simulator_tmp_dir(40461)
+
+    assert sim_dir.parent == override_root
+    assert sim_dir.name == "_ijt_con_sim_40461_30c98ea0"
+
+
+def test_simulator_tmp_dir_uses_short_temp_on_windows(monkeypatch):
+    nested_here = Path("/a/repo/OPC_UA_Clients/Release2/IJT_Console_Client")
+    run_tmp = nested_here / "tmp" / "runs" / "abcdef1234567890"
+    monkeypatch.setattr(_mod, "_HERE", nested_here)
+    monkeypatch.setattr(_mod, "_TMP_DIR", run_tmp)
+    monkeypatch.setattr(_mod.sys, "platform", "win32")
+    monkeypatch.setattr(_mod.tempfile, "gettempdir", lambda: "/short_tmp")
+    monkeypatch.delenv("IJT_SIMULATOR_TMP_DIR", raising=False)
+    monkeypatch.delenv("IJT_PRESERVE_TEST_ARTIFACTS", raising=False)
+
+    sim_dir = _mod._simulator_tmp_dir(40461)
+
+    assert sim_dir.parent == Path("/short_tmp")
+    assert sim_dir.name == "_ijt_con_sim_40461_abcdef12"
+
+
+def test_simulator_tmp_dir_uses_run_tmp_on_posix(monkeypatch):
+    nested_here = Path("/other_root/IJT_Console_Client")
+    run_tmp = nested_here / "tmp" / "runs" / "abcdef1234567890"
+    monkeypatch.setattr(_mod, "_HERE", nested_here)
+    monkeypatch.setattr(_mod, "_TMP_DIR", run_tmp)
+    monkeypatch.setattr(_mod.sys, "platform", "linux")
+    monkeypatch.delenv("IJT_SIMULATOR_TMP_DIR", raising=False)
+    monkeypatch.delenv("IJT_PRESERVE_TEST_ARTIFACTS", raising=False)
+
+    sim_dir = _mod._simulator_tmp_dir(40461)
+
+    assert sim_dir.parent == run_tmp
+    assert sim_dir.name == "_ijt_con_sim_40461_abcdef12"
+
+
+def test_opcua_security_step_fails_closed_on_missing_or_all_skipped_junit(monkeypatch, tmp_path):
+    monkeypatch.setattr(_mod, "_RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(_mod, "_tool_available", lambda _name: False)
+
+    # 1. Missing JUnit despite exit 0 -> fails closed.
+    monkeypatch.setattr(_mod, "_run", lambda _cmd, **_kw: (0, "39 passed"))
+    missing = _mod._step_opcua_security_tests("console-client-opcua-security-windows", "windows", 40477)
+    assert not missing.ok
+    assert "missing or invalid OPC UA security JUnit report" in missing.note
+
+    # 2. All tests skipped despite exit 0 -> fails closed.
+    def _all_skipped(cmd, **_kw):
+        for arg in cmd:
+            if isinstance(arg, str) and arg.startswith("--junitxml="):
+                Path(arg.split("=", 1)[1]).write_text(
+                    '<testsuite tests="3" failures="0" errors="0" skipped="3">'
+                    '<testcase name="a"><skipped/></testcase>'
+                    '<testcase name="b"><skipped/></testcase>'
+                    '<testcase name="c"><skipped/></testcase></testsuite>\n',
+                    encoding="utf-8",
+                )
+        return 0, "3 skipped"
+
+    monkeypatch.setattr(_mod, "_run", _all_skipped)
+    skipped = _mod._step_opcua_security_tests("console-client-opcua-security-windows", "windows", 40477)
+    assert not skipped.ok
+    assert "no OPC UA security tests passed" in skipped.note
+
+
+def test_console_junit_parser_rejects_empty_testsuites_and_parent_suite_contradiction(tmp_path):
+    empty_root = tmp_path / "empty-root.xml"
+    empty_root.write_text('<testsuites tests="1" failures="0" errors="0"/>\n', encoding="utf-8")
+    assert _mod._read_junit_counts(empty_root) is None
+
+    parent_fail = tmp_path / "parent-fail.xml"
+    parent_fail.write_text(
+        '<testsuite tests="1" failures="1" errors="0">'
+        '<testsuite tests="1" failures="0" errors="0"><testcase name="a"/></testsuite>'
+        "</testsuite>\n",
+        encoding="utf-8",
+    )
+    assert _mod._read_junit_counts(parent_fail) is None
+
+
+def test_prune_old_run_results_keeps_newest_and_active_dir(monkeypatch, tmp_path):
+    runs_root = tmp_path / "test-results" / "runs"
+    runs_root.mkdir(parents=True)
+    dirs = []
+    for idx in range(5):
+        d = runs_root / f"run-{idx}"
+        d.mkdir()
+        os.utime(d, (1000 + idx, 1000 + idx))
+        dirs.append(d)
+    monkeypatch.setattr(_mod, "_HERE", tmp_path)
+    monkeypatch.setattr(_mod, "_RESULTS_DIR", dirs[0])
+
+    _mod._prune_old_run_results(keep=2)
+
+    remaining = sorted(p.name for p in runs_root.iterdir() if p.is_dir())
+    assert remaining == ["run-0", "run-3", "run-4"]
+
+
+def test_launch_simulator_exits_fast_when_process_crashes_early(monkeypatch, tmp_path):
+    src_dir = tmp_path / "sim_src"
+    src_dir.mkdir()
+    exe = src_dir / "opcua_ijt_demo_application.exe"
+    exe.write_text("stub", encoding="utf-8")
+    sim_copy = tmp_path / "sim_copy"
+
+    class _DeadProc:
+        returncode = 1
+
+        def poll(self):
+            return self.returncode
+
+        def terminate(self):
+            raise AssertionError("terminate should not be called when process already exited")
+
+    sleep_calls: list[float] = []
+    results_dir = tmp_path / "results"
+    monkeypatch.setattr(_mod, "_RESULTS_DIR", results_dir)
+    monkeypatch.setattr(_mod, "_server_tmp_dir", None)
+    monkeypatch.setattr(_mod, "_simulator_tmp_dir", lambda _port: sim_copy)
+    monkeypatch.setattr(_mod, "_is_port_reachable", lambda *_args: False)
+    monkeypatch.setattr(_mod.subprocess, "Popen", lambda *_args, **_kwargs: _DeadProc())
+    monkeypatch.setattr(_mod.time, "sleep", lambda sec: sleep_calls.append(sec))
+    monkeypatch.delenv("IJT_PRESERVE_TEST_ARTIFACTS", raising=False)
+
+    assert _mod._launch_simulator_on_port(40461, str(exe)) is None
+    assert sleep_calls == []
+    assert sim_copy.exists()
+    assert _mod._server_tmp_dir == sim_copy
+    assert (results_dir / "simulator-40461.log").is_file()
+
+
+def test_live_tests_fail_when_server_unreachable(monkeypatch):
+    monkeypatch.setattr(_mod, "_is_port_reachable", lambda _host, _port: False)
+    result = _mod._step_live_tests(None)
+    assert not result.ok
+    assert not result.skipped
+    assert "server not reachable" in result.note
+
+
+def test_live_tests_fail_when_live_directory_missing(monkeypatch, tmp_path):
+    monkeypatch.setattr(_mod, "_is_port_reachable", lambda _host, _port: True)
+    monkeypatch.setattr(_mod, "_TESTS_LIVE", tmp_path / "missing_live")
+    monkeypatch.setattr(_mod, "_TESTS_DIR", tmp_path / "missing_tests")
+    result = _mod._step_live_tests(None)
+    assert not result.ok
+    assert not result.skipped
+    assert result.note == "no live tests found"
+
+
+@pytest.mark.parametrize("output", ["18 skipped, 39 deselected in 0.80s", "0 passed, 18 skipped in 0.80s", ""])
+def test_live_tests_fail_when_all_tests_skip(monkeypatch, tmp_path, output):
+    live_dir = tmp_path / "live"
+    live_dir.mkdir()
+    monkeypatch.setattr(_mod, "_TESTS_LIVE", live_dir)
+    monkeypatch.setattr(_mod, "_RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(_mod, "_is_port_reachable", lambda _host, _port: True)
+    monkeypatch.setattr(_mod, "_tool_available", lambda _name: False)
+
+    def fake_run(_cmd, **_kwargs):
+        (tmp_path / "pytest-live.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>'
+            '<testsuites><testsuite name="pytest" tests="18" errors="0" failures="0" skipped="18" /></testsuites>',
+            encoding="utf-8",
+        )
+        return 0, output
+
+    with patch.object(_mod, "_run", side_effect=fake_run):
+        result = _mod._step_live_tests(None)
+    assert not result.ok
+    assert not result.skipped
+    assert "no live tests passed" in result.note
+
+
+def test_live_tests_pass_with_quiet_output_when_junit_records_passes(monkeypatch, tmp_path):
+    live_dir = tmp_path / "live"
+    live_dir.mkdir()
+    monkeypatch.setattr(_mod, "_TESTS_LIVE", live_dir)
+    monkeypatch.setattr(_mod, "_RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(_mod, "_is_port_reachable", lambda _host, _port: True)
+    monkeypatch.setattr(_mod, "_tool_available", lambda _name: False)
+
+    def fake_run(_cmd, **_kwargs):
+        (tmp_path / "pytest-live.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>'
+            '<testsuites><testsuite name="pytest" tests="18" errors="0" failures="0" skipped="0" /></testsuites>',
+            encoding="utf-8",
+        )
+        return 0, ".................."
+
+    with patch.object(_mod, "_run", side_effect=fake_run):
+        result = _mod._step_live_tests(None)
+
+    assert result.ok
+    assert not result.skipped
+    assert result.note == "18 passed"
+
+
+def test_live_tests_fail_when_junit_records_only_skips(monkeypatch, tmp_path):
+    live_dir = tmp_path / "live"
+    live_dir.mkdir()
+    monkeypatch.setattr(_mod, "_TESTS_LIVE", live_dir)
+    monkeypatch.setattr(_mod, "_RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(_mod, "_is_port_reachable", lambda _host, _port: True)
+    monkeypatch.setattr(_mod, "_tool_available", lambda _name: False)
+
+    def fake_run(_cmd, **_kwargs):
+        (tmp_path / "pytest-live.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>'
+            '<testsuites><testsuite name="pytest" tests="18" errors="0" failures="0" skipped="18" /></testsuites>',
+            encoding="utf-8",
+        )
+        return 0, "ssssssssssssssssss"
+
+    with patch.object(_mod, "_run", side_effect=fake_run):
+        result = _mod._step_live_tests(None)
+
+    assert not result.ok
+    assert not result.skipped
+    assert result.note == "no live tests passed (0 passed, 18 skipped)"
+
+
+def test_force_rmtree_propagates_persistent_oserror(monkeypatch, tmp_path):
+    target = tmp_path / "locked_dir"
+    target.mkdir()
+    locked = target / "file.txt"
+    locked.write_text("x", encoding="utf-8")
+
+    def fake_rmtree(_path, *, onexc):
+        def always_fail(_fpath):
+            raise PermissionError("still locked")
+
+        onexc(always_fail, str(locked), PermissionError("locked"))
+
+    monkeypatch.setattr(_mod.shutil, "rmtree", fake_rmtree)
+    monkeypatch.setattr(_mod.time, "sleep", lambda _sec: None)
+
+    with pytest.raises(PermissionError, match="still locked"):
+        _mod._force_rmtree(target)
+
+
+@pytest.mark.parametrize(("failed", "preserve"), [(False, False), (True, False), (False, True)])
+def test_main_cleans_external_server_tmp_dir_only_on_unpreserved_pass(monkeypatch, tmp_path, failed, preserve):
+    monkeypatch.setattr(_mod, "_HERE", tmp_path)
+    for name in ("_RESULTS_DIR", "_DEFAULT_JUNIT", "_TMP_DIR", "_server_tmp_dir"):
+        monkeypatch.setattr(_mod, name, getattr(_mod, name))
+    monkeypatch.setattr(_mod, "_inside_venv", lambda: True)
+    monkeypatch.setattr(_mod, "_sanity_checks", lambda: [])
+    monkeypatch.setattr(sys, "argv", ["run_all_tests.py", "--phase2"])
+    monkeypatch.setenv("IJT_CONSOLE_RUN_TMP", "")
+    monkeypatch.setenv("IJT_PRESERVE_TEST_ARTIFACTS", "1" if preserve else "0")
+
+    sim_dir = tmp_path / "_ijt_con_sim_40461_test"
+    sim_dir.mkdir()
+    (sim_dir / "state.txt").write_text("running", encoding="utf-8")
+
+    def fake_ensure_server():
+        _mod._server_tmp_dir = sim_dir
+        return None
+
+    def fake_live(*_args, **_kwargs):
+        result = _mod._StepResult("live")
+        result.ok = not failed
+        return result
+
+    monkeypatch.setattr(_mod, "_ensure_server", fake_ensure_server)
+    monkeypatch.setattr(_mod, "_step_live_tests", fake_live)
+
+    assert _mod.main() == int(failed)
+    assert sim_dir.exists() == (failed or preserve)
+    assert _mod._server_tmp_dir is None
+
+
+def test_unit_tests_use_run_owned_coverage(monkeypatch, tmp_path):
+    monkeypatch.setattr(_mod, "_RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(_mod, "_tool_available", lambda _name: True)
+    with patch.object(_mod, "_run", return_value=(0, "1 passed")) as run_cmd:
+        result = _mod._step_unit_tests(None)
+    assert result.ok
+    assert run_cmd.call_args.kwargs["extra_env"]["COVERAGE_FILE"] == str(tmp_path / ".coverage-unit")
+
+
+@pytest.mark.parametrize("preserve", [False, True])
+def test_isolated_pytest_cleanup_does_not_remove_other_run(monkeypatch, tmp_path, preserve):
+    spec = importlib.util.spec_from_file_location("console_conftest_review", _RUNNER_DIR / "conftest.py")
+    assert spec and spec.loader
+    conftest = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(conftest)
+    owned = tmp_path / "runs" / "owned"
+    other = tmp_path / "runs" / "other" / "pytest" / "active"
+    other.parent.mkdir(parents=True)
+    other.write_text("active", encoding="utf-8")
+    monkeypatch.setenv("IJT_CONSOLE_RUN_TMP", str(owned))
+    monkeypatch.setenv("IJT_PRESERVE_TEST_ARTIFACTS", "1" if preserve else "0")
+    monkeypatch.delenv("IJT_USE_SYSTEM_BASETEMP", raising=False)
+    config = SimpleNamespace(option=SimpleNamespace(basetemp=None))
+    conftest.pytest_configure(config)
+    assert Path(config.option.basetemp).parent == owned
+    conftest._sessionfinish_cleanup(SimpleNamespace(config=config))
+    assert other.read_text(encoding="utf-8") == "active"
+
+
+def test_parallel_console_runners_keep_each_others_files(tmp_path):
+    source = _RUNNER_DIR / "run_all_tests.py"
+    code = """
+import importlib.util, os, sys, time
+from pathlib import Path
+source, workspace, mode = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+spec = importlib.util.spec_from_file_location("isolated_console_runner", source)
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+module._HERE = workspace
+module._TESTS_LIVE = workspace
+module._inside_venv = lambda: True
+module._sanity_checks = lambda: []
+module._ensure_server = lambda: None
+module._is_port_reachable = lambda *_args: True
+module._tool_available = lambda *_args: False
+def fake_run(_cmd, **kwargs):
+    coverage = Path(kwargs["extra_env"]["COVERAGE_FILE"])
+    coverage.write_text(mode, encoding="utf-8")
+    marker = module._TMP_DIR / "active"
+    marker.write_text(mode, encoding="utf-8")
+    if mode == "live":
+        (module._RESULTS_DIR / "pytest-live.xml").write_text(
+            '<testsuite tests="1" failures="0" errors="0" skipped="0"></testsuite>\\n',
+            encoding="utf-8",
+        )
+        (workspace / "ready").write_text("ready", encoding="utf-8")
+        deadline = time.monotonic() + 30
+        while not (workspace / "done").exists() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        if not (workspace / "done").exists() or not coverage.exists() or not marker.exists():
+            return 1, "other runner removed active files"
+    else:
+        for arg in _cmd:
+            if isinstance(arg, str) and arg.startswith("--junitxml="):
+                Path(arg.split("=", 1)[1]).write_text(
+                    '<testsuite tests="1" failures="0" errors="0" skipped="0"><testcase name="t1"/></testsuite>\\n',
+                    encoding="utf-8",
+                )
+        (workspace / "done").write_text("done", encoding="utf-8")
+    return 0, "1 passed"
+module._run = fake_run
+os.environ.pop("IJT_PRESERVE_TEST_ARTIFACTS", None)
+sys.argv = ["run_all_tests.py", "--phase2" if mode == "live" else "--opcua-security"]
+raise SystemExit(module.main())
+"""
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    live = subprocess.Popen(
+        [sys.executable, "-B", "-c", code, str(source), str(tmp_path), "live"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+    )
+    try:
+        deadline = time.monotonic() + 30
+        while not (tmp_path / "ready").exists() and live.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.05)
+        assert (tmp_path / "ready").exists()
+        security = subprocess.run(
+            [sys.executable, "-B", "-c", code, str(source), str(tmp_path), "security"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+            timeout=30,
+            check=False,
+        )
+        output, _ = live.communicate(timeout=30)
+        assert security.returncode == 0, security.stdout + security.stderr
+        assert live.returncode == 0, output
+        reports = list((tmp_path / "test-results" / "runs").iterdir())
+        assert len(reports) == 2
+        assert sum((report / ".coverage-live").is_file() for report in reports) == 1
+        assert sum((report / ".coverage-security").is_file() for report in reports) == 1
+    finally:
+        if live.poll() is None:
+            live.kill()
+            live.communicate()
+
+
+def test_parallel_real_pytest_sessions_use_owned_coverage_and_tmp(tmp_path):
+    test_file = tmp_path / "test_barrier.py"
+    test_file.write_text(
+        "import os, time\n"
+        "from pathlib import Path\n"
+        "import run_all_tests\n"
+        "def test_overlap(tmp_path):\n"
+        "    root = Path(os.environ['CONSOLE_TEST_BARRIER'])\n"
+        "    own = os.environ['CONSOLE_TEST_ID']\n"
+        "    (tmp_path / 'active').write_text(own)\n"
+        "    (root / own).write_text('ready')\n"
+        "    deadline = time.monotonic() + 30\n"
+        "    while len(list(root.glob('ready-*'))) < 2 and time.monotonic() < deadline:\n"
+        "        time.sleep(0.05)\n"
+        "    assert len(list(root.glob('ready-*'))) == 2\n"
+        "    assert (tmp_path / 'active').read_text() == own\n",
+        encoding="utf-8",
+    )
+    processes = []
+    try:
+        for suffix in ("one", "two"):
+            name = f"ready-{suffix}"
+            work = tmp_path / f"work-{suffix}"
+            work.mkdir()
+            env = os.environ.copy()
+            env.update(
+                IJT_CONSOLE_RUN_TMP=str(work),
+                IJT_PRESERVE_TEST_ARTIFACTS="0",
+                COVERAGE_FILE=str(work / ".coverage"),
+                CONSOLE_TEST_BARRIER=str(tmp_path),
+                CONSOLE_TEST_ID=name,
+                PYTHONDONTWRITEBYTECODE="1",
+            )
+            env.pop("IJT_USE_SYSTEM_BASETEMP", None)
+            processes.append(
+                subprocess.Popen(
+                    [
+                        sys.executable,
+                        "-B",
+                        "-m",
+                        "pytest",
+                        "-c",
+                        str(_RUNNER_DIR / "pyproject.toml"),
+                        "-p",
+                        "conftest",
+                        "-p",
+                        "no:cacheprovider",
+                        "--cov=run_all_tests",
+                        "--cov-fail-under=0",
+                        "--cov-report=",
+                        "-q",
+                        str(test_file),
+                    ],
+                    cwd=_RUNNER_DIR,
+                    env=env,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                )
+            )
+        for process in processes:
+            output, _ = process.communicate(timeout=45)
+            assert process.returncode == 0, output
+        assert all((tmp_path / f"work-{suffix}" / ".coverage").is_file() for suffix in ("one", "two"))
+    finally:
+        for process in processes:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
 
 
 def test_semgrep_no_output_file_note_mentions_network():
@@ -454,3 +998,55 @@ def test_semgrep_errors_is_fail():
     assert not result.warn
     c = _counts([result])
     assert c["failed"] == 1
+
+
+@pytest.mark.parametrize(
+    "bad_xml",
+    [
+        '<testsuite tests="1" failures="0" errors="0" skipped="0">',
+        '<testsuite tests="1" failures="-1" errors="0" skipped="2"/>',
+        '<testsuites tests="1" failures="1"><testsuite tests="1" failures="0" errors="0" skipped="0"/></testsuites>',
+        '<!DOCTYPE foo [<!ENTITY xxe "bar">]><testsuite tests="1" failures="0" errors="0" skipped="0"/>',
+    ],
+)
+def test_console_junit_parser_rejects_malformed_root_mismatch_and_dtd(tmp_path, bad_xml):
+    xml_path = tmp_path / "bad.xml"
+    xml_path.write_text(bad_xml, encoding="utf-8")
+    assert _mod._read_junit_counts(xml_path) is None
+
+
+def test_console_junit_parser_counts_testcase_level_skips_and_fails_live_step(monkeypatch, tmp_path):
+    live_dir = tmp_path / "live"
+    live_dir.mkdir()
+    monkeypatch.setattr(_mod, "_TESTS_LIVE", live_dir)
+    monkeypatch.setattr(_mod, "_RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(_mod, "_is_port_reachable", lambda _host, _port: True)
+    monkeypatch.setattr(_mod, "_tool_available", lambda _name: False)
+
+    def _all_skipped_testcase(*_args, **_kwargs):
+        (tmp_path / "pytest-live.xml").write_text(
+            '<testsuite tests="1" failures="0" errors="0"><testcase name="t"><skipped/></testcase></testsuite>\n',
+            encoding="utf-8",
+        )
+        return 0, "1 skipped"
+
+    with patch.object(_mod, "_run", side_effect=_all_skipped_testcase):
+        result = _mod._step_live_tests(None)
+
+    assert not result.ok
+    assert "no live tests passed" in result.note
+
+
+def test_console_live_step_fails_closed_when_junit_missing_even_with_passing_stdout(monkeypatch, tmp_path):
+    live_dir = tmp_path / "live"
+    live_dir.mkdir()
+    monkeypatch.setattr(_mod, "_TESTS_LIVE", live_dir)
+    monkeypatch.setattr(_mod, "_RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(_mod, "_is_port_reachable", lambda _host, _port: True)
+    monkeypatch.setattr(_mod, "_tool_available", lambda _name: False)
+
+    with patch.object(_mod, "_run", return_value=(0, "1 failed, 18 passed")):
+        result = _mod._step_live_tests(None)
+
+    assert not result.ok
+    assert "missing or invalid live JUnit report" in result.note

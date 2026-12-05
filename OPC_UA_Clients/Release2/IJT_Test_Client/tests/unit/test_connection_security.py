@@ -208,6 +208,8 @@ class TestPromptCredentialCache:
 
         first_prompt = conftest._credential_prompt()
         second_prompt = conftest._credential_prompt()
+        assert first_prompt is not None
+        assert second_prompt is not None
 
         assert first_prompt(config) == Credentials(username="operator", password="test-only-secret")
         assert second_prompt(config) == Credentials(username="operator", password="test-only-secret")

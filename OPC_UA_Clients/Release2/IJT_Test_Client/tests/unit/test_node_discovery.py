@@ -6,6 +6,7 @@ Tests the pure-Python utility functions that do not require a live OPC UA server
   - _node_from_ref: wraps a NodeId in a Node bound to the same session
 """
 
+import itertools
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
@@ -18,11 +19,13 @@ from helpers import node_discovery
 from helpers.namespaces import NS_IJT_BASE, NS_OPC_UA, IJTTypes, RefTypes
 from helpers.node_discovery import _browse_refs, _node_from_ref, _ref_type_nodeid
 
+_FAKE_NODE_IDS = itertools.count(1)
+
 
 class FakeNode:
     def __init__(self, refs=None, refs_by_type=None, value=None, exc=None):
         self.session = MagicMock()
-        self.nodeid = ua.NodeId(id(self) % 10000, 2)
+        self.nodeid = ua.NodeId(next(_FAKE_NODE_IDS), 2)
         self.refs = refs or []
         self.refs_by_type = refs_by_type or {}
         self.value = value
@@ -111,6 +114,12 @@ async def test_piu_inventory_refuses_incomplete_exposure_and_handles_cycles(monk
     else:
         with pytest.raises(node_discovery.ProductInstanceUriExposureUnavailable):
             await node_discovery.read_exposed_product_instance_uris(FakeClient(objects), 2)
+
+
+def test_fake_node_assigns_unique_deterministic_node_ids():
+    nodes = [FakeNode() for _ in range(1000)]
+    node_ids = {node.nodeid for node in nodes}
+    assert len(node_ids) == 1000
 
 
 class TestRefTypeNodeId:

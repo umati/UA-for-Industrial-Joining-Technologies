@@ -168,22 +168,38 @@ def test_docker_unit_pytest_and_vitest_lockstep_across_local_ci_and_system_tests
 
     ci_steps = _ci_workflow()["jobs"]["docker-smoke"]["steps"]
     ci_by_name = {step.get("name", ""): step.get("run", "") for step in ci_steps}
-    assert "tests/python/unit/" in ci_by_name["Run in-image Python unit tests"]
-    assert "not checkout_hygiene" in ci_by_name["Run in-image Python unit tests"]
-    assert "vitest run" in ci_by_name["Run in-image JS unit tests (vitest)"]
-    assert "--maxWorkers=4" in ci_by_name["Run in-image JS unit tests (vitest)"]
+    ci_py = ci_by_name["Run in-image Python unit tests"]
+    ci_js = ci_by_name["Run in-image JS unit tests (vitest)"]
+    assert "tests/python/unit/" in ci_py
+    assert "not checkout_hygiene" in ci_py
+    assert "verify_junit_report.py" in ci_py
+    assert "rm -f test-results/docker-unit/pytest-unit.xml" in ci_py
+    assert "vitest run" in ci_js
+    assert "--maxWorkers=4" in ci_js
+    assert "verify_junit_report.py" in ci_js
+    assert "rm -f test-results/docker-unit/vitest.xml" in ci_js
 
     integration = yaml.safe_load(
         (REPO_ROOT / ".github" / "workflows" / "integration.yml").read_text(encoding="utf-8")
     )
     int_steps = integration["jobs"]["webclient-docker"]["steps"]
-    int_runs = "\n".join(
-        step.get("run", "") for step in int_steps if isinstance(step.get("run"), str)
-    )
-    assert "tests/python/unit/" in int_runs
-    assert "not checkout_hygiene" in int_runs
-    assert "vitest run" in int_runs
-    assert "--maxWorkers=4" in int_runs
+    int_by_name = {step.get("name", ""): step.get("run", "") for step in int_steps}
+    int_py = int_by_name["Run Python unit tests inside Docker"]
+    int_js = int_by_name["Run JS unit tests (vitest) inside Docker"]
+    assert "tests/python/unit/" in int_py
+    assert "not checkout_hygiene" in int_py
+    assert "verify_junit_report.py" in int_py
+    assert "rm -f test-results/pytest-unit.xml" in int_py
+    assert "vitest run" in int_js
+    assert "--maxWorkers=4" in int_js
+    assert "verify_junit_report.py" in int_js
+    assert "rm -f test-results/vitest.xml" in int_js
+
+    # PyYAML parses bare ``on:`` as boolean True; verify both push and PR path triggers include
+    # ``scripts/verify_junit_report.py`` so changes to the verifier exercise System Tests.
+    int_triggers = integration.get("on", integration.get(True, {}))
+    assert "scripts/verify_junit_report.py" in int_triggers["push"]["paths"]
+    assert "scripts/verify_junit_report.py" in int_triggers["pull_request"]["paths"]
 
     root_runner = (REPO_ROOT / "run_all_tests.py").read_text(encoding="utf-8")
     assert '"web-client-docker-unit"' in root_runner

@@ -63,22 +63,19 @@ packages there. Authoritative procedure:
 ([Adding a root-locked CLI](DEVELOPMENT.md#adding-a-root-locked-cli)).
 
 **Behavior:**
-- Missing Docker? → Skip Docker-dependent test suites; continue with available tests.
-- Missing .NET SDK? → Skip C# test suites; continue with Python/Node tests.
-- Missing npm? → Skip npm-dependent tests; continue with available tests.
-- Missing OS/binary scanners (trivy, actionlint, …)? → Skip those checks; CI remains authoritative. hadolint is auto-downloaded (pinned, SHA-256) by `scripts/ensure_hadolint.py` and never soft-skipped on hosted CI hosts (containers soft-skip; image packaging is gated separately).
+- Missing Docker (or Windows-container mode)? → Docker-dependent suites report `SKIP` (with the underlying daemon error or timeout diagnostic retained), and the root runner still runs remaining suites before exiting `1` because required suites did not execute.
+- Missing .NET SDK? → C# suites report `SKIP` while Python/Node suites continue, and the root runner exits `1` for incomplete full-suite validation.
+- Missing npm? → npm-dependent stages report `SKIP`, and targeted or CI runs exit `1` rather than reporting `PASS`.
+- Missing OS/binary scanners (trivy, actionlint, …)? → Optional local pre-flight checks report `SKIP` without failing a full root run (CI remains authoritative). `hadolint` is auto-downloaded (pinned, SHA-256) by `scripts/ensure_hadolint.py` and never soft-skipped on hosted CI hosts (containers soft-skip, image packaging is gated separately).
 - Missing Python packages for a client/root lockfile? → Auto-sync via `uv` on first run (no manual pip).
 
-For project test runners, exit code `0` means all available checks passed; inspect
-skip messages for unavailable optional tools. An explicitly requested root
-`--suite` must run; a skipped selected suite returns a failure exit code.
+The root runner uses a 4-state result contract (`PASS`, `FAIL`, `SKIP`, `INCOMPLETE`) and exits `0` only when every required suite executes and passes (legitimate optional test skips inside passing suites and optional local GHA pre-flight skips are permitted). Any failed, incomplete, or skipped required suite causes exit code `1` and never prints `ALL TESTS PASSED`. An explicitly requested root `--suite` exits `1` unless its status is `PASS`. Standalone `IJT_Web_Client/run_all_tests.py` likewise exits `1` on failed, skipped, or incomplete required execution, verifies JUnit XML counts on pytest, Vitest, Playwright, and Docker unit stages, and exchanges a per-invocation `IJT_CHILD_RESULT_FILE` + `IJT_CHILD_RUN_TOKEN` contract with the root runner.
 The root audit gate reports missing
-.NET/npm system prerequisites as incomplete validation by default; `--strict`
+.NET/npm system prerequisites as incomplete validation by default, while `--strict`
 requires them. Package preparation failures remain blocking. The explicitly selected
 npm offline policy remains as documented above.
 
-Check each runner's documented result contract rather than treating a successful
-skip as evidence that the skipped checks ran.
+Check each runner's documented result contract rather than treating a skip or zero exit code without verifiable results as evidence that checks ran.
 
 **For CI**, environment variables enable strict mode:
 - `IJT_CSHARP_STRICT_DOTNET_PREREQS=1` → Fail if .NET SDK missing (used by GitHub Actions)
@@ -166,7 +163,9 @@ Running multiple Python clients together in a single root `pytest` invocation ca
 
 **Repo-root infrastructure tests** live under `tests/` (root-tests interpreter under
 `.state/tools/`) — separate from client suites and from root `.venv` (locked CLIs
-such as zizmor). See [DEVELOPMENT.md](DEVELOPMENT.md).
+such as zizmor). They run automatically in both `run_all_tests.py` (`repo-static-root-tests`
+under Repo Checks) and the CI `pre-commit` job with strict JUnit verification. See
+[DEVELOPMENT.md](DEVELOPMENT.md).
 
 **For local full-suite runs**: Use each project's `run_all_tests.py` from its own directory, or the repo root orchestrator which delegates each runner with the correct `cwd` and syncs root `.venv` for zizmor before Phase 1a.
 The root orchestrator forces Python child runners to UTF-8 output so nested
@@ -483,7 +482,7 @@ UA-for-Industrial-Joining-Technologies/
 | `server-smoke-windows` | Windows native EXE smoke test (port 40451) |
 | `actionlint` | GitHub Actions syntax/static validation for workflow changes (configured in `.github/actionlint.yaml`); local root runner SKIPs if the Go binary is absent |
 | `zizmor` | CI: SARIF upload (job does not fail on findings). Local: root `.venv` from `uv.lock`; FAIL on sync, High/Critical, or tool/parse errors. Detail: [DEVELOPMENT.md](DEVELOPMENT.md#what-is-handled-automatically) |
-| `pre-commit` | Runs `.pre-commit-config.yaml` on all files with npm-backed JS hooks skipped because dedicated JS jobs already own them |
+| `pre-commit` | Runs `.pre-commit-config.yaml` on all files (npm-backed JS hooks skipped because dedicated JS jobs own them) and runs all repo-root Python tests (`pytest tests/`) with JUnit verification |
 | `report` | Downloads all artifacts · writes summary table to Actions Summary with full pass · fail · skip counts · coverage/threshold cells from each client gate · failed-test detail (suite, test, message) and `::error` annotations parsed from the JUnit XML · skip-budget and coverage-threshold warnings · artifact sanity gate warns on missing XMLs · exports `timing-results/summary.md` and appends the 3-line Public Portal link bar on `main` runs |
 | `publish-public-report` | Runs on `main` pushes (`github.event_name != 'pull_request' && github.ref == 'refs/heads/main'`) after `report`; calls `/.github/workflows/publish-public-reports.yml` (`workflow_slug: ci`) to publish the executive summary, sanitized per-job/step console logs, and downloadable XML/JSON files to `/runs/<run_id>/` and `/latest/ci/` |
 

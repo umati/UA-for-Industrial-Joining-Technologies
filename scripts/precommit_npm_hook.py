@@ -4,17 +4,21 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 from stat import S_IWRITE
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 _INSTALL_FLAGS = ("--no-audit", "--no-fund")
 _MARKER_NAME = ".ijt-precommit-deps.sha256"
+_WINDOWS_CACHE_MAX_AGE_DAYS = 7
 
 
 def _npm_command() -> str:
@@ -54,12 +58,61 @@ def _dependencies_current(project_dir: Path, required_bins: list[str]) -> bool:
     return all(_bin_exists(project_dir, name) for name in required_bins)
 
 
+def _npm_cache_dir(project_dir: Path) -> Path:
+    """Return an isolated npm cache path that stays within Windows MAX_PATH.
+
+    npm's ``_cacache/content-v2/sha512/aa/bb/<128-hex>`` layout adds ~158 chars
+    beneath ``npm_config_cache``; placing the cache inside deep repository trees
+    on Windows exceeds the 260-char path limit and breaks ``npm ci`` renames.
+    """
+    if sys.platform == "win32":
+        project_key = hashlib.sha256(str(project_dir.resolve()).encode("utf-8")).hexdigest()[:8]
+        return Path(tempfile.gettempdir()) / "ijt-npm-cache" / project_key
+    return project_dir / "tmp" / "precommit-npm-cache"
+
+
+def _prune_stale_windows_caches(
+    cache_root: Path,
+    active_dir: Path,
+    *,
+    max_age_days: int = _WINDOWS_CACHE_MAX_AGE_DAYS,
+) -> None:
+    """Remove unused sibling temp npm caches older than ``max_age_days``."""
+    if not cache_root.is_dir():
+        return
+    cutoff = time.time() - (max_age_days * 86400)
+    active_resolved = active_dir.resolve()
+    try:
+        entries = list(cache_root.iterdir())
+    except OSError:
+        return
+    for entry in entries:
+        try:
+            if entry.resolve() == active_resolved:
+                continue
+            if entry.stat().st_mtime >= cutoff:
+                continue
+            if entry.is_dir():
+                _force_rmtree(entry)
+            else:
+                entry.unlink(missing_ok=True)
+        except OSError:
+            continue
+
+
 def _npm_env(project_dir: Path) -> dict[str, str]:
-    cache_dir = project_dir / "tmp" / "precommit-npm-cache"
-    cache_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
-    env.setdefault("npm_config_cache", str(cache_dir))
-    env.setdefault("npm_config_update_notifier", "false")
+    has_cache_override = any(k.lower() == "npm_config_cache" and v for k, v in env.items())
+    if not has_cache_override:
+        cache_dir = _npm_cache_dir(project_dir)
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        if sys.platform == "win32":
+            with contextlib.suppress(OSError):
+                os.utime(cache_dir, None)
+            _prune_stale_windows_caches(cache_dir.parent, cache_dir)
+        env["npm_config_cache"] = str(cache_dir)
+    if not any(k.lower() == "npm_config_update_notifier" for k in env):
+        env["npm_config_update_notifier"] = "false"
     return env
 
 
@@ -71,7 +124,12 @@ def _force_rmtree(path: Path) -> None:
         except OSError:
             pass
 
-    shutil.rmtree(path, onexc=_on_exc)
+    for attempt in range(3):
+        shutil.rmtree(path, onexc=_on_exc)
+        if not path.exists():
+            return
+        if attempt < 2:
+            time.sleep(0.2 * (attempt + 1))
 
 
 def _run(cmd: list[str], project_dir: Path) -> int:

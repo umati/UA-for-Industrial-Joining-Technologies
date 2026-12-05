@@ -6,6 +6,8 @@ import datetime
 import json
 from pathlib import Path
 
+import pytest
+
 from reporting import system_tests_run_summary
 
 
@@ -1070,3 +1072,89 @@ def test_render_perf_section_without_thresholds_uses_dash():
     lines = system_tests_run_summary.render_perf_section([("MyLane", metrics)])
     row = [line for line in lines if line.startswith("| MyLane")][0]
     assert row.count("—") >= 2
+
+
+@pytest.mark.parametrize(
+    "core_statuses",
+    [
+        ["skipped"] * 9,
+        ["unknown"] * 9,
+        ["skipped", "unknown", "skipped", "unknown"],
+    ],
+)
+def test_summarize_core_job_verdict_never_reports_green_pass_when_zero_jobs_executed(
+    core_statuses: list[str],
+):
+    n_pass, n_fail, n_total, status_clean, status_emoji, status_icon, status_msg = (
+        system_tests_run_summary.summarize_core_job_verdict(
+            core_statuses,
+            skip_policy_failures=[],
+            report_warnings=[],
+            artifact_warnings=[],
+        )
+    )
+    assert (n_pass, n_fail, n_total) == (0, 0, 0)
+    assert status_clean is False
+    assert status_emoji == "⚠️"
+    assert status_icon == "⚠️"
+    assert "All 0 / 0 Jobs Passed" not in status_msg
+    assert "No Core Jobs Executed (0 / 0)" in status_msg
+
+
+def test_summarize_core_job_verdict_preserves_pass_and_failure_states():
+    # Clean pass
+    n_pass, n_fail, n_total, status_clean, status_emoji, status_icon, status_msg = (
+        system_tests_run_summary.summarize_core_job_verdict(
+            ["success", "success", "skipped"],
+            skip_policy_failures=[],
+            report_warnings=[],
+            artifact_warnings=[],
+        )
+    )
+    assert (n_pass, n_fail, n_total) == (2, 0, 2)
+    assert status_clean is True
+    assert (status_emoji, status_icon) == ("✅", "✅")
+    assert status_msg == "All 2 / 2 Jobs Passed"
+
+    # Skip policy gate failure takes precedence even when 0 core jobs executed
+    _, _, _, status_clean_sp, _, status_icon_sp, status_msg_sp = (
+        system_tests_run_summary.summarize_core_job_verdict(
+            ["skipped"] * 3,
+            skip_policy_failures=["excess skips"],
+            report_warnings=[],
+            artifact_warnings=[],
+        )
+    )
+    assert status_clean_sp is False
+    assert status_icon_sp == "❌"
+    assert status_msg_sp == "Skip Policy Gate Failed"
+
+    # Core job failure takes precedence
+    _, n_fail_f, n_total_f, status_clean_f, _, status_icon_f, status_msg_f = (
+        system_tests_run_summary.summarize_core_job_verdict(
+            ["success", "failure", "skipped"],
+            skip_policy_failures=[],
+            report_warnings=[],
+            artifact_warnings=[],
+        )
+    )
+    assert (n_fail_f, n_total_f) == (1, 2)
+    assert status_clean_f is False
+    assert status_icon_f == "❌"
+    assert "1 / 2 Jobs Failed" in status_msg_f
+
+    # Mixed success + unknown must warn on both primary banner and secondary status
+    n_pass_u, n_fail_u, n_total_u, status_clean_u, status_emoji_u, status_icon_u, status_msg_u = (
+        system_tests_run_summary.summarize_core_job_verdict(
+            ["success", "unknown"],
+            skip_policy_failures=[],
+            report_warnings=[],
+            artifact_warnings=[],
+        )
+    )
+    assert (n_pass_u, n_fail_u, n_total_u) == (1, 0, 1)
+    assert status_clean_u is False
+    assert status_emoji_u == "⚠️"
+    assert status_icon_u == "⚠️"
+    assert "1 Unknown" in status_msg_u
+    assert "All 1 / 1 Jobs Passed" not in status_msg_u

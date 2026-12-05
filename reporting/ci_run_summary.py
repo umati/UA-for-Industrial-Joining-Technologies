@@ -504,6 +504,77 @@ def lint(*items):
     return "<br>".join(parts) or _wrap("⏭️", "Not Reported")
 
 
+_FAILURE_CONCLUSIONS: frozenset[str] = frozenset(
+    {"failure", "timed_out", "action_required", "startup_failure"}
+)
+
+
+def summarize_ci_job_verdict(
+    all_jobs: list[str],
+    *,
+    coverage_warnings: list[str],
+    budget_warnings: list[str],
+    artifact_warnings: list[str],
+) -> tuple[int, int, int, int, int, str, str, bool, str, str]:
+    """Compute CI job counts, headline banner, and secondary status line consistently."""
+    n_pass = sum(1 for r in all_jobs if r == "success")
+    n_fail = sum(1 for r in all_jobs if r in _FAILURE_CONCLUSIONS)
+    n_skipped = sum(1 for r in all_jobs if r == "skipped")
+    n_other = sum(1 for r in all_jobs if r not in (_FAILURE_CONCLUSIONS | {"success", "skipped"}))
+    n_total = len(all_jobs)
+
+    if n_fail > 0:
+        status_icon = "❌"
+        status_msg = f"{n_fail} / {n_total} Jobs Failed  ·  {n_pass} Passed"
+    elif n_total == 0 or (n_pass == 0 and n_other > 0):
+        status_icon = "⚠️"
+        status_msg = f"No CI Jobs Passed · {n_other} Incomplete · {n_skipped} Skipped"
+    elif n_other > 0:
+        status_icon = "⚠️"
+        status_msg = (
+            f"{n_pass} / {n_total} Jobs Passed · {n_other} Incomplete · {n_skipped} Skipped"
+        )
+    elif n_pass == n_total:
+        status_icon = "✅"
+        status_msg = f"All {n_pass} / {n_total} Jobs Passed"
+    elif n_pass == 0 and n_skipped == n_total:
+        status_icon = "⏭️"
+        status_msg = f"No CI Jobs Ran · {n_skipped} Skipped"
+    else:
+        status_icon = "✅"
+        status_msg = f"{n_pass} / {n_total} Jobs Passed · {n_skipped} Skipped"
+
+    status_clean = (
+        n_fail == 0
+        and n_other == 0
+        and n_pass > 0
+        and not coverage_warnings
+        and not budget_warnings
+        and not artifact_warnings
+    )
+    status_emoji = "✅" if status_clean else "⚠️"
+    incomplete_part = f"{n_other} Incomplete Jobs &nbsp;·&nbsp; " if n_other > 0 else ""
+    status_summary = (
+        f"{status_emoji} **Status:** {n_fail} Failed Jobs &nbsp;·&nbsp; "
+        f"{incomplete_part}"
+        f"{len(coverage_warnings)} Coverage Warnings &nbsp;·&nbsp; "
+        f"{len(budget_warnings)} Skip-Budget Warnings &nbsp;·&nbsp; "
+        f"{len(artifact_warnings)} Artifact Warnings"
+    )
+    return (
+        n_pass,
+        n_fail,
+        n_skipped,
+        n_other,
+        n_total,
+        status_icon,
+        status_msg,
+        status_clean,
+        status_emoji,
+        status_summary,
+    )
+
+
 def main() -> None:
     # Reason: CLI orchestration tested via snapshot tests
     # ── Load ENV ─────────────────────────────────────────────────────────
@@ -726,24 +797,23 @@ def main() -> None:
         zz_r,
         pc_r,
     ]
-    n_pass = sum(1 for r in all_jobs if r == "success")
-    n_fail = sum(1 for r in all_jobs if r == "failure")
-    n_skipped = sum(1 for r in all_jobs if r == "skipped")
-    n_total = len(all_jobs)
-
-    if n_fail == 0:
-        if n_pass == n_total:
-            status_icon = "✅"
-            status_msg = f"All {n_pass} / {n_total} Jobs Passed"
-        elif n_pass == 0 and n_skipped == n_total:
-            status_icon = "⏭️"
-            status_msg = f"No CI Jobs Ran · {n_skipped} Skipped"
-        else:
-            status_icon = "✅"
-            status_msg = f"{n_pass} / {n_total} Jobs Passed · {n_skipped} Skipped"
-    else:
-        status_icon = "❌"
-        status_msg = f"{n_fail} / {n_total} Jobs Failed  ·  {n_pass} Passed"
+    (
+        n_pass,
+        n_fail,
+        n_skipped,
+        _n_other,
+        n_total,
+        status_icon,
+        status_msg,
+        status_clean,
+        status_emoji,
+        status_summary,
+    ) = summarize_ci_job_verdict(
+        all_jobs,
+        coverage_warnings=coverage_warnings,
+        budget_warnings=budget_warnings,
+        artifact_warnings=artifact_warnings,
+    )
 
     suites = [
         web_py_t,
@@ -759,17 +829,6 @@ def main() -> None:
     total_f = sum(s[2] for s in suites if s[2] is not None)
     total_sk = sum(s[3] for s in suites if s[3] is not None)
     total_passed = max(total_t - total_f - total_sk, 0)
-
-    status_clean = (
-        n_fail == 0 and not coverage_warnings and not budget_warnings and not artifact_warnings
-    )
-    status_emoji = "✅" if status_clean else "⚠️"
-    status_summary = (
-        f"{status_emoji} **Status:** {n_fail} Failed Jobs &nbsp;·&nbsp; "
-        f"{len(coverage_warnings)} Coverage Warnings &nbsp;·&nbsp; "
-        f"{len(budget_warnings)} Skip-Budget Warnings &nbsp;·&nbsp; "
-        f"{len(artifact_warnings)} Artifact Warnings"
-    )
 
     run_link = f"[#{run_num}]({run_url})" if run_url else f"#{run_num}"
     sha_str = f"`{sha}`" if sha else "Not Reported"

@@ -1,5 +1,11 @@
 # OPC UA IJT Server Simulator Change Log
 
+## 2026-12-05
+
+1. Refreshed the Windows and Linux simulator packages.
+2. Improved certificate resource cleanup and error handling for X.509 user sign-in.
+3. Cleaned up and formatted simulator code and updated related tests.
+
 ## 2026-11-28
 
 1. Refreshed the Windows and Linux simulator packages.

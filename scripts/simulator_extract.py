@@ -17,6 +17,7 @@ import os
 import shutil
 import stat
 import tempfile
+import time
 import uuid
 import zipfile
 from collections.abc import Sequence
@@ -196,6 +197,27 @@ def _sweep_stale_extract_dirs(target: Path) -> None:
                 shutil.rmtree(stale, ignore_errors=True)
 
 
+def _replace_with_retry(
+    src: Path,
+    dst: Path,
+    *,
+    attempts: int = 3,
+    delay_seconds: float = 0.2,
+) -> None:
+    """Rename *src* to *dst*, retrying briefly on transient Windows file locks."""
+    for attempt in range(attempts):
+        try:
+            src.replace(dst)
+            return
+        except OSError as exc:
+            is_transient_lock = isinstance(exc, PermissionError) or getattr(
+                exc, "winerror", None
+            ) in {5, 32}
+            if not is_transient_lock or attempt >= attempts - 1:
+                raise
+            time.sleep(delay_seconds * (attempt + 1))
+
+
 def ensure_simulator_package(
     archive: Path,
     target: Path,
@@ -237,15 +259,15 @@ def ensure_simulator_package(
                 extracted = _extract_members(archive, staging_parent, target.name)
                 if target.exists():
                     previous = target.with_name(f"{target.name}.previous-{uuid.uuid4().hex}")
-                    target.replace(previous)
-                extracted.replace(target)
+                    _replace_with_retry(target, previous)
+                _replace_with_retry(extracted, target)
                 active.info("Prepared simulator package from %s", archive.name)
                 return True
             except (OSError, zipfile.BadZipFile, RuntimeError) as exc:
                 active.warning("Could not prepare simulator package from %s: %s", archive.name, exc)
                 if previous is not None and previous.exists() and not target.exists():
                     with contextlib.suppress(OSError):
-                        previous.replace(target)
+                        _replace_with_retry(previous, target)
                 return False
             finally:
                 shutil.rmtree(staging_parent, ignore_errors=True)

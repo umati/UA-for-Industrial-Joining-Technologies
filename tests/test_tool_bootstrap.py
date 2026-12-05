@@ -244,8 +244,14 @@ def test_audit_system_tools_policy(tmp_path, monkeypatch, strict):
     monkeypatch.setattr(module, "_python_client_dirs", lambda: ())
     monkeypatch.setattr(module, "_run_python_requirements_audit", lambda **kw: 0)
     results = module._run_all_audits_concurrently(strict=strict)
-    assert [r.returncode for r in results] == [int(strict), int(strict), 0]
-    assert [r.skipped for r in results] == [not strict, not strict, False]
+    by_label = {r.label: r for r in results}
+    assert {"C# Client", "C# format", "npm audits", "Python requirements"} <= set(by_label)
+    system_results = [r for r in results if r.label != "Python requirements"]
+    assert system_results
+    assert all(r.returncode == int(strict) for r in system_results)
+    assert all(r.skipped is (not strict) for r in system_results)
+    assert by_label["Python requirements"].returncode == 0
+    assert by_label["Python requirements"].skipped is False
 
 
 # --- running_in_docker / import_simulator_extract policy -------------------------------------

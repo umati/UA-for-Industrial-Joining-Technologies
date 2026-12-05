@@ -502,7 +502,10 @@ JavaScript/static check. The original `--phase1` flag still runs both checks
 together for local convenience.
 Every runner invocation writes `test-results/timing-latest.json` and
 `test-results/timing-history.jsonl`, then appends the same payload to
-`.state/timing-history.jsonl`. Use those files for Phase 1 drift analysis
+`.state/timing-history.jsonl`. When delegated by the root runner, it also writes
+the same schema-v1 payload (including `run_token`, 4-state `status`, and
+per-stage `optional` and `exit_code` fields) atomically to
+`IJT_CHILD_RESULT_FILE`. Use those files for Phase 1 drift analysis
 instead of guessing from wall-clock totals.
 Root Phase 2 invokes
 separate Web Client suites for Python OPC UA, Python WebSocket backend, Python

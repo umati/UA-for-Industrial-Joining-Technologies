@@ -10,7 +10,8 @@ from types import SimpleNamespace
 from tests.python import _live_server_readiness as readiness
 
 
-def test_fixture_fail_fast_when_marker_port_closed_includes_log_paths(tmp_path):
+def test_fixture_fail_fast_when_marker_port_closed_includes_log_paths(monkeypatch, tmp_path):
+    monkeypatch.delenv("IJT_WEB_TEST_RESULTS_DIR", raising=False)
     message = readiness.prestarted_port_closed_message(tmp_path, 40463)
 
     assert "Runner prestarted OPC UA server on port 40463" in message
@@ -19,6 +20,7 @@ def test_fixture_fail_fast_when_marker_port_closed_includes_log_paths(tmp_path):
 
 
 def test_start_process_with_opcua_logs_appends_and_closes_parent_handles(monkeypatch, tmp_path):
+    monkeypatch.delenv("IJT_WEB_TEST_RESULTS_DIR", raising=False)
     captured = {}
 
     class FakeProc:

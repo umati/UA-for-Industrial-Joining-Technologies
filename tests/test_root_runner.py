@@ -83,6 +83,28 @@ def test_root_cleanup_preserves_entire_client_workspace_tree(tmp_path, monkeypat
     assert not other_cache.exists()
 
 
+def test_root_cleanup_preserves_console_runner_workspace(tmp_path, monkeypatch):
+    console = tmp_path / "clients" / "Console"
+    active = console / "tmp" / "runs" / "active" / "keep.txt"
+    active.parent.mkdir(parents=True)
+    active.write_text("active", encoding="utf-8")
+    monkeypatch.setattr(_runner, "CONSOLE_DIR", console)
+    _runner._cleanup_caches(tmp_path)
+    assert active.read_text(encoding="utf-8") == "active"
+
+
+@pytest.mark.parametrize(("setting", "expected"), [(None, 900), ("1200", 1200), ("450", 450)])
+def test_testclient_static_timeout_honors_suite_override(monkeypatch, setting, expected):
+    if setting is None:
+        monkeypatch.delenv("IJT_SUITE_TIMEOUT", raising=False)
+    else:
+        monkeypatch.setenv("IJT_SUITE_TIMEOUT", setting)
+    calls = []
+    monkeypatch.setattr(_runner, "_delegate_to_runner", lambda **kwargs: calls.append(kwargs))
+    _runner._suite_testclient_phase1()
+    assert calls[0]["timeout"] == expected
+
+
 def test_ordinary_root_refuses_overlap_before_running_suites(tmp_path, monkeypatch):
     from runner_ownership import resource_lock
 
@@ -1063,6 +1085,7 @@ def test_suite_registry_has_no_duplicate_ids() -> None:
     required_suite_ids = {
         "repo-static-gitignore-check",
         "repo-static-markdown-leak-check",
+        "repo-static-root-tests",
         "server-static",
         "node-client-static",
         "test-client-static",
@@ -1959,6 +1982,7 @@ def test_opcua_security_suites_delegate_to_sub_runners(monkeypatch) -> None:
     assert calls[1]["extra_env"]["IJT_DOCKER_COMPOSE_BUILD"] == "0"
     assert calls[2]["extra_env"]["OPCUA_SERVER_URL"].endswith(":40477")
     assert calls[3]["extra_env"]["IJT_DOCKER_COMPOSE_BUILD"] == "0"
+    assert all("--junit-xml" not in call["phase_args"] for call in calls[2:])
     assert all(call["timeout"] == 1200 for call in calls)
 
 
@@ -4422,3 +4446,938 @@ def test_ci_mode_not_set_without_flag(monkeypatch, capsys) -> None:
 
     assert rc == 0
     assert _os.environ.get("CI") is None
+
+
+def test_delegate_to_runner_actual_web_skip_log_pattern_never_passes(capsys) -> None:
+    """Fallback log parser must propagate [SKIP] stage lines as SKIP and exit 1."""
+    child_output = (
+        "TEST SUMMARY\n"
+        "=================================================================\n"
+        "  [SKIP]  docker-unit                         exit=0\n"
+        "         ^ Docker daemon OSType could not be determined\n"
+        "\n"
+        "  Total time: 10.1s\n"
+        "  ALL STAGES SKIPPED — no tests executed\n"
+    )
+
+    result = _runner._resolve_delegated_outcome(
+        name="web-client-docker-unit",
+        rc=0,
+        out=child_output,
+        duration=10.1,
+        structured=None,
+        structured_error=None,
+        expected_stages=("docker-unit",),
+        require_structured=False,
+    )
+
+    assert result.status is _runner.SuiteStatus.SKIPPED
+    assert result.skipped is True
+    assert result.incomplete is False
+    assert result.counts == "1 check skipped"
+    assert _runner._test_outcome_counts_from_detail(result.counts) == {}
+    assert result.notes == ["docker-unit: Docker daemon OSType could not be determined"]
+
+    rc = _runner._print_summary([result], total_time=10.1)
+    summary_out = capsys.readouterr().out
+    assert rc == 1
+    assert "SKIP" in summary_out
+    assert "ALL TESTS PASSED" not in summary_out
+    assert "NOT FULLY VALIDATED" in summary_out
+    assert "Docker daemon OSType could not be determined" in summary_out
+
+
+def test_delegate_to_runner_missing_web_result_artifact_fails_closed(monkeypatch, capsys) -> None:
+    """Contract-capable Web runs must NEVER pass when IJT_CHILD_RESULT_FILE is missing."""
+    # Even if stdout contains a passing setup stage like `versions`, missing the
+    # required structured artifact must fail closed as INCOMPLETE (exit 1).
+    setup_only_output = (
+        "TEST SUMMARY\n"
+        "=================================================================\n"
+        "  [PASS]  versions                            exit=0  0.1s\n"
+        "  ALL TESTS PASSED\n"
+    )
+    monkeypatch.setattr(_runner, "_run_captured", lambda *_a, **_kw: (0, setup_only_output))
+
+    result = _runner._delegate_to_runner(
+        name="web-client-docker-unit",
+        runner_dir=_runner.WEB_CLIENT_DIR,
+        phase_args=["--docker-unit-only"],
+        label="webclient runner (docker-unit-only)",
+    )
+
+    assert result.status is _runner.SuiteStatus.INCOMPLETE
+    assert result.incomplete is True
+    assert any("missing required child result artifact" in note for note in result.notes)
+    assert _runner._print_summary([result], total_time=0.1) == 1
+    assert "ALL TESTS PASSED" not in capsys.readouterr().out
+
+
+def test_delegate_to_runner_consumes_structured_child_result_with_token(monkeypatch) -> None:
+    """Per-invocation IJT_CHILD_RESULT_FILE with matching token drives 4-state contract."""
+    seen_tokens: list[str] = []
+
+    def _fake_run_captured(_cmd, *, cwd, timeout, env, label):
+        token = env["IJT_CHILD_RUN_TOKEN"]
+        seen_tokens.append(token)
+        payload = {
+            "schema_version": 1,
+            "runner": "web-client",
+            "run_token": token,
+            "mode": "docker-unit-only",
+            "status": "skipped",
+            "exit_code": 0,
+            "stages": [
+                {
+                    "name": "docker-unit",
+                    "status": "skipped",
+                    "optional": False,
+                    "exit_code": 0,
+                    "notes": [
+                        "Docker daemon OSType could not be determined "
+                        "(docker info timed out after 20s)"
+                    ],
+                }
+            ],
+        }
+        Path(env["IJT_CHILD_RESULT_FILE"]).write_text(json.dumps(payload), encoding="utf-8")
+        return 0, "quiet child output\n"
+
+    monkeypatch.setattr(_runner, "_run_captured", _fake_run_captured)
+
+    result = _runner._delegate_to_runner(
+        name="web-client-docker-unit",
+        runner_dir=_runner.WEB_CLIENT_DIR,
+        phase_args=["--docker-unit-only"],
+        label="webclient runner (docker-unit-only)",
+    )
+
+    assert len(seen_tokens) == 1 and seen_tokens[0]
+    assert result.status is _runner.SuiteStatus.SKIPPED
+    assert result.counts == "1 check skipped"
+    assert _runner._test_outcome_counts_from_detail(result.counts) == {}
+    assert "docker info timed out after 20s" in result.notes[0]
+
+
+def test_delegate_to_runner_structured_optional_skips_preserve_pass(monkeypatch) -> None:
+    """Optional/cached stage skips alongside passed stages and test counts must remain PASS."""
+
+    def _fake_run_captured(_cmd, *, cwd, timeout, env, label):
+        payload = {
+            "schema_version": 1,
+            "runner": "web-client",
+            "run_token": env["IJT_CHILD_RUN_TOKEN"],
+            "mode": "phase1-js",
+            "status": "passed",
+            "exit_code": 0,
+            "stages": [
+                {
+                    "name": "versions",
+                    "status": "passed",
+                    "optional": False,
+                    "exit_code": 0,
+                    "notes": [],
+                },
+                {
+                    "name": "npm-install",
+                    "status": "skipped",
+                    "optional": True,
+                    "exit_code": 0,
+                    "notes": ["node_modules already present"],
+                },
+                {
+                    "name": "js-lint",
+                    "status": "passed",
+                    "optional": False,
+                    "exit_code": 0,
+                    "notes": [],
+                },
+                {
+                    "name": "js-unit",
+                    "status": "passed",
+                    "optional": False,
+                    "exit_code": 0,
+                    "notes": [],
+                },
+                {
+                    "name": "private-module-static",
+                    "status": "skipped",
+                    "optional": True,
+                    "exit_code": 0,
+                    "notes": ["optional private Envelope module not checked out"],
+                },
+            ],
+        }
+        Path(env["IJT_CHILD_RESULT_FILE"]).write_text(json.dumps(payload), encoding="utf-8")
+        return 0, "Tests  827 passed (827)\n"
+
+    monkeypatch.setattr(_runner, "_run_captured", _fake_run_captured)
+
+    result = _runner._delegate_to_runner(
+        name="web-client-static-js",
+        runner_dir=_runner.WEB_CLIENT_DIR,
+        phase_args=["--phase1-js"],
+        label="webclient runner (phase1-js)",
+    )
+
+    assert result.status is _runner.SuiteStatus.PASSED
+    assert result.counts == "827 passed"
+
+
+def test_delegate_to_runner_mixed_passed_and_required_skip_is_incomplete(
+    monkeypatch, capsys
+) -> None:
+    """Mixed passed stage + skipped required stage must report INCOMPLETE and exit 1."""
+
+    def _fake_run_captured(_cmd, *, cwd, timeout, env, label):
+        payload = {
+            "schema_version": 1,
+            "runner": "web-client",
+            "run_token": env["IJT_CHILD_RUN_TOKEN"],
+            "mode": "docker-only",
+            "status": "incomplete",
+            "exit_code": 1,
+            "stages": [
+                {
+                    "name": "docker-unit",
+                    "status": "passed",
+                    "optional": False,
+                    "exit_code": 0,
+                    "notes": [],
+                },
+                {
+                    "name": "docker-smoke",
+                    "status": "skipped",
+                    "optional": False,
+                    "exit_code": 0,
+                    "notes": ["Docker daemon OSType could not be determined"],
+                },
+            ],
+        }
+        Path(env["IJT_CHILD_RESULT_FILE"]).write_text(json.dumps(payload), encoding="utf-8")
+        return 1, "  [PASS]  docker-unit  exit=0  12.0s\n  [SKIP]  docker-smoke  exit=0\n"
+
+    monkeypatch.setattr(_runner, "_run_captured", _fake_run_captured)
+
+    result = _runner._delegate_to_runner(
+        name="web-client-docker-smoke",
+        runner_dir=_runner.WEB_CLIENT_DIR,
+        phase_args=["--docker-only"],
+        label="webclient runner (docker-only)",
+    )
+
+    assert result.status is _runner.SuiteStatus.INCOMPLETE
+    assert result.incomplete is True
+    assert result.counts == "1 check passed, 1 check skipped"
+    assert any("docker-smoke" in note for note in result.notes)
+
+    rc = _runner._print_summary([result], total_time=12.0)
+    summary_out = capsys.readouterr().out
+    assert rc == 1
+    assert "INCOMPLETE" in summary_out
+    assert "1 incomplete" in summary_out
+    assert "ALL TESTS PASSED" not in summary_out
+
+
+@pytest.mark.parametrize(
+    ("raw_content", "expected_fragment"),
+    [
+        ("{not valid json", "malformed child result artifact"),
+        (
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "runner": "web-client",
+                    "mode": "docker-unit-only",
+                    "run_token": "stale-token-from-earlier-run",
+                    "status": "passed",
+                    "exit_code": 0,
+                    "stages": [{"name": "docker-unit", "status": "passed", "exit_code": 0}],
+                }
+            ),
+            "stale or mismatched child result run_token",
+        ),
+        (
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "runner": "other-runner",
+                    "mode": "docker-unit-only",
+                    "run_token": "__MATCH__",
+                    "status": "passed",
+                    "exit_code": 0,
+                    "stages": [{"name": "docker-unit", "status": "passed", "exit_code": 0}],
+                }
+            ),
+            "runner mismatch",
+        ),
+        (
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "runner": "web-client",
+                    "mode": "phase1-js",
+                    "run_token": "__MATCH__",
+                    "status": "passed",
+                    "exit_code": 0,
+                    "stages": [{"name": "docker-unit", "status": "passed", "exit_code": 0}],
+                }
+            ),
+            "mode mismatch",
+        ),
+        (
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "runner": "web-client",
+                    "mode": "docker-unit-only",
+                    "run_token": "__MATCH__",
+                    "status": "passed",
+                    "exit_code": 0,
+                    "stages": [{"name": "versions", "status": "passed", "exit_code": 0}],
+                }
+            ),
+            "missing expected target stage(s): docker-unit",
+        ),
+        (
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "runner": "web-client",
+                    "mode": "docker-unit-only",
+                    "run_token": "__MATCH__",
+                    "status": "passed",
+                    "exit_code": 0,
+                    "stages": [{"name": "docker-unit", "status": "passed", "exit_code": 2}],
+                }
+            ),
+            "contradictory child stage 'docker-unit'",
+        ),
+        (
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "runner": "web-client",
+                    "mode": "docker-unit-only",
+                    "run_token": "__MATCH__",
+                    "status": "passed",
+                    "exit_code": 0,
+                    "stages": [],
+                }
+            ),
+            "0 stages",
+        ),
+        (
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "runner": "web-client",
+                    "mode": "docker-unit-only",
+                    "run_token": "__MATCH__",
+                    "status": "passed",
+                    "exit_code": 0,
+                    "stages": [
+                        {
+                            "name": "docker-unit",
+                            "status": "skipped",
+                            "exit_code": 0,
+                            "notes": ["no daemon"],
+                        }
+                    ],
+                }
+            ),
+            "contradictory child output",
+        ),
+    ],
+)
+def test_delegate_to_runner_rejects_malformed_stale_and_contradictory_results(
+    monkeypatch,
+    raw_content: str,
+    expected_fragment: str,
+) -> None:
+    """Malformed, stale-token, wrong-runner/mode/stage, or contradictory results must NEVER pass."""
+
+    def _fake_run_captured(_cmd, *, cwd, timeout, env, label):
+        content = raw_content.replace("__MATCH__", env["IJT_CHILD_RUN_TOKEN"])
+        Path(env["IJT_CHILD_RESULT_FILE"]).write_text(content, encoding="utf-8")
+        return 0, ""
+
+    monkeypatch.setattr(_runner, "_run_captured", _fake_run_captured)
+
+    result = _runner._delegate_to_runner(
+        name="web-client-docker-unit",
+        runner_dir=_runner.WEB_CLIENT_DIR,
+        phase_args=["--docker-unit-only"],
+        label="webclient runner (docker-unit-only)",
+    )
+
+    assert result.status is _runner.SuiteStatus.INCOMPLETE
+    assert any(expected_fragment in note for note in result.notes)
+
+
+def test_delegate_to_runner_preserves_skipped_on_coordinated_nonzero_child_exit(
+    monkeypatch,
+) -> None:
+    """Coordinated child exit=1 with status='skipped' stays SKIPPED rather than conflating FAIL."""
+
+    def _fake_run_captured(_cmd, *, cwd, timeout, env, label):
+        payload = {
+            "schema_version": 1,
+            "runner": "web-client",
+            "mode": "docker-unit-only",
+            "run_token": env["IJT_CHILD_RUN_TOKEN"],
+            "status": "skipped",
+            "exit_code": 1,
+            "stages": [
+                {
+                    "name": "docker-unit",
+                    "status": "skipped",
+                    "optional": False,
+                    "exit_code": 0,
+                    "notes": ["Docker daemon OSType could not be determined"],
+                }
+            ],
+        }
+        Path(env["IJT_CHILD_RESULT_FILE"]).write_text(json.dumps(payload), encoding="utf-8")
+        return 1, "  [SKIP]  docker-unit  exit=0\n"
+
+    monkeypatch.setattr(_runner, "_run_captured", _fake_run_captured)
+
+    result = _runner._delegate_to_runner(
+        name="web-client-docker-unit",
+        runner_dir=_runner.WEB_CLIENT_DIR,
+        phase_args=["--docker-unit-only"],
+        label="webclient runner (docker-unit-only)",
+    )
+
+    assert result.status is _runner.SuiteStatus.SKIPPED
+    assert result.skipped is True
+    assert result.incomplete is False
+
+
+def test_delegate_to_runner_performance_only_skipped_target_is_incomplete(monkeypatch) -> None:
+    """Setup stages passing must not mask a skipped --performance-only target stage."""
+
+    def _fake_run_captured(_cmd, *, cwd, timeout, env, label):
+        payload = {
+            "schema_version": 1,
+            "runner": "web-client",
+            "mode": "performance-only",
+            "run_token": env["IJT_CHILD_RUN_TOKEN"],
+            "status": "incomplete",
+            "exit_code": 1,
+            "stages": [
+                {
+                    "name": "versions",
+                    "status": "passed",
+                    "optional": False,
+                    "exit_code": 0,
+                    "notes": [],
+                },
+                {
+                    "name": "npm-install",
+                    "status": "skipped",
+                    "optional": True,
+                    "exit_code": 0,
+                    "notes": ["node_modules already present"],
+                },
+                {
+                    "name": "private-envelope-performance",
+                    "status": "skipped",
+                    "optional": False,
+                    "exit_code": 0,
+                    "notes": ["optional private Envelope performance fixtures not available"],
+                },
+            ],
+        }
+        Path(env["IJT_CHILD_RESULT_FILE"]).write_text(json.dumps(payload), encoding="utf-8")
+        return 1, ""
+
+    monkeypatch.setattr(_runner, "_run_captured", _fake_run_captured)
+
+    result = _runner._delegate_to_runner(
+        name="web-client-performance",
+        runner_dir=_runner.WEB_CLIENT_DIR,
+        phase_args=["--performance-only"],
+        label="webclient runner (performance-only)",
+    )
+
+    assert result.status is _runner.SuiteStatus.INCOMPLETE
+    assert any("private-envelope-performance" in note for note in result.notes)
+
+
+def test_delegate_to_runner_silent_zero_exit_is_incomplete_not_pass(monkeypatch) -> None:
+    """A zero exit code alone without verifiable test/stage results must not report PASS."""
+    monkeypatch.setattr(_runner, "_run_captured", lambda *_a, **_kw: (0, "nothing executed\n"))
+
+    result = _runner._delegate_to_runner(
+        name="console-client-static",
+        runner_dir=_runner.CONSOLE_DIR,
+        phase_args=["--phase1"],
+        label="console runner (phase1)",
+    )
+
+    assert result.status is _runner.SuiteStatus.INCOMPLETE
+    assert result.incomplete is True
+    assert any("without verifiable" in note for note in result.notes)
+
+
+def test_delegate_to_runner_failure_precedence_on_contradictory_zero_exit(monkeypatch) -> None:
+    """Failure markers in structured result or logs must win even if child exited 0."""
+    child_output = (
+        "  [PASS]  docker-unit  exit=0  5.0s\n"
+        "  [FAIL]  docker-smoke  exit=1  2.0s\n"
+        "         ^ compose healthcheck failed\n"
+    )
+    monkeypatch.setattr(_runner, "_run_captured", lambda *_a, **_kw: (0, child_output))
+
+    result = _runner._delegate_to_runner(
+        name="web-client-docker-smoke",
+        runner_dir=_runner.WEB_CLIENT_DIR,
+        phase_args=["--docker-smoke-only"],
+        label="webclient runner (docker-smoke-only)",
+    )
+
+    assert result.status is _runner.SuiteStatus.FAILED
+    assert result.ok is False
+    assert result.skipped is False
+    assert result.incomplete is False
+    assert any("contradictory child output" in note for note in result.notes)
+
+
+@pytest.mark.parametrize(
+    ("stdout_text", "expected_status"),
+    [
+        ("SOME TESTS FAILED — review output above\n", _runner.SuiteStatus.FAILED),
+        ("1 failed, 18 passed in 2.10s\n", _runner.SuiteStatus.FAILED),
+        ("200 passed in 5.00s\n1 failed, 18 passed in 1.00s\n", _runner.SuiteStatus.FAILED),
+        ("200 passed in 5.00s\nTests  1 failed | 826 passed (827)\n", _runner.SuiteStatus.FAILED),
+        ("200 passed in 5.00s\nPassed: 10, Failed: 1, Skipped: 0\n", _runner.SuiteStatus.FAILED),
+        (
+            "200 passed in 5.00s\nResult: PASS  passed=3  failed=1  skipped=0\n",
+            _runner.SuiteStatus.FAILED,
+        ),
+        ("Result: FAIL   Checks: 1 passed, 1 failed, 0 skipped\n", _runner.SuiteStatus.FAILED),
+        ("INCOMPLETE — 1 required stage skipped\n", _runner.SuiteStatus.INCOMPLETE),
+        ("ALL STAGES SKIPPED — no tests executed\n", _runner.SuiteStatus.INCOMPLETE),
+    ],
+)
+def test_delegate_to_runner_structured_pass_rejected_when_output_contradicts(
+    monkeypatch,
+    stdout_text: str,
+    expected_status: _runner.SuiteStatus,
+) -> None:
+    """Structured status='passed' must NEVER override failure or non-pass child output."""
+
+    def _fake_run_captured(_cmd, *, cwd, timeout, env, label):
+        payload = {
+            "schema_version": 1,
+            "runner": "web-client",
+            "mode": "docker-unit-only",
+            "run_token": env["IJT_CHILD_RUN_TOKEN"],
+            "status": "passed",
+            "exit_code": 0,
+            "stages": [
+                {
+                    "name": "docker-unit",
+                    "status": "passed",
+                    "optional": False,
+                    "exit_code": 0,
+                    "notes": [],
+                }
+            ],
+        }
+        Path(env["IJT_CHILD_RESULT_FILE"]).write_text(json.dumps(payload), encoding="utf-8")
+        return 0, stdout_text
+
+    monkeypatch.setattr(_runner, "_run_captured", _fake_run_captured)
+
+    result = _runner._delegate_to_runner(
+        name="web-client-docker-unit",
+        runner_dir=_runner.WEB_CLIENT_DIR,
+        phase_args=["--docker-unit-only"],
+        label="webclient runner (docker-unit-only)",
+    )
+
+    assert result.status is expected_status
+    assert any("contradictory child output" in note for note in result.notes)
+
+
+def test_parallel_phase1_web_suites_use_isolated_results_directories(monkeypatch) -> None:
+    """Concurrent Phase 1a/1b Web Client suites must not share or wipe each other's results."""
+    calls: list[dict] = []
+
+    def _fake_delegate_to_runner(**kwargs):
+        calls.append(kwargs)
+        return _runner.SuiteResult(kwargs["name"], True, 0.0)
+
+    monkeypatch.setattr(_runner, "_delegate_to_runner", _fake_delegate_to_runner)
+
+    assert _runner._suite_webclient_python_unit().ok
+    assert _runner._suite_webclient_js_unit().ok
+    assert _runner._suite_webclient_performance().ok
+
+    result_dirs = [call["extra_env"]["IJT_WEB_TEST_RESULTS_DIR"] for call in calls]
+    assert result_dirs == [
+        str(_runner.WEB_CLIENT_RESULTS_DIR / "phase1-python"),
+        str(_runner.WEB_CLIENT_RESULTS_DIR / "phase1-js"),
+        str(_runner.WEB_CLIENT_RESULTS_DIR / "performance"),
+    ]
+    assert len(set(result_dirs)) == 3
+
+
+def test_delegate_to_runner_defaults_isolated_web_results_dir_by_suite_name(monkeypatch) -> None:
+    """Any root delegation to Web Client gets a suite-scoped results dir even without extra_env."""
+    seen_env: dict[str, str] = {}
+
+    def _fake_run_captured(_cmd, *, cwd, timeout, env, label):
+        seen_env.update(env)
+        payload = {
+            "schema_version": 1,
+            "runner": "web-client",
+            "mode": "docker-smoke-only",
+            "run_token": env["IJT_CHILD_RUN_TOKEN"],
+            "status": "passed",
+            "exit_code": 0,
+            "stages": [
+                {
+                    "name": "docker-smoke",
+                    "status": "passed",
+                    "optional": False,
+                    "exit_code": 0,
+                    "notes": [],
+                }
+            ],
+        }
+        Path(env["IJT_CHILD_RESULT_FILE"]).write_text(json.dumps(payload), encoding="utf-8")
+        return 0, "  [PASS]  docker-smoke  exit=0  1.0s\n"
+
+    monkeypatch.setenv("IJT_WEB_TEST_RESULTS_DIR", str(_runner.WEB_CLIENT_RESULTS_DIR))
+    monkeypatch.setattr(_runner, "_run_captured", _fake_run_captured)
+
+    result = _runner._delegate_to_runner(
+        name="web-client-custom-suite",
+        runner_dir=_runner.WEB_CLIENT_DIR,
+        phase_args=["--docker-smoke-only"],
+        label="webclient runner (custom)",
+    )
+
+    assert result.status is _runner.SuiteStatus.PASSED
+    assert seen_env["IJT_WEB_TEST_RESULTS_DIR"] == str(
+        _runner.WEB_CLIENT_RESULTS_DIR / "web-client-custom-suite"
+    )
+
+
+@pytest.mark.parametrize(
+    ("ok", "skipped", "incomplete", "expected_rc"),
+    [
+        (True, False, False, 0),
+        (False, False, False, 1),
+        (True, True, False, 1),
+        (True, False, True, 1),
+    ],
+)
+def test_explicit_suite_handles_all_four_states(
+    monkeypatch,
+    ok: bool,
+    skipped: bool,
+    incomplete: bool,
+    expected_rc: int,
+) -> None:
+    suite = "web-client-docker-unit"
+    result = _runner.SuiteResult(
+        suite,
+        ok,
+        skipped=skipped,
+        incomplete=incomplete,
+        notes=["diagnostic detail"],
+    )
+    monkeypatch.setitem(
+        _runner.SUITE_REGISTRY,
+        suite,
+        replace(_runner.SUITE_REGISTRY[suite], runner=lambda: result),
+    )
+    monkeypatch.setattr(sys, "argv", ["run_all_tests.py", "--suite", suite])
+    monkeypatch.setattr(_runner, "_cleanup_caches", lambda *args: None)
+    monkeypatch.setattr(_runner, "_configure_stdio_utf8", lambda: None)
+    monkeypatch.setattr(_runner, "_check_tool", lambda *args: True)
+    monkeypatch.setattr(_runner, "_find_cmd", lambda *args: None)
+    monkeypatch.setattr(_runner, "_write_timing_artifacts", lambda *args: None)
+
+    assert _runner.main() == expected_rc
+
+
+def test_print_summary_full_run_exit_policy_and_failure_precedence(capsys) -> None:
+    """Verify full-run exit policy across optional skips, required skips, incomplete, and fail."""
+    # Legitimate optional test skips + optional GHA pre-flight skip preserve exit 0.
+    optional_only = [
+        _runner.SuiteResult(
+            "GHA Zizmor (Security)", False, skipped=True, required=False, notes=["not installed"]
+        ),
+        _runner.SuiteResult(
+            "test-client-live-specification-tests",
+            True,
+            counts="713 passed, 140 skipped",
+        ),
+    ]
+    assert _runner._print_summary(optional_only, total_time=5.0) == 0
+    out_opt = capsys.readouterr().out
+    assert "ALL REQUIRED SUITES PASSED (1 optional skipped)" in out_opt
+
+    # Required skip exits 1 and never prints ALL TESTS PASSED.
+    req_skip = [
+        _runner.SuiteResult("server-smoke", True, counts="10 passed"),
+        _runner.SuiteResult(
+            "web-client-docker-unit",
+            True,
+            skipped=True,
+            required=True,
+            counts="1 check skipped",
+            notes=["docker-unit: Docker daemon OSType could not be determined"],
+        ),
+    ]
+    assert _runner._print_summary(req_skip, total_time=5.0) == 1
+    out_req = capsys.readouterr().out
+    assert "NOT FULLY VALIDATED" in out_req
+    assert "ALL TESTS PASSED" not in out_req
+
+    # Failure takes precedence over incomplete and skipped suites.
+    mixed_fail = [
+        _runner.SuiteResult("server-smoke", False, notes=["boom"]),
+        _runner.SuiteResult("web-client-docker-unit", True, incomplete=True, notes=["partial"]),
+        _runner.SuiteResult("web-client-docker-smoke", True, skipped=True, notes=["no docker"]),
+    ]
+    assert _runner._print_summary(mixed_fail, total_time=5.0) == 1
+    out_fail = capsys.readouterr().out
+    assert "ONE OR MORE SUITES FAILED" in out_fail
+    assert "1 incomplete" in out_fail
+
+
+def test_root_docker_ostype_probe_retries_and_preserves_diagnostics(monkeypatch) -> None:
+    calls = {"n": 0}
+    monkeypatch.setattr(_runner.time, "sleep", lambda _s: None)
+
+    class _Completed:
+        def __init__(self, rc: int, stdout: str = "", stderr: str = "") -> None:
+            self.returncode = rc
+            self.stdout = stdout
+            self.stderr = stderr
+
+    def _flaky_then_linux(*_args, **_kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise _runner.subprocess.TimeoutExpired(cmd=["docker", "info"], timeout=20)
+        return _Completed(0, stdout="linux\n")
+
+    monkeypatch.setattr(_runner.subprocess, "run", _flaky_then_linux)
+    assert _runner._docker_linux_engine_skip_note("docker") is None
+    assert calls["n"] == 2
+
+    # Nonzero exit retains actual stderr diagnostic instead of discarding it.
+    monkeypatch.setattr(
+        _runner.subprocess,
+        "run",
+        lambda *_a, **_kw: _Completed(
+            1, stdout="linux", stderr="error during connect: pipe busy\n"
+        ),
+    )
+    note = _runner._docker_linux_engine_skip_note("docker")
+    assert note is not None
+    assert "exited 1" in note
+    assert "pipe busy" in note
+
+    # Unexpected OSType is surfaced explicitly.
+    monkeypatch.setattr(
+        _runner.subprocess,
+        "run",
+        lambda *_a, **_kw: _Completed(0, stdout="freebsd\n"),
+    )
+    unexpected = _runner._docker_linux_engine_skip_note("docker")
+    assert unexpected is not None
+    assert "unexpected OSType" in unexpected
+    assert "freebsd" in unexpected
+
+
+def test_root_docker_preflight_acquires_cli_lock_before_probing(monkeypatch) -> None:
+    import contextlib
+
+    events: list[str] = []
+
+    @contextlib.contextmanager
+    def _fake_lock():
+        events.append("lock-enter")
+        try:
+            yield
+        finally:
+            events.append("lock-exit")
+
+    monkeypatch.setattr(_runner, "_docker_cli_exclusive", _fake_lock)
+    monkeypatch.setattr(
+        _runner,
+        "_docker_daemon_running",
+        lambda _docker: events.append("daemon-probe") or True,
+    )
+    monkeypatch.setattr(
+        _runner,
+        "_docker_linux_engine_skip_note",
+        lambda _docker: events.append("ostype-probe") or None,
+    )
+
+    note, lock_err = _runner._docker_linux_preflight("docker")
+    assert note is None
+    assert lock_err is False
+    assert events == ["lock-enter", "daemon-probe", "ostype-probe", "lock-exit"]
+
+
+def test_output_has_failure_summary_ignores_benign_logs_and_retried_flaky_output() -> None:
+    """Anchored scanner must not false-positive on diagnostic prose or retried Playwright output."""
+    benign_outputs = [
+        "INFO: Simulated 2 errors in 0.5s during reconnect test\n=== 18 passed in 1.20s ===\n",
+        (
+            "DEBUG: Connections Failed: 1 (retried and reconnected)\n"
+            "Passed: 10, Failed: 0, Skipped: 0\n"
+        ),
+        "INFO: 1 failed login attempt rejected as expected\n  66 passed (45.2s)\n",
+        "  1 flaky\n  66 passed (45.2s)\n",
+        'assert "SOME TESTS FAILED" not in out\n=== 12 passed in 0.80s ===\n',
+        "  Result: PASS  passed=11  warned=2  failed=0  incomplete=0  skipped=0\n",
+        "  Result: PASS  passed=5  warned=1  failed=0  skipped=0  (elapsed: 84.1s)\n",
+    ]
+    for sample in benign_outputs:
+        assert _runner._output_has_failure_summary(sample) is False, sample
+        assert _runner._SOME_TESTS_FAILED_LINE_RE.search(sample) is None, sample
+
+    # Real anchored failure summaries are still caught even alongside larger passing summaries.
+    failing_outputs = [
+        "=== 200 passed in 5.00s ===\n=== 1 failed, 18 passed in 1.00s ===\n",
+        "Tests  1 failed | 826 passed (827)\n",
+        "Failed!  - Failed:     1, Passed:    18, Skipped:     0, Total:    19\n",
+        "  1 failed (12.3s)\n",
+        "Result: PASS  passed=3  failed=1  skipped=0\n",
+    ]
+    for sample in failing_outputs:
+        assert _runner._output_has_failure_summary(sample) is True, sample
+
+
+def test_print_summary_wraps_long_failure_notes_within_bounded_table_width(capsys) -> None:
+    """Long failure notes must wrap inside the Detail column instead of widening the table."""
+    long_note = (
+        "docker-unit: image=ijt_web_client:test, junit=pytest-unit.xml, "
+        "in-image Python unit failed (System Tests / CI docker-smoke parity)"
+    )
+    results = [
+        _runner.SuiteResult(
+            name="web-client-docker-unit",
+            ok=False,
+            duration=154.3,
+            counts="1 failed, 914 passed, 17 deselected",
+            notes=[long_note],
+        )
+    ]
+    rc = _runner._print_summary(results, total_time=154.3)
+    out = _runner._strip_ansi(capsys.readouterr().out)
+    assert rc == 1
+    table_lines = [line for line in out.splitlines() if line.startswith("  ")]
+    box_lines = [line for line in table_lines if line.strip().startswith(("┌", "│", "├", "└"))]
+    assert box_lines
+    widths = {len(line) for line in box_lines}
+    assert len(widths) == 1, f"misaligned summary box widths: {widths}"
+    assert next(iter(widths)) <= 160
+    assert "docker-unit: image=ijt_web_client:test" in out
+    assert "docker-smoke parity)" in out
+
+
+def test_suite_root_python_tests_enforces_junit_contract(tmp_path, monkeypatch) -> None:
+    """repo-static-root-tests must pass with valid JUnit and mark INCOMPLETE on missing XML."""
+    monkeypatch.setattr(_runner, "ROOT", tmp_path)
+    monkeypatch.setattr(_runner, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(_runner, "_ensure_server_smoke_requirements", lambda *_a, **_kw: True)
+    (tmp_path / "tests").mkdir()
+
+    def _fake_pass(cmd, **_kwargs):
+        junit_arg = next(arg for arg in cmd if arg.startswith("--junitxml="))
+        junit_path = Path(junit_arg.split("=", 1)[1])
+        junit_path.write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<testsuite name="root" tests="3" failures="0" errors="0" skipped="1">\n'
+            '  <testcase classname="t" name="a"/>\n'
+            '  <testcase classname="t" name="b"/>\n'
+            '  <testcase classname="t" name="c"><skipped/></testcase>\n'
+            "</testsuite>\n",
+            encoding="utf-8",
+        )
+        return 0, "2 passed, 1 skipped in 0.10s\n"
+
+    monkeypatch.setattr(_runner, "_run_captured", _fake_pass)
+    passed = _runner._suite_root_python_tests()
+    assert passed.status is _runner.SuiteStatus.PASSED
+    assert passed.counts == "2 passed, 1 skipped"
+
+    monkeypatch.setattr(_runner, "_run_captured", lambda *_a, **_kw: (0, "0 tests ran\n"))
+    incomplete = _runner._suite_root_python_tests()
+    assert incomplete.status is _runner.SuiteStatus.INCOMPLETE
+    assert any("JUnit XML report not found" in note for note in incomplete.notes)
+
+    def _fake_fail(cmd, **_kwargs):
+        junit_arg = next(arg for arg in cmd if arg.startswith("--junitxml="))
+        junit_path = Path(junit_arg.split("=", 1)[1])
+        junit_path.write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<testsuite name="root" tests="2" failures="1" errors="0" skipped="0">\n'
+            '  <testcase classname="t" name="a"><failure message="boom"/></testcase>\n'
+            '  <testcase classname="t" name="b"/>\n'
+            "</testsuite>\n",
+            encoding="utf-8",
+        )
+        return 1, "1 failed, 1 passed in 0.10s\n"
+
+    monkeypatch.setattr(_runner, "_run_captured", _fake_fail)
+    failed = _runner._suite_root_python_tests()
+    assert failed.status is _runner.SuiteStatus.FAILED
+    assert failed.counts == "1 failed, 1 passed"
+
+
+def test_all_root_python_test_files_are_covered_by_runner_and_ci() -> None:
+    """Every root tests/**/test_*.py file must be covered by both run_all_tests.py and ci.yml."""
+    import inspect
+
+    import yaml
+
+    tests_root = _runner.REPO_ROOT / "tests"
+    test_files = sorted(tests_root.rglob("test_*.py"))
+    assert test_files, "expected repo-root test_*.py files under tests/"
+
+    # 1. Root runner registers repo-static-root-tests in REPO_CHECKS / phase1_specs
+    # and runs pytest over the entire tests/ directory without ignoring any files.
+    spec = _runner.SUITE_REGISTRY.get("repo-static-root-tests")
+    assert spec is not None
+    assert spec.group is _runner.SuiteGroup.REPO_CHECKS
+    assert "repo-static-root-tests" in _runner.phase1_specs()
+    runner_src = inspect.getsource(spec.runner)
+    assert '"pytest"' in runner_src and '"tests/"' in runner_src
+    assert "--ignore" not in runner_src
+    assert "verify_junit_report" in runner_src
+
+    # 2. CI pre-commit job (required by all-required) runs pytest tests/ + verify_junit_report.py
+    # without ignoring any root test_*.py files.
+    ci_path = _runner.REPO_ROOT / ".github" / "workflows" / "ci.yml"
+    ci_workflow = yaml.safe_load(ci_path.read_text(encoding="utf-8"))
+    precommit_job = ci_workflow["jobs"]["pre-commit"]
+    assert "pre-commit" in ci_workflow["jobs"]["all-required"]["needs"]
+    root_test_steps = [
+        step
+        for step in precommit_job.get("steps", [])
+        if isinstance(step.get("run"), str) and "pytest tests/" in step["run"]
+    ]
+    assert root_test_steps, "ci.yml pre-commit job must run `pytest tests/`"
+    step_run = root_test_steps[0]["run"]
+    assert "--junitxml=" in step_run
+    assert "scripts/verify_junit_report.py" in step_run
+    assert "--ignore" not in step_run
+
+    # 3. Root pyproject.toml must not exclude any discovered tests/**/test_*.py file.
+    pyproject_text = (_runner.REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    for test_file in test_files:
+        rel_posix = test_file.relative_to(_runner.REPO_ROOT).as_posix()
+        assert f"--ignore={rel_posix}" not in pyproject_text
+        assert f"--ignore {rel_posix}" not in pyproject_text

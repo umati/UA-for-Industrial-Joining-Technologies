@@ -615,6 +615,10 @@ def test_python_unit_stage_writes_ci_junit_and_coverage_paths(monkeypatch, tmp_p
     def fake_run(cmd, **kwargs):
         captured["cmd"] = [str(part) for part in cmd]
         captured["label"] = kwargs["label"]
+        (tmp_path / "pytest.xml").write_text(
+            '<testsuite tests="1" failures="0" errors="0" skipped="0"></testsuite>\n',
+            encoding="utf-8",
+        )
         return 0
 
     monkeypatch.setattr(runner, "_run", fake_run)
@@ -637,9 +641,10 @@ def test_js_unit_stage_writes_ci_junit_and_cobertura_coverage(monkeypatch, tmp_p
     performance_data = tmp_path / "itbp.json"
     performance_data.write_text("[]\n", encoding="utf-8")
 
+    results_dir = tmp_path / "test-results"
     monkeypatch.setattr(runner, "_banner", lambda title: None)
     monkeypatch.setattr(runner.shutil, "which", lambda name: name)
-    monkeypatch.setattr(runner, "_RESULTS_DIR", _PROJECT_ROOT / "test-results")
+    monkeypatch.setattr(runner, "_RESULTS_DIR", results_dir)
     monkeypatch.setattr(runner, "_OPTIONAL_PRIVATE_ENVELOPE_PERFORMANCE_TEST", performance_file)
     monkeypatch.setattr(runner, "_OPTIONAL_PRIVATE_ENVELOPE_PERFORMANCE_DATA", performance_data)
 
@@ -650,6 +655,13 @@ def test_js_unit_stage_writes_ci_junit_and_cobertura_coverage(monkeypatch, tmp_p
 
     def fake_run(cmd, **kwargs):
         captured["calls"].append({"cmd": cmd, "label": kwargs.get("label")})
+        for part in cmd:
+            text = str(part)
+            if text.startswith("--outputFile.junit="):
+                Path(text.split("=", 1)[1]).write_text(
+                    '<testsuite tests="1" failures="0" errors="0" skipped="0"></testsuite>\n',
+                    encoding="utf-8",
+                )
         return 0
 
     monkeypatch.setattr(Path, "exists", fake_exists)
@@ -686,6 +698,10 @@ def test_js_unit_stage_forwards_vitest_max_workers_cli_flag(monkeypatch, tmp_pat
 
     def fake_run(cmd, **kwargs):
         captured["calls"].append({"cmd": cmd, "label": kwargs.get("label")})
+        (tmp_path / "test-results" / "vitest.xml").write_text(
+            '<testsuite tests="1" failures="0" errors="0" skipped="0"></testsuite>\n',
+            encoding="utf-8",
+        )
         return 0
 
     monkeypatch.setattr(Path, "exists", fake_exists)
@@ -2064,6 +2080,10 @@ def test_playwright_project_passes_shard_arg_and_renames_junit(monkeypatch, tmp_
         captured["cmd"] = cmd
         captured["env"] = kwargs["env"]
         captured["label"] = kwargs.get("label")
+        Path(kwargs["env"]["PLAYWRIGHT_JUNIT_OUTPUT_FILE"]).write_text(
+            '<testsuite tests="1" failures="0" errors="0" skipped="0"></testsuite>\n',
+            encoding="utf-8",
+        )
         return 0
 
     monkeypatch.setattr(runner, "_run", fake_run)
@@ -2181,6 +2201,10 @@ def test_playwright_compatibility_smoke_stage_uses_smoke_config(monkeypatch):
         captured["cmd"] = cmd
         captured["env"] = kwargs["env"]
         captured["timeout"] = kwargs["timeout"]
+        Path(kwargs["env"]["PLAYWRIGHT_JUNIT_OUTPUT_FILE"]).write_text(
+            '<testsuite tests="1" failures="0" errors="0" skipped="0"></testsuite>\n',
+            encoding="utf-8",
+        )
         return 0
 
     monkeypatch.setattr(runner, "_run", fake_run)
@@ -2527,17 +2551,22 @@ def test_joint_demo_uses_server_discovered_joint_ids():
     assert "Joint_2" not in source
 
 
-def test_playwright_feature_stage_passes_worker_pool_environment(monkeypatch):
+def test_playwright_feature_stage_passes_worker_pool_environment(monkeypatch, tmp_path):
     runner = _load_runner()
     captured = {}
 
     monkeypatch.setattr(runner, "_node_bin_path", lambda name: "playwright.cmd")
     monkeypatch.setattr(runner, "_banner", lambda title: None)
+    monkeypatch.setattr(runner, "_RESULTS_DIR", tmp_path)
 
     def fake_run(cmd, **kwargs):
         captured["cmd"] = cmd
         captured["env"] = kwargs["env"]
         captured["timeout"] = kwargs["timeout"]
+        Path(kwargs["env"]["PLAYWRIGHT_JUNIT_OUTPUT_FILE"]).write_text(
+            '<testsuite tests="1" failures="0" errors="0" skipped="0"></testsuite>\n',
+            encoding="utf-8",
+        )
         return 0
 
     monkeypatch.setattr(runner, "_run", fake_run)
@@ -2557,16 +2586,21 @@ def test_playwright_feature_stage_passes_worker_pool_environment(monkeypatch):
     assert captured["timeout"] == 600
 
 
-def test_playwright_feature_stage_uses_configurable_timeout(monkeypatch):
+def test_playwright_feature_stage_uses_configurable_timeout(monkeypatch, tmp_path):
     monkeypatch.setenv("IJT_PLAYWRIGHT_FEATURE_TIMEOUT", "725")
     runner = _load_runner()
     captured = {}
 
     monkeypatch.setattr(runner, "_node_bin_path", lambda name: "playwright.cmd")
     monkeypatch.setattr(runner, "_banner", lambda title: None)
+    monkeypatch.setattr(runner, "_RESULTS_DIR", tmp_path)
 
     def fake_run(cmd, **kwargs):
         captured["timeout"] = kwargs["timeout"]
+        Path(kwargs["env"]["PLAYWRIGHT_JUNIT_OUTPUT_FILE"]).write_text(
+            '<testsuite tests="1" failures="0" errors="0" skipped="0"></testsuite>\n',
+            encoding="utf-8",
+        )
         return 0
 
     monkeypatch.setattr(runner, "_run", fake_run)
@@ -2875,3 +2909,537 @@ def test_endpoint_tabs_expose_session_identity_for_readiness_checks():
     assert "data-opcua-session-id" in endpoint_tab_state
     assert "this.connectionManager.sessionId" in endpoint_graphics
     assert "createSessionId" in connection_manager
+
+
+def test_web_docker_ostype_probe_retries_and_retains_diagnostics(monkeypatch):
+    runner = _load_runner()
+    monkeypatch.setattr(runner.time, "sleep", lambda _s: None)
+    attempts = {"count": 0}
+
+    class _Completed:
+        def __init__(self, rc: int, stdout: str = "", stderr: str = "") -> None:
+            self.returncode = rc
+            self.stdout = stdout
+            self.stderr = stderr
+
+    def _flaky_probe(*_args, **_kwargs):
+        attempts["count"] += 1
+        if attempts["count"] == 1:
+            raise runner.subprocess.TimeoutExpired(cmd=["docker", "info"], timeout=20)
+        return _Completed(0, stdout="linux\n")
+
+    monkeypatch.setattr(runner.subprocess, "run", _flaky_probe)
+    assert runner._docker_linux_engine_skip_note("docker") is None
+    assert attempts["count"] == 2
+
+    # Nonzero exit must NOT trust stdout and must retain stderr diagnostic.
+    monkeypatch.setattr(
+        runner.subprocess,
+        "run",
+        lambda *_a, **_kw: _Completed(1, stdout="linux", stderr="context metadata locked\n"),
+    )
+    note = runner._docker_linux_engine_skip_note("docker")
+    assert note is not None
+    assert "exited 1" in note
+    assert "context metadata locked" in note
+
+    # Unexpected OSType is reported explicitly.
+    monkeypatch.setattr(
+        runner.subprocess,
+        "run",
+        lambda *_a, **_kw: _Completed(0, stdout="solaris\n"),
+    )
+    unexpected = runner._docker_linux_engine_skip_note("docker")
+    assert unexpected is not None
+    assert "unexpected OSType" in unexpected
+    assert "solaris" in unexpected
+
+
+@pytest.mark.parametrize("stage_fn_name", ["_stage_docker_unit", "_stage_docker_smoke"])
+def test_web_docker_stages_probe_ostype_inside_preparation_lock(monkeypatch, stage_fn_name):
+    import contextlib
+
+    runner = _load_runner()
+    events: list[str] = []
+
+    @contextlib.contextmanager
+    def _fake_lock(_lock_path, timeout=0.0):
+        events.append("lock-enter")
+        try:
+            yield
+        finally:
+            events.append("lock-exit")
+
+    monkeypatch.setattr(runner, "_cleanup_caches", lambda _root: None)
+    monkeypatch.setattr(runner.shutil, "which", lambda name: "docker" if name == "docker" else None)
+    monkeypatch.setattr(runner, "preparation_lock", _fake_lock)
+    monkeypatch.setattr(
+        runner,
+        "_docker_linux_engine_skip_note",
+        lambda _docker: events.append("ostype-probe") or "Docker daemon OSType could not be determined (timeout)",
+    )
+
+    result = getattr(runner, stage_fn_name)()
+
+    assert result.skipped is True
+    assert result.rc == 0
+    assert "timeout" in result.notes[0]
+    assert events == ["lock-enter", "ostype-probe", "lock-exit"]
+
+
+def test_web_summary_and_child_result_contract_distinguish_all_four_states(monkeypatch, tmp_path, capsys):
+    runner = _load_runner()
+    results_dir = tmp_path / "results"
+    state_dir = tmp_path / "state"
+    child_file = tmp_path / "child-result.json"
+    monkeypatch.setattr(runner, "_RESULTS_DIR", results_dir)
+    monkeypatch.setattr(runner, "_STATE_DIR", state_dir)
+    monkeypatch.setattr(runner, "_TIMING_HISTORY", state_dir / "timing-history.jsonl")
+    monkeypatch.setenv("IJT_CHILD_RESULT_FILE", str(child_file))
+    monkeypatch.setenv("IJT_CHILD_RUN_TOKEN", "tok-abc-123")
+
+    # 1. All skipped -> status="skipped", exits nonzero (1), NEVER prints ALL TESTS PASSED.
+    skipped_stages = [runner.StageResult("docker-unit", 0, skipped=True, notes=["no daemon"])]
+    runner._write_timing_artifacts(skipped_stages, total_time=0.5, mode="docker-unit-only")
+    payload = json.loads(child_file.read_text(encoding="utf-8"))
+    assert payload["schema_version"] == 1
+    assert payload["run_token"] == "tok-abc-123"
+    assert payload["status"] == "skipped"
+    assert payload["exit_code"] == 1
+    assert payload["stages"][0]["optional"] is False
+    rc = runner._print_summary(skipped_stages, total_time=0.5)
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "ALL STAGES SKIPPED" in out
+    assert "ALL TESTS PASSED" not in out
+
+    # 2. Mixed passed + required skipped -> status="incomplete", exits nonzero (1).
+    mixed_stages = [
+        runner.StageResult("docker-unit", 0),
+        runner.StageResult("docker-smoke", 0, skipped=True, notes=["daemon busy"]),
+    ]
+    runner._write_timing_artifacts(mixed_stages, total_time=1.0, mode="docker-only")
+    payload_mixed = json.loads(child_file.read_text(encoding="utf-8"))
+    assert payload_mixed["status"] == "incomplete"
+    assert payload_mixed["exit_code"] == 1
+    rc_mixed = runner._print_summary(mixed_stages, total_time=1.0)
+    out_mixed = capsys.readouterr().out
+    assert rc_mixed == 1
+    assert "INCOMPLETE" in out_mixed
+    assert "ALL TESTS PASSED" not in out_mixed
+
+    # 3. Passed + legitimate optional skip -> status="passed", prints ALL TESTS PASSED.
+    optional_stages = [
+        runner.StageResult("npm-install", 0, skipped=True, optional=True, notes=["node_modules already present"]),
+        runner.StageResult("js-unit", 0),
+    ]
+    runner._write_timing_artifacts(optional_stages, total_time=2.0, mode="phase1-js")
+    payload_opt = json.loads(child_file.read_text(encoding="utf-8"))
+    assert payload_opt["status"] == "passed"
+    assert payload_opt["exit_code"] == 0
+    assert runner._print_summary(optional_stages, total_time=2.0) == 0
+    assert "ALL TESTS PASSED" in capsys.readouterr().out
+
+    # 4. Failure takes precedence over skipped and passed stages.
+    failed_stages = [
+        runner.StageResult("docker-unit", 0, skipped=True, notes=["skipped"]),
+        runner.StageResult("docker-smoke", 2, notes=["compose failed"]),
+    ]
+    runner._write_timing_artifacts(failed_stages, total_time=3.0, mode="docker-only")
+    payload_fail = json.loads(child_file.read_text(encoding="utf-8"))
+    assert payload_fail["status"] == "failed"
+    assert payload_fail["exit_code"] == 2
+    assert runner._print_summary(failed_stages, total_time=3.0) == 2
+    assert "SOME TESTS FAILED" in capsys.readouterr().out
+
+
+def test_web_pytest_group_all_skipped_and_missing_junit_never_pass(monkeypatch, tmp_path):
+    runner = _load_runner()
+    monkeypatch.setattr(runner, "_RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(runner, "_banner", lambda _title: None)
+
+    # All tests skipped in JUnit -> stage is skipped (optional=False), never PASS.
+    def _all_skipped_run(_cmd, **_kwargs):
+        (tmp_path / "python-opcua.xml").write_text(
+            '<testsuites><testsuite tests="5" failures="0" errors="0" skipped="5"></testsuite></testsuites>\n',
+            encoding="utf-8",
+        )
+        return 0
+
+    monkeypatch.setattr(runner, "_run", _all_skipped_run)
+    skipped_res = runner._stage_pytest_group(
+        Path("python"),
+        name="python-opcua",
+        title="t",
+        targets=["tests/python/live/"],
+    )
+    assert skipped_res.skipped is True
+    assert skipped_res.optional is False
+    assert skipped_res.rc == 0
+    assert "all 5 pytest test(s) were skipped" in skipped_res.notes[0]
+
+    # Missing JUnit XML despite rc=0 -> stage fails loudly.
+    monkeypatch.setattr(runner, "_run", lambda _cmd, **_kwargs: 0)
+    missing_res = runner._stage_pytest_group(
+        Path("python"),
+        name="python-opcua",
+        title="t",
+        targets=["tests/python/live/"],
+    )
+    assert missing_res.rc == 1
+    assert missing_res.skipped is False
+    assert "valid JUnit report" in missing_res.notes[0]
+
+    # JUnit failures despite rc=0 -> stage fails loudly.
+    def _contradictory_junit_run(_cmd, **_kwargs):
+        (tmp_path / "python-opcua.xml").write_text(
+            '<testsuite tests="3" failures="1" errors="0" skipped="0"></testsuite>\n',
+            encoding="utf-8",
+        )
+        return 0
+
+    monkeypatch.setattr(runner, "_run", _contradictory_junit_run)
+    fail_res = runner._stage_pytest_group(
+        Path("python"),
+        name="python-opcua",
+        title="t",
+        targets=["tests/python/live/"],
+    )
+    assert fail_res.rc == 1
+    assert "1 failure(s)" in fail_res.notes[0]
+
+
+def test_web_performance_only_exits_nonzero_when_performance_stage_skips(monkeypatch, tmp_path, capsys):
+    runner = _load_runner()
+    results_dir = tmp_path / "results"
+    state_dir = tmp_path / "state"
+    child_file = tmp_path / "perf-result.json"
+
+    monkeypatch.setattr(sys, "argv", ["run_all_tests.py", "--performance-only"])
+    monkeypatch.setattr(runner, "IS_CI", True)
+    monkeypatch.setattr(runner, "_ENV_IS_PRE_ISOLATED", True)
+    monkeypatch.setattr(runner, "_RESULTS_DIR", results_dir)
+    monkeypatch.setattr(runner, "_STATE_DIR", state_dir)
+    monkeypatch.setattr(runner, "_TIMING_HISTORY", state_dir / "timing-history.jsonl")
+    monkeypatch.setattr(runner, "_cleanup_caches", lambda _root: None)
+    monkeypatch.setattr(runner, "_prepare_tmp_dir", lambda: None)
+    monkeypatch.setattr(runner, "_port_open", lambda *_a, **_kw: False)
+    monkeypatch.setattr(runner, "_stage_versions", lambda: runner.StageResult("versions", 0))
+    monkeypatch.setattr(
+        runner,
+        "_stage_pip_install",
+        lambda *_a, **_kw: runner.StageResult("pip-install", 0, skipped=True, optional=True),
+    )
+    monkeypatch.setattr(
+        runner,
+        "_stage_npm_install",
+        lambda **_kw: runner.StageResult("npm-install", 0, skipped=True, optional=True),
+    )
+    monkeypatch.setattr(runner, "wait_for_opcua_protocol_ready", lambda *_a, **_kw: None)
+    monkeypatch.setattr(runner, "wait_for_websocket_protocol_ready", lambda *_a, **_kw: None)
+    monkeypatch.setattr(runner, "_OPTIONAL_PRIVATE_ENVELOPE_PERFORMANCE_TEST", tmp_path / "missing-perf.test.mjs")
+    monkeypatch.setattr(runner, "_OPTIONAL_PRIVATE_ENVELOPE_PERFORMANCE_DATA", tmp_path / "missing-data.json")
+    monkeypatch.setenv("IJT_CHILD_RESULT_FILE", str(child_file))
+    monkeypatch.setenv("IJT_CHILD_RUN_TOKEN", "perf-tok-1")
+
+    rc = runner.main()
+    out = capsys.readouterr().out
+    payload = json.loads(child_file.read_text(encoding="utf-8"))
+
+    assert rc == 1
+    assert payload["status"] == "incomplete"
+    assert payload["mode"] == "performance-only"
+    assert payload["stages"][-1]["name"] == "private-envelope-performance"
+    assert payload["stages"][-1]["status"] == "skipped"
+    assert payload["stages"][-1]["optional"] is False
+    assert "ALL TESTS PASSED" not in out
+    assert "INCOMPLETE" in out
+
+
+@pytest.mark.parametrize(
+    "bad_xml",
+    [
+        '<testsuite tests="1" failures="0" errors="0" skipped="0">',  # truncated/unclosed XML
+        '<testsuite tests="1" failures="-1" errors="0" skipped="2"></testsuite>',  # negative count
+        '<testsuite tests="-1" failures="0" errors="0" skipped="0"></testsuite>',  # negative total
+        '<testsuite tests="1" failures="1" errors="0" skipped="1"></testsuite>',  # sum > tests
+        '<testsuites tests="5"><testsuite tests="1" failures="0" errors="0" skipped="0"/></testsuites>',
+        '<testsuites tests="1" failures="1" errors="0" skipped="0"><testsuite tests="1" failures="0" errors="0" skipped="0"/></testsuites>',
+        '<testsuites tests="1" errors="1"><testsuite tests="1" failures="0" errors="0" skipped="0"/></testsuites>',
+        '<testsuites tests="1" skipped="1"><testsuite tests="1" failures="0" errors="0" skipped="0"/></testsuites>',
+        '<testsuite tests="2" failures="0" errors="0" skipped="0"><testcase name="only-one"/></testsuite>',
+        '<!DOCTYPE foo [<!ENTITY xxe "bar">]><testsuite tests="1" failures="0" errors="0" skipped="0"/>',
+        "<notjunit tests='1'/>",
+    ],
+)
+def test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml(tmp_path, bad_xml):
+    runner = _load_runner()
+    xml_path = tmp_path / "bad.xml"
+    xml_path.write_text(bad_xml, encoding="utf-8")
+
+    assert runner._read_junit_counts(xml_path) is None
+    res = runner._finalize_junit_stage("python-unit", 0, xml_path, 0.1)
+    assert res.rc == 1
+    assert "valid JUnit report" in res.notes[0]
+
+
+def test_web_strict_junit_parser_catches_all_skipped_via_testcase_tags(tmp_path):
+    runner = _load_runner()
+    xml_path = tmp_path / "skipped-tc.xml"
+    xml_path.write_text(
+        '<testsuite tests="2" failures="0" errors="0">'
+        '<testcase name="a"><skipped/></testcase>'
+        '<testcase name="b"><skipped/></testcase>'
+        "</testsuite>\n",
+        encoding="utf-8",
+    )
+
+    assert runner._read_junit_counts(xml_path) == (2, 0, 0, 2)
+    res = runner._finalize_junit_stage("python-unit", 0, xml_path, 0.1)
+    assert res.skipped is True
+    assert res.optional is False
+    assert res.rc == 0
+
+
+_REAL_PYTEST_XML = (
+    '<?xml version="1.0" encoding="utf-8"?>'
+    '<testsuites name="pytest tests">'
+    '<testsuite name="pytest" errors="0" failures="0" skipped="1" tests="3">'
+    '<testcase classname="t" name="a"/><testcase classname="t" name="b"/>'
+    '<testcase classname="t" name="c"><skipped message="opt"/></testcase>'
+    "</testsuite></testsuites>"
+)
+_REAL_VITEST_XML = (
+    '<?xml version="1.0" encoding="UTF-8" ?>'
+    '<testsuites name="vitest tests" tests="2" failures="0" errors="0" time="0.4">'
+    '<testsuite name="a.test.mjs" tests="1" failures="0" errors="0" skipped="0">'
+    '<testcase classname="a" name="ok"/></testsuite>'
+    '<testsuite name="b.test.mjs" tests="1" failures="0" errors="0" skipped="1">'
+    '<testcase classname="b" name="skip"><skipped/></testcase></testsuite>'
+    "</testsuites>"
+)
+_REAL_PLAYWRIGHT_XML = (
+    '<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="1.2">'
+    '<testsuite name="smoke.spec.mjs" tests="2" failures="0" skipped="0" errors="0">'
+    '<testcase name="one" classname="smoke"/><testcase name="two" classname="smoke"/>'
+    "</testsuite></testsuites>"
+)
+
+
+@pytest.mark.parametrize(
+    ("producer_xml", "expected"),
+    [
+        # Real pytest shape: <testsuites name="pytest tests"> omits root counts.
+        (_REAL_PYTEST_XML, (3, 0, 0, 1)),
+        # Real Vitest shape: <testsuites> has tests/failures/errors but omits skipped.
+        (_REAL_VITEST_XML, (2, 0, 0, 1)),
+        # Real Playwright shape: <testsuites> has tests/failures/skipped/errors.
+        (_REAL_PLAYWRIGHT_XML, (2, 0, 0, 0)),
+    ],
+)
+def test_web_strict_junit_parser_accepts_real_pytest_vitest_and_playwright_shapes(tmp_path, producer_xml, expected):
+    runner = _load_runner()
+    xml_path = tmp_path / "real.xml"
+    xml_path.write_text(producer_xml, encoding="utf-8")
+
+    assert runner._read_junit_counts(xml_path) == expected
+    res = runner._finalize_junit_stage("js-unit", 0, xml_path, 0.1)
+    assert res.rc == 0
+    assert res.skipped is False
+
+
+def test_web_host_vitest_and_playwright_stages_validate_junit_counts(monkeypatch, tmp_path):
+    runner = _load_runner()
+    results_dir = tmp_path / "results"
+    original_exists = Path.exists
+
+    monkeypatch.setattr(runner, "_RESULTS_DIR", results_dir)
+    monkeypatch.setattr(runner, "_banner", lambda _title: None)
+    monkeypatch.setattr(runner.shutil, "which", lambda name: name)
+    monkeypatch.setattr(runner, "_node_bin_path", lambda _name: "playwright.cmd")
+
+    def fake_exists(self):
+        if "node_modules" in str(self):
+            return True
+        return original_exists(self)
+
+    monkeypatch.setattr(Path, "exists", fake_exists)
+
+    # 1. Host Vitest all-skipped JUnit -> stage skipped (optional=False), never PASS.
+    def _vitest_all_skipped(cmd, **_kwargs):
+        for part in cmd:
+            if str(part).startswith("--outputFile.junit="):
+                Path(str(part).split("=", 1)[1]).write_text(
+                    '<testsuites tests="4" failures="0" errors="0">'
+                    '<testsuite tests="4" failures="0" errors="0" skipped="4"/></testsuites>\n',
+                    encoding="utf-8",
+                )
+        return 0
+
+    monkeypatch.setattr(runner, "_run", _vitest_all_skipped)
+    js_res = runner._stage_js_unit()
+    assert js_res.skipped is True
+    assert js_res.optional is False
+    assert "all 4 vitest test(s) were skipped" in js_res.notes[0]
+
+    # 2. Playwright smoke all-skipped JUnit -> stage skipped (optional=False), never PASS.
+    def _pw_smoke_all_skipped(_cmd, **kwargs):
+        Path(kwargs["env"]["PLAYWRIGHT_JUNIT_OUTPUT_FILE"]).write_text(
+            '<testsuites tests="3" failures="0" errors="0" skipped="3">'
+            '<testsuite tests="3" failures="0" errors="0" skipped="3"/></testsuites>\n',
+            encoding="utf-8",
+        )
+        return 0
+
+    monkeypatch.setattr(runner, "_run", _pw_smoke_all_skipped)
+    smoke_res = runner._stage_playwright_smoke()
+    assert smoke_res.skipped is True
+    assert smoke_res.optional is False
+    assert "all 3 playwright smoke test(s) were skipped" in smoke_res.notes[0]
+
+    # 3. Playwright project missing JUnit -> stage fails loudly (rc=1).
+    monkeypatch.setattr(runner, "_run", lambda _cmd, **_kw: 0)
+    proj_res = runner._stage_playwright_project(
+        project="features",
+        name="playwright-features",
+        title="t",
+        ws_url="ws://localhost:8005",
+        ui_url="http://127.0.0.1:3005",
+    )
+    assert proj_res.rc == 1
+    assert "valid JUnit report" in proj_res.notes[0]
+
+    # 4. Playwright E2E partial skip (features passed, regression skipped) -> fails (rc=1).
+    monkeypatch.setattr(
+        runner,
+        "_stage_playwright_project",
+        lambda **kw: (
+            runner.StageResult("playwright-features", 0)
+            if kw["project"] == "features"
+            else runner.StageResult("playwright-regression", 0, skipped=True, notes=["all skipped"])
+        ),
+    )
+    e2e_res = runner._stage_playwright_e2e("ws://localhost:8005", "http://127.0.0.1:3005")
+    assert e2e_res.rc == 1
+    assert "partial playwright-e2e skip" in e2e_res.notes[0]
+
+
+def test_playwright_stages_pass_combined_line_junit_reporter_flag(monkeypatch, tmp_path):
+    """Playwright must receive a single ``--reporter=line,junit`` flag so junit does not override line."""
+    runner = _load_runner()
+    monkeypatch.setattr(runner, "_RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(runner, "_banner", lambda _title: None)
+    monkeypatch.setattr(runner, "_node_bin_path", lambda _name: "playwright")
+
+    seen_cmds: list[list[str]] = []
+
+    def _capture_run(cmd, env=None, **_kwargs):
+        seen_cmds.append(list(cmd))
+        assert env is not None
+        junit_path = Path(env["PLAYWRIGHT_JUNIT_OUTPUT_FILE"])
+        junit_path.write_text(
+            '<testsuites tests="2" failures="0" errors="0" skipped="0">'
+            '<testsuite tests="2" failures="0" errors="0" skipped="0">'
+            '<testcase name="a"/><testcase name="b"/>'
+            "</testsuite></testsuites>\n",
+            encoding="utf-8",
+        )
+        return 0
+
+    monkeypatch.setattr(runner, "_run", _capture_run)
+
+    smoke_res = runner._stage_playwright_smoke()
+    proj_res = runner._stage_playwright_project(
+        project="features",
+        name="playwright-features",
+        title="t",
+        ws_url="ws://localhost:8005",
+        ui_url="http://127.0.0.1:3005",
+    )
+    assert smoke_res.rc == 0 and smoke_res.skipped is False
+    assert proj_res.rc == 0 and proj_res.skipped is False
+    assert len(seen_cmds) == 2
+    for cmd in seen_cmds:
+        reporter_flags = [arg for arg in cmd if arg.startswith("--reporter")]
+        assert reporter_flags == ["--reporter=line,junit"]
+
+
+@pytest.mark.parametrize("flag", ["--phase2", "--all"])
+def test_skip_docker_marks_docker_stages_optional_with_clear_reason(monkeypatch, tmp_path, flag):
+    """``--phase2 --skip-docker`` and ``--all --skip-docker`` must PASS with clear skip notes."""
+    runner = _load_runner()
+    results_dir = tmp_path / "results"
+    state_dir = tmp_path / "state"
+    child_file = tmp_path / "result.json"
+
+    monkeypatch.setattr(sys, "argv", ["run_all_tests.py", flag, "--skip-docker"])
+    monkeypatch.setattr(runner, "IS_CI", True)
+    monkeypatch.setattr(runner, "_ENV_IS_PRE_ISOLATED", True)
+    monkeypatch.setattr(runner, "_RESULTS_DIR", results_dir)
+    monkeypatch.setattr(runner, "_STATE_DIR", state_dir)
+    monkeypatch.setattr(runner, "_TIMING_HISTORY", state_dir / "timing-history.jsonl")
+    monkeypatch.setattr(runner, "_cleanup_caches", lambda _root: None)
+    monkeypatch.setattr(runner, "_prepare_tmp_dir", lambda: None)
+    monkeypatch.setattr(runner, "_port_open", lambda *_a, **_kw: True)
+    monkeypatch.setattr(
+        runner,
+        "_docker_available",
+        lambda: (_ for _ in ()).throw(AssertionError("_docker_available must not run with --skip-docker")),
+    )
+    monkeypatch.setattr(runner, "_stage_versions", lambda: runner.StageResult("versions", 0))
+    monkeypatch.setattr(
+        runner,
+        "_stage_pip_install",
+        lambda *_a, **_kw: runner.StageResult("pip-install", 0, skipped=True, optional=True),
+    )
+    monkeypatch.setattr(
+        runner,
+        "_stage_npm_install",
+        lambda **_kw: runner.StageResult("npm-install", 0, skipped=True, optional=True),
+    )
+    monkeypatch.setattr(runner, "wait_for_opcua_protocol_ready", lambda *_a, **_kw: None)
+    monkeypatch.setattr(runner, "wait_for_websocket_protocol_ready", lambda *_a, **_kw: None)
+    monkeypatch.setattr(
+        runner,
+        "_run_combined_phase1",
+        lambda *_a, **_kw: [runner.StageResult("python-unit", 0), runner.StageResult("js-unit", 0)],
+    )
+    monkeypatch.setattr(runner, "_stage_python_live", lambda *_a, **_kw: runner.StageResult("python-live", 0))
+    monkeypatch.setattr(runner, "_stage_playwright_install", lambda: runner.StageResult("playwright-install", 0))
+    monkeypatch.setattr(runner, "_stage_playwright_smoke", lambda: runner.StageResult("playwright-smoke", 0))
+    monkeypatch.setattr(runner, "_stage_playwright_e2e", lambda *_a, **_kw: runner.StageResult("playwright-e2e", 0))
+    monkeypatch.setattr(
+        runner,
+        "_stage_python_integration",
+        lambda *_a, **_kw: runner.StageResult("python-integration", 0),
+    )
+    monkeypatch.setenv("IJT_CHILD_RESULT_FILE", str(child_file))
+    monkeypatch.setenv("IJT_CHILD_RUN_TOKEN", "skip-docker-tok")
+
+    rc = runner.main()
+    payload = json.loads(child_file.read_text(encoding="utf-8"))
+    docker_stages = {s["name"]: s for s in payload["stages"] if s["name"] in {"docker-unit", "docker-smoke"}}
+
+    assert rc == 0
+    assert payload["status"] == "passed"
+    assert set(docker_stages) == {"docker-unit", "docker-smoke"}
+    for stage in docker_stages.values():
+        assert stage["status"] == "skipped"
+        assert stage["optional"] is True
+        assert stage["notes"] == ["disabled via --skip-docker"]
+
+
+def test_web_junit_parser_rejects_empty_testsuites_and_parent_suite_contradiction(tmp_path):
+    runner = _load_runner()
+    empty_root = tmp_path / "empty-root.xml"
+    empty_root.write_text('<testsuites tests="1" failures="0" errors="0"/>\n', encoding="utf-8")
+    assert runner._read_junit_counts(empty_root) is None
+
+    parent_fail = tmp_path / "parent-fail.xml"
+    parent_fail.write_text(
+        '<testsuite tests="1" failures="1" errors="0">'
+        '<testsuite tests="1" failures="0" errors="0"><testcase name="a"/></testsuite>'
+        "</testsuite>\n",
+        encoding="utf-8",
+    )
+    assert runner._read_junit_counts(parent_fail) is None

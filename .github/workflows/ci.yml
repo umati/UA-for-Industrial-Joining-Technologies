@@ -452,6 +452,7 @@ jobs:
         # Keep lockstep with Web --docker-unit-only and integration.yml (contract tests).
         run: |
           mkdir -p test-results/docker-unit
+          rm -f test-results/docker-unit/pytest-unit.xml
           docker run --rm -e IS_DOCKER=true \
             -v "$GITHUB_WORKSPACE/OPC_UA_Clients/Release2/IJT_Web_Client/test-results/docker-unit:/out" \
             ijt_web_client:test \
@@ -459,15 +460,22 @@ jobs:
               -m "not checkout_hygiene" \
               -v --tb=short --no-header \
               --junitxml=/out/pytest-unit.xml
+          python3 "$GITHUB_WORKSPACE/scripts/verify_junit_report.py" \
+            test-results/docker-unit/pytest-unit.xml \
+            --label "in-image Python unit tests"
 
       - name: Run in-image JS unit tests (vitest)
         run: |
           mkdir -p test-results/docker-unit
+          rm -f test-results/docker-unit/vitest.xml
           docker run --rm -e IS_DOCKER=true \
             -v "$GITHUB_WORKSPACE/OPC_UA_Clients/Release2/IJT_Web_Client/test-results/docker-unit:/out" \
             ijt_web_client:test \
-            npx vitest run --reporter=verbose --reporter=junit \
+            npx vitest run --reporter=default --reporter=junit \
               --outputFile.junit=/out/vitest.xml --maxWorkers=4
+          python3 "$GITHUB_WORKSPACE/scripts/verify_junit_report.py" \
+            test-results/docker-unit/vitest.xml \
+            --label "in-image JS unit tests"
 
       - name: Build Docker Image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
@@ -1215,6 +1223,14 @@ jobs:
 
       - name: Run pre-commit on all files
         run: pre-commit run --all-files --show-diff-on-failure --color=always
+
+      - name: Run root repository Python tests
+        run: |
+          python -m pip install -r "${{ github.workspace }}/OPC_UA_Servers/Release2/tests/requirements.txt"
+          mkdir -p test-results/root-tests
+          rm -f test-results/root-tests/pytest.xml
+          python -m pytest tests/ -q --tb=short --junitxml=test-results/root-tests/pytest.xml
+          python scripts/verify_junit_report.py test-results/root-tests/pytest.xml --label "root repository Python tests"
 
   # ───────────────────────────────────────────────────────────────────────────
   # C# NuGet Vulnerability Scan — lightweight dependency gate.

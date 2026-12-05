@@ -70,6 +70,7 @@ on:
       - 'scripts/ensure_hadolint.py'
       - 'scripts/start_server_on_port.py'
       - 'scripts/ijt_live_readiness.py'
+      - 'scripts/verify_junit_report.py'
       - '.hadolint.yaml'
       - 'run_all_tests.py'
       # Runtime inputs and workflow dependencies used by integration.
@@ -118,6 +119,7 @@ on:
       - 'scripts/ensure_hadolint.py'
       - 'scripts/start_server_on_port.py'
       - 'scripts/ijt_live_readiness.py'
+      - 'scripts/verify_junit_report.py'
       - '.hadolint.yaml'
       - 'run_all_tests.py'
       # Runtime inputs and workflow dependencies used by integration.
@@ -389,6 +391,7 @@ jobs:
       - name: Run Python unit tests inside Docker
         run: |
           mkdir -p test-results
+          rm -f test-results/pytest-unit.xml
           docker run --rm \
             -v "${{ github.workspace }}/test-results:/out" \
             ijt-web-client:test-ci \
@@ -396,13 +399,21 @@ jobs:
               -m "not checkout_hygiene" \
               -v --tb=short --no-header \
               --junitxml=/out/pytest-unit.xml
+          python3 scripts/verify_junit_report.py \
+            test-results/pytest-unit.xml \
+            --label "in-image Python unit tests"
 
       - name: Run JS unit tests (vitest) inside Docker
         run: |
+          mkdir -p test-results
+          rm -f test-results/vitest.xml
           docker run --rm \
             -v "${{ github.workspace }}/test-results:/out" \
             ijt-web-client:test-ci \
-            npx vitest run --reporter=verbose --reporter=junit --outputFile.junit=/out/vitest.xml --maxWorkers=4
+            npx vitest run --reporter=default --reporter=junit --outputFile.junit=/out/vitest.xml --maxWorkers=4
+          python3 scripts/verify_junit_report.py \
+            test-results/vitest.xml \
+            --label "in-image JS unit tests"
 
       - name: Upload Web Client Docker results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

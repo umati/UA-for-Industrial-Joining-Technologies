@@ -1154,6 +1154,53 @@ def bottleneck_candidates(job_timings, wc_feature_timings, cs_live_timings):
     return sorted(rows, key=lambda row: (-seconds(row[2]), row[1]))
 
 
+def summarize_core_job_verdict(
+    all_core_jobs: list[str],
+    *,
+    skip_policy_failures: list[str],
+    report_warnings: list[str],
+    artifact_warnings: list[str],
+) -> tuple[int, int, int, bool, str, str, str]:
+    """Compute core-job pass/fail/total counts and fail-closed banner status."""
+    core_jobs = [result for result in all_core_jobs if result not in {"unknown", "skipped"}]
+    n_pass = sum(1 for r in core_jobs if r == "success")
+    n_fail = sum(1 for r in core_jobs if r != "success")
+    n_total = len(core_jobs)
+    n_skipped_core = sum(1 for r in all_core_jobs if r == "skipped")
+    n_unknown_core = sum(1 for r in all_core_jobs if r == "unknown")
+
+    status_clean = (
+        n_total > 0
+        and n_fail == 0
+        and n_unknown_core == 0
+        and not skip_policy_failures
+        and not report_warnings
+        and not artifact_warnings
+    )
+    status_emoji = "✅" if status_clean else "⚠️"
+
+    if n_fail > 0 or skip_policy_failures:
+        status_icon = "❌"
+        if skip_policy_failures and n_fail == 0:
+            status_msg = "Skip Policy Gate Failed"
+        else:
+            status_msg = f"{n_fail} / {n_total} Jobs Failed &nbsp;·&nbsp; {n_pass} Passed"
+    elif n_total == 0:
+        status_icon = "⚠️"
+        status_msg = (
+            f"No Core Jobs Executed (0 / 0) &nbsp;·&nbsp; "
+            f"{n_skipped_core} Skipped &nbsp;·&nbsp; {n_unknown_core} Unknown"
+        )
+    elif n_unknown_core > 0:
+        status_icon = "⚠️"
+        status_msg = f"{n_pass} / {n_total} Jobs Passed &nbsp;·&nbsp; {n_unknown_core} Unknown"
+    else:
+        status_icon = "✅"
+        status_msg = f"All {n_pass} / {n_total} Jobs Passed"
+
+    return n_pass, n_fail, n_total, status_clean, status_emoji, status_icon, status_msg
+
+
 def main() -> None:
     # Reason: CLI orchestration tested via snapshot tests
     # ── Load ENV ─────────────────────────────────────────────────────
@@ -1348,45 +1395,37 @@ def main() -> None:
     total_sk = sum(s[3] for s in all_suites_data if s[3] is not None)
     total_passed = max(total_t - total_f - total_sk, 0)
 
-    core_jobs = [
-        result
-        for result in [
-            sd_r,
-            wd_r,
-            tc_r,
-            wc_r,
-            wb_r,
-            con_r,
-            cs_r,
-            cs_opcua_security_r,
-            console_opcua_security_r,
-        ]
-        if result not in {"unknown", "skipped"}
+    all_core_jobs = [
+        sd_r,
+        wd_r,
+        tc_r,
+        wc_r,
+        wb_r,
+        con_r,
+        cs_r,
+        cs_opcua_security_r,
+        console_opcua_security_r,
     ]
-    n_pass = sum(1 for r in core_jobs if r == "success")
-    n_fail = sum(1 for r in core_jobs if r != "success")
-    n_total = len(core_jobs)
-
-    status_clean = (
-        n_fail == 0 and not skip_policy_failures and not report_warnings and not artifact_warnings
+    (
+        n_pass,
+        n_fail,
+        n_total,
+        status_clean,
+        status_emoji,
+        status_icon,
+        status_msg,
+    ) = summarize_core_job_verdict(
+        all_core_jobs,
+        skip_policy_failures=skip_policy_failures,
+        report_warnings=report_warnings,
+        artifact_warnings=artifact_warnings,
     )
-    status_emoji = "✅" if status_clean else "⚠️"
     status_summary = (
         f"{status_emoji} **Status:** {n_fail} Failed Jobs &nbsp;·&nbsp; "
         f"{len(report_warnings)} Baseline Warnings &nbsp;·&nbsp; "
         f"{len(skip_policy_failures)} Skip-Policy Failures &nbsp;·&nbsp; "
         f"{len(artifact_warnings)} Artifact Warnings"
     )
-
-    if n_fail == 0 and not skip_policy_failures:
-        status_icon = "✅"
-        status_msg = f"All {n_pass} / {n_total} Jobs Passed"
-    else:
-        status_icon = "❌"
-        if skip_policy_failures and n_fail == 0:
-            status_msg = "Skip Policy Gate Failed"
-        else:
-            status_msg = f"{n_fail} / {n_total} Jobs Failed &nbsp;·&nbsp; {n_pass} Passed"
 
     run_link = f"[#{run_num}]({run_url})" if run_url else f"#{run_num}"
     sha_str = f"`{sha}`" if sha else "—"

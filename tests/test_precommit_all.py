@@ -285,6 +285,7 @@ def test_run_all_audits_concurrently_bounds_concurrency(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "ensure_python_package", lambda *args, **kwargs: True)
     monkeypatch.setattr(module, "find_cmd", lambda *args: "dummy_uv")
     monkeypatch.setattr(module, "_run_csharp_nuget_audit", slow_audit)
+    monkeypatch.setattr(module, "_run_csharp_format_check", slow_audit)
     monkeypatch.setattr(module, "_run_all_npm_lock_audits", slow_audit)
     monkeypatch.setattr(module, "_run_python_requirements_audit", slow_audit)
     monkeypatch.setattr(
@@ -294,14 +295,16 @@ def test_run_all_audits_concurrently_bounds_concurrency(tmp_path, monkeypatch):
     )
 
     results = module._run_all_audits_concurrently(max_workers=2)
-    assert [r.label for r in results] == [
+    expected_labels = [
         "C# Client",
+        "C# format",
         "npm audits",
         *[f"Python client lock ({cd.name})" for cd in clients],
         "Python requirements",
     ]
+    assert [r.label for r in results] == expected_labels
     assert all(r.returncode == 0 for r in results)
-    assert call_count == 7
+    assert call_count == len(expected_labels)
     assert max_active == 2
 
 
@@ -314,6 +317,10 @@ def test_run_all_audits_aggregates_failures_without_aborting_remaining(tmp_path,
         completed.append("csharp")
         return 1
 
+    def mock_csharp_format(**kwargs):
+        completed.append("csharp_format")
+        return 0
+
     def mock_npm(**kwargs):
         completed.append("npm")
         return 0
@@ -325,6 +332,7 @@ def test_run_all_audits_aggregates_failures_without_aborting_remaining(tmp_path,
     monkeypatch.setattr(module, "ensure_python_package", lambda *args, **kwargs: True)
     monkeypatch.setattr(module, "find_cmd", lambda *args: "dummy_uv")
     monkeypatch.setattr(module, "_run_csharp_nuget_audit", mock_csharp)
+    monkeypatch.setattr(module, "_run_csharp_format_check", mock_csharp_format)
     monkeypatch.setattr(module, "_run_all_npm_lock_audits", mock_npm)
     monkeypatch.setattr(module, "_run_python_requirements_audit", mock_py_req)
     monkeypatch.setattr(
@@ -334,12 +342,15 @@ def test_run_all_audits_aggregates_failures_without_aborting_remaining(tmp_path,
     )
 
     results = module._run_all_audits_concurrently(max_workers=2)
-    assert "csharp" in completed
-    assert "npm" in completed
-    assert "py_req" in completed
-    assert sorted(completed) == sorted(["csharp", "npm", "py_req", *[c.name for c in clients]])
-    assert len(results) == 7
-    assert any(r.returncode == 1 for r in results)
+    by_label = {r.label: r for r in results}
+    assert sorted(completed) == sorted(
+        ["csharp", "csharp_format", "npm", "py_req", *[c.name for c in clients]]
+    )
+    assert by_label["C# Client"].returncode == 1
+    assert by_label["C# format"].returncode == 0
+    assert by_label["npm audits"].returncode == 0
+    assert by_label["Python requirements"].returncode == 0
+    assert all(by_label[c.name].returncode == 0 for c in clients)
 
 
 def test_run_single_python_client_lock_audit_contract(tmp_path, monkeypatch):
@@ -448,10 +459,16 @@ def test_tool_preparation_failure_fails_all_python_tasks(tmp_path, monkeypatch, 
     monkeypatch.setattr(module, "ensure_python_package", prepare)
     monkeypatch.setattr(module, "find_cmd", lambda *args: "uv")
     monkeypatch.setattr(module, "_run_csharp_nuget_audit", lambda **kwargs: 0)
+    monkeypatch.setattr(module, "_run_csharp_format_check", lambda **kwargs: 0)
     monkeypatch.setattr(module, "_run_all_npm_lock_audits", lambda **kwargs: 0)
     results = module._run_all_audits_concurrently()
+    by_label = {r.label: r for r in results}
     assert preparations == [threading.main_thread()]
-    assert [r.returncode for r in results] == [0, 0, 1, 1, 1, 1, 1]
+    for label in ("C# Client", "C# format", "npm audits"):
+        assert by_label[label].returncode == 0
+    python_results = [r for r in results if r.label.startswith("Python ")]
+    assert python_results
+    assert all(r.returncode == 1 for r in python_results)
 
 
 def test_worker_exception_does_not_abort_other_tasks(tmp_path, monkeypatch):
@@ -460,6 +477,7 @@ def test_worker_exception_does_not_abort_other_tasks(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "ensure_python_package", lambda *args, **kwargs: True)
     monkeypatch.setattr(module, "find_cmd", lambda *args: "uv")
     monkeypatch.setattr(module, "_run_csharp_nuget_audit", lambda **kwargs: 0)
+    monkeypatch.setattr(module, "_run_csharp_format_check", lambda **kwargs: 0)
     monkeypatch.setattr(module, "_run_all_npm_lock_audits", lambda **kwargs: 0)
     monkeypatch.setattr(module, "_run_python_requirements_audit", lambda **kwargs: 0)
     seen = []
@@ -472,10 +490,12 @@ def test_worker_exception_does_not_abort_other_tasks(tmp_path, monkeypatch):
 
     monkeypatch.setattr(module, "_run_single_python_client_lock_audit", client)
     results = module._run_all_audits_concurrently()
-    assert len(results) == 7
+    by_label = {r.label: r for r in results}
+    failing_label = f"Python client lock ({clients[0].name})"
     assert sorted(seen) == sorted(clients)
-    assert [r.returncode for r in results] == [0, 0, 1, 0, 0, 0, 0]
-    assert "worker failed" in results[2].error
+    assert by_label[failing_label].returncode == 1
+    assert "worker failed" in by_label[failing_label].error
+    assert all(r.returncode == 0 for r in results if r.label != failing_label)
 
 
 @pytest.mark.parametrize("failure", ["returncode", "exception"])
@@ -683,6 +703,7 @@ def test_audit_output_is_buffered_and_ordered(tmp_path, monkeypatch, capsys):
         return run
 
     monkeypatch.setattr(module, "_run_csharp_nuget_audit", buffered("nuget"))
+    monkeypatch.setattr(module, "_run_csharp_format_check", buffered("csharp_format"))
     monkeypatch.setattr(module, "_run_all_npm_lock_audits", buffered("npm"))
     monkeypatch.setattr(module, "_run_python_requirements_audit", buffered("requirements"))
     monkeypatch.setattr(
@@ -694,16 +715,16 @@ def test_audit_output_is_buffered_and_ordered(tmp_path, monkeypatch, capsys):
     )
     results = module._run_all_audits_concurrently()
     text = capsys.readouterr().out
-    assert len(results) == 7
     assert all(r.returncode == 0 for r in results)
     lines = text.splitlines()
-    assert len(lines) == 7
+    assert len(lines) == len(results)
     assert all("[security]" in line and "Passed" in line for line in lines)
     assert any("C# Client" in line for line in lines)
+    assert any("C# format" in line for line in lines)
     assert any("npm package locks" in line for line in lines)
     assert all(any(cd.name in line for line in lines) for cd in clients)
     assert any("Python requirements" in line for line in lines)
-    assert sorted(completed) == ["npm", "nuget", "requirements"]
+    assert sorted(completed) == ["csharp_format", "npm", "nuget", "requirements"]
 
 
 def test_subprocess_typeerror_is_not_retried_without_timeout(tmp_path, monkeypatch):
@@ -733,11 +754,19 @@ def test_missing_uv_fails_clients_without_hiding_other_tasks(tmp_path, monkeypat
         lambda project: (_ for _ in ()).throw(RuntimeError("uv unavailable")),
     )
     monkeypatch.setattr(module, "_run_csharp_nuget_audit", lambda **kw: 0)
+    monkeypatch.setattr(module, "_run_csharp_format_check", lambda **kw: 0)
     monkeypatch.setattr(module, "_run_all_npm_lock_audits", lambda **kw: 0)
     monkeypatch.setattr(module, "_run_python_requirements_audit", lambda **kw: 0)
     results = module._run_all_audits_concurrently()
-    assert [r.returncode for r in results] == [0, 0, 1, 1, 1, 1, 0]
-    assert results[0].skipped and results[1].skipped
+    by_label = {r.label: r for r in results}
+    for label in ("C# Client", "C# format", "npm audits"):
+        assert by_label[label].returncode == 0
+        assert by_label[label].skipped
+    client_results = [r for r in results if r.label.startswith("Python client lock (")]
+    assert client_results
+    assert all(r.returncode == 1 and not r.skipped for r in client_results)
+    assert by_label["Python requirements"].returncode == 0
+    assert not by_label["Python requirements"].skipped
 
 
 @pytest.mark.parametrize("envelope_available", [False, True])

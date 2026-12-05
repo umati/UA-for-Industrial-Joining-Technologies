@@ -146,10 +146,11 @@ Before starting development, ensure you have:
 
 ### Optional Tools (Auto-Detected & Skipped if Missing)
 
-These tools are optional for available-only comprehensive runs. Dependent suites
-can be skipped when prerequisites are unavailable; an explicitly requested root
-`--suite` fails if it cannot run, and the strict pre-commit gate requires its
-system audit tools:
+These tools are optional for developing subsets of the repository. Dependent
+suites report `SKIP` when host prerequisites are unavailable, so a full root
+run or explicitly requested `--suite` exits `1` when any required suite is
+skipped or incomplete. The strict pre-commit gate also requires its system
+audit tools:
 
 - **.NET SDK 10+** – Required only if developing or testing the C# IJT Client
 - **Docker / Docker Compose** – Required only if running Docker-based server tests
@@ -345,14 +346,18 @@ This runs:
 - Specification compliance tests
 
 **Exit codes:**
-- `0` – All available tests passed
-- `1` – Test failures (fix required)
-- Suites that need Docker / .NET skip gracefully when those host tools are absent
+- `0` – Every required suite executed and passed (legitimate optional test skips
+  inside passing suites and optional local GHA pre-flight skips are permitted)
+- `1` – Any suite failed, reported `INCOMPLETE` (partial required skips,
+  malformed, stale, or contradictory child result, or unverified zero-exit
+  output), or had a required suite skipped without executing (for example when
+  Docker in Linux-container mode or .NET is unavailable)
 - Zizmor: **FAIL** if provision fails, findings are High/Critical, or output is
   empty/unparseable after a locked sync (no soft SKIP for tool errors)
 
-An explicitly selected root `--suite` must run; a skipped selected suite fails.
-Local root runs prepare two distinct environments (neither touches global Python):
+An explicitly selected root `--suite` exits `1` unless its status is `PASS`
+(`FAIL`, `SKIP`, and `INCOMPLETE` all exit `1`). Local root runs prepare two
+distinct environments (neither touches global Python):
 - **Root `.venv`** — `uv sync --locked --group dev` from root `uv.lock` (zizmor and future root CLIs)
 - **`.state/tools/root-tests-py<major><minor>/`** — interpreter for root pytest / smoke packages
 
@@ -439,9 +444,11 @@ git diff --check
 git diff --cached --check
 ```
 
-Inspect the summaries, not just the exit codes: Docker / .NET / binary scanners can
-skip project suites. A GHA Zizmor **FAIL** (sync failed, High/Critical findings, or
-tool/parse error) is a real failure. For Python environment changes, also run
+Inspect the summaries as well as the exit codes: skipped or incomplete required
+suites fail the full run with exit code `1`, while optional local binary
+scanners can still report `SKIP` when absent. A GHA Zizmor **FAIL** (sync
+failed, High/Critical findings, or tool/parse error) is a real failure. For
+Python environment changes, also run
 `python .\run_all_tests.py --phase1 --ci-mode` to exercise the local CI environments.
 With Docker running, verify the Web production image using
 `python .\run_all_tests.py --suite web-client-docker-unit` (in-image pytest+vitest)

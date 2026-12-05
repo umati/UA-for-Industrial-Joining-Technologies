@@ -223,3 +223,52 @@ def test_ensure_present_packages_logs_when_no_zip(
         assert extract.ensure_present_simulator_packages(tmp_path) == []
     assert "No simulator ZIP found" in caplog.text
     assert "OPCUA_SIMULATOR_EXE" in caplog.text
+
+
+def test_ensure_simulator_package_retries_transient_rename_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    archive = tmp_path / "OPC_UA_IJT_Server_Simulator.zip"
+    _write_package_zip(archive, "OPC_UA_IJT_Server_Simulator", "fixed")
+    target = tmp_path / "OPC_UA_IJT_Server_Simulator"
+    target.mkdir()
+    (target / "keep.txt").write_text("incomplete", encoding="utf-8")
+
+    real_replace = Path.replace
+    remaining_failures = 2
+    sleeps: list[float] = []
+
+    def flaky_replace(self: Path, dst: Path) -> Path:
+        nonlocal remaining_failures
+        if dst == target and remaining_failures > 0:
+            remaining_failures -= 1
+            raise PermissionError(13, "Access is denied")
+        return real_replace(self, dst)
+
+    monkeypatch.setattr(Path, "replace", flaky_replace)
+    monkeypatch.setattr(extract.time, "sleep", sleeps.append)
+
+    assert extract.ensure_simulator_package(archive, target) is True
+    assert sleeps == [0.2, 0.4]
+    assert (target / "opcua_ijt_demo_application.exe").read_text(encoding="utf-8") == "fixed"
+    assert not (target / "keep.txt").exists()
+
+
+def test_replace_with_retry_propagates_persistent_permission_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    src = tmp_path / "src"
+    dst = tmp_path / "dst"
+    src.mkdir()
+    sleeps: list[float] = []
+
+    def always_denied(self: Path, target_path: Path) -> Path:
+        del self, target_path
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr(Path, "replace", always_denied)
+    monkeypatch.setattr(extract.time, "sleep", sleeps.append)
+
+    with pytest.raises(PermissionError, match="Access is denied"):
+        extract._replace_with_retry(src, dst)
+    assert sleeps == [0.2, 0.4]

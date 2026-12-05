@@ -1308,6 +1308,8 @@ def _step_unit_tests() -> _StepResult:
     rc, output = _run(
         cmd,
         extra_env={"IJT_CU_COVERAGE_REPORT_FILE": str(_RESULTS_DIR / "cu-coverage-report-unit.json")},
+        timeout=600,
+        timeout_label="pytest unit",
     )
     result.duration = time.monotonic() - t0
     result.ok = rc == 0

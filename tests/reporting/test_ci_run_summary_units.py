@@ -596,3 +596,57 @@ def test_timing_status_fmt_skipped():
 
 def test_timing_status_fmt_unknown():
     assert "⚠️" in ci_run_summary.timing_status_fmt("bogus")
+
+
+def test_summarize_ci_job_verdict_warns_both_headline_and_secondary_on_incomplete():
+    _, _, _, n_other, _, icon, msg, clean, emoji, summary = ci_run_summary.summarize_ci_job_verdict(
+        ["success", "cancelled", "skipped"],
+        coverage_warnings=[],
+        budget_warnings=[],
+        artifact_warnings=[],
+    )
+    assert n_other == 1
+    assert icon == "⚠️"
+    assert "1 Incomplete" in msg
+    assert clean is False
+    assert emoji == "⚠️"
+    assert summary.startswith("⚠️ **Status:**")
+    assert "1 Incomplete Jobs" in summary
+
+    # All-skipped run must not mark secondary status green either.
+    _, _, _, _, _, icon_sk, msg_sk, clean_sk, emoji_sk, _ = ci_run_summary.summarize_ci_job_verdict(
+        ["skipped", "skipped"],
+        coverage_warnings=[],
+        budget_warnings=[],
+        artifact_warnings=[],
+    )
+    assert icon_sk == "⏭️"
+    assert "No CI Jobs Ran" in msg_sk
+    assert clean_sk is False
+    assert emoji_sk == "⚠️"
+
+    # Clean passing run keeps both headline and secondary status green.
+    _, _, _, _, _, icon_ok, msg_ok, clean_ok, emoji_ok, summary_ok = (
+        ci_run_summary.summarize_ci_job_verdict(
+            ["success", "success"],
+            coverage_warnings=[],
+            budget_warnings=[],
+            artifact_warnings=[],
+        )
+    )
+    assert (icon_ok, clean_ok, emoji_ok) == ("✅", True, "✅")
+    assert msg_ok == "All 2 / 2 Jobs Passed"
+    assert "Incomplete Jobs" not in summary_ok
+
+    # Non-generic failure conclusions (timed_out, startup_failure, action_required) count as Failed.
+    for fail_state in ("timed_out", "startup_failure", "action_required"):
+        _, n_fail_s, _, n_other_s, _, icon_s, msg_s, clean_s, emoji_s, _ = (
+            ci_run_summary.summarize_ci_job_verdict(
+                ["success", fail_state],
+                coverage_warnings=[],
+                budget_warnings=[],
+                artifact_warnings=[],
+            )
+        )
+        assert (n_fail_s, n_other_s, icon_s, clean_s, emoji_s) == (1, 0, "❌", False, "⚠️")
+        assert "1 / 2 Jobs Failed" in msg_s

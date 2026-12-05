@@ -79,6 +79,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 from urllib.parse import urlparse
+from xml.parsers import expat
 
 # Suppress __pycache__ / .pyc generation for this process and all child processes.
 os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
@@ -420,23 +421,70 @@ def _missing_node_requirements(
     return missing
 
 
+_DOCKER_PROBE_DIAG = threading.local()
+_DOCKER_PROBE_TIMEOUT_SECONDS = 20
+_DOCKER_PROBE_ATTEMPTS = 3
+
+
+def _summarize_subprocess_error(result: subprocess.CompletedProcess[str]) -> str:
+    """Return a concise single-line error snippet from a failed subprocess."""
+    for stream in (result.stderr, result.stdout):
+        if not stream:
+            continue
+        for line in stream.splitlines():
+            clean = line.strip()
+            if clean:
+                return clean[:200]
+    return ""
+
+
+def _probe_docker_engine_ostype(docker: str) -> tuple[str | None, str | None]:
+    """Probe Docker daemon OSType with bounded retries and diagnostic capture."""
+    last_diag: str | None = None
+    for attempt in range(1, _DOCKER_PROBE_ATTEMPTS + 1):
+        try:
+            result = subprocess.run(
+                [docker, "info", "--format", "{{.OSType}}"],
+                capture_output=True,
+                text=True,
+                timeout=_DOCKER_PROBE_TIMEOUT_SECONDS,
+                check=False,
+            )
+        except FileNotFoundError as exc:
+            return None, f"docker executable not found: {exc}"
+        except subprocess.TimeoutExpired:
+            last_diag = (
+                f"docker info timed out after {_DOCKER_PROBE_TIMEOUT_SECONDS}s "
+                f"(attempt {attempt}/{_DOCKER_PROBE_ATTEMPTS})"
+            )
+        except OSError as exc:
+            last_diag = f"docker info OS error: {exc}"
+        else:
+            if result.returncode != 0:
+                snippet = _summarize_subprocess_error(result)
+                last_diag = (
+                    f"docker info exited {result.returncode}: {snippet}"
+                    if snippet
+                    else f"docker info exited {result.returncode}"
+                )
+            else:
+                ostype = (result.stdout or "").strip().lower()
+                if ostype:
+                    return ostype, None
+                last_diag = "docker info returned empty OSType"
+        if attempt < _DOCKER_PROBE_ATTEMPTS:
+            time.sleep(0.5 * attempt)
+    return None, last_diag
+
+
 def _docker_engine_ostype(docker: str) -> str | None:
-    try:
-        result = subprocess.run(
-            [docker, "info", "--format", "{{.OSType}}"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            timeout=10,
-            check=False,
-        )
-    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
-        return None
-    ostype = result.stdout.strip().lower()
-    return ostype or None
+    ostype, diag = _probe_docker_engine_ostype(docker)
+    _DOCKER_PROBE_DIAG.ostype = diag
+    return ostype
 
 
 def _docker_linux_engine_skip_note(docker: str) -> str | None:
+    _DOCKER_PROBE_DIAG.ostype = None
     ostype = _docker_engine_ostype(docker)
     if ostype == "linux":
         return None
@@ -445,6 +493,11 @@ def _docker_linux_engine_skip_note(docker: str) -> str | None:
             "Docker is running Windows containers; switch Docker Desktop to "
             "Linux containers before running Docker smoke"
         )
+    if ostype is not None:
+        return f"Docker daemon reported unexpected OSType: {ostype!r}"
+    diag = getattr(_DOCKER_PROBE_DIAG, "ostype", None)
+    if diag:
+        return f"Docker daemon OSType could not be determined ({diag})"
     return "Docker daemon OSType could not be determined"
 
 
@@ -517,7 +570,7 @@ def _run(
     timeout_message: str | None = None,
 ) -> int:
     display = label or " ".join(str(c) for c in cmd[:5])
-    print(f"\n{_C.DIM}CMD: {display}{_C.RESET}")
+    print(f"\n{_C.DIM}CMD: {display}{_C.RESET}", flush=True)
     try:
         with subprocess.Popen(
             [str(c) for c in cmd],
@@ -551,7 +604,7 @@ def _run_captured(
 ) -> tuple[int, str]:
     """Run *cmd* quietly and return (exit_code, combined_output)."""
     display = label or " ".join(str(c) for c in cmd[:5])
-    print(f"\n{_C.DIM}CMD: {display}{_C.RESET}")
+    print(f"\n{_C.DIM}CMD: {display}{_C.RESET}", flush=True)
     try:
         with subprocess.Popen(
             [str(c) for c in cmd],
@@ -1114,8 +1167,279 @@ class StageResult:
     name: str
     rc: int
     skipped: bool = False
+    optional: bool = False
     duration: float = 0.0
     notes: list[str] = field(default_factory=list)
+
+
+def _parse_nonneg_int_attr(
+    attrs: dict[str, str],
+    key: str,
+    *,
+    required: bool = False,
+) -> int:
+    """Parse a strictly non-negative decimal integer attribute from JUnit XML."""
+    raw = attrs.get(key)
+    if raw is None:
+        if required:
+            raise ValueError(f"missing required JUnit attribute: {key}")
+        return 0
+    stripped = raw.strip()
+    if not stripped.isascii() or not stripped.isdigit():
+        raise ValueError(f"invalid non-negative integer for JUnit attribute {key}: {raw!r}")
+    return int(stripped)
+
+
+@dataclass
+class _JUnitSuiteNode:
+    declared_tests: int | None
+    declared_failures: int | None
+    declared_errors: int | None
+    declared_skipped: int | None
+    children: list[_JUnitSuiteNode] = field(default_factory=list)
+    direct_cases: int = 0
+    direct_failures: int = 0
+    direct_errors: int = 0
+    direct_skipped: int = 0
+
+
+def _parse_combined_skip_attrs(attrs: dict[str, str]) -> int | None:
+    """Parse ``skipped``, ``skip``, and ``disabled`` attributes consistently."""
+    present = [
+        _parse_nonneg_int_attr(attrs, key, required=True) for key in ("skipped", "skip", "disabled") if key in attrs
+    ]
+    return sum(present) if present else None
+
+
+def _reconcile_junit_suite_node(node: _JUnitSuiteNode) -> tuple[int, int, int, int]:
+    """Recursively validate a ``<testsuite>`` (leaf or nested parent) against its children."""
+    if node.children:
+        child_totals = [_reconcile_junit_suite_node(child) for child in node.children]
+        agg_tests = sum(c[0] for c in child_totals) + node.direct_cases
+        agg_failures = sum(c[1] for c in child_totals) + node.direct_failures
+        agg_errors = sum(c[2] for c in child_totals) + node.direct_errors
+        agg_skipped = sum(c[3] for c in child_totals) + node.direct_skipped
+        for label, declared, expected in (
+            ("tests", node.declared_tests, agg_tests),
+            ("failures", node.declared_failures, agg_failures),
+            ("errors", node.declared_errors, agg_errors),
+            ("skipped", node.declared_skipped, agg_skipped),
+        ):
+            if declared is not None and declared != expected:
+                raise ValueError(f"parent <testsuite> {label}={declared} disagrees with child suites ({expected})")
+        if agg_failures + agg_errors + agg_skipped > agg_tests:
+            raise ValueError("parent <testsuite> outcome sum exceeds tests")
+        return agg_tests, agg_failures, agg_errors, agg_skipped
+
+    if node.declared_tests is None:
+        raise ValueError("missing required JUnit attribute: tests")
+    s_tests = node.declared_tests
+    if node.direct_cases > 0 and node.direct_cases != s_tests:
+        raise ValueError(f"<testsuite> tests={s_tests} disagrees with {node.direct_cases} <testcase> entries")
+    s_failures = max(node.declared_failures or 0, node.direct_failures)
+    s_errors = max(node.declared_errors or 0, node.direct_errors)
+    s_skipped = max(node.declared_skipped or 0, node.direct_skipped)
+    if s_failures + s_errors + s_skipped > s_tests:
+        raise ValueError("inconsistent <testsuite> count totals")
+    return s_tests, s_failures, s_errors, s_skipped
+
+
+def _read_junit_counts(xml_path: Path) -> tuple[int, int, int, int] | None:
+    """Return ``(tests, failures, errors, skipped)`` via strict XXE-safe XML parsing.
+
+    Rejects truncated or malformed XML, DTD/entity declarations (XXE / billion
+    laughs), negative or non-integer attributes, inconsistent root/parent/child/testcase
+    counts, empty ``<testsuites tests="N"/>`` without ``<testsuite>`` children,
+    and non-JUnit root elements.
+    """
+    if not xml_path.is_file():
+        return None
+    try:
+        content = xml_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    if not content.strip():
+        return None
+
+    root_tag: str | None = None
+    root_declared: dict[str, int] = {}
+    top_suites: list[_JUnitSuiteNode] = []
+    suite_stack: list[_JUnitSuiteNode] = []
+    testcase_stack: list[dict[str, bool]] = []
+    depth = 0
+
+    def _forbid_dtd(*_args: object) -> None:
+        raise ValueError("XML DTD and entity declarations are forbidden in JUnit reports")
+
+    def _forbid_external_entity(*_args: object) -> int:
+        raise ValueError("XML external entities are forbidden in JUnit reports")
+
+    def _on_start(name: str, attrs: dict[str, str]) -> None:
+        nonlocal root_tag, depth
+        tag = name.rsplit("}", 1)[-1].lower()
+        norm_attrs = {k.lower(): v for k, v in attrs.items()}
+        if depth == 0:
+            root_tag = tag
+            if tag not in {"testsuite", "testsuites"}:
+                raise ValueError(f"unexpected JUnit root element: {name!r}")
+            if tag == "testsuites":
+                for attr_name in ("tests", "failures", "errors"):
+                    if attr_name in norm_attrs:
+                        root_declared[attr_name] = _parse_nonneg_int_attr(norm_attrs, attr_name, required=True)
+                root_skip = _parse_combined_skip_attrs(norm_attrs)
+                if root_skip is not None:
+                    root_declared["skipped"] = root_skip
+                if "tests" in root_declared and (
+                    root_declared.get("failures", 0) + root_declared.get("errors", 0) + root_declared.get("skipped", 0)
+                    > root_declared["tests"]
+                ):
+                    raise ValueError("inconsistent <testsuites> count totals")
+
+        if tag == "testsuite":
+            node = _JUnitSuiteNode(
+                declared_tests=_parse_nonneg_int_attr(norm_attrs, "tests", required=True)
+                if "tests" in norm_attrs
+                else None,
+                declared_failures=_parse_nonneg_int_attr(norm_attrs, "failures", required=True)
+                if "failures" in norm_attrs
+                else None,
+                declared_errors=_parse_nonneg_int_attr(norm_attrs, "errors", required=True)
+                if "errors" in norm_attrs
+                else None,
+                declared_skipped=_parse_combined_skip_attrs(norm_attrs),
+            )
+            if suite_stack:
+                suite_stack[-1].children.append(node)
+            else:
+                top_suites.append(node)
+            suite_stack.append(node)
+        elif tag == "testcase":
+            if not suite_stack:
+                raise ValueError("<testcase> found outside <testsuite>")
+            suite_stack[-1].direct_cases += 1
+            testcase_stack.append({"failed": False, "errored": False, "skipped": False})
+        elif testcase_stack:
+            if tag == "failure":
+                testcase_stack[-1]["failed"] = True
+            elif tag == "error":
+                testcase_stack[-1]["errored"] = True
+            elif tag == "skipped":
+                testcase_stack[-1]["skipped"] = True
+
+        depth += 1
+
+    def _on_end(name: str) -> None:
+        nonlocal depth
+        depth -= 1
+        tag = name.rsplit("}", 1)[-1].lower()
+        if tag == "testcase" and testcase_stack:
+            state = testcase_stack.pop()
+            if suite_stack:
+                if state["failed"]:
+                    suite_stack[-1].direct_failures += 1
+                elif state["errored"]:
+                    suite_stack[-1].direct_errors += 1
+                elif state["skipped"]:
+                    suite_stack[-1].direct_skipped += 1
+        elif tag == "testsuite" and suite_stack:
+            suite_stack.pop()
+
+    parser = expat.ParserCreate()
+    parser.StartDoctypeDeclHandler = _forbid_dtd
+    parser.EntityDeclHandler = _forbid_dtd
+    parser.UnparsedEntityDeclHandler = _forbid_dtd
+    parser.ExternalEntityRefHandler = _forbid_external_entity
+    parser.StartElementHandler = _on_start
+    parser.EndElementHandler = _on_end
+    try:
+        parser.Parse(content, True)
+    except (expat.ExpatError, ValueError):
+        return None
+
+    if root_tag not in {"testsuite", "testsuites"}:
+        return None
+
+    if not top_suites:
+        if root_tag == "testsuites":
+            r_tests = root_declared.get("tests", 0)
+            r_failures = root_declared.get("failures", 0)
+            r_errors = root_declared.get("errors", 0)
+            r_skipped = root_declared.get("skipped", 0)
+            if r_tests > 0 or r_failures > 0 or r_errors > 0 or r_skipped > 0:
+                return None
+            return 0, 0, 0, 0
+        return None
+
+    try:
+        reconciled = [_reconcile_junit_suite_node(suite) for suite in top_suites]
+    except ValueError:
+        return None
+    total_tests = sum(r[0] for r in reconciled)
+    total_failures = sum(r[1] for r in reconciled)
+    total_errors = sum(r[2] for r in reconciled)
+    total_skipped = sum(r[3] for r in reconciled)
+    child_totals = {
+        "tests": total_tests,
+        "failures": total_failures,
+        "errors": total_errors,
+        "skipped": total_skipped,
+    }
+    for key, expected in root_declared.items():
+        if child_totals[key] != expected:
+            return None
+    return total_tests, total_failures, total_errors, total_skipped
+
+
+def _finalize_junit_stage(
+    name: str,
+    rc: int,
+    junit_xml: Path,
+    duration: float,
+    notes: list[str] | None = None,
+    *,
+    label: str = "pytest",
+) -> StageResult:
+    """Validate JUnit outcomes so all-skipped or 0-test runs never report PASS."""
+    base_notes = list(notes or [])
+    if rc != 0:
+        return StageResult(name, rc, duration=duration, notes=base_notes)
+    counts = _read_junit_counts(junit_xml)
+    if counts is None:
+        return StageResult(
+            name,
+            1,
+            duration=duration,
+            notes=[*base_notes, f"{label} did not produce a valid JUnit report ({junit_xml.name})"],
+        )
+    tests, failures, errors, skipped = counts
+    passed = tests - failures - errors - skipped
+    if failures > 0 or errors > 0:
+        return StageResult(
+            name,
+            1,
+            duration=duration,
+            notes=[
+                *base_notes,
+                f"{label} JUnit reported {failures} failure(s), {errors} error(s) despite exit code 0",
+            ],
+        )
+    if tests <= 0:
+        return StageResult(
+            name,
+            1,
+            duration=duration,
+            notes=[*base_notes, f"{label} collected 0 tests"],
+        )
+    if passed <= 0 and skipped > 0:
+        return StageResult(
+            name,
+            0,
+            skipped=True,
+            optional=False,
+            duration=duration,
+            notes=[*base_notes, f"all {skipped} {label} test(s) were skipped (0 passed)"],
+        )
+    return StageResult(name, 0, duration=duration, notes=base_notes)
 
 
 # ---------------------------------------------------------------------------
@@ -1163,7 +1487,12 @@ def _stage_npm_install(
     missing = _missing_node_requirements(packages=required_packages, bins=required_bins)
     if nm.exists() and any(nm.iterdir()) and not missing:
         return StageResult(
-            "npm-install", 0, skipped=True, duration=time.monotonic() - t0, notes=["node_modules already present"]
+            "npm-install",
+            0,
+            skipped=True,
+            optional=True,
+            duration=time.monotonic() - t0,
+            notes=["node_modules already present"],
         )
     reason = "node_modules missing or empty" if not nm.exists() or not any(nm.iterdir()) else "missing npm deps"
     _banner(f"STAGE 1c  npm install ({reason})")
@@ -1577,6 +1906,8 @@ def _stage_python_unit(python: Path) -> StageResult:
     t0 = time.monotonic()
     results_dir = _RESULTS_DIR
     results_dir.mkdir(parents=True, exist_ok=True)
+    junit_xml = results_dir / "pytest.xml"
+    junit_xml.unlink(missing_ok=True)
     cmd: list = [
         python,
         "-m",
@@ -1585,7 +1916,7 @@ def _stage_python_unit(python: Path) -> StageResult:
         "-v",
         "--tb=short",
         "--no-header",
-        f"--junitxml={results_dir / 'pytest.xml'}",
+        f"--junitxml={junit_xml}",
     ]
     if _py_module_available("pytest_cov"):
         cmd += [
@@ -1597,7 +1928,7 @@ def _stage_python_unit(python: Path) -> StageResult:
     else:
         _skip("pytest-cov not installed — coverage skipped (pip install pytest-cov)")
     rc = _run(cmd, label="pytest unit")
-    return StageResult("python-unit", rc, duration=time.monotonic() - t0)
+    return _finalize_junit_stage("python-unit", rc, junit_xml, time.monotonic() - t0)
 
 
 def _stage_js_lint() -> StageResult:
@@ -1742,16 +2073,19 @@ def _stage_js_unit() -> StageResult:
     if worker_args:
         notes.append(worker_args[0])
 
+    results_dir.mkdir(parents=True, exist_ok=True)
+    vitest_xml_path = results_dir / "vitest.xml"
+    vitest_xml_path.unlink(missing_ok=True)
+    vitest_xml = str(vitest_xml_path).replace("\\", "/")
+
     if npx and has_coverage:
-        results_dir.mkdir(parents=True, exist_ok=True)
-        vitest_xml = str(results_dir / "vitest.xml").replace("\\", "/")
         rc = _run(
             [
                 npm,
                 "run",
                 "test:unit:js:coverage",
                 "--",
-                "--reporter=verbose",
+                "--reporter=default",
                 "--reporter=junit",
                 f"--outputFile.junit={vitest_xml}",
                 "--coverage.reporter=lcov",
@@ -1766,14 +2100,21 @@ def _stage_js_unit() -> StageResult:
     else:
         if npx and not has_coverage:
             _skip("@vitest/coverage-v8 not installed — coverage skipped (npm install --save-dev @vitest/coverage-v8)")
-        cmd = [npm, "run", "test:unit:js"]
-        if worker_args:
-            cmd.extend(["--", *worker_args])
+        cmd = [
+            npm,
+            "run",
+            "test:unit:js",
+            "--",
+            "--reporter=default",
+            "--reporter=junit",
+            f"--outputFile.junit={vitest_xml}",
+            *worker_args,
+        ]
         rc = _run(cmd, label="vitest")
-    return StageResult("js-unit", rc, duration=time.monotonic() - t0, notes=notes)
+    return _finalize_junit_stage("js-unit", rc, vitest_xml_path, time.monotonic() - t0, notes=notes, label="vitest")
 
 
-def _stage_js_performance(private_modules: str = "auto") -> StageResult:
+def _stage_js_performance(private_modules: str = "auto", *, required: bool = False) -> StageResult:
     """Run timing-sensitive Envelope budgets without concurrent test workloads."""
     _banner("STAGE 3b  Private Envelope performance budgets (isolated)")
     t0 = time.monotonic()
@@ -1785,6 +2126,7 @@ def _stage_js_performance(private_modules: str = "auto") -> StageResult:
             "private-envelope-performance",
             0,
             skipped=True,
+            optional=not required,
             duration=time.monotonic() - t0,
             notes=[note],
         )
@@ -1797,6 +2139,7 @@ def _stage_js_performance(private_modules: str = "auto") -> StageResult:
             "private-envelope-performance",
             0,
             skipped=True,
+            optional=not required,
             duration=time.monotonic() - t0,
             notes=[note],
         )
@@ -1809,11 +2152,30 @@ def _stage_js_performance(private_modules: str = "auto") -> StageResult:
             duration=time.monotonic() - t0,
             notes=["npm not found"],
         )
+    results_dir = _RESULTS_DIR
+    results_dir.mkdir(parents=True, exist_ok=True)
+    perf_xml_path = results_dir / "vitest-performance.xml"
+    perf_xml_path.unlink(missing_ok=True)
+    perf_xml = str(perf_xml_path).replace("\\", "/")
     rc = _run(
-        [npm, "run", "test:unit:js:performance"],
+        [
+            npm,
+            "run",
+            "test:unit:js:performance",
+            "--",
+            "--reporter=default",
+            "--reporter=junit",
+            f"--outputFile.junit={perf_xml}",
+        ],
         label="vitest performance budgets",
     )
-    return StageResult("private-envelope-performance", rc, duration=time.monotonic() - t0)
+    return _finalize_junit_stage(
+        "private-envelope-performance",
+        rc,
+        perf_xml_path,
+        time.monotonic() - t0,
+        label="vitest performance",
+    )
 
 
 def _optional_private_envelope_missing_reason() -> str | None:
@@ -1836,6 +2198,7 @@ def _stage_optional_private_module_static(mode: str, python: Path) -> StageResul
             "private-module-static",
             0,
             skipped=True,
+            optional=True,
             duration=time.monotonic() - t0,
             notes=["disabled via --private-modules=skip"],
         )
@@ -1855,6 +2218,7 @@ def _stage_optional_private_module_static(mode: str, python: Path) -> StageResul
             "private-module-static",
             0,
             skipped=True,
+            optional=True,
             duration=time.monotonic() - t0,
             notes=[missing_reason],
         )
@@ -1980,6 +2344,10 @@ def _run_combined_phase1(
 def _stage_python_live(python: Path) -> StageResult:
     _banner("STAGE 4  Python live tests (OPC UA + WebSocket backend)")
     t0 = time.monotonic()
+    results_dir = _RESULTS_DIR
+    results_dir.mkdir(parents=True, exist_ok=True)
+    junit_xml = results_dir / "pytest-live.xml"
+    junit_xml.unlink(missing_ok=True)
     rc = _run(
         [
             python,
@@ -1990,10 +2358,11 @@ def _stage_python_live(python: Path) -> StageResult:
             "--tb=short",
             "--no-header",
             "--timeout=120",
+            f"--junitxml={junit_xml}",
         ],
         label="pytest live",
     )
-    return StageResult("python-live", rc, duration=time.monotonic() - t0)
+    return _finalize_junit_stage("python-live", rc, junit_xml, time.monotonic() - t0)
 
 
 def _stage_pytest_group(
@@ -2008,6 +2377,8 @@ def _stage_pytest_group(
     t0 = time.monotonic()
     results_dir = _RESULTS_DIR
     results_dir.mkdir(parents=True, exist_ok=True)
+    junit_xml = results_dir / f"{name}.xml"
+    junit_xml.unlink(missing_ok=True)
     rc = _run(
         [
             python,
@@ -2018,12 +2389,12 @@ def _stage_pytest_group(
             "--tb=short",
             "--no-header",
             "--timeout=120",
-            f"--junitxml={results_dir / (name + '.xml')}",
+            f"--junitxml={junit_xml}",
         ],
         label=f"pytest {name}",
         timeout=timeout,
     )
-    return StageResult(name, rc, duration=time.monotonic() - t0)
+    return _finalize_junit_stage(name, rc, junit_xml, time.monotonic() - t0)
 
 
 def _stage_python_opcua(python: Path) -> StageResult:
@@ -2201,11 +2572,23 @@ def _stage_playwright_smoke() -> StageResult:
     playwright = _node_bin_path("playwright")
     if playwright is None:
         return StageResult("playwright-smoke", 1, notes=["local Playwright CLI not found"])
+    results_dir = _RESULTS_DIR
+    results_dir.mkdir(parents=True, exist_ok=True)
+    junit_xml = results_dir / "playwright-smoke.xml"
+    junit_xml.unlink(missing_ok=True)
+    run_env = {**os.environ, "PLAYWRIGHT_JUNIT_OUTPUT_FILE": str(junit_xml)}
     rc = _run(
-        [playwright, "test", "--project=smoke", "--reporter=line"],
+        [playwright, "test", "--project=smoke", "--reporter=line,junit"],
+        env=run_env,
         label="playwright smoke",
     )
-    return StageResult("playwright-smoke", rc, duration=time.monotonic() - t0)
+    return _finalize_junit_stage(
+        "playwright-smoke",
+        rc,
+        junit_xml,
+        time.monotonic() - t0,
+        label="playwright smoke",
+    )
 
 
 def _stage_playwright_project(
@@ -2244,8 +2627,10 @@ def _stage_playwright_project(
         return StageResult(name, 1, notes=[str(exc)])
     junit_name = f"{name}{shard_label}.xml" if shard_label else f"{name}.xml"
 
-    run_env = {**env, "PLAYWRIGHT_JUNIT_OUTPUT_FILE": str(results_dir / junit_name)}
-    cmd = [playwright, "test", f"--project={project}", "--reporter=line", "--reporter=junit"]
+    junit_xml = results_dir / junit_name
+    junit_xml.unlink(missing_ok=True)
+    run_env = {**env, "PLAYWRIGHT_JUNIT_OUTPUT_FILE": str(junit_xml)}
+    cmd = [playwright, "test", f"--project={project}", "--reporter=line,junit"]
     if config is not None:
         cmd.append(f"--config={config}")
     if workers is not None:
@@ -2258,7 +2643,13 @@ def _stage_playwright_project(
         label=f"playwright {project}{shard_label}",
         timeout=timeout,
     )
-    return StageResult(name, rc, duration=time.monotonic() - t0)
+    return _finalize_junit_stage(
+        name,
+        rc,
+        junit_xml,
+        time.monotonic() - t0,
+        label=f"playwright {project}",
+    )
 
 
 def _stage_playwright_e2e(ws_url: str, ui_url: str) -> StageResult:
@@ -2280,9 +2671,20 @@ def _stage_playwright_e2e(ws_url: str, ui_url: str) -> StageResult:
         ui_url=ui_url,
         timeout=360,
     )
-    rc = max(features.rc, regression.rc)
-    skipped = features.skipped and regression.skipped
-    return StageResult("playwright-e2e", rc, skipped=skipped, duration=time.monotonic() - t0)
+    notes = [*features.notes, *regression.notes]
+    if features.rc != 0 or regression.rc != 0:
+        rc = features.rc if features.rc != 0 else regression.rc
+        return StageResult("playwright-e2e", rc, duration=time.monotonic() - t0, notes=notes)
+    if features.skipped and regression.skipped:
+        return StageResult("playwright-e2e", 0, skipped=True, duration=time.monotonic() - t0, notes=notes)
+    if features.skipped or regression.skipped:
+        return StageResult(
+            "playwright-e2e",
+            1,
+            duration=time.monotonic() - t0,
+            notes=["partial playwright-e2e skip", *notes],
+        )
+    return StageResult("playwright-e2e", 0, duration=time.monotonic() - t0, notes=notes)
 
 
 def _stage_playwright_features(
@@ -3089,6 +3491,8 @@ def _stage_python_integration(
         if not port_open:
             _skip("OPC UA server unreachable — skipping integration tests")
             return StageResult("python-integration", 0, skipped=True, notes=["OPC UA server not available"])
+        junit_xml = results_dir / "pytest-integration.xml"
+        junit_xml.unlink(missing_ok=True)
         rc = _run(
             [
                 python,
@@ -3098,11 +3502,11 @@ def _stage_python_integration(
                 "-v",
                 "--tb=short",
                 "--no-header",
-                f"--junitxml={results_dir / 'pytest-integration.xml'}",
+                f"--junitxml={junit_xml}",
             ],
             label="pytest integration",
         )
-        return StageResult("python-integration", rc, duration=time.monotonic() - t0)
+        return _finalize_junit_stage("python-integration", rc, junit_xml, time.monotonic() - t0)
     finally:
         if started:
             _stop_opcua_server(server_proc)
@@ -3297,20 +3701,38 @@ def _run_playwright_features_with_owned_pool(
 # ---------------------------------------------------------------------------
 def _docker_available() -> bool:
     """Return True if the Docker daemon is reachable via the active context."""
+    _DOCKER_PROBE_DIAG.daemon = None
     docker = shutil.which("docker") or shutil.which("docker.exe")
     if not docker:
         return False
-    try:
-        r = subprocess.run(
-            [docker, "info"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=False,
-            timeout=20,
-        )
-        return r.returncode == 0
-    except Exception:
-        return False
+    last_diag: str | None = None
+    for attempt in range(1, _DOCKER_PROBE_ATTEMPTS + 1):
+        try:
+            r = subprocess.run(
+                [docker, "info"],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=_DOCKER_PROBE_TIMEOUT_SECONDS,
+            )
+        except subprocess.TimeoutExpired:
+            last_diag = (
+                f"docker info timed out after {_DOCKER_PROBE_TIMEOUT_SECONDS}s "
+                f"(attempt {attempt}/{_DOCKER_PROBE_ATTEMPTS})"
+            )
+        except OSError as exc:
+            last_diag = f"docker info OS error: {exc}"
+        else:
+            if r.returncode == 0:
+                return True
+            snippet = _summarize_subprocess_error(r)
+            last_diag = (
+                f"docker info exited {r.returncode}: {snippet}" if snippet else f"docker info exited {r.returncode}"
+            )
+        if attempt < _DOCKER_PROBE_ATTEMPTS:
+            time.sleep(0.5 * attempt)
+    _DOCKER_PROBE_DIAG.daemon = last_diag
+    return False
 
 
 def _docker_skip_reason() -> str:
@@ -3318,14 +3740,17 @@ def _docker_skip_reason() -> str:
     docker = shutil.which("docker") or shutil.which("docker.exe")
     if not docker:
         return "docker not in PATH — install Docker Desktop (Windows/Mac) or 'sudo apt install docker.io' (Linux)"
+    diag = getattr(_DOCKER_PROBE_DIAG, "daemon", None)
+    suffix = f" ({diag})" if diag else ""
     # docker binary exists but daemon not responding
     if sys.platform == "win32":
         return (
             "Docker daemon not running — start Docker Desktop, wait for the whale icon in the system tray, then re-run"
+            + suffix
         )
     if sys.platform == "darwin":
-        return "Docker daemon not running — start Docker Desktop for Mac or run: open -a Docker"
-    return "Docker daemon not running — run: sudo systemctl start docker  (or: sudo service docker start)"
+        return "Docker daemon not running — start Docker Desktop for Mac or run: open -a Docker" + suffix
+    return "Docker daemon not running — run: sudo systemctl start docker  (or: sudo service docker start)" + suffix
 
 
 # Keep lockstep with integration.yml webclient-docker and ci.yml docker-smoke
@@ -3336,7 +3761,7 @@ _DOCKER_UNIT_VITEST_CMD = (
     "npx",
     "vitest",
     "run",
-    "--reporter=verbose",
+    "--reporter=default",
     "--reporter=junit",
     "--outputFile.junit=/out/vitest.xml",
     # Image vitest.config.mjs also caps workers; keep an explicit ceiling for
@@ -3358,14 +3783,14 @@ def _stage_docker_unit() -> StageResult:
     docker = shutil.which("docker") or shutil.which("docker.exe")
     if not docker:
         return StageResult("docker-unit", 0, skipped=True, notes=["docker not in PATH"])
-    linux_skip = _docker_linux_engine_skip_note(docker)
-    if linux_skip:
-        return StageResult("docker-unit", 0, skipped=True, notes=[linux_skip])
 
     docker_lock = _REPO_ROOT / "tmp" / "docker-cli.lock"
     lock_timeout = float(_DOCKER_BUILD_TIMEOUT + 1200)
     try:
         with preparation_lock(docker_lock, timeout=lock_timeout):
+            linux_skip = _docker_linux_engine_skip_note(docker)
+            if linux_skip:
+                return StageResult("docker-unit", 0, skipped=True, notes=[linux_skip])
             return _docker_unit_under_lock(docker, t0)
     except RuntimeError as exc:
         return StageResult(
@@ -3412,6 +3837,8 @@ def _docker_unit_under_lock(docker: str, t0: float) -> StageResult:
     out_mount = str(results_dir.resolve())
     notes = [f"image={image}"]
 
+    pytest_xml = results_dir / "pytest-unit.xml"
+    pytest_xml.unlink(missing_ok=True)
     # Match integration.yml / ci.yml webclient-docker pytest invocation.
     run_pytest = [
         docker,
@@ -3443,7 +3870,19 @@ def _docker_unit_under_lock(docker: str, t0: float) -> StageResult:
     if rc != 0:
         notes.append("in-image Python unit failed (System Tests / CI docker-smoke parity)")
         return StageResult("docker-unit", rc, duration=time.monotonic() - t0, notes=notes)
+    py_check = _finalize_junit_stage(
+        "docker-unit",
+        rc,
+        pytest_xml,
+        time.monotonic() - t0,
+        notes=notes,
+        label="in-image pytest",
+    )
+    if py_check.rc != 0 or py_check.skipped:
+        return py_check
 
+    vitest_xml = results_dir / "vitest.xml"
+    vitest_xml.unlink(missing_ok=True)
     run_vitest = [
         docker,
         "run",
@@ -3464,7 +3903,15 @@ def _docker_unit_under_lock(docker: str, t0: float) -> StageResult:
     notes.append("junit=vitest.xml")
     if rc != 0:
         notes.append("in-image vitest failed (System Tests / CI docker-smoke parity)")
-    return StageResult("docker-unit", rc, duration=time.monotonic() - t0, notes=notes)
+        return StageResult("docker-unit", rc, duration=time.monotonic() - t0, notes=notes)
+    return _finalize_junit_stage(
+        "docker-unit",
+        rc,
+        vitest_xml,
+        time.monotonic() - t0,
+        notes=notes,
+        label="in-image vitest",
+    )
 
 
 def _stage_docker_smoke() -> StageResult:
@@ -3477,9 +3924,6 @@ def _stage_docker_smoke() -> StageResult:
     docker = shutil.which("docker") or shutil.which("docker.exe")
     if not docker:
         return StageResult("docker-smoke", 0, skipped=True, notes=["docker not in PATH"])
-    linux_skip = _docker_linux_engine_skip_note(docker)
-    if linux_skip:
-        return StageResult("docker-smoke", 0, skipped=True, notes=[linux_skip])
     smoke_compose_file = ROOT / "docker-compose.smoke.yml"
     if not smoke_compose_file.is_file():
         return StageResult(
@@ -3495,6 +3939,9 @@ def _stage_docker_smoke() -> StageResult:
     lock_timeout = float(_DOCKER_BUILD_TIMEOUT + COMPOSE_WAIT_TIMEOUT_WARM_SECONDS + 180)
     try:
         with preparation_lock(docker_lock, timeout=lock_timeout):
+            linux_skip = _docker_linux_engine_skip_note(docker)
+            if linux_skip:
+                return StageResult("docker-smoke", 0, skipped=True, notes=[linux_skip])
             return _docker_smoke_under_lock(docker, smoke_compose_file, t0)
     except RuntimeError as exc:
         return StageResult(
@@ -3611,21 +4058,78 @@ def _docker_smoke_under_lock(docker: str, smoke_compose_file: Path, t0: float) -
 # Summary
 # ---------------------------------------------------------------------------
 def _stage_status(result: StageResult) -> str:
+    if result.rc != 0:
+        return "failed"
     if result.skipped:
         return "skipped"
-    return "passed" if result.rc == 0 else "failed"
+    return "passed"
+
+
+def _summarize_stages(results: list[StageResult]) -> tuple[str, int, dict[str, int]]:
+    """Resolve 4-state runner outcome with strict failure precedence.
+
+    Precedence: failed > incomplete > skipped > passed.
+    Legitimate optional/cached skips (``StageResult.optional=True``) preserve
+    ``passed`` when at least one required stage executed and passed.
+    """
+    passed_stages = 0
+    failed_stages = 0
+    skipped_stages = 0
+    required_skipped_stages = 0
+    optional_skipped_stages = 0
+    overall_rc = 0
+    for result in results:
+        status = _stage_status(result)
+        if status == "failed":
+            failed_stages += 1
+            if overall_rc == 0:
+                overall_rc = result.rc if result.rc > 0 else 1
+        elif status == "skipped":
+            skipped_stages += 1
+            if result.optional:
+                optional_skipped_stages += 1
+            else:
+                required_skipped_stages += 1
+        else:
+            passed_stages += 1
+
+    counts = {
+        "total_stages": len(results),
+        "passed_stages": passed_stages,
+        "failed_stages": failed_stages,
+        "skipped_stages": skipped_stages,
+        "required_skipped_stages": required_skipped_stages,
+        "optional_skipped_stages": optional_skipped_stages,
+    }
+    if failed_stages > 0:
+        return "failed", overall_rc, counts
+    if not results:
+        return "incomplete", 1, counts
+    if passed_stages == 0 and skipped_stages > 0:
+        return "skipped", 1, counts
+    if required_skipped_stages > 0:
+        return "incomplete", 1, counts
+    return "passed", 0, counts
 
 
 def _timing_payload(results: list[StageResult], total_time: float, mode: str) -> dict:
+    status, overall_rc, summary = _summarize_stages(results)
     return {
+        "schema_version": 1,
+        "runner": "web-client",
+        "run_token": os.getenv("IJT_CHILD_RUN_TOKEN", ""),
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "mode": mode,
+        "status": status,
+        "exit_code": overall_rc,
         "total_seconds": round(total_time, 3),
         "results_dir": str(_RESULTS_DIR),
+        "summary": summary,
         "stages": [
             {
                 "name": result.name,
                 "status": _stage_status(result),
+                "optional": bool(result.optional),
                 "exit_code": result.rc,
                 "duration_seconds": round(result.duration, 3),
                 "notes": list(result.notes),
@@ -3644,6 +4148,14 @@ def _write_timing_artifacts(results: list[StageResult], total_time: float, mode:
     (_RESULTS_DIR / "timing-latest.json").write_text(latest_json + "\n", encoding="utf-8")
     (_RESULTS_DIR / "timing-history.jsonl").write_text(latest_line + "\n", encoding="utf-8")
 
+    child_result_file = os.getenv("IJT_CHILD_RESULT_FILE", "").strip()
+    if child_result_file:
+        target = Path(child_result_file)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = target.with_name(f"{target.name}.tmp")
+        tmp_path.write_text(latest_json + "\n", encoding="utf-8")
+        os.replace(tmp_path, target)
+
     _STATE_DIR.mkdir(parents=True, exist_ok=True)
     with _TIMING_HISTORY.open("a", encoding="utf-8") as history:
         history.write(latest_line + "\n")
@@ -3651,24 +4163,32 @@ def _write_timing_artifacts(results: list[StageResult], total_time: float, mode:
 
 def _print_summary(results: list[StageResult], total_time: float) -> int:
     _banner("TEST SUMMARY")
-    overall = 0
+    status, overall, summary = _summarize_stages(results)
     for r in results:
-        if r.skipped:
+        stage_state = _stage_status(r)
+        if stage_state == "skipped":
             tag = f"{_C.YELLOW}[SKIP]{_C.RESET}"
-        elif r.rc == 0:
+        elif stage_state == "passed":
             tag = f"{_C.GREEN}[PASS]{_C.RESET}"
         else:
             tag = f"{_C.RED}[FAIL]{_C.RESET}"
-            if overall == 0:
-                overall = r.rc if r.rc > 0 else 1
         dur = f"  {r.duration:.1f}s" if r.duration else ""
         print(f"  {tag}  {r.name:<35} exit={r.rc}{dur}")
         for note in r.notes:
             print(f"         {_C.DIM}^ {note}{_C.RESET}")
 
     print(f"\n  Total time: {total_time:.1f}s")
-    if overall == 0:
+    if status == "passed":
         print(f"\n{_C.GREEN}{_C.BOLD}  ALL TESTS PASSED{_C.RESET}")
+    elif status == "skipped":
+        print(f"\n{_C.YELLOW}{_C.BOLD}  ALL STAGES SKIPPED — no tests executed{_C.RESET}")
+    elif status == "incomplete":
+        req_skip = summary["required_skipped_stages"]
+        if summary["total_stages"] == 0:
+            print(f"\n{_C.YELLOW}{_C.BOLD}  INCOMPLETE — no stages executed{_C.RESET}")
+        else:
+            noun = "stage" if req_skip == 1 else "stages"
+            print(f"\n{_C.YELLOW}{_C.BOLD}  INCOMPLETE — {req_skip} required {noun} skipped{_C.RESET}")
     else:
         print(f"\n{_C.RED}{_C.BOLD}  SOME TESTS FAILED — review output above{_C.RESET}")
     print("=" * 65 + "\n")
@@ -3963,7 +4483,8 @@ def main() -> int:
     ws_host, ws_port = _parse_ws_host_port(args.ws_url)
     opcua_up = _port_open(opcua_host, opcua_port)
     ws_up = _port_open(ws_host, ws_port)
-    docker_up = False if target_only else _docker_available()
+    docker_explicit = args.docker_only or args.docker_unit_only or args.docker_smoke_only
+    docker_up = False if (target_only or phase1_only or docker_explicit or args.skip_docker) else _docker_available()
 
     # Auto-detect optional stages when not explicitly requested
     # --phase1: force off all live/docker stages
@@ -3998,7 +4519,16 @@ def main() -> int:
     _info(f"OS      : {sys.platform} / {platform.machine()}")
     _info(f"OPC UA  : {'UP' if opcua_up else 'not reachable'} ({args.opcua_endpoint})")
     _info(f"WS      : {'UP' if ws_up else 'not reachable'} ({args.ws_url})")
-    _info(f"Docker  : {'available' if docker_up else 'not available'}")
+    docker_label = (
+        "disabled (--skip-docker)"
+        if args.skip_docker
+        else (
+            "deferred (checked under lock)"
+            if docker_explicit
+            else ("not needed" if (target_only or phase1_only) else ("available" if docker_up else "not available"))
+        )
+    )
+    _info(f"Docker  : {docker_label}")
 
     if (args.integration or args.all) and not opcua_up:
         _warn(f"OPC UA server NOT reachable at {args.opcua_endpoint} — live tests will be skipped")
@@ -4016,7 +4546,7 @@ def main() -> int:
         npm_install = _stage_npm_install(required=True)
         results.append(npm_install)
         if npm_install.rc == 0:
-            results.append(_stage_js_performance(args.private_modules))
+            results.append(_stage_js_performance(args.private_modules, required=True))
         total_time = time.monotonic() - t_start
         _write_timing_artifacts(results, total_time, mode)
         rc = _print_summary(results, total_time)
@@ -4189,6 +4719,7 @@ def main() -> int:
                         "python-integration",
                         0,
                         skipped=True,
+                        optional=not (args.all or args.integration or args.phase2),
                         notes=["start OPC UA server or Docker to enable"],
                     )
                 )
@@ -4244,17 +4775,22 @@ def main() -> int:
             _stop_opcua_server(_srv_proc)
 
     # ── Docker unit + smoke (unit mirrors System Tests webclient-docker) ─────
+    docker_skip_optional = (bool(args.skip_docker) and not docker_explicit) or not (
+        args.all or docker_explicit or args.phase2
+    )
     if not phase1_only and run_docker_unit:
         results.append(_stage_docker_unit())
     elif not phase1_only and not args.docker_smoke_only:
-        _skip(f"docker-unit: {_docker_skip_reason()}")
-        results.append(StageResult("docker-unit", 0, skipped=True))
+        reason = "disabled via --skip-docker" if args.skip_docker else _docker_skip_reason()
+        _skip(f"docker-unit: {reason}")
+        results.append(StageResult("docker-unit", 0, skipped=True, optional=docker_skip_optional, notes=[reason]))
 
     if not phase1_only and run_docker_smoke:
         results.append(_stage_docker_smoke())
     elif not phase1_only and not args.docker_unit_only:
-        _skip(f"docker-smoke: {_docker_skip_reason()}")
-        results.append(StageResult("docker-smoke", 0, skipped=True))
+        reason = "disabled via --skip-docker" if args.skip_docker else _docker_skip_reason()
+        _skip(f"docker-smoke: {reason}")
+        results.append(StageResult("docker-smoke", 0, skipped=True, optional=docker_skip_optional, notes=[reason]))
 
     total_time = time.monotonic() - t_start
     _write_timing_artifacts(results, total_time, mode)

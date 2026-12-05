@@ -36,6 +36,19 @@ _mod = importlib.import_module("run_all_tests")
 _StepResult: Any = _mod._StepResult
 
 
+def test_unit_tests_use_extended_timeout(monkeypatch, tmp_path):
+    unit_dir = tmp_path / "tests" / "unit"
+    unit_dir.mkdir(parents=True)
+    monkeypatch.setattr(_mod, "_HERE", tmp_path)
+    monkeypatch.setattr(_mod, "_RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(_mod, "_tool_available", lambda _name: False)
+    with patch.object(_mod, "_run", return_value=(0, "1 passed")) as run_cmd:
+        result = _mod._step_unit_tests()
+    assert result.ok
+    assert run_cmd.call_args.kwargs["timeout"] == 600
+    assert run_cmd.call_args.kwargs["timeout_label"] == "pytest unit"
+
+
 def test_clean_pytest_remainder_removes_only_separator():
     assert _mod._clean_pytest_remainder(["--", "-k", "request_results"]) == ["-k", "request_results"]
     assert _mod._clean_pytest_remainder(None) == []

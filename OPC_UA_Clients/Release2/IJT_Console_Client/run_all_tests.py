@@ -45,8 +45,12 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
+import uuid
+from dataclasses import dataclass, field
 from pathlib import Path
+from xml.parsers import expat
 
 # Suppress __pycache__ / .pyc generation for this process and all child processes.
 os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
@@ -160,6 +164,16 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 def _preserve_test_artifacts() -> bool:
     return _env_bool("IJT_PRESERVE_TEST_ARTIFACTS")
+
+
+def _configure_run_workspace() -> None:
+    """Give each runner invocation its own reports and temporary files."""
+    global _RESULTS_DIR, _DEFAULT_JUNIT, _TMP_DIR
+    run_id = uuid.uuid4().hex
+    _RESULTS_DIR = _HERE / "test-results" / "runs" / run_id
+    _DEFAULT_JUNIT = _RESULTS_DIR / "pytest-unit.xml"
+    _TMP_DIR = _HERE / "tmp" / "runs" / run_id
+    os.environ["IJT_CONSOLE_RUN_TMP"] = str(_TMP_DIR)
 
 
 def _prepare_tmp_dir() -> None:
@@ -397,12 +411,32 @@ def _binary_available(name: str) -> bool:
 _server_tmp_dir: Path | None = None  # set by _launch_simulator_on_port; cleared in finally
 
 
+def _simulator_base_dir() -> Path:
+    """Return a short base directory for Windows MAX_PATH-safe simulator copies."""
+    override = os.environ.get("IJT_SIMULATOR_TMP_DIR", "").strip()
+    if override:
+        return Path(override)
+    if sys.platform == "win32":
+        return Path(tempfile.gettempdir())
+    return _TMP_DIR
+
+
+def _simulator_tmp_dir(port: int) -> Path:
+    """Return a short runner-managed simulator copy path for Windows MAX_PATH safety."""
+    run_tag = _TMP_DIR.name[:8] if _TMP_DIR.parent.name == "runs" else str(os.getpid())
+    suffix = f"_ijt_con_sim_{port}_{run_tag}"
+    if _preserve_test_artifacts():
+        suffix = f"{suffix}_{int(time.time())}"
+    return _simulator_base_dir() / suffix
+
+
 def _launch_simulator_on_port(port: int, exe: str) -> subprocess.Popen | None:
     """Copy the binary dir to a temp location, patch the port config, and launch.
 
-    Stores the temp dir in the module-global ``_server_tmp_dir`` so the caller's
-    finally block can remove it via ``shutil.rmtree(_server_tmp_dir, ignore_errors=True)``.
-    Returns the Popen handle on success, None on failure (temp dir cleaned on failure).
+    Stores the temp dir in the module-global ``_server_tmp_dir`` so the caller
+    can remove it on passing runs or retain it on failure/preservation.
+    Returns the Popen handle on success, None on failure (temp dir and log are
+    preserved on failure for investigation).
     """
     global _server_tmp_dir
 
@@ -412,18 +446,16 @@ def _launch_simulator_on_port(port: int, exe: str) -> subprocess.Popen | None:
         return None
 
     src_dir = exe_path.parent
-    tmp_dir = _TMP_DIR / f"server_instance_{port}"
-    if tmp_dir.exists() and _preserve_test_artifacts():
-        tmp_dir = _TMP_DIR / f"server_instance_{port}_{int(time.time())}"
+    tmp_dir = _simulator_tmp_dir(port)
+    _RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    sim_log = _RESULTS_DIR / f"simulator-{port}.log"
     _log(f"  [server] Launching simulator on port {port} (copied to {tmp_dir})")
     try:
         if tmp_dir.exists():
-            shutil.rmtree(tmp_dir, ignore_errors=True)
+            _force_rmtree(tmp_dir)
         shutil.copytree(src_dir, tmp_dir)
     except OSError as exc:
         _log(f"  [server] Failed to copy binary dir: {exc}")
-        if not _preserve_test_artifacts():
-            shutil.rmtree(tmp_dir, ignore_errors=True)
         return None
 
     cfg_path = tmp_dir / "server_configuration.json"
@@ -436,35 +468,40 @@ def _launch_simulator_on_port(port: int, exe: str) -> subprocess.Popen | None:
                 json.dump(cfg, fh, indent=2)
         except (OSError, ValueError) as exc:
             _log(f"  [server] Failed to patch server_configuration.json: {exc}")
-            if not _preserve_test_artifacts():
-                shutil.rmtree(tmp_dir, ignore_errors=True)
+            _server_tmp_dir = tmp_dir
             return None
 
     try:
-        proc = subprocess.Popen(
-            [str(tmp_dir / exe_path.name)],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            cwd=str(tmp_dir),
-        )
+        with sim_log.open("w", encoding="utf-8") as log_fh:
+            proc = subprocess.Popen(
+                [str(tmp_dir / exe_path.name)],
+                stdout=log_fh,
+                stderr=subprocess.STDOUT,
+                cwd=str(tmp_dir),
+            )
     except OSError as exc:
         _log(f"  [server] Failed to launch binary: {exc}")
-        if not _preserve_test_artifacts():
-            shutil.rmtree(tmp_dir, ignore_errors=True)
+        _server_tmp_dir = tmp_dir
         return None
 
+    _server_tmp_dir = tmp_dir
     for _ in range(30):
         if _is_port_reachable("localhost", port):
             _log(f"  [server] Ready on port {port}")
             os.environ["OPCUA_SERVER_URL"] = f"opc.tcp://localhost:{port}"
-            _server_tmp_dir = tmp_dir
             return proc
+        if proc.poll() is not None:
+            _log(f"  [server] Simulator exited early with code {proc.returncode} (log: {sim_log})")
+            break
         time.sleep(1)
 
-    _log("  [server] Timed out waiting for simulator — terminating")
-    proc.terminate()
-    if not _preserve_test_artifacts():
-        shutil.rmtree(tmp_dir, ignore_errors=True)
+    if proc.poll() is None:
+        _log(f"  [server] Timed out waiting for simulator — terminating (log: {sim_log})")
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
     return None
 
 
@@ -733,9 +770,6 @@ def _step_mypy() -> _StepResult:
     """Run mypy type-checker; skip if mypy not installed."""
     result = _StepResult("[PHASE 1] mypy")
     t0 = time.monotonic()
-    # Defensive sweep right before mypy: transient pytest lock dirs can
-    # appear between runner startup and this step on Windows.
-    _cleanup_caches(_HERE)
     if not _tool_available("mypy"):
         result.skipped = True
         result.note = "not installed  (pip install mypy)"
@@ -994,7 +1028,7 @@ def _step_unit_tests(junit_xml: str | None, verbose: bool = False) -> _StepResul
             "--cov-report=term-missing",
             # fail_under threshold is in [tool.coverage.report] in pyproject.toml
         ]
-    rc, output = _run(cmd)
+    rc, output = _run(cmd, extra_env={"COVERAGE_FILE": str(_RESULTS_DIR / ".coverage-unit")})
     result.duration = time.monotonic() - t0
     result.ok = rc == 0
     for line in reversed(output.splitlines()):
@@ -1144,6 +1178,220 @@ def _step_pyright() -> _StepResult:
 # ---------------------------------------------------------------------------
 
 
+def _parse_nonneg_int_attr(attrs: dict[str, str], key: str, *, required: bool = False) -> int:
+    """Parse a strictly non-negative decimal integer attribute from JUnit XML."""
+    raw = attrs.get(key)
+    if raw is None:
+        if required:
+            raise ValueError(f"missing required JUnit attribute: {key}")
+        return 0
+    stripped = raw.strip()
+    if not stripped.isascii() or not stripped.isdigit():
+        raise ValueError(f"invalid non-negative integer for JUnit attribute {key}: {raw!r}")
+    return int(stripped)
+
+
+@dataclass
+class _JUnitSuiteNode:
+    declared_tests: int | None
+    declared_failures: int | None
+    declared_errors: int | None
+    declared_skipped: int | None
+    children: list[_JUnitSuiteNode] = field(default_factory=list)
+    direct_cases: int = 0
+    direct_failures: int = 0
+    direct_errors: int = 0
+    direct_skipped: int = 0
+
+
+def _parse_combined_skip_attrs(attrs: dict[str, str]) -> int | None:
+    """Parse ``skipped``, ``skip``, and ``disabled`` attributes consistently."""
+    present = [
+        _parse_nonneg_int_attr(attrs, key, required=True) for key in ("skipped", "skip", "disabled") if key in attrs
+    ]
+    return sum(present) if present else None
+
+
+def _reconcile_junit_suite_node(node: _JUnitSuiteNode) -> tuple[int, int, int, int]:
+    """Recursively validate a ``<testsuite>`` (leaf or nested parent) against its children."""
+    if node.children:
+        child_totals = [_reconcile_junit_suite_node(child) for child in node.children]
+        agg_tests = sum(c[0] for c in child_totals) + node.direct_cases
+        agg_failures = sum(c[1] for c in child_totals) + node.direct_failures
+        agg_errors = sum(c[2] for c in child_totals) + node.direct_errors
+        agg_skipped = sum(c[3] for c in child_totals) + node.direct_skipped
+        for label, declared, expected in (
+            ("tests", node.declared_tests, agg_tests),
+            ("failures", node.declared_failures, agg_failures),
+            ("errors", node.declared_errors, agg_errors),
+            ("skipped", node.declared_skipped, agg_skipped),
+        ):
+            if declared is not None and declared != expected:
+                raise ValueError(f"parent <testsuite> {label}={declared} disagrees with child suites ({expected})")
+        if agg_failures + agg_errors + agg_skipped > agg_tests:
+            raise ValueError("parent <testsuite> outcome sum exceeds tests")
+        return agg_tests, agg_failures, agg_errors, agg_skipped
+
+    if node.declared_tests is None:
+        raise ValueError("missing required JUnit attribute: tests")
+    s_tests = node.declared_tests
+    if node.direct_cases > 0 and node.direct_cases != s_tests:
+        raise ValueError(f"<testsuite> tests={s_tests} disagrees with {node.direct_cases} <testcase> entries")
+    s_failures = max(node.declared_failures or 0, node.direct_failures)
+    s_errors = max(node.declared_errors or 0, node.direct_errors)
+    s_skipped = max(node.declared_skipped or 0, node.direct_skipped)
+    if s_failures + s_errors + s_skipped > s_tests:
+        raise ValueError("inconsistent <testsuite> count totals")
+    return s_tests, s_failures, s_errors, s_skipped
+
+
+def _read_junit_counts(junit_path: Path) -> tuple[int, int] | None:
+    """Return ``(passed, skipped)`` via strict XXE-safe XML parsing, or None if invalid.
+
+    Rejects truncated/malformed XML, DTD/entity declarations, negative counts,
+    inconsistent root/parent/child/testcase totals, empty ``<testsuites tests="N"/>``
+    without ``<testsuite>`` children, and reports with failures or errors.
+    """
+    if not junit_path.is_file():
+        return None
+    try:
+        content = junit_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    if not content.strip():
+        return None
+
+    root_tag: str | None = None
+    root_declared: dict[str, int] = {}
+    top_suites: list[_JUnitSuiteNode] = []
+    suite_stack: list[_JUnitSuiteNode] = []
+    testcase_stack: list[dict[str, bool]] = []
+    depth = 0
+
+    def _forbid_dtd(*_args: object) -> None:
+        raise ValueError("XML DTD/entity declarations are forbidden in JUnit reports")
+
+    def _forbid_external_entity(*_args: object) -> int:
+        raise ValueError("XML external entities are forbidden in JUnit reports")
+
+    def _on_start(name: str, attrs: dict[str, str]) -> None:
+        nonlocal root_tag, depth
+        tag = name.rsplit("}", 1)[-1].lower()
+        norm_attrs = {k.lower(): v for k, v in attrs.items()}
+        if depth == 0:
+            root_tag = tag
+            if tag not in {"testsuite", "testsuites"}:
+                raise ValueError(f"unexpected JUnit root element: {name!r}")
+            if tag == "testsuites":
+                for attr_name in ("tests", "failures", "errors"):
+                    if attr_name in norm_attrs:
+                        root_declared[attr_name] = _parse_nonneg_int_attr(norm_attrs, attr_name, required=True)
+                root_skip = _parse_combined_skip_attrs(norm_attrs)
+                if root_skip is not None:
+                    root_declared["skipped"] = root_skip
+                if "tests" in root_declared and (
+                    root_declared.get("failures", 0) + root_declared.get("errors", 0) + root_declared.get("skipped", 0)
+                    > root_declared["tests"]
+                ):
+                    raise ValueError("inconsistent <testsuites> count totals")
+        if tag == "testsuite":
+            node = _JUnitSuiteNode(
+                declared_tests=_parse_nonneg_int_attr(norm_attrs, "tests", required=True)
+                if "tests" in norm_attrs
+                else None,
+                declared_failures=_parse_nonneg_int_attr(norm_attrs, "failures", required=True)
+                if "failures" in norm_attrs
+                else None,
+                declared_errors=_parse_nonneg_int_attr(norm_attrs, "errors", required=True)
+                if "errors" in norm_attrs
+                else None,
+                declared_skipped=_parse_combined_skip_attrs(norm_attrs),
+            )
+            if suite_stack:
+                suite_stack[-1].children.append(node)
+            else:
+                top_suites.append(node)
+            suite_stack.append(node)
+        elif tag == "testcase":
+            if not suite_stack:
+                raise ValueError("<testcase> found outside <testsuite>")
+            suite_stack[-1].direct_cases += 1
+            testcase_stack.append({"failed": False, "errored": False, "skipped": False})
+        elif testcase_stack:
+            if tag == "failure":
+                testcase_stack[-1]["failed"] = True
+            elif tag == "error":
+                testcase_stack[-1]["errored"] = True
+            elif tag == "skipped":
+                testcase_stack[-1]["skipped"] = True
+        depth += 1
+
+    def _on_end(name: str) -> None:
+        nonlocal depth
+        depth -= 1
+        tag = name.rsplit("}", 1)[-1].lower()
+        if tag == "testcase" and testcase_stack:
+            state = testcase_stack.pop()
+            if suite_stack:
+                if state["failed"]:
+                    suite_stack[-1].direct_failures += 1
+                elif state["errored"]:
+                    suite_stack[-1].direct_errors += 1
+                elif state["skipped"]:
+                    suite_stack[-1].direct_skipped += 1
+        elif tag == "testsuite" and suite_stack:
+            suite_stack.pop()
+
+    parser = expat.ParserCreate()
+    parser.StartDoctypeDeclHandler = _forbid_dtd
+    parser.EntityDeclHandler = _forbid_dtd
+    parser.UnparsedEntityDeclHandler = _forbid_dtd
+    parser.ExternalEntityRefHandler = _forbid_external_entity
+    parser.StartElementHandler = _on_start
+    parser.EndElementHandler = _on_end
+    try:
+        parser.Parse(content, True)
+    except (expat.ExpatError, ValueError):
+        return None
+
+    if root_tag not in {"testsuite", "testsuites"}:
+        return None
+
+    if not top_suites:
+        if root_tag == "testsuites":
+            r_tests = root_declared.get("tests", 0)
+            r_failures = root_declared.get("failures", 0)
+            r_errors = root_declared.get("errors", 0)
+            r_skipped = root_declared.get("skipped", 0)
+            if r_tests > 0 or r_failures > 0 or r_errors > 0 or r_skipped > 0:
+                return None
+            return 0, 0
+        return None
+
+    try:
+        reconciled = [_reconcile_junit_suite_node(suite) for suite in top_suites]
+    except ValueError:
+        return None
+    total_tests = sum(r[0] for r in reconciled)
+    total_failures = sum(r[1] for r in reconciled)
+    total_errors = sum(r[2] for r in reconciled)
+    total_skipped = sum(r[3] for r in reconciled)
+    child_totals = {
+        "tests": total_tests,
+        "failures": total_failures,
+        "errors": total_errors,
+        "skipped": total_skipped,
+    }
+    for key, expected in root_declared.items():
+        if child_totals[key] != expected:
+            return None
+
+    if total_errors > 0 or total_failures > 0:
+        return None
+    passed = total_tests - total_errors - total_failures - total_skipped
+    return passed, total_skipped
+
+
 def _step_live_tests(_junit_xml: str | None, verbose: bool = False) -> _StepResult:
     """Run pytest over tests/live/ (or -m live); requires a reachable OPC UA server."""
     result = _StepResult("[PHASE 2] pytest live")
@@ -1153,7 +1401,7 @@ def _step_live_tests(_junit_xml: str | None, verbose: bool = False) -> _StepResu
     host, port = _parse_server_url(server_url)
 
     if not _is_port_reachable(host, port):
-        result.skipped = True
+        result.ok = False
         result.note = f"server not reachable at {host}:{port}"
         result.duration = time.monotonic() - t0
         return result
@@ -1171,12 +1419,14 @@ def _step_live_tests(_junit_xml: str | None, verbose: bool = False) -> _StepResu
         test_target = [str(_TESTS_DIR)]
         extra_args = ["-m", "live and not opcua_security"]
     else:
-        result.skipped = True
+        result.ok = False
         result.note = "no live tests found"
         result.duration = time.monotonic() - t0
         return result
 
-    live_xml = str(_RESULTS_DIR / "pytest-live.xml")
+    live_xml_path = _RESULTS_DIR / "pytest-live.xml"
+    live_xml_path.unlink(missing_ok=True)
+    live_xml = str(live_xml_path)
     verbosity = "-v" if verbose else "-q"
     cmd: list[str] = [
         sys.executable,
@@ -1194,14 +1444,28 @@ def _step_live_tests(_junit_xml: str | None, verbose: bool = False) -> _StepResu
             f"--cov-report=xml:{_RESULTS_DIR / 'coverage-live.xml'}",
             "--cov-fail-under=0",  # coverage threshold is for unit tests only; live tests skip many paths
         ]
-    rc, output = _run(cmd)
+    rc, output = _run(cmd, extra_env={"COVERAGE_FILE": str(_RESULTS_DIR / ".coverage-live")})
     result.duration = time.monotonic() - t0
     result.ok = rc == 0
     for line in reversed(output.splitlines()):
         stripped = line.strip()
-        if "passed" in stripped or "failed" in stripped or "error" in stripped:
+        if any(token in stripped for token in ("passed", "failed", "error", "skipped", "deselected")):
             result.note = stripped.strip("= ").strip()
             break
+    junit_counts = _read_junit_counts(live_xml_path)
+    if result.ok:
+        if junit_counts is None:
+            result.ok = False
+            result.note = f"missing or invalid live JUnit report ({live_xml_path.name})"
+        else:
+            passed_count, skipped_count = junit_counts
+            if passed_count <= 0:
+                result.ok = False
+                result.note = f"no live tests passed ({passed_count} passed, {skipped_count} skipped)"
+            elif not result.note:
+                result.note = (
+                    f"{passed_count} passed, {skipped_count} skipped" if skipped_count else f"{passed_count} passed"
+                )
     if not result.ok:
         _log(output)
     return result
@@ -1226,12 +1490,16 @@ def _resolve_opcua_security_target(args: argparse.Namespace) -> tuple[str, str, 
     return target, sut, port
 
 
-def _step_opcua_security_tests(target: str, sut: str, port: int, verbose: bool = False) -> _StepResult:
+def _step_opcua_security_tests(
+    target: str, sut: str, port: int, verbose: bool = False, junit_xml: str | None = None
+) -> _StepResult:
     """Run one Console OPC UA security target."""
     result = _StepResult(f"[OPC UA SECURITY] {target} ({sut})")
     t0 = time.monotonic()
     server_url = f"opc.tcp://localhost:{port}"
-    matrix_xml = str(_RESULTS_DIR / f"opcua-security-{target}.xml")
+    matrix_xml_path = Path(junit_xml) if junit_xml else (_RESULTS_DIR / f"opcua-security-{target}.xml")
+    matrix_xml_path.unlink(missing_ok=True)
+    matrix_xml = str(matrix_xml_path)
     verbosity = "-v" if verbose else "-q"
     cmd: list[str] = [
         sys.executable,
@@ -1250,6 +1518,7 @@ def _step_opcua_security_tests(target: str, sut: str, port: int, verbose: bool =
     rc, output = _run(
         cmd,
         extra_env={
+            "COVERAGE_FILE": str(_RESULTS_DIR / ".coverage-security"),
             "IJT_AUTO_ACCEPT": "true",
             "IJT_PHASE1_ONLY": "false",
             "IJT_OPCUA_SECURITY_SUT": sut,
@@ -1267,9 +1536,23 @@ def _step_opcua_security_tests(target: str, sut: str, port: int, verbose: bool =
     result.ok = rc == 0
     for line in reversed(output.splitlines()):
         stripped = line.strip()
-        if "passed" in stripped or "failed" in stripped or "error" in stripped:
+        if any(token in stripped for token in ("passed", "failed", "error", "skipped", "deselected")):
             result.note = stripped.strip("= ").strip()
             break
+    junit_counts = _read_junit_counts(matrix_xml_path)
+    if result.ok:
+        if junit_counts is None:
+            result.ok = False
+            result.note = f"missing or invalid OPC UA security JUnit report ({matrix_xml_path.name})"
+        else:
+            passed_count, skipped_count = junit_counts
+            if passed_count <= 0:
+                result.ok = False
+                result.note = f"no OPC UA security tests passed ({passed_count} passed, {skipped_count} skipped)"
+            elif not result.note:
+                result.note = (
+                    f"{passed_count} passed, {skipped_count} skipped" if skipped_count else f"{passed_count} passed"
+                )
     if not result.ok or verbose:
         _log(output)
     return result
@@ -1308,7 +1591,6 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--junit-xml",
         metavar="PATH",
-        default=str(_DEFAULT_JUNIT),
         help=f"Write JUnit XML to PATH (default: {_DEFAULT_JUNIT})",
     )
     return p
@@ -1322,9 +1604,12 @@ def _build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     """Entry point; returns 0 on success, 1 on any failure."""
     os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
+    if not _inside_venv():
+        _relaunch_under_venv()
+        return 0
+
+    _configure_run_workspace()
     preserve_artifacts = _preserve_test_artifacts()
-    if not preserve_artifacts:
-        _cleanup_caches(_HERE)  # pre-run: clear stale caches from interrupted runs
     global _USE_COLOUR, _VERBOSE
     _USE_COLOUR = sys.stdout.isatty() and (os.name != "nt" or _enable_ansi_windows())
     _prepare_tmp_dir()
@@ -1336,14 +1621,8 @@ def main() -> int:
     if junit_xml:
         Path(junit_xml).parent.mkdir(parents=True, exist_ok=True)
 
-    # Re-launch under venv if not already there
-    if not _inside_venv():
-        _relaunch_under_venv()
-        return 0  # unreachable after sys.exit(); satisfies type checker
-
-    if not preserve_artifacts:
-        shutil.rmtree(_RESULTS_DIR, ignore_errors=True)
     _RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    _log(f"  Results: {_RESULTS_DIR}")
 
     run_opcua_security = args.opcua_security
     run_phase1 = not args.phase2 and not run_opcua_security
@@ -1354,6 +1633,7 @@ def main() -> int:
     t_start = time.monotonic()
     results: list[_StepResult] = []
     server_proc: subprocess.Popen | None = None
+    server_tmp: Path | None = None
 
     try:
         _section("Sanity Checks")
@@ -1386,9 +1666,11 @@ def main() -> int:
                 failed_step.note = str(exc)
                 results.append(failed_step)
             else:
-                results.append(_step_opcua_security_tests(target, sut, port, verbose=args.verbose))
+                results.append(_step_opcua_security_tests(target, sut, port, verbose=args.verbose, junit_xml=junit_xml))
 
     finally:
+        global _server_tmp_dir
+        server_tmp = _server_tmp_dir
         if server_proc is not None:
             _log("  [server] Stopping simulator …")
             server_proc.terminate()
@@ -1396,12 +1678,9 @@ def main() -> int:
                 server_proc.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 server_proc.kill()
-            # Clean up env var and temp dir we set
+            # Clean up env var we set
             os.environ.pop("OPCUA_SERVER_URL", None)
-            global _server_tmp_dir
-            if _server_tmp_dir and not preserve_artifacts:
-                shutil.rmtree(_server_tmp_dir, ignore_errors=True)
-            _server_tmp_dir = None
+        _server_tmp_dir = None
 
     elapsed = time.monotonic() - t_start
 
@@ -1422,9 +1701,36 @@ def main() -> int:
     _log(_c(_ANSI_CYAN, "═" * 52))
     _log("")
 
-    if not preserve_artifacts:
-        _cleanup_caches(_HERE)
+    if not any_failed and not preserve_artifacts:
+        for cleanup_dir in (_TMP_DIR, server_tmp):
+            if cleanup_dir is None or not cleanup_dir.exists():
+                continue
+            try:
+                _force_rmtree(cleanup_dir)
+            except OSError as exc:
+                _log(f"  [cleanup] Could not remove run workspace {cleanup_dir}: {exc}")
+        _prune_old_run_results()
     return 1 if any_failed else 0
+
+
+def _prune_old_run_results(keep: int = 20) -> None:
+    """Keep the newest *keep* isolated run result directories to bound local disk usage."""
+    runs_root = _HERE / "test-results" / "runs"
+    if not runs_root.is_dir():
+        return
+    try:
+        entries = sorted(
+            (p for p in runs_root.iterdir() if p.is_dir()),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+    except OSError:
+        return
+    for stale in entries[keep:]:
+        if stale.resolve() == _RESULTS_DIR.resolve():
+            continue
+        with contextlib.suppress(OSError):
+            _force_rmtree(stale)
 
 
 def _force_rmtree(path: Path) -> None:
@@ -1437,8 +1743,7 @@ def _force_rmtree(path: Path) -> None:
             func(fpath)
         except OSError:
             time.sleep(0.05)
-            with contextlib.suppress(OSError):
-                func(fpath)
+            func(fpath)
 
     shutil.rmtree(path, onexc=_on_exc)
 
