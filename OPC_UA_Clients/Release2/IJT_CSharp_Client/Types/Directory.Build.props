@@ -5,7 +5,7 @@
   DEFAULT (standard build, no flag needed):
     dotnet build
     - OPC Foundation : Directory.Packages.props $(OpcFoundationVersion)
-    - Targets        : net8.0; net9.0; net10.0
+    - Targets        : net10.0
     - Includes       : DataTypes.cs + Constants.cs + Classes.cs (full server + client types)
 
   CLIENT-COMPAT (for vendors locked to OPC Foundation 1.5.376.x, e.g. Softing SDK 3.90):
@@ -36,7 +36,7 @@
       Setting it via an intermediate property (not directly as TargetFrameworks here)
       avoids NETSDK1013 in the outer multi-target build pass with .NET SDK 7+.
     -->
-    <TypesTargetFrameworks Condition="'$(OpcUaClientOnly)' != 'true'">net8.0;net9.0;net10.0</TypesTargetFrameworks>
+    <TypesTargetFrameworks Condition="'$(OpcUaClientOnly)' != 'true'">net10.0</TypesTargetFrameworks>
     <TypesTargetFrameworks Condition="'$(OpcUaClientOnly)' == 'true'">net48;net6.0;net8.0;net9.0;netstandard2.1</TypesTargetFrameworks>
     <NoWarn>$(NoWarn);0109;1591</NoWarn>
   </PropertyGroup>

@@ -8,7 +8,7 @@
 |------|-------|
 | **Location** | `OPC_UA_Clients/Release2/IJT_CSharp_Client/` |
 | **Purpose** | C# OPC UA IJT reference client — interactive menu covering events, results, assets, joining process, and joint management |
-| **Stack** | .NET 10, OPC Foundation UA .NET Standard SDK 2.0.2 (with dual-mode 1.5.378 legacy profile), xUnit, Moq, coverlet |
+| **Stack** | .NET 10, OPC Foundation UA .NET Standard SDK 2.0.3 (with dual-mode 1.5.378 legacy profile), xUnit, Moq, coverlet |
 | **OPC UA Spec** | OPC UA for Industrial Joining Technologies (IJT Base + Tightening) on top of DI, Machinery, MachineryResult, AMB |
 | **Server default** | `opc.tcp://localhost:40451` |
 
@@ -18,7 +18,7 @@
 
 ```
 OPC UA Core (Part 1-14)
-  └─ ISession (Opc.Ua.Client.ISession) — OPC Foundation SDK 2.0.2 with V2 Managed Subscription Engine
+  └─ ISession (Opc.Ua.Client.ISession) — OPC Foundation SDK 2.0.3 with V2 Managed Subscription Engine
 
 Harmonized Companion Specs (DI, Machinery, Machinery/Result, AMB, IA)
   └─ IJT Base + IJT Tightening companion specs (Roslyn Source Generated from NodeSet2.xml)
@@ -52,12 +52,12 @@ IJoiningSystem  ← interface used by management classes and Moq mocks
 - `JoiningSystem` owns `ISession` directly; management classes take `IJoiningSystem` in constructors.
 - Menu item numbers are an implementation detail of `Program.cs` — they are not part of the architecture and will change as features are added. Never hardcode menu numbers in documentation.
 
-### V2 Managed Subscription Engine (SDK 2.0.2)
+### V2 Managed Subscription Engine (SDK 2.0.3)
 
-The client uses the OPC Foundation SDK 2.0.2 V2 managed subscription engine (`ISubscriptionManager`, `ISubscription`, `IMonitoredItemCollection`):
+The client uses the OPC Foundation SDK 2.0.3 V2 managed subscription engine (`ISubscriptionManager`, `ISubscription`, `IMonitoredItemCollection`):
 - **Engine Activation:** Explicitly configured via `SubscriptionEngineFactory = new DefaultSubscriptionEngineFactory()` on `DefaultSessionFactory` in `OpcUaSessionConnector.cs`.
 - **Zero-DI Configuration:** Uses `StaticOptionsMonitor<T>` to provide `IOptionsMonitor<T>` options to `ISubscriptionManager.Add` and `IMonitoredItemCollection.TryAdd` without requiring a dependency injection container.
-- **Explicit Publishing:** In SDK 2.0.2, `SubscriptionOptions.PublishingEnabled` defaults to `false`. All subscription initializers explicitly configure `PublishingEnabled = true`, `KeepAliveCount = 10`, `LifetimeCount = 100`, `MaxNotificationsPerPublish = 1000`, and `Priority = 0`.
+- **Explicit Publishing:** In SDK 2.0.3, `SubscriptionOptions.PublishingEnabled` defaults to `false`. All subscription initializers explicitly configure `PublishingEnabled = true`, `KeepAliveCount = 10`, `LifetimeCount = 100`, `MaxNotificationsPerPublish = 1000`, and `Priority = 0`.
 - **Observable Server Readiness:** Monitored item creation occurs asynchronously. `DelegatingSubscriptionNotificationHandler.WaitForReadinessAsync` bounds and confirms server-side item readiness (`item.Created == true`) and status code validation before exposing the active subscription handle.
 - **Monitored Item Admission:** Local admission results from `TryAdd` are strictly validated; admission failure aborts and disposes the subscription.
 - **Collision-Safe Asset Routing:** Monitored items for asset variables are keyed with unique item identifiers mapped internally through `ConcurrentDictionary<string, (string AssetKey, string ChildPath)> _monitoredItemRouting`, preventing routing collisions when asset `DisplayName` contains `/`.
@@ -417,8 +417,8 @@ Always call `JoiningSystem.BrowseMethod(objectId, name, fallbackConstant)` — n
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| `OPCFoundation.NetStandard.Opc.Ua` | 2.0.2 | OPC UA SDK client, core stack, and V2 managed subscription engine |
-| `OPCFoundation.NetStandard.Opc.Ua.Core` | 2.0.2 | Core types and Roslyn Source Generators (`NodeSet2.xml`) |
+| `OPCFoundation.NetStandard.Opc.Ua` | 2.0.3 | OPC UA SDK client, core stack, and V2 managed subscription engine |
+| `OPCFoundation.NetStandard.Opc.Ua.Core` | 2.0.3 | Core types and Roslyn Source Generators (`NodeSet2.xml`) |
 | `xunit` | latest | Unit test framework |
 | `Moq` | 4.20.72+ | Mocking `IJoiningSystem` in unit tests |
 | `coverlet.collector` | latest | Code coverage collection |
