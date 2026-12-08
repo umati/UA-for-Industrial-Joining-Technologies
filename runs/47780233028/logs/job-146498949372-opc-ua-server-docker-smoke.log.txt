@@ -1,0 +1,1418 @@
+﻿2026-12-07T08:55:05.5620560Z Current runner version: '2.338.2'
+2026-12-07T08:55:05.5655222Z ##[group]Runner Image Provisioner
+2026-12-07T08:55:05.5656641Z Hosted Compute Agent
+2026-12-07T08:55:05.5658043Z Version: 20261111.635
+2026-12-07T08:55:05.5659283Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T08:55:05.5660647Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T08:55:05.5661959Z Worker ID: {759a66de-34dc-4086-8337-98d854fb8493}
+2026-12-07T08:55:05.5663287Z Region: westcentralus
+2026-12-07T08:55:05.5664450Z Cloud: Azure
+2026-12-07T08:55:05.5665405Z ##[endgroup]
+2026-12-07T08:55:05.5668157Z ##[group]Operating System
+2026-12-07T08:55:05.5669429Z Ubuntu
+2026-12-07T08:55:05.5670340Z 26.04.1
+2026-12-07T08:55:05.5671281Z LTS
+2026-12-07T08:55:05.5672277Z ##[endgroup]
+2026-12-07T08:55:05.5673203Z ##[group]Runner Image
+2026-12-07T08:55:05.5674320Z Image: ubuntu-26.04
+2026-12-07T08:55:05.5675285Z Version: 20261129.15.1
+2026-12-07T08:55:05.5677837Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-07T08:55:05.5680651Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-07T08:55:05.5682564Z ##[endgroup]
+2026-12-07T08:55:05.5684532Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T08:55:05.5687979Z Contents: read
+2026-12-07T08:55:05.5689062Z Metadata: read
+2026-12-07T08:55:05.5690174Z ##[endgroup]
+2026-12-07T08:55:05.5693284Z Secret source: Actions
+2026-12-07T08:55:05.5695067Z Cache mode: write
+2026-12-07T08:55:05.5697215Z Prepare workflow directory
+2026-12-07T08:55:05.6307843Z Prepare all required actions
+2026-12-07T08:55:05.6415354Z Getting action download info
+2026-12-07T08:55:05.9665987Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-07T08:55:06.0755182Z Download action repository 'docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550' (SHA:8aa5831fb8d48d8f76594c7ddde61ae58019f550)
+2026-12-07T08:55:06.6581185Z Download action repository 'docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069' (SHA:f87e5991a6d7451dcb8d9637bfbc97413f497069)
+2026-12-07T08:55:07.2027916Z Download action repository 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc' (SHA:c3c9e263c25d99ce0380d002d59b67737d91b0dc)
+2026-12-07T08:55:07.7645345Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-07T08:55:07.8272161Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-07T08:55:08.0576777Z Complete job name: OPC UA Server - Docker Smoke
+2026-12-07T08:55:08.1757543Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-07T08:55:08.1759372Z with:
+2026-12-07T08:55:08.1760244Z   persist-credentials: false
+2026-12-07T08:55:08.1761519Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-07T08:55:08.1771617Z   token: ***
+2026-12-07T08:55:08.1772479Z   ssh-strict: true
+2026-12-07T08:55:08.1773353Z   ssh-user: git
+2026-12-07T08:55:08.1774196Z   clean: true
+2026-12-07T08:55:08.1775098Z   sparse-checkout-cone-mode: true
+2026-12-07T08:55:08.1776139Z   fetch-depth: 1
+2026-12-07T08:55:08.1777103Z   fetch-tags: false
+2026-12-07T08:55:08.1777998Z   show-progress: true
+2026-12-07T08:55:08.1778888Z   lfs: false
+2026-12-07T08:55:08.1779704Z   submodules: false
+2026-12-07T08:55:08.1780606Z   set-safe-directory: true
+2026-12-07T08:55:08.1781622Z   allow-unsafe-pr-checkout: false
+2026-12-07T08:55:08.1782924Z env:
+2026-12-07T08:55:08.1783804Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:08.1785014Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:08.1786066Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:08.1787138Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:08.1788112Z ##[endgroup]
+2026-12-07T08:55:08.5528000Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-07T08:55:08.5530591Z ##[group]Getting Git version info
+2026-12-07T08:55:08.5532474Z Working directory is '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-07T08:55:08.5534303Z [command]/usr/bin/git version
+2026-12-07T08:55:08.5578523Z git version 2.56.1
+2026-12-07T08:55:08.5601967Z ##[endgroup]
+2026-12-07T08:55:08.5654944Z Temporarily overriding HOME='/home/runner/work/_temp/33ffa8ee-d9ac-462a-b70b-ab29c67fc2b2' before making global git config changes
+2026-12-07T08:55:08.5656579Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T08:55:08.5670282Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-07T08:55:08.5747619Z Deleting the contents of '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-07T08:55:08.5750724Z ##[group]Determining repository object format
+2026-12-07T08:55:08.5753579Z ##[endgroup]
+2026-12-07T08:55:08.5754727Z ##[group]Initializing the repository
+2026-12-07T08:55:08.5758114Z [command]/usr/bin/git init /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-07T08:55:08.5908598Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T08:55:08.5909356Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T08:55:08.5909982Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T08:55:08.5910421Z hint: call:
+2026-12-07T08:55:08.5910675Z hint:
+2026-12-07T08:55:08.5911079Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T08:55:08.5911462Z hint:
+2026-12-07T08:55:08.5911823Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T08:55:08.5912408Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T08:55:08.5912864Z hint:
+2026-12-07T08:55:08.5913145Z hint: 	git branch -m <name>
+2026-12-07T08:55:08.5913428Z hint:
+2026-12-07T08:55:08.5913839Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T08:55:08.5944470Z Initialized empty Git repository in /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-07T08:55:08.5954201Z [command]/usr/bin/git remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-07T08:55:08.6086465Z ##[endgroup]
+2026-12-07T08:55:08.6088095Z ##[group]Disabling automatic garbage collection
+2026-12-07T08:55:08.6091900Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T08:55:08.6146652Z ##[endgroup]
+2026-12-07T08:55:08.6148369Z ##[group]Setting up auth
+2026-12-07T08:55:08.6149198Z Removing SSH command configuration
+2026-12-07T08:55:08.6150223Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T08:55:08.6233504Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T08:55:08.6920116Z Removing HTTP extra header
+2026-12-07T08:55:08.6927070Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T08:55:08.6967397Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T08:55:08.7256064Z Removing includeIf entries pointing to credentials config files
+2026-12-07T08:55:08.7262625Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T08:55:08.7300682Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T08:55:08.7583709Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-40afa075-12db-4d01-9980-f38dbc03c261.config http.https://github.com/.extraheader AUTHORIZATION: basic [REDACTED_AUTH]
+2026-12-07T08:55:08.7629766Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path /home/runner/work/_temp/git-credentials-40afa075-12db-4d01-9980-f38dbc03c261.config
+2026-12-07T08:55:08.7666027Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-40afa075-12db-4d01-9980-f38dbc03c261.config
+2026-12-07T08:55:08.7709288Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-40afa075-12db-4d01-9980-f38dbc03c261.config
+2026-12-07T08:55:08.7742600Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-40afa075-12db-4d01-9980-f38dbc03c261.config
+2026-12-07T08:55:08.7774621Z ##[endgroup]
+2026-12-07T08:55:08.7775198Z ##[group]Fetching the repository
+2026-12-07T08:55:08.7782313Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f59b3be3052610f5cdf0301d092fdd35f01b0fab:refs/remotes/origin/main
+2026-12-07T08:55:10.7604382Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-07T08:55:10.7605712Z  * [new ref]         f59b3be3052610f5cdf0301d092fdd35f01b0fab -> origin/main
+2026-12-07T08:55:10.7614253Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-07T08:55:10.7643326Z   origin/main
+2026-12-07T08:55:10.7654370Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-07T08:55:10.7683556Z f59b3be3052610f5cdf0301d092fdd35f01b0fab
+2026-12-07T08:55:10.7688192Z ##[endgroup]
+2026-12-07T08:55:10.7688603Z ##[group]Determining the checkout info
+2026-12-07T08:55:10.7689354Z ##[endgroup]
+2026-12-07T08:55:10.7694318Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T08:55:10.7756409Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T08:55:10.7790054Z ##[group]Checking out the ref
+2026-12-07T08:55:10.7794413Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-07T08:55:11.0267926Z Switched to a new branch 'main'
+2026-12-07T08:55:11.0272735Z branch 'main' set up to track 'origin/main'.
+2026-12-07T08:55:11.0294531Z ##[endgroup]
+2026-12-07T08:55:11.0360762Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T08:55:11.0393746Z f59b3be3052610f5cdf0301d092fdd35f01b0fab
+2026-12-07T08:55:11.0406463Z ##[group]Removing auth
+2026-12-07T08:55:11.0407579Z Removing SSH command configuration
+2026-12-07T08:55:11.0412824Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T08:55:11.0453066Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T08:55:11.0757751Z Removing HTTP extra header
+2026-12-07T08:55:11.0762274Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T08:55:11.0803165Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T08:55:11.1096207Z Removing includeIf entries pointing to credentials config files
+2026-12-07T08:55:11.1103125Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T08:55:11.1133117Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-07T08:55:11.1135474Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-07T08:55:11.1137830Z includeif.gitdir:/github/workspace/.git.path
+2026-12-07T08:55:11.1138856Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T08:55:11.1143422Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-07T08:55:11.1170538Z /home/runner/work/_temp/git-credentials-40afa075-12db-4d01-9980-f38dbc03c261.config
+2026-12-07T08:55:11.1189265Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-40afa075\-12db\-4d01\-9980\-f38dbc03c261\.config
+2026-12-07T08:55:11.1227472Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-07T08:55:11.1263025Z /home/runner/work/_temp/git-credentials-40afa075-12db-4d01-9980-f38dbc03c261.config
+2026-12-07T08:55:11.1265237Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-40afa075\-12db\-4d01\-9980\-f38dbc03c261\.config
+2026-12-07T08:55:11.1298164Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-07T08:55:11.1322902Z /github/runner_temp/git-credentials-40afa075-12db-4d01-9980-f38dbc03c261.config
+2026-12-07T08:55:11.1331550Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-40afa075\-12db\-4d01\-9980\-f38dbc03c261\.config
+2026-12-07T08:55:11.1365638Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T08:55:11.1389512Z /github/runner_temp/git-credentials-40afa075-12db-4d01-9980-f38dbc03c261.config
+2026-12-07T08:55:11.1397723Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-40afa075\-12db\-4d01\-9980\-f38dbc03c261\.config
+2026-12-07T08:55:11.1431226Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T08:55:11.1702458Z Removing credentials config '/home/runner/work/_temp/git-credentials-40afa075-12db-4d01-9980-f38dbc03c261.config'
+2026-12-07T08:55:11.1712769Z ##[endgroup]
+2026-12-07T08:55:11.1921857Z ##[group]Run python3 "$GITHUB_WORKSPACE/scripts/ensure_hadolint.py" --link /usr/local/bin/hadolint
+2026-12-07T08:55:11.1922598Z python3 "$GITHUB_WORKSPACE/scripts/ensure_hadolint.py" --link /usr/local/bin/hadolint
+2026-12-07T08:55:11.1957926Z shell: /usr/bin/bash -e {0}
+2026-12-07T08:55:11.1958184Z env:
+2026-12-07T08:55:11.1958402Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:11.1958716Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:11.1958964Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:11.1959184Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:11.1959409Z ##[endgroup]
+2026-12-07T08:55:11.6495925Z /usr/local/bin/hadolint
+2026-12-07T08:55:11.6684736Z ##[group]Run hadolint --config .hadolint.yaml OPC_UA_Servers/Release2/Dockerfile
+2026-12-07T08:55:11.6685374Z hadolint --config .hadolint.yaml OPC_UA_Servers/Release2/Dockerfile
+2026-12-07T08:55:11.6685779Z echo "Dockerfile lint OK"
+2026-12-07T08:55:11.6718581Z shell: /usr/bin/bash -e {0}
+2026-12-07T08:55:11.6718831Z env:
+2026-12-07T08:55:11.6719048Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:11.6719349Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:11.6719609Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:11.6719838Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:11.6720072Z ##[endgroup]
+2026-12-07T08:55:11.7630479Z Dockerfile lint OK
+2026-12-07T08:55:11.7731212Z ##[group]Run docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+2026-12-07T08:55:11.7731822Z with:
+2026-12-07T08:55:11.7732025Z   driver: docker-container
+2026-12-07T08:55:11.7732258Z   use: true
+2026-12-07T08:55:11.7732449Z   keep-state: false
+2026-12-07T08:55:11.7732656Z   cache-binary: true
+2026-12-07T08:55:11.7732862Z   cleanup: true
+2026-12-07T08:55:11.7733053Z env:
+2026-12-07T08:55:11.7733259Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:11.7733548Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:11.7733799Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:11.7734029Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:11.7734256Z ##[endgroup]
+2026-12-07T08:55:11.9778138Z ##[group]Docker info
+2026-12-07T08:55:11.9805422Z [command]/usr/bin/docker version
+2026-12-07T08:55:12.1417572Z Client: Docker Engine - Community
+2026-12-07T08:55:12.1418428Z  Version:           29.4.2
+2026-12-07T08:55:12.1418927Z  API version:       1.54
+2026-12-07T08:55:12.1419476Z  Go version:        go1.26.2
+2026-12-07T08:55:12.1419966Z  Git commit:        055a478
+2026-12-07T08:55:12.1420431Z  Built:             Fri May  1 10:24:04 2026
+2026-12-07T08:55:12.1421131Z  OS/Arch:           linux/amd64
+2026-12-07T08:55:12.1421479Z  Context:           default
+2026-12-07T08:55:12.1421829Z 
+2026-12-07T08:55:12.1422167Z Server: Docker Engine - Community
+2026-12-07T08:55:12.1422643Z  Engine:
+2026-12-07T08:55:12.1422951Z   Version:          29.4.2
+2026-12-07T08:55:12.1423330Z   API version:      1.54 (minimum version 1.40)
+2026-12-07T08:55:12.1423627Z   Go version:       go1.26.2
+2026-12-07T08:55:12.1423872Z   Git commit:       d329809
+2026-12-07T08:55:12.1424113Z   Built:            Fri May  1 10:24:04 2026
+2026-12-07T08:55:12.1424402Z   OS/Arch:          linux/amd64
+2026-12-07T08:55:12.1424651Z   Experimental:     false
+2026-12-07T08:55:12.1424870Z  containerd:
+2026-12-07T08:55:12.1425066Z   Version:          v2.4.2
+2026-12-07T08:55:12.1425360Z   GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-07T08:55:12.1425675Z  runc:
+2026-12-07T08:55:12.1425868Z   Version:          1.5.3
+2026-12-07T08:55:12.1426099Z   GitCommit:        v1.5.3-0-g46365c62
+2026-12-07T08:55:12.1426396Z  docker-init:
+2026-12-07T08:55:12.1426617Z   Version:          0.19.0
+2026-12-07T08:55:12.1426838Z   GitCommit:        de40ad0
+2026-12-07T08:55:12.1471361Z [command]/usr/bin/docker info
+2026-12-07T08:55:12.3973759Z Client: Docker Engine - Community
+2026-12-07T08:55:12.3974297Z  Version:    29.4.2
+2026-12-07T08:55:12.3974622Z  Context:    default
+2026-12-07T08:55:12.3974838Z  Debug Mode: false
+2026-12-07T08:55:12.3975112Z  Plugins:
+2026-12-07T08:55:12.3975458Z   buildx: Docker Buildx (Docker Inc.)
+2026-12-07T08:55:12.3975896Z     Version:  v0.39.1
+2026-12-07T08:55:12.3976367Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+2026-12-07T08:55:12.3976815Z   compose: Docker Compose (Docker Inc.)
+2026-12-07T08:55:12.3977553Z     Version:  v5.1.3
+2026-12-07T08:55:12.3977872Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+2026-12-07T08:55:12.3978135Z 
+2026-12-07T08:55:12.3978215Z Server:
+2026-12-07T08:55:12.3978394Z  Containers: 0
+2026-12-07T08:55:12.3978580Z   Running: 0
+2026-12-07T08:55:12.3978775Z   Paused: 0
+2026-12-07T08:55:12.3978964Z   Stopped: 0
+2026-12-07T08:55:12.3979144Z  Images: 6
+2026-12-07T08:55:12.3979330Z  Server Version: 29.4.2
+2026-12-07T08:55:12.3979561Z  Storage Driver: overlayfs
+2026-12-07T08:55:12.3979825Z   driver-type: io.containerd.snapshotter.v1
+2026-12-07T08:55:12.3980116Z  Logging Driver: json-file
+2026-12-07T08:55:12.3980342Z  Cgroup Driver: systemd
+2026-12-07T08:55:12.3980550Z  Cgroup Version: 2
+2026-12-07T08:55:12.3980746Z  Plugins:
+2026-12-07T08:55:12.3980925Z   Volume: local
+2026-12-07T08:55:12.3981159Z   Network: bridge host ipvlan macvlan null overlay
+2026-12-07T08:55:12.3981575Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+2026-12-07T08:55:12.3982215Z  CDI spec directories:
+2026-12-07T08:55:12.3982532Z   /etc/cdi
+2026-12-07T08:55:12.3983105Z   /var/run/cdi
+2026-12-07T08:55:12.3983323Z  Swarm: inactive
+2026-12-07T08:55:12.3983696Z  Runtimes: runc io.containerd.runc.v2
+2026-12-07T08:55:12.3983960Z  Default Runtime: runc
+2026-12-07T08:55:12.3984173Z  Init Binary: docker-init
+2026-12-07T08:55:12.3984465Z  containerd version: b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-07T08:55:12.3984802Z  runc version: v1.5.3-0-g46365c62
+2026-12-07T08:55:12.3985056Z  init version: de40ad0
+2026-12-07T08:55:12.3985266Z  Security Options:
+2026-12-07T08:55:12.3985458Z   apparmor
+2026-12-07T08:55:12.3985631Z   seccomp
+2026-12-07T08:55:12.3985853Z    Profile: builtin
+2026-12-07T08:55:12.3986044Z   cgroupns
+2026-12-07T08:55:12.3986229Z  Kernel Version: 7.0.0-1020-azure
+2026-12-07T08:55:12.3986483Z  Operating System: Ubuntu 26.04.1 LTS
+2026-12-07T08:55:12.3986732Z  OSType: linux
+2026-12-07T08:55:12.3987139Z  Architecture: x86_64
+2026-12-07T08:55:12.3987350Z  CPUs: 4
+2026-12-07T08:55:12.3987535Z  Total Memory: 15.61GiB
+2026-12-07T08:55:12.3987755Z  Name: runnervm5g69j
+2026-12-07T08:55:12.3987979Z  ID: 5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe
+2026-12-07T08:55:12.3988256Z  Docker Root Dir: /var/lib/docker
+2026-12-07T08:55:12.3988497Z  Debug Mode: false
+2026-12-07T08:55:12.3988697Z  Username: githubactions
+2026-12-07T08:55:12.3988917Z  Experimental: false
+2026-12-07T08:55:12.3989121Z  Insecure Registries:
+2026-12-07T08:55:12.3992487Z   ::1/128
+2026-12-07T08:55:12.3992711Z   127.0.0.0/8
+2026-12-07T08:55:12.3992933Z  Live Restore Enabled: false
+2026-12-07T08:55:12.3993199Z  Firewall Backend: iptables
+2026-12-07T08:55:12.3993362Z 
+2026-12-07T08:55:12.4002482Z ##[endgroup]
+2026-12-07T08:55:12.4844250Z ##[group]Buildx version
+2026-12-07T08:55:12.4869538Z [command]/usr/bin/docker buildx version
+2026-12-07T08:55:12.5623139Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+2026-12-07T08:55:12.5702875Z ##[endgroup]
+2026-12-07T08:55:12.5898587Z ##[group]Inspecting default docker context
+2026-12-07T08:55:12.6084584Z [
+2026-12-07T08:55:12.6085008Z   {
+2026-12-07T08:55:12.6085407Z     "Name": "default",
+2026-12-07T08:55:12.6085806Z     "Metadata": {},
+2026-12-07T08:55:12.6086197Z     "Endpoints": {
+2026-12-07T08:55:12.6086591Z       "docker": {
+2026-12-07T08:55:12.6087179Z         "Host": "unix:///var/run/docker.sock",
+2026-12-07T08:55:12.6087674Z         "SkipTLSVerify": false
+2026-12-07T08:55:12.6088149Z       }
+2026-12-07T08:55:12.6088470Z     },
+2026-12-07T08:55:12.6088872Z     "TLSMaterial": {},
+2026-12-07T08:55:12.6089276Z     "Storage": {
+2026-12-07T08:55:12.6089709Z       "MetadataPath": "<IN MEMORY>",
+2026-12-07T08:55:12.6090236Z       "TLSPath": "<IN MEMORY>"
+2026-12-07T08:55:12.6090646Z     }
+2026-12-07T08:55:12.6090994Z   }
+2026-12-07T08:55:12.6091326Z ]
+2026-12-07T08:55:12.6092147Z ##[endgroup]
+2026-12-07T08:55:12.6797423Z ##[group]Pulling BuildKit image(s)
+2026-12-07T08:55:12.6829397Z [command]/usr/bin/docker pull moby/buildkit:buildx-stable-1
+2026-12-07T08:55:13.3487542Z buildx-stable-1: Pulling from moby/buildkit
+2026-12-07T08:55:13.6174509Z 7ecbe013a2a5: Pulling fs layer
+2026-12-07T08:55:13.6175053Z f38beb44996e: Pulling fs layer
+2026-12-07T08:55:13.6175443Z 68eab75b32f8: Pulling fs layer
+2026-12-07T08:55:13.6175709Z b00df0a8296e: Pulling fs layer
+2026-12-07T08:55:13.6175964Z 881fc932939e: Pulling fs layer
+2026-12-07T08:55:13.6176202Z 48124e8335c1: Pulling fs layer
+2026-12-07T08:55:13.6176574Z 861e3ecba141: Pulling fs layer
+2026-12-07T08:55:13.8025205Z 68eab75b32f8: Download complete
+2026-12-07T08:55:13.8026182Z 7ecbe013a2a5: Download complete
+2026-12-07T08:55:13.8027516Z b00df0a8296e: Download complete
+2026-12-07T08:55:13.9032547Z 44136fa355b3: Already exists
+2026-12-07T08:55:13.9038252Z 881fc932939e: Download complete
+2026-12-07T08:55:13.9038863Z f38beb44996e: Download complete
+2026-12-07T08:55:13.9042457Z 861e3ecba141: Download complete
+2026-12-07T08:55:14.0034734Z 34a6d5dab7a2: Download complete
+2026-12-07T08:55:14.0040514Z f696aadad5f0: Download complete
+2026-12-07T08:55:14.0043298Z f67e563b7969: Download complete
+2026-12-07T08:55:14.0128626Z 881fc932939e: Pull complete
+2026-12-07T08:55:14.1039645Z 6c828ac2cd75: Download complete
+2026-12-07T08:55:14.1061967Z 44136fa355b3: Already exists
+2026-12-07T08:55:14.4039339Z 48124e8335c1: Download complete
+2026-12-07T08:55:14.4116665Z b00df0a8296e: Pull complete
+2026-12-07T08:55:14.4132074Z f38beb44996e: Pull complete
+2026-12-07T08:55:14.4144112Z 861e3ecba141: Pull complete
+2026-12-07T08:55:15.2039909Z 68eab75b32f8: Pull complete
+2026-12-07T08:55:15.2049019Z 7ecbe013a2a5: Pull complete
+2026-12-07T08:55:15.2062655Z 48124e8335c1: Pull complete
+2026-12-07T08:55:15.2134522Z Digest: sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
+2026-12-07T08:55:15.2136185Z Status: Downloaded newer image for moby/buildkit:buildx-stable-1
+2026-12-07T08:55:15.2146304Z docker.io/moby/buildkit:buildx-stable-1
+2026-12-07T08:55:15.2175594Z ##[endgroup]
+2026-12-07T08:55:15.2176301Z ##[group]Creating a new builder instance
+2026-12-07T08:55:15.3085763Z [command]/usr/bin/docker buildx create --name builder-05bf92bd-5064-44f2-9844-43ac78a6b54c --driver docker-container --buildkitd-flags --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host --use
+2026-12-07T08:55:15.3830529Z builder-05bf92bd-5064-44f2-9844-43ac78a6b54c
+2026-12-07T08:55:15.3879510Z ##[endgroup]
+2026-12-07T08:55:15.3880120Z ##[group]Booting builder
+2026-12-07T08:55:15.3931061Z [command]/usr/bin/docker buildx inspect --bootstrap --builder builder-05bf92bd-5064-44f2-9844-43ac78a6b54c
+2026-12-07T08:55:15.4610774Z #1 [internal] booting buildkit
+2026-12-07T08:55:15.6118300Z #1 pulling image moby/buildkit:buildx-stable-1
+2026-12-07T08:55:16.0483407Z #1 pulling image moby/buildkit:buildx-stable-1 0.6s done
+2026-12-07T08:55:16.2405344Z #1 creating container buildx_buildkit_builder-05bf92bd-5064-44f2-9844-43ac78a6b54c0
+2026-12-07T08:55:17.3328347Z #1 creating container buildx_buildkit_builder-05bf92bd-5064-44f2-9844-43ac78a6b54c0 1.1s done
+2026-12-07T08:55:17.3722794Z #1 DONE 1.9s
+2026-12-07T08:55:17.4138509Z Name:          builder-05bf92bd-5064-44f2-9844-43ac78a6b54c
+2026-12-07T08:55:17.4139973Z Driver:        docker-container
+2026-12-07T08:55:17.4140505Z Last Activity: 2026-12-07 08:55:15 +0000 UTC
+2026-12-07T08:55:17.4140848Z 
+2026-12-07T08:55:17.4140992Z Nodes:
+2026-12-07T08:55:17.4141446Z Name:                  builder-05bf92bd-5064-44f2-9844-43ac78a6b54c0
+2026-12-07T08:55:17.4142069Z Endpoint:              unix:///var/run/docker.sock
+2026-12-07T08:55:17.4142397Z Status:                running
+2026-12-07T08:55:17.4142934Z BuildKit daemon flags: --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host
+2026-12-07T08:55:17.4143472Z BuildKit version:      v0.35.1
+2026-12-07T08:55:17.4143804Z Platforms:             linux/amd64, linux/amd64/v2, linux/amd64/v3, linux/386
+2026-12-07T08:55:17.4144150Z Labels:
+2026-12-07T08:55:17.4144395Z  org.mobyproject.buildkit.worker.executor:         oci
+2026-12-07T08:55:17.4144806Z  org.mobyproject.buildkit.worker.hostname:         9a7ca2a64bc9
+2026-12-07T08:55:17.4145226Z  org.mobyproject.buildkit.worker.network:          host
+2026-12-07T08:55:17.4145634Z  org.mobyproject.buildkit.worker.oci.process-mode: sandbox
+2026-12-07T08:55:17.4146055Z  org.mobyproject.buildkit.worker.selinux.enabled:  false
+2026-12-07T08:55:17.4146459Z  org.mobyproject.buildkit.worker.snapshotter:      overlayfs
+2026-12-07T08:55:17.4146788Z GC Policy rule#0:
+2026-12-07T08:55:17.4147355Z  All:            false
+2026-12-07T08:55:17.4147917Z  Filters:        type==source.local type==exec.cachemount type==source.git.checkout
+2026-12-07T08:55:17.4148569Z  Keep Duration:  48h0m0s
+2026-12-07T08:55:17.4148951Z  Max Used Space: 488.3MiB
+2026-12-07T08:55:17.4149320Z GC Policy rule#1:
+2026-12-07T08:55:17.4149634Z  All:            false
+2026-12-07T08:55:17.4149961Z  Keep Duration:  1440h0m0s
+2026-12-07T08:55:17.4150335Z  Reserved Space: 9.313GiB
+2026-12-07T08:55:17.4150687Z  Max Used Space: 93.13GiB
+2026-12-07T08:55:17.4151039Z  Min Free Space: 27.01GiB
+2026-12-07T08:55:17.4151385Z GC Policy rule#2:
+2026-12-07T08:55:17.4152054Z  All:            false
+2026-12-07T08:55:17.4152583Z  Reserved Space: 9.313GiB
+2026-12-07T08:55:17.4152936Z  Max Used Space: 93.13GiB
+2026-12-07T08:55:17.4153297Z  Min Free Space: 27.01GiB
+2026-12-07T08:55:17.4153635Z GC Policy rule#3:
+2026-12-07T08:55:17.4153945Z  All:            true
+2026-12-07T08:55:17.4154288Z  Reserved Space: 9.313GiB
+2026-12-07T08:55:17.4154651Z  Max Used Space: 93.13GiB
+2026-12-07T08:55:17.4155007Z  Min Free Space: 27.01GiB
+2026-12-07T08:55:17.4217178Z ##[endgroup]
+2026-12-07T08:55:17.5330816Z ##[group]Inspect builder
+2026-12-07T08:55:17.5397778Z {
+2026-12-07T08:55:17.5398144Z   "nodes": [
+2026-12-07T08:55:17.5398471Z     {
+2026-12-07T08:55:17.5398902Z       "name": "builder-05bf92bd-5064-44f2-9844-43ac78a6b54c0",
+2026-12-07T08:55:17.5399373Z       "endpoint": "unix:///var/run/docker.sock",
+2026-12-07T08:55:17.5399802Z       "status": "running",
+2026-12-07T08:55:17.5400762Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+2026-12-07T08:55:17.5401621Z       "buildkit": "v0.35.1",
+2026-12-07T08:55:17.5402144Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/386",
+2026-12-07T08:55:17.5402511Z       "features": {
+2026-12-07T08:55:17.5402836Z         "Automatically load images to the Docker Engine image store": true,
+2026-12-07T08:55:17.5403473Z         "Cache export": true,
+2026-12-07T08:55:17.5403794Z         "Direct push": true,
+2026-12-07T08:55:17.5404035Z         "Docker exporter": true,
+2026-12-07T08:55:17.5404292Z         "Multi-platform build": true,
+2026-12-07T08:55:17.5404554Z         "OCI exporter": true
+2026-12-07T08:55:17.5404775Z       },
+2026-12-07T08:55:17.5404956Z       "labels": {
+2026-12-07T08:55:17.5405231Z         "org.mobyproject.buildkit.worker.executor": "oci",
+2026-12-07T08:55:17.5405658Z         "org.mobyproject.buildkit.worker.hostname": "9a7ca2a64bc9",
+2026-12-07T08:55:17.5406076Z         "org.mobyproject.buildkit.worker.network": "host",
+2026-12-07T08:55:17.5406507Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+2026-12-07T08:55:17.5407360Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+2026-12-07T08:55:17.5407842Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+2026-12-07T08:55:17.5408323Z       },
+2026-12-07T08:55:17.5408587Z       "gcPolicy": [
+2026-12-07T08:55:17.5408787Z         {
+2026-12-07T08:55:17.5408996Z           "all": false,
+2026-12-07T08:55:17.5409217Z           "filter": [
+2026-12-07T08:55:17.5409544Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+2026-12-07T08:55:17.5409924Z           ],
+2026-12-07T08:55:17.5410129Z           "keepDuration": "48h0m0s",
+2026-12-07T08:55:17.5410390Z           "maxUsedSpace": "488.3MiB"
+2026-12-07T08:55:17.5410660Z         },
+2026-12-07T08:55:17.5410863Z         {
+2026-12-07T08:55:17.5411055Z           "all": false,
+2026-12-07T08:55:17.5411282Z           "keepDuration": "1440h0m0s",
+2026-12-07T08:55:17.5411553Z           "reservedSpace": "9.313GiB",
+2026-12-07T08:55:17.5411812Z           "maxUsedSpace": "93.13GiB",
+2026-12-07T08:55:17.5412384Z           "minFreeSpace": "27.01GiB"
+2026-12-07T08:55:17.5412795Z         },
+2026-12-07T08:55:17.5413107Z         {
+2026-12-07T08:55:17.5413436Z           "all": false,
+2026-12-07T08:55:17.5413828Z           "reservedSpace": "9.313GiB",
+2026-12-07T08:55:17.5414327Z           "maxUsedSpace": "93.13GiB",
+2026-12-07T08:55:17.5414836Z           "minFreeSpace": "27.01GiB"
+2026-12-07T08:55:17.5415270Z         },
+2026-12-07T08:55:17.5415578Z         {
+2026-12-07T08:55:17.5415900Z           "all": true,
+2026-12-07T08:55:17.5416373Z           "reservedSpace": "9.313GiB",
+2026-12-07T08:55:17.5416850Z           "maxUsedSpace": "93.13GiB",
+2026-12-07T08:55:17.5417377Z           "minFreeSpace": "27.01GiB"
+2026-12-07T08:55:17.5417609Z         }
+2026-12-07T08:55:17.5417814Z       ]
+2026-12-07T08:55:17.5417987Z     }
+2026-12-07T08:55:17.5418157Z   ],
+2026-12-07T08:55:17.5418696Z   "name": "builder-05bf92bd-5064-44f2-9844-43ac78a6b54c",
+2026-12-07T08:55:17.5419229Z   "driver": "docker-container",
+2026-12-07T08:55:17.5419556Z   "lastActivity": "2026-12-07T08:55:15.000Z"
+2026-12-07T08:55:17.5419860Z }
+2026-12-07T08:55:17.5420328Z ##[endgroup]
+2026-12-07T08:55:17.5420715Z ##[group]BuildKit version
+2026-12-07T08:55:17.5421025Z builder-05bf92bd-5064-44f2-9844-43ac78a6b54c0: v0.35.1
+2026-12-07T08:55:17.5421506Z ##[endgroup]
+2026-12-07T08:55:17.5632850Z ##[group]Run docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+2026-12-07T08:55:17.5633289Z with:
+2026-12-07T08:55:17.5633497Z   context: OPC_UA_Servers/Release2
+2026-12-07T08:55:17.5633768Z   tags: opcua-ijt-server:ci
+2026-12-07T08:55:17.5634008Z   load: true
+2026-12-07T08:55:17.5634254Z   cache-from: type=gha,scope=opcua-server-docker
+2026-12-07T08:55:17.5634620Z   cache-to: type=gha,scope=opcua-server-docker,mode=max
+2026-12-07T08:55:17.5634944Z   no-cache: false
+2026-12-07T08:55:17.5635141Z   pull: false
+2026-12-07T08:55:17.5635341Z   push: false
+2026-12-07T08:55:17.5638202Z   github-token: ***
+2026-12-07T08:55:17.5638439Z env:
+2026-12-07T08:55:17.5638651Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:17.5638940Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:17.5639198Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:17.5639426Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:17.5639657Z ##[endgroup]
+2026-12-07T08:55:17.8496232Z ##[group]GitHub Actions runtime token ACs
+2026-12-07T08:55:17.8505790Z refs/heads/main: read/write
+2026-12-07T08:55:17.8506724Z ##[endgroup]
+2026-12-07T08:55:17.8507490Z ##[group]Docker info
+2026-12-07T08:55:17.8577946Z [command]/usr/bin/docker version
+2026-12-07T08:55:17.8883229Z Client: Docker Engine - Community
+2026-12-07T08:55:17.8884196Z  Version:           29.4.2
+2026-12-07T08:55:17.8884931Z  API version:       1.54
+2026-12-07T08:55:17.8885392Z  Go version:        go1.26.2
+2026-12-07T08:55:17.8885809Z  Git commit:        055a478
+2026-12-07T08:55:17.8886235Z  Built:             Fri May  1 10:24:04 2026
+2026-12-07T08:55:17.8886720Z  OS/Arch:           linux/amd64
+2026-12-07T08:55:17.8887360Z  Context:           default
+2026-12-07T08:55:17.8887606Z 
+2026-12-07T08:55:17.8887771Z Server: Docker Engine - Community
+2026-12-07T08:55:17.8888157Z  Engine:
+2026-12-07T08:55:17.8888442Z   Version:          29.4.2
+2026-12-07T08:55:17.8888850Z   API version:      1.54 (minimum version 1.40)
+2026-12-07T08:55:17.8889332Z   Go version:       go1.26.2
+2026-12-07T08:55:17.8889701Z   Git commit:       d329809
+2026-12-07T08:55:17.8890081Z   Built:            Fri May  1 10:24:04 2026
+2026-12-07T08:55:17.8890524Z   OS/Arch:          linux/amd64
+2026-12-07T08:55:17.8890905Z   Experimental:     false
+2026-12-07T08:55:17.8891272Z  containerd:
+2026-12-07T08:55:17.8891588Z   Version:          v2.4.2
+2026-12-07T08:55:17.8892054Z   GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-07T08:55:17.8892575Z  runc:
+2026-12-07T08:55:17.8892863Z   Version:          1.5.3
+2026-12-07T08:55:17.8893232Z   GitCommit:        v1.5.3-0-g46365c62
+2026-12-07T08:55:17.8893652Z  docker-init:
+2026-12-07T08:55:17.8893978Z   Version:          0.19.0
+2026-12-07T08:55:17.8894343Z   GitCommit:        de40ad0
+2026-12-07T08:55:17.8956347Z [command]/usr/bin/docker info
+2026-12-07T08:55:17.9718388Z Client: Docker Engine - Community
+2026-12-07T08:55:17.9732398Z  Version:    29.4.2
+2026-12-07T08:55:17.9732982Z  Context:    default
+2026-12-07T08:55:17.9733667Z  Debug Mode: false
+2026-12-07T08:55:17.9734013Z  Plugins:
+2026-12-07T08:55:17.9734373Z   buildx: Docker Buildx (Docker Inc.)
+2026-12-07T08:55:17.9734835Z     Version:  v0.39.1
+2026-12-07T08:55:17.9735330Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+2026-12-07T08:55:17.9735926Z   compose: Docker Compose (Docker Inc.)
+2026-12-07T08:55:17.9736426Z     Version:  v5.1.3
+2026-12-07T08:55:17.9737084Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+2026-12-07T08:55:17.9737506Z 
+2026-12-07T08:55:17.9737635Z Server:
+2026-12-07T08:55:17.9737924Z  Containers: 1
+2026-12-07T08:55:17.9738237Z   Running: 1
+2026-12-07T08:55:17.9738566Z   Paused: 0
+2026-12-07T08:55:17.9739470Z   Stopped: 0
+2026-12-07T08:55:17.9739798Z  Images: 7
+2026-12-07T08:55:17.9740137Z  Server Version: 29.4.2
+2026-12-07T08:55:17.9740508Z  Storage Driver: overlayfs
+2026-12-07T08:55:17.9740931Z   driver-type: io.containerd.snapshotter.v1
+2026-12-07T08:55:17.9741412Z  Logging Driver: json-file
+2026-12-07T08:55:17.9742126Z  Cgroup Driver: systemd
+2026-12-07T08:55:17.9743090Z  Cgroup Version: 2
+2026-12-07T08:55:17.9743550Z  Plugins:
+2026-12-07T08:55:17.9744057Z   Volume: local
+2026-12-07T08:55:17.9744650Z   Network: bridge host ipvlan macvlan null overlay
+2026-12-07T08:55:17.9745437Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+2026-12-07T08:55:17.9746398Z  CDI spec directories:
+2026-12-07T08:55:17.9747065Z   /etc/cdi
+2026-12-07T08:55:17.9747554Z   /var/run/cdi
+2026-12-07T08:55:17.9747983Z  Swarm: inactive
+2026-12-07T08:55:17.9748449Z  Runtimes: io.containerd.runc.v2 runc
+2026-12-07T08:55:17.9749204Z  Default Runtime: runc
+2026-12-07T08:55:17.9749855Z  Init Binary: docker-init
+2026-12-07T08:55:17.9750693Z  containerd version: b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-07T08:55:17.9751442Z  runc version: v1.5.3-0-g46365c62
+2026-12-07T08:55:17.9751987Z  init version: de40ad0
+2026-12-07T08:55:17.9752594Z  Security Options:
+2026-12-07T08:55:17.9753060Z   apparmor
+2026-12-07T08:55:17.9753474Z   seccomp
+2026-12-07T08:55:17.9754011Z    Profile: builtin
+2026-12-07T08:55:17.9754472Z   cgroupns
+2026-12-07T08:55:17.9755018Z  Kernel Version: 7.0.0-1020-azure
+2026-12-07T08:55:17.9841401Z  Operating System: Ubuntu 26.04.1 LTS
+2026-12-07T08:55:17.9841933Z  OSType: linux
+2026-12-07T08:55:17.9842287Z  Architecture: x86_64
+2026-12-07T08:55:17.9842653Z  CPUs: 4
+2026-12-07T08:55:17.9842978Z  Total Memory: 15.61GiB
+2026-12-07T08:55:17.9843352Z  Name: runnervm5g69j
+2026-12-07T08:55:17.9843740Z  ID: 5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe
+2026-12-07T08:55:17.9844233Z  Docker Root Dir: /var/lib/docker
+2026-12-07T08:55:17.9844658Z  Debug Mode: false
+2026-12-07T08:55:17.9845061Z  Username: githubactions
+2026-12-07T08:55:17.9845490Z  Experimental: false
+2026-12-07T08:55:17.9845854Z  Insecure Registries:
+2026-12-07T08:55:17.9846258Z   ::1/128
+2026-12-07T08:55:17.9846606Z   127.0.0.0/8
+2026-12-07T08:55:17.9847108Z  Live Restore Enabled: false
+2026-12-07T08:55:17.9847535Z  Firewall Backend: iptables
+2026-12-07T08:55:17.9847787Z 
+2026-12-07T08:55:17.9848922Z ##[endgroup]
+2026-12-07T08:55:17.9849846Z ##[group]Proxy configuration
+2026-12-07T08:55:17.9850440Z No proxy configuration found
+2026-12-07T08:55:17.9851235Z ##[endgroup]
+2026-12-07T08:55:18.0765021Z ##[group]Buildx version
+2026-12-07T08:55:18.0799294Z [command]/usr/bin/docker buildx version
+2026-12-07T08:55:18.1504784Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+2026-12-07T08:55:18.1549859Z ##[endgroup]
+2026-12-07T08:55:18.1550421Z ##[group]Builder info
+2026-12-07T08:55:18.2938433Z {
+2026-12-07T08:55:18.2962094Z   "nodes": [
+2026-12-07T08:55:18.2962691Z     {
+2026-12-07T08:55:18.2963304Z       "name": "builder-05bf92bd-5064-44f2-9844-43ac78a6b54c0",
+2026-12-07T08:55:18.2964130Z       "endpoint": "unix:///var/run/docker.sock",
+2026-12-07T08:55:18.2964857Z       "status": "running",
+2026-12-07T08:55:18.2965895Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+2026-12-07T08:55:18.2967617Z       "buildkit": "v0.35.1",
+2026-12-07T08:55:18.2968575Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/386",
+2026-12-07T08:55:18.2969387Z       "features": {
+2026-12-07T08:55:18.2970078Z         "Automatically load images to the Docker Engine image store": true,
+2026-12-07T08:55:18.2973182Z         "Cache export": true,
+2026-12-07T08:55:18.2973808Z         "Direct push": true,
+2026-12-07T08:55:18.2974458Z         "Docker exporter": true,
+2026-12-07T08:55:18.2975054Z         "Multi-platform build": true,
+2026-12-07T08:55:18.2975649Z         "OCI exporter": true
+2026-12-07T08:55:18.2976177Z       },
+2026-12-07T08:55:18.2976632Z       "labels": {
+2026-12-07T08:55:18.2977892Z         "org.mobyproject.buildkit.worker.executor": "oci",
+2026-12-07T08:55:18.2978795Z         "org.mobyproject.buildkit.worker.hostname": "9a7ca2a64bc9",
+2026-12-07T08:55:18.2979676Z         "org.mobyproject.buildkit.worker.network": "host",
+2026-12-07T08:55:18.2980840Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+2026-12-07T08:55:18.2981824Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+2026-12-07T08:55:18.2982816Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+2026-12-07T08:55:18.2983660Z       },
+2026-12-07T08:55:18.2984231Z       "gcPolicy": [
+2026-12-07T08:55:18.2984797Z         {
+2026-12-07T08:55:18.2985344Z           "all": false,
+2026-12-07T08:55:18.2985854Z           "filter": [
+2026-12-07T08:55:18.2986612Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+2026-12-07T08:55:18.2987604Z           ],
+2026-12-07T08:55:18.2988189Z           "keepDuration": "48h0m0s",
+2026-12-07T08:55:18.2988619Z           "maxUsedSpace": "488.3MiB"
+2026-12-07T08:55:18.2988986Z         },
+2026-12-07T08:55:18.2989273Z         {
+2026-12-07T08:55:18.2989574Z           "all": false,
+2026-12-07T08:55:18.2989926Z           "keepDuration": "1440h0m0s",
+2026-12-07T08:55:18.2990324Z           "reservedSpace": "9.313GiB",
+2026-12-07T08:55:18.2990703Z           "maxUsedSpace": "93.13GiB",
+2026-12-07T08:55:18.2991079Z           "minFreeSpace": "27.01GiB"
+2026-12-07T08:55:18.2991426Z         },
+2026-12-07T08:55:18.2991718Z         {
+2026-12-07T08:55:18.2992014Z           "all": false,
+2026-12-07T08:55:18.2992349Z           "reservedSpace": "9.313GiB",
+2026-12-07T08:55:18.2992727Z           "maxUsedSpace": "93.13GiB",
+2026-12-07T08:55:18.2993091Z           "minFreeSpace": "27.01GiB"
+2026-12-07T08:55:18.2993442Z         },
+2026-12-07T08:55:18.2993724Z         {
+2026-12-07T08:55:18.2994017Z           "all": true,
+2026-12-07T08:55:18.2994350Z           "reservedSpace": "9.313GiB",
+2026-12-07T08:55:18.2994710Z           "maxUsedSpace": "93.13GiB",
+2026-12-07T08:55:18.2995079Z           "minFreeSpace": "27.01GiB"
+2026-12-07T08:55:18.2995431Z         }
+2026-12-07T08:55:18.2995721Z       ]
+2026-12-07T08:55:18.2995998Z     }
+2026-12-07T08:55:18.2996272Z   ],
+2026-12-07T08:55:18.2996623Z   "name": "builder-05bf92bd-5064-44f2-9844-43ac78a6b54c",
+2026-12-07T08:55:18.3012871Z   "driver": "docker-container",
+2026-12-07T08:55:18.3013790Z   "lastActivity": "2026-12-07T08:55:15.000Z"
+2026-12-07T08:55:18.3014527Z }
+2026-12-07T08:55:18.3015389Z ##[endgroup]
+2026-12-07T08:55:18.5319105Z [command]/usr/bin/docker buildx build --cache-from type=gha,scope=opcua-server-docker --cache-to type=gha,scope=opcua-server-docker,mode=max --iidfile /home/runner/work/_temp/docker-actions-toolkit-Hcvp2o/build-iidfile-af752ccb6c.txt --tag opcua-ijt-server:ci --load --metadata-file /home/runner/work/_temp/docker-actions-toolkit-Hcvp2o/build-metadata-649ab5278a.json OPC_UA_Servers/Release2
+2026-12-07T08:55:18.8541120Z #0 building with "builder-05bf92bd-5064-44f2-9844-43ac78a6b54c" instance using docker-container driver
+2026-12-07T08:55:18.8541988Z 
+2026-12-07T08:55:18.8542225Z #1 [internal] load build definition from Dockerfile
+2026-12-07T08:55:18.8542773Z #1 transferring dockerfile: 5.50kB done
+2026-12-07T08:55:18.8543222Z #1 DONE 0.0s
+2026-12-07T08:55:18.8543422Z 
+2026-12-07T08:55:18.8544129Z #2 [internal] load metadata for docker.io/library/busybox:stable-musl@sha256:3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213
+2026-12-07T08:55:19.0161006Z #2 ...
+2026-12-07T08:55:19.0161227Z 
+2026-12-07T08:55:19.0161461Z #3 [auth] library/ubuntu:pull token for registry-1.docker.io
+2026-12-07T08:55:19.0161879Z #3 DONE 0.0s
+2026-12-07T08:55:19.0162010Z 
+2026-12-07T08:55:19.0162203Z #4 [auth] library/busybox:pull token for registry-1.docker.io
+2026-12-07T08:55:19.0162592Z #4 DONE 0.0s
+2026-12-07T08:55:19.1659854Z 
+2026-12-07T08:55:19.1660835Z #5 [internal] load metadata for docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+2026-12-07T08:55:19.5402835Z #5 DONE 0.8s
+2026-12-07T08:55:19.5403176Z 
+2026-12-07T08:55:19.5404097Z #2 [internal] load metadata for docker.io/library/busybox:stable-musl@sha256:3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213
+2026-12-07T08:55:19.7302015Z #2 DONE 0.9s
+2026-12-07T08:55:19.7302371Z 
+2026-12-07T08:55:19.7303028Z #6 [internal] load .dockerignore
+2026-12-07T08:55:19.7303999Z #6 transferring context: 1.22kB done
+2026-12-07T08:55:19.7304521Z #6 DONE 0.0s
+2026-12-07T08:55:19.7304738Z 
+2026-12-07T08:55:19.7304867Z #7 [internal] load build context
+2026-12-07T08:55:19.7305300Z #7 DONE 0.0s
+2026-12-07T08:55:19.7305436Z 
+2026-12-07T08:55:19.7306125Z #8 [extractor 1/4] FROM docker.io/library/busybox:stable-musl@sha256:3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213
+2026-12-07T08:55:19.7307526Z #8 resolve docker.io/library/busybox:stable-musl@sha256:3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213 done
+2026-12-07T08:55:19.7308268Z #8 DONE 0.0s
+2026-12-07T08:55:19.7308439Z 
+2026-12-07T08:55:19.7308913Z #9 [stage-1 1/6] FROM docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+2026-12-07T08:55:19.7309980Z #9 resolve docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd done
+2026-12-07T08:55:19.7310675Z #9 DONE 0.0s
+2026-12-07T08:55:19.7310811Z 
+2026-12-07T08:55:19.7311005Z #10 importing cache manifest from gha:16177653809418263299
+2026-12-07T08:55:19.9325593Z #10 DONE 0.4s
+2026-12-07T08:55:20.0349642Z 
+2026-12-07T08:55:20.0355473Z #9 [stage-1 1/6] FROM docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+2026-12-07T08:55:20.0357784Z #9 sha256:061e132f606220c8d42ae98242ab863bbc69f6f6c8c843fe203da74664d22264 407B / 407B 0.1s done
+2026-12-07T08:55:20.2025490Z #9 ...
+2026-12-07T08:55:20.2026118Z 
+2026-12-07T08:55:20.2028887Z #7 [internal] load build context
+2026-12-07T08:55:20.2031488Z #7 transferring context: 23.34MB 0.2s done
+2026-12-07T08:55:20.2032321Z #7 DONE 0.2s
+2026-12-07T08:55:20.2032669Z 
+2026-12-07T08:55:20.2032964Z #11 [extractor 2/4] WORKDIR /tmp
+2026-12-07T08:55:20.2033349Z #11 CACHED
+2026-12-07T08:55:20.2033471Z 
+2026-12-07T08:55:20.2033694Z #12 [extractor 3/4] COPY OPC_UA_IJT_Server_Simulator_Linux.zip server.zip
+2026-12-07T08:55:20.2034093Z #12 CACHED
+2026-12-07T08:55:20.2034206Z 
+2026-12-07T08:55:20.2034412Z #13 [extractor 4/4] RUN unzip -q server.zip
+2026-12-07T08:55:20.2034820Z #13 CACHED
+2026-12-07T08:55:20.2034925Z 
+2026-12-07T08:55:20.2035424Z #9 [stage-1 1/6] FROM docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+2026-12-07T08:55:20.2036278Z #9 sha256:07873f573b71b12308b6c7fe38318dd9970613a2c6bc77b3bfe5cb60a7bee04f 0B / 42.17MB 0.2s
+2026-12-07T08:55:20.3096168Z #9 sha256:07873f573b71b12308b6c7fe38318dd9970613a2c6bc77b3bfe5cb60a7bee04f 42.17MB / 42.17MB 0.4s done
+2026-12-07T08:55:20.4099325Z #9 extracting sha256:07873f573b71b12308b6c7fe38318dd9970613a2c6bc77b3bfe5cb60a7bee04f
+2026-12-07T08:55:21.5524619Z #9 extracting sha256:07873f573b71b12308b6c7fe38318dd9970613a2c6bc77b3bfe5cb60a7bee04f 1.2s done
+2026-12-07T08:55:21.5525945Z #9 DONE 1.6s
+2026-12-07T08:55:21.5526408Z 
+2026-12-07T08:55:21.5526787Z #13 [extractor 4/4] RUN unzip -q server.zip
+2026-12-07T08:55:21.5527865Z #13 sha256:831d27a5d6bea349545afebef2795e2d2fa7cd6af915c74ccf311c576c2bece3 12.58MB / 23.47MB 1.2s
+2026-12-07T08:55:21.5528715Z #13 sha256:70b2c0ac0c416e17df82b8c33a57537447c2feb611a08ff2c141c553ab37680f 12.58MB / 22.95MB 1.2s
+2026-12-07T08:55:21.5529523Z #13 sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 32B / 32B 0.2s done
+2026-12-07T08:55:21.5530347Z #13 sha256:05938142326af7d798d22440b1cd54f4c62495b38d2451accbe5ef3b60da7955 867.91kB / 867.91kB 0.5s done
+2026-12-07T08:55:21.5531171Z #13 extracting sha256:05938142326af7d798d22440b1cd54f4c62495b38d2451accbe5ef3b60da7955 0.1s done
+2026-12-07T08:55:21.5531933Z #13 extracting sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 done
+2026-12-07T08:55:21.7064414Z #13 ...
+2026-12-07T08:55:21.7065349Z 
+2026-12-07T08:55:21.7066685Z #9 [stage-1 1/6] FROM docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+2026-12-07T08:55:21.7068825Z #9 extracting sha256:061e132f606220c8d42ae98242ab863bbc69f6f6c8c843fe203da74664d22264 done
+2026-12-07T08:55:21.7069655Z #9 DONE 1.6s
+2026-12-07T08:55:21.7069877Z 
+2026-12-07T08:55:21.7070428Z #13 [extractor 4/4] RUN unzip -q server.zip
+2026-12-07T08:55:21.7071555Z #13 sha256:831d27a5d6bea349545afebef2795e2d2fa7cd6af915c74ccf311c576c2bece3 18.87MB / 23.47MB 1.5s
+2026-12-07T08:55:21.7073414Z #13 sha256:70b2c0ac0c416e17df82b8c33a57537447c2feb611a08ff2c141c553ab37680f 22.95MB / 22.95MB 1.4s done
+2026-12-07T08:55:21.7075066Z #13 extracting sha256:70b2c0ac0c416e17df82b8c33a57537447c2feb611a08ff2c141c553ab37680f
+2026-12-07T08:55:21.8568791Z #13 ...
+2026-12-07T08:55:21.8569069Z 
+2026-12-07T08:55:21.8569209Z #14 [stage-1 2/6] WORKDIR /app
+2026-12-07T08:55:21.8569522Z #14 DONE 0.2s
+2026-12-07T08:55:21.8569647Z 
+2026-12-07T08:55:21.8569833Z #13 [extractor 4/4] RUN unzip -q server.zip
+2026-12-07T08:55:21.8570414Z #13 sha256:831d27a5d6bea349545afebef2795e2d2fa7cd6af915c74ccf311c576c2bece3 23.07MB / 23.47MB 1.7s
+2026-12-07T08:55:21.8571245Z #13 extracting sha256:70b2c0ac0c416e17df82b8c33a57537447c2feb611a08ff2c141c553ab37680f 0.2s done
+2026-12-07T08:55:22.0536295Z #13 ...
+2026-12-07T08:55:22.0537178Z 
+2026-12-07T08:55:22.0538008Z #15 [stage-1 3/6] RUN groupadd -g 10001 opcua &&     useradd -u 10001 -g opcua -d /app -s /bin/false opcua
+2026-12-07T08:55:22.0539170Z #15 DONE 0.1s
+2026-12-07T08:55:22.0539408Z 
+2026-12-07T08:55:22.0539622Z #13 [extractor 4/4] RUN unzip -q server.zip
+2026-12-07T08:55:22.0540544Z #13 sha256:831d27a5d6bea349545afebef2795e2d2fa7cd6af915c74ccf311c576c2bece3 23.47MB / 23.47MB 1.7s done
+2026-12-07T08:55:22.0541289Z #13 extracting sha256:831d27a5d6bea349545afebef2795e2d2fa7cd6af915c74ccf311c576c2bece3
+2026-12-07T08:55:22.1949803Z #13 extracting sha256:831d27a5d6bea349545afebef2795e2d2fa7cd6af915c74ccf311c576c2bece3 0.3s done
+2026-12-07T08:55:22.1950763Z #13 DONE 2.1s
+2026-12-07T08:55:22.3860842Z 
+2026-12-07T08:55:22.3863299Z #16 [stage-1 4/6] COPY --chown=10001:10001 --from=extractor /tmp/OPC_UA_IJT_Server_Simulator_Linux/. /app/
+2026-12-07T08:55:22.3864621Z #16 DONE 0.1s
+2026-12-07T08:55:22.5375680Z 
+2026-12-07T08:55:22.5376821Z #17 [stage-1 5/6] RUN chmod +x /app/opcua_ijt_demo_application &&     mkdir -p /app/pki &&     chown -R opcua:opcua /app
+2026-12-07T08:55:22.6100750Z #17 DONE 0.2s
+2026-12-07T08:55:22.8411937Z 
+2026-12-07T08:55:22.8418641Z #18 [stage-1 6/6] RUN printf '%s\n'     '#!/bin/bash'     'set -euo pipefail'     ''     '# Resolve OPCUA_HOSTNAME: explicit env > default route egress > local interface IP > localhost'     'if [ -z "${OPCUA_HOSTNAME:-}" ]; then'     '  if command -v ip >/dev/null 2>&1; then'     '    OPCUA_HOSTNAME=$(ip route get 1.0.0.0 2>/dev/null | awk "{for(i=1;i<=NF;i++) if(\$i==\"src\") print \$(i+1); exit}") || true'     '  fi'     '  if [ -z "$OPCUA_HOSTNAME" ]; then'     '    OPCUA_HOSTNAME=$(hostname -I 2>/dev/null | awk "{print \$1}") || true'     '  fi'     '  OPCUA_HOSTNAME="${OPCUA_HOSTNAME:-localhost}"'     'fi'     'export OPCUA_HOSTNAME'     ''     '# Resolve OPCUA_SERVER_PORT: override serverEndpointTCPPort in server_configuration.json'     'OPCUA_SERVER_PORT="${OPCUA_SERVER_PORT:-40451}"'     'export OPCUA_SERVER_PORT'     'if [ -f server_configuration.json ]; then'     '  sed -i "s/\"serverEndpointTCPPort\": [0-9]*/\"serverEndpointTCPPort\": ${OPCUA_SERVER_PORT}/" server_configuration.json'     'fi'     ''     'echo "[INFO] OPC UA IJT Server Simulator"'     'echo "[INFO] Endpoint : opc.tcp://${OPCUA_HOSTNAME}:${OPCUA_SERVER_PORT}"'     ''     '[ -f opcua_ijt_demo_application ] || { echo "[ERROR] Binary not found in $(pwd)" >&2; exit 1; }'     ''     'exec ./opcua_ijt_demo_application'     > /entrypoint.sh && chmod +x /entrypoint.sh
+2026-12-07T08:55:22.8424000Z #18 DONE 0.1s
+2026-12-07T08:55:22.8424547Z 
+2026-12-07T08:55:22.8424665Z #19 exporting to oci image format
+2026-12-07T08:55:22.8424963Z #19 exporting layers
+2026-12-07T08:55:25.0829689Z #19 exporting layers 2.4s done
+2026-12-07T08:55:25.2400273Z #19 exporting manifest sha256:c51998da291240e1204a5ec6212b27c315025a9d87e1dcfba87798544139c748 done
+2026-12-07T08:55:25.2409560Z #19 exporting config sha256:684bdfea8df881e0c3352428c8753a5b1ebe1bc44c12b7aeafb132064b0c7c72 done
+2026-12-07T08:55:25.2410961Z #19 sending tarball
+2026-12-07T08:55:27.2619796Z #19 sending tarball 2.0s done
+2026-12-07T08:55:27.2620498Z #19 DONE 4.4s
+2026-12-07T08:55:27.2620729Z 
+2026-12-07T08:55:27.2620909Z #20 importing to docker
+2026-12-07T08:55:27.2621340Z #20 DONE 0.0s
+2026-12-07T08:55:27.2621534Z 
+2026-12-07T08:55:27.2621675Z #21 exporting to GitHub Actions Cache
+2026-12-07T08:55:27.2622045Z #21 preparing build cache for export done
+2026-12-07T08:55:27.2622408Z #21 sending cache export
+2026-12-07T08:55:27.2622917Z #21 writing layer sha256:061e132f606220c8d42ae98242ab863bbc69f6f6c8c843fe203da74664d22264
+2026-12-07T08:55:27.6041187Z #21 writing layer sha256:061e132f606220c8d42ae98242ab863bbc69f6f6c8c843fe203da74664d22264 0.3s done
+2026-12-07T08:55:27.8093501Z #21 writing layer sha256:07873f573b71b12308b6c7fe38318dd9970613a2c6bc77b3bfe5cb60a7bee04f
+2026-12-07T08:55:31.5041107Z #21 writing layer sha256:07873f573b71b12308b6c7fe38318dd9970613a2c6bc77b3bfe5cb60a7bee04f 3.8s done
+2026-12-07T08:55:31.7137994Z #21 writing layer sha256:1e64910204f1aacb090e0bb2cdaa92fa674987bdbfd28b366dc7f3a8e3c44b7f
+2026-12-07T08:55:31.9326506Z #21 writing layer sha256:1e64910204f1aacb090e0bb2cdaa92fa674987bdbfd28b366dc7f3a8e3c44b7f 0.4s done
+2026-12-07T08:55:32.1374577Z #21 writing layer sha256:42d5d86563d10fc8820afce85ff90e2961da82cbb5bc0666c491ed92bf8e6bb1
+2026-12-07T08:55:32.3450619Z #21 writing layer sha256:42d5d86563d10fc8820afce85ff90e2961da82cbb5bc0666c491ed92bf8e6bb1 0.4s done
+2026-12-07T08:55:32.6527164Z #21 writing layer sha256:b213b7d80a24acc22960b6a708e486fc11533f365422005be4f42c6ee1f79935
+2026-12-07T08:55:32.9895360Z #21 writing layer sha256:b213b7d80a24acc22960b6a708e486fc11533f365422005be4f42c6ee1f79935 0.3s done
+2026-12-07T08:55:33.2101620Z #21 writing layer sha256:bf6d848b6696bec42f8a285531045531b15e07383bb9dc77ee0936e9dd575492
+2026-12-07T08:55:33.4478008Z #21 writing layer sha256:bf6d848b6696bec42f8a285531045531b15e07383bb9dc77ee0936e9dd575492 0.4s done
+2026-12-07T08:55:33.7878858Z #21 sending cache export 6.6s done
+2026-12-07T08:55:33.7879541Z #21 DONE 6.7s
+2026-12-07T08:55:33.8112987Z 
+2026-12-07T08:55:33.8113743Z #22 resolving provenance for metadata file
+2026-12-07T08:55:33.8114708Z #22 DONE 0.0s
+2026-12-07T08:55:33.8255415Z ##[group]ImageID
+2026-12-07T08:55:33.8255880Z sha256:c51998da291240e1204a5ec6212b27c315025a9d87e1dcfba87798544139c748
+2026-12-07T08:55:33.8256457Z ##[endgroup]
+2026-12-07T08:55:33.8256815Z ##[group]Digest
+2026-12-07T08:55:33.8257393Z sha256:c51998da291240e1204a5ec6212b27c315025a9d87e1dcfba87798544139c748
+2026-12-07T08:55:33.8257907Z ##[endgroup]
+2026-12-07T08:55:33.8258254Z ##[group]Metadata
+2026-12-07T08:55:33.8263818Z ::stop-commands::***
+2026-12-07T08:55:33.8264097Z {
+2026-12-07T08:55:33.8264339Z   "buildx.build.provenance": {
+2026-12-07T08:55:33.8264600Z     "builder": {
+2026-12-07T08:55:33.8264801Z       "id": ""
+2026-12-07T08:55:33.8264989Z     },
+2026-12-07T08:55:33.8265297Z     "buildType": "https://mobyproject.org/buildkit@v1",
+2026-12-07T08:55:33.8265615Z     "materials": [
+2026-12-07T08:55:33.8265811Z       {
+2026-12-07T08:55:33.8266412Z         "uri": "pkg:docker/busybox@stable-musl?digest=sha256:3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213&platform=linux%2Famd64",
+2026-12-07T08:55:33.8267420Z         "digest": {
+2026-12-07T08:55:33.8267816Z           "sha256": "3c6ae8008e2c2eedd141725c30b20d9c36b026eb796688f88205845ef17aa213"
+2026-12-07T08:55:33.8268224Z         }
+2026-12-07T08:55:33.8268418Z       },
+2026-12-07T08:55:33.8268594Z       {
+2026-12-07T08:55:33.8269161Z         "uri": "pkg:docker/ubuntu@26.04?digest=sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd&platform=linux%2Famd64",
+2026-12-07T08:55:33.8270258Z         "digest": {
+2026-12-07T08:55:33.8270611Z           "sha256": "a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
+2026-12-07T08:55:33.8271038Z         }
+2026-12-07T08:55:33.8271210Z       }
+2026-12-07T08:55:33.8271536Z     ],
+2026-12-07T08:55:33.8271810Z     "invocation": {
+2026-12-07T08:55:33.8272037Z       "configSource": {
+2026-12-07T08:55:33.8272288Z         "entryPoint": "Dockerfile"
+2026-12-07T08:55:33.8272551Z       },
+2026-12-07T08:55:33.8272756Z       "parameters": {
+2026-12-07T08:55:33.8273009Z         "frontend": "dockerfile.v0",
+2026-12-07T08:55:33.8273267Z         "locals": [
+2026-12-07T08:55:33.8273477Z           {
+2026-12-07T08:55:33.8273665Z             "name": "context"
+2026-12-07T08:55:33.8273906Z           },
+2026-12-07T08:55:33.8274105Z           {
+2026-12-07T08:55:33.8274296Z             "name": "dockerfile"
+2026-12-07T08:55:33.8274546Z           }
+2026-12-07T08:55:33.8274752Z         ],
+2026-12-07T08:55:33.8274931Z         "root": {
+2026-12-07T08:55:33.8275150Z           "configSource": {
+2026-12-07T08:55:33.8275398Z             "path": "Dockerfile"
+2026-12-07T08:55:33.8275663Z           },
+2026-12-07T08:55:33.8275877Z           "request": {
+2026-12-07T08:55:33.8276123Z             "args": {
+2026-12-07T08:55:33.8276468Z               "vcs:localdir:context": "OPC_UA_Servers/Release2",
+2026-12-07T08:55:33.8277140Z               "vcs:localdir:dockerfile": "OPC_UA_Servers/Release2",
+2026-12-07T08:55:33.8277571Z               "vcs:revision": "f59b3be3052610f5cdf0301d092fdd35f01b0fab",
+2026-12-07T08:55:33.8278106Z               "vcs:source": "https://github.com/umati/UA-for-Industrial-Joining-Technologies"
+2026-12-07T08:55:33.8278539Z             }
+2026-12-07T08:55:33.8278727Z           }
+2026-12-07T08:55:33.8278932Z         },
+2026-12-07T08:55:33.8279154Z         "compatibilityVersion": 30
+2026-12-07T08:55:33.8279395Z       },
+2026-12-07T08:55:33.8279600Z       "environment": {
+2026-12-07T08:55:33.8279845Z         "dockerfileVersion": "1.29.0",
+2026-12-07T08:55:33.8280139Z         "github_actor": "mohitkumaragarwal",
+2026-12-07T08:55:33.8280446Z         "github_actor_id": "56719162",
+2026-12-07T08:55:33.8280723Z         "github_event_name": "push",
+2026-12-07T08:55:33.8281000Z         "github_event_payload": {
+2026-12-07T08:55:33.8281313Z           "after": "f59b3be3052610f5cdf0301d092fdd35f01b0fab",
+2026-12-07T08:55:33.8281642Z           "base_ref": null,
+2026-12-07T08:55:33.8281947Z           "before": "ffce6deb942ce0433556428e9371a1285265b8b5",
+2026-12-07T08:55:33.8282276Z           "commits": [
+2026-12-07T08:55:33.8282478Z             {
+2026-12-07T08:55:33.8282685Z               "author": {
+2026-12-07T08:55:33.8283002Z                 "email": "29139614+renovate[bot]@users.noreply.github.com",
+2026-12-07T08:55:33.8283387Z                 "name": "renovate[bot]",
+2026-12-07T08:55:33.8283686Z                 "username": "renovate[bot]"
+2026-12-07T08:55:33.8283967Z               },
+2026-12-07T08:55:33.8284173Z               "committer": {
+2026-12-07T08:55:33.8284444Z                 "email": "noreply@github.com",
+2026-12-07T08:55:33.8284745Z                 "name": "GitHub",
+2026-12-07T08:55:33.8285013Z                 "username": "web-flow"
+2026-12-07T08:55:33.8285272Z               },
+2026-12-07T08:55:33.8285471Z               "distinct": true,
+2026-12-07T08:55:33.8285774Z               "id": "f59b3be3052610f5cdf0301d092fdd35f01b0fab",
+2026-12-07T08:55:33.8286505Z               "message": "Update Playwright monorepo to v1.65.2 (#756)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+2026-12-07T08:55:33.8287563Z               "timestamp": "2026-12-07T09:25:32+01:00",
+2026-12-07T08:55:33.8287935Z               "tree_id": "f8b67dec4e6b8b2aa40252a3eff3a8ec576ba156",
+2026-12-07T08:55:33.8288622Z               "url": "https://github.com/umati/UA-for-Industrial-Joining-Technologies/commit/f59b3be3052610f5cdf0301d092fdd35f01b0fab"
+2026-12-07T08:55:33.8289451Z             }
+2026-12-07T08:55:33.8289670Z           ],
+2026-12-07T08:55:33.8290194Z           "compare": "https://github.com/umati/UA-for-Industrial-Joining-Technologies/compare/ffce6deb942c...f59b3be30526",
+2026-12-07T08:55:33.8290791Z           "created": false,
+2026-12-07T08:55:33.8291039Z           "deleted": false,
+2026-12-07T08:55:33.8291399Z           "forced": false,
+2026-12-07T08:55:33.8291655Z           "head_commit": {
+2026-12-07T08:55:33.8291872Z             "author": {
+2026-12-07T08:55:33.8292191Z               "email": "29139614+renovate[bot]@users.noreply.github.com",
+2026-12-07T08:55:33.8292588Z               "name": "renovate[bot]",
+2026-12-07T08:55:33.8292876Z               "username": "renovate[bot]"
+2026-12-07T08:55:33.8293133Z             },
+2026-12-07T08:55:33.8293344Z             "committer": {
+2026-12-07T08:55:33.8293606Z               "email": "noreply@github.com",
+2026-12-07T08:55:33.8293894Z               "name": "GitHub",
+2026-12-07T08:55:33.8294158Z               "username": "web-flow"
+2026-12-07T08:55:33.8294413Z             },
+2026-12-07T08:55:33.8294608Z             "distinct": true,
+2026-12-07T08:55:33.8294900Z             "id": "f59b3be3052610f5cdf0301d092fdd35f01b0fab",
+2026-12-07T08:55:33.8295611Z             "message": "Update Playwright monorepo to v1.65.2 (#756)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+2026-12-07T08:55:33.8296274Z             "timestamp": "2026-12-07T09:25:32+01:00",
+2026-12-07T08:55:33.8296635Z             "tree_id": "f8b67dec4e6b8b2aa40252a3eff3a8ec576ba156",
+2026-12-07T08:55:33.8297655Z             "url": "https://github.com/umati/UA-for-Industrial-Joining-Technologies/commit/f59b3be3052610f5cdf0301d092fdd35f01b0fab"
+2026-12-07T08:55:33.8298245Z           },
+2026-12-07T08:55:33.8298474Z           "organization": {
+2026-12-07T08:55:33.8298879Z             "avatar_url": "https://avatars.githubusercontent.com/u/64034877?v=4",
+2026-12-07T08:55:33.8299708Z             "description": "The global initiative for open communication interfaces for the machine building industries and their customers, operated by VDW and VDMA.",
+2026-12-07T08:55:33.8300523Z             "events_url": "https://api.github.com/orgs/umati/events",
+2026-12-07T08:55:33.8300977Z             "hooks_url": "https://api.github.com/orgs/umati/hooks",
+2026-12-07T08:55:33.8301333Z             "id": 64034877,
+2026-12-07T08:55:33.8301681Z             "issues_url": "https://api.github.com/orgs/umati/issues",
+2026-12-07T08:55:33.8302034Z             "login": "umati",
+2026-12-07T08:55:33.8302365Z             "members_url": "https://api.github.com/orgs/umati/members{/member}",
+2026-12-07T08:55:33.8302785Z             "node_id": "MDEyOk9yZ2FuaXphdGlvbjY0MDM0ODc3",
+2026-12-07T08:55:33.8303240Z             "public_members_url": "https://api.github.com/orgs/umati/public_members{/member}",
+2026-12-07T08:55:33.8303729Z             "repos_url": "https://api.github.com/orgs/umati/repos",
+2026-12-07T08:55:33.8304113Z             "url": "https://api.github.com/orgs/umati"
+2026-12-07T08:55:33.8304422Z           },
+2026-12-07T08:55:33.8304613Z           "pusher": {
+2026-12-07T08:55:33.8304913Z             "email": "56719162+mohitkumaragarwal@users.noreply.github.com",
+2026-12-07T08:55:33.8305317Z             "name": "mohitkumaragarwal"
+2026-12-07T08:55:33.8305608Z           },
+2026-12-07T08:55:33.8305815Z           "ref": "refs/heads/main",
+2026-12-07T08:55:33.8306082Z           "repository": {
+2026-12-07T08:55:33.8306454Z             "allow_forking": true,
+2026-12-07T08:55:33.8308788Z             "archive_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/{archive_format}{/ref}",
+2026-12-07T08:55:33.8309581Z             "archived": false,
+2026-12-07T08:55:33.8310108Z             "assignees_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/assignees{/user}",
+2026-12-07T08:55:33.8310889Z             "blobs_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/git/blobs{/sha}",
+2026-12-07T08:55:33.8311853Z             "branches_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/branches{/branch}",
+2026-12-07T08:55:33.8312545Z             "clone_url": "https://github.com/umati/UA-for-Industrial-Joining-Technologies.git",
+2026-12-07T08:55:33.8313403Z             "collaborators_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/collaborators{/collaborator}",
+2026-12-07T08:55:33.8314244Z             "comments_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/comments{/number}",
+2026-12-07T08:55:33.8314993Z             "commits_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/commits{/sha}",
+2026-12-07T08:55:33.8315756Z             "compare_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/compare/{base}...{head}",
+2026-12-07T08:55:33.8316531Z             "contents_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/contents/{+path}",
+2026-12-07T08:55:33.8317523Z             "contributors_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/contributors",
+2026-12-07T08:55:33.8318037Z             "created_at": 1668030109,
+2026-12-07T08:55:33.8318298Z             "custom_properties": {},
+2026-12-07T08:55:33.8318566Z             "default_branch": "main",
+2026-12-07T08:55:33.8319058Z             "deployments_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/deployments",
+2026-12-07T08:55:33.8320071Z             "description": "The purpose of the IJT group is to define data models and data access standards for various joining techniques such as Tightening, Gluing, Riveting, Flow Drill Fastening, etc.",
+2026-12-07T08:55:33.8320829Z             "disabled": false,
+2026-12-07T08:55:33.8321299Z             "downloads_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/downloads",
+2026-12-07T08:55:33.8322009Z             "events_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/events",
+2026-12-07T08:55:33.8322480Z             "fork": false,
+2026-12-07T08:55:33.8322699Z             "forks": 3,
+2026-12-07T08:55:33.8322910Z             "forks_count": 3,
+2026-12-07T08:55:33.8323342Z             "forks_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/forks",
+2026-12-07T08:55:33.8323895Z             "full_name": "umati/UA-for-Industrial-Joining-Technologies",
+2026-12-07T08:55:33.8324516Z             "git_commits_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/git/commits{/sha}",
+2026-12-07T08:55:33.8325269Z             "git_refs_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/git/refs{/sha}",
+2026-12-07T08:55:33.8325990Z             "git_tags_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/git/tags{/sha}",
+2026-12-07T08:55:33.8326629Z             "git_url": "git://github.com/umati/UA-for-Industrial-Joining-Technologies.git",
+2026-12-07T08:55:33.8327322Z             "has_discussions": true,
+2026-12-07T08:55:33.8327775Z             "has_downloads": true,
+2026-12-07T08:55:33.8328226Z             "has_issues": true,
+2026-12-07T08:55:33.8328580Z             "has_pages": true,
+2026-12-07T08:55:33.8329018Z             "has_projects": true,
+2026-12-07T08:55:33.8329419Z             "has_pull_requests": true,
+2026-12-07T08:55:33.8329839Z             "has_wiki": true,
+2026-12-07T08:55:33.8330220Z             "homepage": null,
+2026-12-07T08:55:33.8330973Z             "hooks_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/hooks",
+2026-12-07T08:55:33.8332035Z             "html_url": "https://github.com/umati/UA-for-Industrial-Joining-Technologies",
+2026-12-07T08:55:33.8332741Z             "id": 564042082,
+2026-12-07T08:55:33.8333127Z             "is_template": false,
+2026-12-07T08:55:33.8334077Z             "issue_comment_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/issues/comments{/number}",
+2026-12-07T08:55:33.8335776Z             "issue_events_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/issues/events{/number}",
+2026-12-07T08:55:33.8337646Z             "issues_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/issues{/number}",
+2026-12-07T08:55:33.8338915Z             "keys_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/keys{/key_id}",
+2026-12-07T08:55:33.8340162Z             "labels_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/labels{/name}",
+2026-12-07T08:55:33.8341031Z             "language": "Python",
+2026-12-07T08:55:33.8341832Z             "languages_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/languages",
+2026-12-07T08:55:33.8342674Z             "license": {
+2026-12-07T08:55:33.8343033Z               "key": "other",
+2026-12-07T08:55:33.8343421Z               "name": "Other",
+2026-12-07T08:55:33.8343834Z               "node_id": "MDc6TGljZW5zZTA=",
+2026-12-07T08:55:33.8344299Z               "spdx_id": "NOASSERTION",
+2026-12-07T08:55:33.8344708Z               "url": null
+2026-12-07T08:55:33.8345037Z             },
+2026-12-07T08:55:33.8345360Z             "master_branch": "main",
+2026-12-07T08:55:33.8346154Z             "merges_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/merges",
+2026-12-07T08:55:33.8347606Z             "milestones_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/milestones{/number}",
+2026-12-07T08:55:33.8348586Z             "mirror_url": null,
+2026-12-07T08:55:33.8349097Z             "name": "UA-for-Industrial-Joining-Technologies",
+2026-12-07T08:55:33.8349659Z             "node_id": "R_kgDOIZ6ZYg",
+2026-12-07T08:55:33.8350732Z             "notifications_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/notifications{?since,all,participating}",
+2026-12-07T08:55:33.8351821Z             "open_issues": 2,
+2026-12-07T08:55:33.8352209Z             "open_issues_count": 2,
+2026-12-07T08:55:33.8352620Z             "organization": "umati",
+2026-12-07T08:55:33.8353021Z             "owner": {
+2026-12-07T08:55:33.8353575Z               "avatar_url": "https://avatars.githubusercontent.com/u/64034877?v=4",
+2026-12-07T08:55:33.8354210Z               "email": "info@umati.org",
+2026-12-07T08:55:33.8354805Z               "events_url": "https://api.github.com/users/umati/events{/privacy}",
+2026-12-07T08:55:33.8355588Z               "followers_url": "https://api.github.com/users/umati/followers",
+2026-12-07T08:55:33.8356446Z               "following_url": "https://api.github.com/users/umati/following{/other_user}",
+2026-12-07T08:55:33.8357496Z               "gists_url": "https://api.github.com/users/umati/gists{/gist_id}",
+2026-12-07T08:55:33.8358121Z               "gravatar_id": "",
+2026-12-07T08:55:33.8358589Z               "html_url": "https://github.com/umati",
+2026-12-07T08:55:33.8359084Z               "id": 64034877,
+2026-12-07T08:55:33.8359478Z               "login": "umati",
+2026-12-07T08:55:33.8359889Z               "name": "umati",
+2026-12-07T08:55:33.8360358Z               "node_id": "MDEyOk9yZ2FuaXphdGlvbjY0MDM0ODc3",
+2026-12-07T08:55:33.8361061Z               "organizations_url": "https://api.github.com/users/umati/orgs",
+2026-12-07T08:55:33.8361890Z               "received_events_url": "https://api.github.com/users/umati/received_events",
+2026-12-07T08:55:33.8362687Z               "repos_url": "https://api.github.com/users/umati/repos",
+2026-12-07T08:55:33.8363318Z               "site_admin": false,
+2026-12-07T08:55:33.8363952Z               "starred_url": "https://api.github.com/users/umati/starred{/owner}{/repo}",
+2026-12-07T08:55:33.8364838Z               "subscriptions_url": "https://api.github.com/users/umati/subscriptions",
+2026-12-07T08:55:33.8365462Z               "type": "Organization",
+2026-12-07T08:55:33.8365900Z               "url": "https://api.github.com/users/umati",
+2026-12-07T08:55:33.8366624Z               "user_view_type": "public"
+2026-12-07T08:55:33.8367212Z             },
+2026-12-07T08:55:33.8367540Z             "private": false,
+2026-12-07T08:55:33.8367972Z             "pull_request_creation_policy": "all",
+2026-12-07T08:55:33.8368966Z             "pulls_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/pulls{/number}",
+2026-12-07T08:55:33.8369818Z             "pushed_at": 1796631933,
+2026-12-07T08:55:33.8370671Z             "releases_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/releases{/id}",
+2026-12-07T08:55:33.8371556Z             "size": 893965,
+2026-12-07T08:55:33.8372168Z             "ssh_url": "git@github.com:umati/UA-for-Industrial-Joining-Technologies.git",
+2026-12-07T08:55:33.8372868Z             "stargazers": 7,
+2026-12-07T08:55:33.8373266Z             "stargazers_count": 7,
+2026-12-07T08:55:33.8374087Z             "stargazers_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/stargazers",
+2026-12-07T08:55:33.8375404Z             "statuses_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/statuses/{sha}",
+2026-12-07T08:55:33.8376728Z             "subscribers_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/subscribers",
+2026-12-07T08:55:33.8378253Z             "subscription_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/subscription",
+2026-12-07T08:55:33.8379397Z             "svn_url": "https://github.com/umati/UA-for-Industrial-Joining-Technologies",
+2026-12-07T08:55:33.8380430Z             "tags_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/tags",
+2026-12-07T08:55:33.8381589Z             "teams_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/teams",
+2026-12-07T08:55:33.8382394Z             "topics": [],
+2026-12-07T08:55:33.8383213Z             "trees_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/git/trees{/sha}",
+2026-12-07T08:55:33.8384076Z             "updated_at": "2026-11-11T14:31:56Z",
+2026-12-07T08:55:33.8384792Z             "url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies",
+2026-12-07T08:55:33.8385540Z             "visibility": "public",
+2026-12-07T08:55:33.8385974Z             "watchers": 7,
+2026-12-07T08:55:33.8386325Z             "watchers_count": 7,
+2026-12-07T08:55:33.8386725Z             "web_commit_signoff_required": false
+2026-12-07T08:55:33.8387639Z           },
+2026-12-07T08:55:33.8387950Z           "sender": {
+2026-12-07T08:55:33.8388521Z             "avatar_url": "https://avatars.githubusercontent.com/u/56719162?v=4",
+2026-12-07T08:55:33.8389430Z             "events_url": "https://api.github.com/users/mohitkumaragarwal/events{/privacy}",
+2026-12-07T08:55:33.8390218Z             "followers_url": "https://api.github.com/users/mohitkumaragarwal/followers",
+2026-12-07T08:55:33.8391205Z             "following_url": "https://api.github.com/users/mohitkumaragarwal/following{/other_user}",
+2026-12-07T08:55:33.8391782Z             "gists_url": "https://api.github.com/users/mohitkumaragarwal/gists{/gist_id}",
+2026-12-07T08:55:33.8392184Z             "gravatar_id": "",
+2026-12-07T08:55:33.8392495Z             "html_url": "https://github.com/mohitkumaragarwal",
+2026-12-07T08:55:33.8392811Z             "id": 56719162,
+2026-12-07T08:55:33.8393054Z             "login": "mohitkumaragarwal",
+2026-12-07T08:55:33.8393344Z             "node_id": "MDQ6VXNlcjU2NzE5MTYy",
+2026-12-07T08:55:33.8393752Z             "organizations_url": "https://api.github.com/users/mohitkumaragarwal/orgs",
+2026-12-07T08:55:33.8394322Z             "received_events_url": "https://api.github.com/users/mohitkumaragarwal/received_events",
+2026-12-07T08:55:33.8394849Z             "repos_url": "https://api.github.com/users/mohitkumaragarwal/repos",
+2026-12-07T08:55:33.8395210Z             "site_admin": false,
+2026-12-07T08:55:33.8395888Z             "starred_url": "https://api.github.com/users/mohitkumaragarwal/starred{/owner}{/repo}",
+2026-12-07T08:55:33.8396471Z             "subscriptions_url": "https://api.github.com/users/mohitkumaragarwal/subscriptions",
+2026-12-07T08:55:33.8397105Z             "type": "User",
+2026-12-07T08:55:33.8397603Z             "url": "https://api.github.com/users/mohitkumaragarwal",
+2026-12-07T08:55:33.8397952Z             "user_view_type": "public"
+2026-12-07T08:55:33.8398196Z           }
+2026-12-07T08:55:33.8398373Z         },
+2026-12-07T08:55:33.8398582Z         "github_job": "server-smoke-docker",
+2026-12-07T08:55:33.8398867Z         "github_ref": "refs/heads/main",
+2026-12-07T08:55:33.8399135Z         "github_ref_name": "main",
+2026-12-07T08:55:33.8399389Z         "github_ref_protected": "true",
+2026-12-07T08:55:33.8399648Z         "github_ref_type": "branch",
+2026-12-07T08:55:33.8400005Z         "github_repository": "umati/UA-for-Industrial-Joining-Technologies",
+2026-12-07T08:55:33.8400396Z         "github_repository_id": "564042082",
+2026-12-07T08:55:33.8400671Z         "github_repository_owner": "umati",
+2026-12-07T08:55:33.8400965Z         "github_repository_owner_id": "64034877",
+2026-12-07T08:55:33.8401250Z         "github_run_attempt": "1",
+2026-12-07T08:55:33.8401494Z         "github_run_id": "47780233028",
+2026-12-07T08:55:33.8401751Z         "github_run_number": "1195",
+2026-12-07T08:55:33.8401995Z         "github_runner_arch": "X64",
+2026-12-07T08:55:33.8402281Z         "github_runner_environment": "github-hosted",
+2026-12-07T08:55:33.8402595Z         "github_runner_image_os": "ubuntu26",
+2026-12-07T08:55:33.8402893Z         "github_runner_image_version": "20261129.15.1",
+2026-12-07T08:55:33.8403215Z         "github_runner_name": "GitHub Actions 1000127005",
+2026-12-07T08:55:33.8403511Z         "github_runner_os": "Linux",
+2026-12-07T08:55:33.8403859Z         "github_runner_tracking_id": "github_2c186741-6119-48dd-8189-46df24274e32",
+2026-12-07T08:55:33.8404268Z         "github_server_url": "https://github.com",
+2026-12-07T08:55:33.8404605Z         "github_triggering_actor": "mohitkumaragarwal",
+2026-12-07T08:55:33.8405314Z         "github_workflow": "System Tests — Live OPC UA, Browser, Docker, Specification Testing",
+2026-12-07T08:55:33.8406062Z         "github_workflow_ref": "umati/UA-for-Industrial-Joining-Technologies/.github/workflows/integration.yml@refs/heads/main",
+2026-12-07T08:55:33.8406719Z         "github_workflow_sha": "f59b3be3052610f5cdf0301d092fdd35f01b0fab",
+2026-12-07T08:55:33.8407563Z         "platform": "linux/amd64"
+2026-12-07T08:55:33.8407812Z       }
+2026-12-07T08:55:33.8407987Z     }
+2026-12-07T08:55:33.8408157Z   },
+2026-12-07T08:55:33.8408704Z   "buildx.build.ref": "builder-05bf92bd-5064-44f2-9844-43ac78a6b54c/builder-05bf92bd-5064-44f2-9844-43ac78a6b54c0/etkrbjht92uptevaporquiri4",
+2026-12-07T08:55:33.8409346Z   "containerimage.descriptor": {
+2026-12-07T08:55:33.8409678Z     "mediaType": "application/vnd.oci.image.manifest.v1+json",
+2026-12-07T08:55:33.8410155Z     "digest": "sha256:c51998da291240e1204a5ec6212b27c315025a9d87e1dcfba87798544139c748",
+2026-12-07T08:55:33.8410566Z     "size": 1615,
+2026-12-07T08:55:33.8410762Z     "annotations": {
+2026-12-07T08:55:33.8411042Z       "org.opencontainers.image.created": "2026-12-07T08:55:25Z"
+2026-12-07T08:55:33.8411355Z     },
+2026-12-07T08:55:33.8411530Z     "platform": {
+2026-12-07T08:55:33.8411738Z       "architecture": "amd64",
+2026-12-07T08:55:33.8411969Z       "os": "linux"
+2026-12-07T08:55:33.8412155Z     }
+2026-12-07T08:55:33.8412318Z   },
+2026-12-07T08:55:33.8412694Z   "containerimage.digest": "sha256:c51998da291240e1204a5ec6212b27c315025a9d87e1dcfba87798544139c748",
+2026-12-07T08:55:33.8413204Z   "image.name": "docker.io/library/opcua-ijt-server:ci"
+2026-12-07T08:55:33.8413500Z }
+2026-12-07T08:55:33.8414093Z ::***::
+2026-12-07T08:55:33.8414466Z ##[endgroup]
+2026-12-07T08:55:33.8414807Z ##[group]Reference
+2026-12-07T08:55:33.8415299Z builder-05bf92bd-5064-44f2-9844-43ac78a6b54c/builder-05bf92bd-5064-44f2-9844-43ac78a6b54c0/etkrbjht92uptevaporquiri4
+2026-12-07T08:55:33.8416126Z ##[endgroup]
+2026-12-07T08:55:33.8416467Z ##[group]Check build summary support
+2026-12-07T08:55:33.8416726Z Build summary disabled
+2026-12-07T08:55:33.8417297Z ##[endgroup]
+2026-12-07T08:55:33.8449377Z ##[group]Run docker run -d --name opcua-server \
+2026-12-07T08:55:33.8449782Z docker run -d --name opcua-server \
+2026-12-07T08:55:33.8450101Z   -p 40451:40451 opcua-ijt-server:ci
+2026-12-07T08:55:33.8450396Z echo "Container started"
+2026-12-07T08:55:33.8482740Z shell: /usr/bin/bash -e {0}
+2026-12-07T08:55:33.8482988Z env:
+2026-12-07T08:55:33.8483203Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:33.8483494Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:33.8483751Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:33.8483970Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:33.8484198Z ##[endgroup]
+2026-12-07T08:55:34.0947341Z 6c328c9e460c359782c276433fc659e6fbb066a0da5bfbbe74f6545bc302a42f
+2026-12-07T08:55:34.2617700Z Container started
+2026-12-07T08:55:34.2692683Z ##[group]Run # First wait up to 60s for the TCP port to open (binary boot).
+2026-12-07T08:55:34.2693590Z # First wait up to 60s for the TCP port to open (binary boot).
+2026-12-07T08:55:34.2694215Z for i in $(seq 1 12); do
+2026-12-07T08:55:34.2694709Z   if nc -z localhost 40451 2>/dev/null; then
+2026-12-07T08:55:34.2695273Z     echo "Port 40451 open after $((i * 5)) s"
+2026-12-07T08:55:34.2695784Z     break
+2026-12-07T08:55:34.2696117Z   fi
+2026-12-07T08:55:34.2696472Z   echo "Waiting... attempt $i/12"
+2026-12-07T08:55:34.2697106Z   sleep 5
+2026-12-07T08:55:34.2697473Z   if [ "$i" -eq 12 ]; then
+2026-12-07T08:55:34.2698044Z     echo "ERROR: TCP-port timeout — dumping container logs:"
+2026-12-07T08:55:34.2698703Z     docker logs opcua-server --tail 60
+2026-12-07T08:55:34.2699190Z     exit 1
+2026-12-07T08:55:34.2699530Z   fi
+2026-12-07T08:55:34.2699898Z done
+2026-12-07T08:55:34.2700399Z # Then assert real OPC UA HELLO readiness via the shared probe so
+2026-12-07T08:55:34.2701201Z # the smoke job benefits from the same readiness contract as the
+2026-12-07T08:55:34.2701859Z # compose-driven live-test jobs.
+2026-12-07T08:55:34.2702325Z python - <<'PY'
+2026-12-07T08:55:34.2702714Z import sys
+2026-12-07T08:55:34.2703097Z sys.path.insert(0, "scripts")
+2026-12-07T08:55:34.2703671Z from ijt_live_readiness import wait_for_opcua_hello
+2026-12-07T08:55:34.2704385Z result = wait_for_opcua_hello("localhost", 40451, timeout=30.0)
+2026-12-07T08:55:34.2705010Z if not result.ok:
+2026-12-07T08:55:34.2705553Z     print(f"ERROR: OPC UA HELLO probe failed: {result.error}")
+2026-12-07T08:55:34.2706158Z     sys.exit(1)
+2026-12-07T08:55:34.2706824Z print(f"OPC UA HELLO ack in {result.elapsed_seconds}s (attempts={result.attempts})")
+2026-12-07T08:55:34.2707929Z PY
+2026-12-07T08:55:34.2753363Z shell: /usr/bin/bash -e {0}
+2026-12-07T08:55:34.2753781Z env:
+2026-12-07T08:55:34.2754143Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:34.2754650Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:34.2755092Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:34.2755472Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:34.2755871Z ##[endgroup]
+2026-12-07T08:55:34.2924162Z Port 40451 open after 5 s
+2026-12-07T08:55:36.3498470Z OPC UA HELLO ack in 2.014s (attempts=3)
+2026-12-07T08:55:36.3649317Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-07T08:55:36.3649752Z with:
+2026-12-07T08:55:36.3649985Z   python-version-file: .python-version
+2026-12-07T08:55:36.3650276Z   check-latest: false
+2026-12-07T08:55:36.3653101Z   token: ***
+2026-12-07T08:55:36.3653451Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-07T08:55:36.3653869Z   update-environment: true
+2026-12-07T08:55:36.3654320Z   allow-prereleases: false
+2026-12-07T08:55:36.3654559Z   freethreaded: false
+2026-12-07T08:55:36.3654782Z env:
+2026-12-07T08:55:36.3654994Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:36.3655296Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:36.3655570Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:36.3655805Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:36.3656050Z ##[endgroup]
+2026-12-07T08:55:36.4864783Z Resolved .python-version as 3.14
+2026-12-07T08:55:36.4866180Z ##[group]Installed versions
+2026-12-07T08:55:36.4990320Z Successfully set up CPython (3.14.10)
+2026-12-07T08:55:36.4991197Z ##[endgroup]
+2026-12-07T08:55:36.5089143Z ##[group]Run python -m pip install --upgrade pip
+2026-12-07T08:55:36.5089549Z python -m pip install --upgrade pip
+2026-12-07T08:55:36.5089959Z pip install -r OPC_UA_Servers/Release2/tests/requirements.txt
+2026-12-07T08:55:36.5149945Z shell: /usr/bin/bash -e {0}
+2026-12-07T08:55:36.5150214Z env:
+2026-12-07T08:55:36.5150453Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:36.5150754Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:36.5151009Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:36.5151231Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:36.5151681Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:36.5152134Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-07T08:55:36.5152576Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:36.5152961Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:36.5153380Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:36.5153758Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-07T08:55:36.5154083Z ##[endgroup]
+2026-12-07T08:55:37.3488582Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages (26.3)
+2026-12-07T08:55:38.0227163Z Collecting asyncua==2.1.0 (from -r OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-07T08:55:38.1111903Z   Downloading asyncua-2.1.0-py3-none-any.whl.metadata (9.5 kB)
+2026-12-07T08:55:38.3540685Z Collecting cryptography>=50.0.0 (from -r OPC_UA_Servers/Release2/tests/requirements.txt (line 4))
+2026-12-07T08:55:38.3732283Z   Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.5 kB)
+2026-12-07T08:55:38.4095779Z Collecting pyOpenSSL>=26.4.0 (from -r OPC_UA_Servers/Release2/tests/requirements.txt (line 5))
+2026-12-07T08:55:38.4284251Z   Downloading pyopenssl-26.5.1-py3-none-any.whl.metadata (23 kB)
+2026-12-07T08:55:38.4648413Z Collecting idna>=3.15 (from -r OPC_UA_Servers/Release2/tests/requirements.txt (line 6))
+2026-12-07T08:55:38.4841285Z   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+2026-12-07T08:55:38.5139528Z Collecting aiosqlite (from asyncua==2.1.0->-r OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-07T08:55:38.5328777Z   Downloading aiosqlite-0.22.1-py3-none-any.whl.metadata (4.3 kB)
+2026-12-07T08:55:38.5684622Z Collecting anyio (from asyncua==2.1.0->-r OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-07T08:55:38.5873816Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-07T08:55:38.6189796Z Collecting python-dateutil (from asyncua==2.1.0->-r OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-07T08:55:38.6376333Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-12-07T08:55:38.6913989Z Collecting pytz (from asyncua==2.1.0->-r OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-07T08:55:38.7103915Z   Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+2026-12-07T08:55:38.7441756Z Collecting sortedcontainers (from asyncua==2.1.0->-r OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-07T08:55:38.7631764Z   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+2026-12-07T08:55:38.7966697Z Collecting typing-extensions (from asyncua==2.1.0->-r OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-07T08:55:38.8157861Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-07T08:55:38.9318092Z Collecting cffi>=2.0.0 (from cryptography>=50.0.0->-r OPC_UA_Servers/Release2/tests/requirements.txt (line 4))
+2026-12-07T08:55:38.9511125Z   Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-12-07T08:55:38.9831826Z Collecting pycparser (from cffi>=2.0.0->cryptography>=50.0.0->-r OPC_UA_Servers/Release2/tests/requirements.txt (line 4))
+2026-12-07T08:55:39.0023525Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-07T08:55:39.0360220Z Collecting tzdata (from python-dateutil->asyncua==2.1.0->-r OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-07T08:55:39.0566438Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-07T08:55:39.0813881Z Downloading asyncua-2.1.0-py3-none-any.whl (890 kB)
+2026-12-07T08:55:39.1549629Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 890.6/890.6 kB 19.8 MB/s  0:00:00
+2026-12-07T08:55:39.1740028Z Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+2026-12-07T08:55:39.2214924Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 105.4 MB/s  0:00:00
+2026-12-07T08:55:39.2404674Z Downloading pyopenssl-26.5.1-py3-none-any.whl (56 kB)
+2026-12-07T08:55:39.2620892Z Downloading idna-3.21-py3-none-any.whl (69 kB)
+2026-12-07T08:55:39.2844364Z Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+2026-12-07T08:55:39.3071001Z Downloading aiosqlite-0.22.1-py3-none-any.whl (17 kB)
+2026-12-07T08:55:39.3329813Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-07T08:55:39.3540889Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-07T08:55:39.3754726Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-07T08:55:39.3973517Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-12-07T08:55:39.4194254Z Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+2026-12-07T08:55:39.4433914Z Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+2026-12-07T08:55:39.4649535Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-07T08:55:39.5540058Z Installing collected packages: sortedcontainers, pytz, tzdata, typing-extensions, pycparser, idna, aiosqlite, python-dateutil, cffi, anyio, cryptography, pyOpenSSL, asyncua
+2026-12-07T08:55:43.2112699Z 
+2026-12-07T08:55:43.2135443Z Successfully installed aiosqlite-0.22.1 anyio-4.16.0 asyncua-2.1.0 cffi-2.1.1 cryptography-51.0.1 idna-3.21 pyOpenSSL-26.5.1 pycparser-3.12 python-dateutil-4.0.0 pytz-2026.6 sortedcontainers-2.4.0 typing-extensions-4.16.0 tzdata-2026.6
+2026-12-07T08:55:43.3218972Z ##[group]Run mkdir -p test-results
+2026-12-07T08:55:43.3219338Z mkdir -p test-results
+2026-12-07T08:55:43.3219703Z python OPC_UA_Servers/Release2/tests/smoke_test.py \
+2026-12-07T08:55:43.3220091Z   --tcp-timeout 30 \
+2026-12-07T08:55:43.3220400Z   --junitxml test-results/smoke.xml
+2026-12-07T08:55:43.3254639Z shell: /usr/bin/bash -e {0}
+2026-12-07T08:55:43.3254901Z env:
+2026-12-07T08:55:43.3255118Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:43.3255412Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:43.3255683Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:43.3255908Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:43.3256230Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:43.3256666Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-07T08:55:43.3257408Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:43.3257850Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:43.3258246Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:43.3258639Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-07T08:55:43.3258967Z ##[endgroup]
+2026-12-07T08:55:44.0344114Z 
+2026-12-07T08:55:44.0345234Z OPC UA IJT Server — Smoke Tests
+2026-12-07T08:55:44.0345833Z   Endpoint : opc.tcp://localhost:40451
+2026-12-07T08:55:44.0346307Z   Timeout  : 30s
+2026-12-07T08:55:44.0346728Z ------------------------------------------------------------
+2026-12-07T08:55:44.0347565Z   [OK]  TCP port reachable  (port 40451 is open)
+2026-12-07T08:55:44.0348044Z   [OK]  OPC UA session  (OPC UA session established)
+2026-12-07T08:55:44.0348468Z   [OK]  Server CurrentTime  (CurrentTime = 2026-12-07 08:55:44.014665+00:00)
+2026-12-07T08:55:44.0348926Z   [OK]  Namespace array  (9 namespaces, all IJT URIs present)
+2026-12-07T08:55:44.0349557Z   [OK]  TighteningSystem node  (TighteningSystem found (QualifiedName(NamespaceIndex=1, Name='TighteningSystem')))
+2026-12-07T08:55:44.0350174Z   [OK]  Simulations node  (Simulations node has 2 method(s))
+2026-12-07T08:55:44.0350584Z   [OK]  ResultManagement node  (ResultManagement node present)
+2026-12-07T08:55:44.0350992Z   [OK]  AssetManagement node  (AssetManagement node present)
+2026-12-07T08:55:44.0351476Z   [OK]  JoiningProcessManagement node  (JoiningProcessManagement node present)
+2026-12-07T08:55:44.0351969Z   [OK]  JointManagement node  (JointManagement node present)
+2026-12-07T08:55:44.0352336Z ------------------------------------------------------------
+2026-12-07T08:55:44.0352647Z   10/10 passed
+2026-12-07T08:55:44.0352766Z 
+2026-12-07T08:55:44.1111452Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-07T08:55:44.1111932Z with:
+2026-12-07T08:55:44.1112162Z   name: results-server-smoke-docker
+2026-12-07T08:55:44.1112456Z   path: test-results/smoke.xml
+2026-12-07T08:55:44.1112708Z   retention-days: 3
+2026-12-07T08:55:44.1112932Z   if-no-files-found: warn
+2026-12-07T08:55:44.1113170Z   compression-level: 6
+2026-12-07T08:55:44.1113393Z   overwrite: false
+2026-12-07T08:55:44.1113616Z   include-hidden-files: false
+2026-12-07T08:55:44.1113869Z   archive: true
+2026-12-07T08:55:44.1114069Z env:
+2026-12-07T08:55:44.1114279Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:44.1114597Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:44.1114863Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:44.1115087Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:44.1115406Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:44.1115929Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-07T08:55:44.1116402Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:44.1116812Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:44.1117492Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:44.1117911Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-07T08:55:44.1118256Z ##[endgroup]
+2026-12-07T08:55:44.2643061Z With the provided path, there will be 1 file uploaded
+2026-12-07T08:55:44.2649204Z Artifact name is valid!
+2026-12-07T08:55:44.2649906Z Root directory input is valid!
+2026-12-07T08:55:44.5994881Z Uploading artifact: results-server-smoke-docker.zip
+2026-12-07T08:55:44.6036753Z Beginning upload of artifact content to blob storage
+2026-12-07T08:55:44.8573319Z Uploaded bytes 386
+2026-12-07T08:55:44.9159781Z Finished uploading artifact content to blob storage!
+2026-12-07T08:55:44.9160844Z SHA256 digest of uploaded artifact is e13a8ec5b99469923f97b6ec76ae6f799cb5c19066ab209a903ca131b2013a83
+2026-12-07T08:55:44.9161588Z Finalizing artifact upload
+2026-12-07T08:55:45.3989942Z Artifact results-server-smoke-docker successfully finalized. Artifact ID 16044188355
+2026-12-07T08:55:45.3991404Z Artifact results-server-smoke-docker has been successfully uploaded! Final size is 386 bytes. Artifact ID is 16044188355
+2026-12-07T08:55:45.3995073Z Artifact download URL: https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions/runs/47780233028/artifacts/16044188355
+2026-12-07T08:55:45.4152729Z ##[group]Run docker logs opcua-server --tail 60 || true
+2026-12-07T08:55:45.4153508Z docker logs opcua-server --tail 60 || true
+2026-12-07T08:55:45.4202342Z shell: /usr/bin/bash -e {0}
+2026-12-07T08:55:45.4202829Z env:
+2026-12-07T08:55:45.4203235Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:45.4203802Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:45.4204309Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:45.4204758Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:45.4205335Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:45.4206170Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-07T08:55:45.4207207Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:45.4207961Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:45.4208702Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:45.4209533Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-07T08:55:45.4210170Z ##[endgroup]
+2026-12-07T08:55:45.4433898Z 2026-12-07 08:55:35.361 - INFO - TCPBinaryMaxMessageChunkSize: 65536
+2026-12-07T08:55:45.4434887Z 2026-12-07 08:55:35.361 - INFO - TCPBinaryMaxChunkCount: 0
+2026-12-07T08:55:45.4435755Z 2026-12-07 08:55:35.361 - INFO - TCPBinaryMaxConnections: 50
+2026-12-07T08:55:45.4437776Z 2026-12-07 08:55:35.361 - INFO - TCPBinaryMaxMessageSize: 4194304
+2026-12-07T08:55:45.4438811Z 2026-12-07 08:55:35.361 - INFO - SecureChannelMinRevisedChannelLifetimeInMs: 3600000
+2026-12-07T08:55:45.4439777Z 2026-12-07 08:55:35.361 - INFO - SecureChannelMaxRevisedChannelLifetimeInMs: 86400000
+2026-12-07T08:55:45.4440599Z 2026-12-07 08:55:35.361 - INFO - SecureChannelMaxChannels: 40
+2026-12-07T08:55:45.4441297Z 2026-12-07 08:55:35.361 - INFO - MinRevisedSessionTimeoutInMs: 60000
+2026-12-07T08:55:45.4442036Z 2026-12-07 08:55:35.361 - INFO - MaxRevisedSessionTimeoutInMs: 600000
+2026-12-07T08:55:45.4442706Z 2026-12-07 08:55:35.361 - INFO - MaxSessions: 20
+2026-12-07T08:55:45.4443332Z 2026-12-07 08:55:35.361 - INFO - MaxSubscriptionsPerSession: 20
+2026-12-07T08:55:45.4444074Z 2026-12-07 08:55:35.361 - INFO - MaxNotificationRetransmissionQueueSize: 1000
+2026-12-07T08:55:45.4445194Z 2026-12-07 08:55:35.361 - INFO - MaxPublishRequestsPerSession: 40
+2026-12-07T08:55:45.4446036Z 2026-12-07 08:55:35.361 - INFO - IsServerObjectOnlyEventNotifierNode: FALSE
+2026-12-07T08:55:45.4446845Z 2026-12-07 08:55:35.361 - INFO - ServerEndpointTCPPort: 40451
+2026-12-07T08:55:45.4447694Z 2026-12-07 08:55:35.361 - INFO - TimeZone ...
+2026-12-07T08:55:45.4448322Z 2026-12-07 08:55:35.361 - INFO - LocalTime - Offset: 0
+2026-12-07T08:55:45.4449046Z 2026-12-07 08:55:35.361 - INFO - LocalTime - DaylightSavingInOffset: FALSE
+2026-12-07T08:55:45.4449728Z 2026-12-07 08:55:35.361 - INFO - BuildInfo ...
+2026-12-07T08:55:45.4450500Z 2026-12-07 08:55:35.361 - INFO - ProductUri: www.atlascopco.com/OPCUA/IJT/Tightening/Server
+2026-12-07T08:55:45.4451402Z 2026-12-07 08:55:35.361 - INFO - ProductName: Tightening System - Simulation
+2026-12-07T08:55:45.4452227Z 2026-12-07 08:55:35.361 - INFO - ManufacturerName: Atlas Copco
+2026-12-07T08:55:45.4452998Z 2026-12-07 08:55:35.361 - INFO - SoftwareVersion: 1.19.0
+2026-12-07T08:55:45.4453683Z 2026-12-07 08:55:35.361 - INFO - BuildNumber: 10
+2026-12-07T08:55:45.4454331Z 2026-12-07 08:55:35.361 - INFO - BuildDate: 134411073342661700
+2026-12-07T08:55:45.4455153Z 2026-12-07 08:55:35.361 - INFO - DiscoveryUrl: opc.tcp://localhost:4840
+2026-12-07T08:55:45.4455864Z 2026-12-07 08:55:35.361 - INFO - PkiDirectoryPath: .
+2026-12-07T08:55:45.4456511Z 2026-12-07 08:55:35.361 - INFO - AutoTrustCertificates: TRUE
+2026-12-07T08:55:45.4457671Z 2026-12-07 08:55:35.361 - INFO - HostName: localhost
+2026-12-07T08:55:45.4458214Z 2026-12-07 08:55:35.361 - INFO - HostNames ...
+2026-12-07T08:55:45.4458714Z 2026-12-07 08:55:35.361 - INFO -   localhost
+2026-12-07T08:55:45.4459232Z 2026-12-07 08:55:35.361 - INFO - IPAddresses ...
+2026-12-07T08:55:45.4460220Z 2026-12-07 08:55:35.361 - INFO -   127.0.0.1
+2026-12-07T08:55:45.4460879Z 2026-12-07 08:55:35.361 - INFO - OPC UA SDK DEBUG LOG IS DISABLED
+2026-12-07T08:55:45.4461733Z 2026-12-07 08:55:35.361 - INFO - **************************************************
+2026-12-07T08:55:45.4462261Z 2026-12-07 08:55:35.361 - INFO - Creating the Nodes for OPC UA Tightening Server Application...
+2026-12-07T08:55:45.4462850Z 2026-12-07 08:55:35.361 - INFO - Initializing Common Asset Nodes with initial asset data...
+2026-12-07T08:55:45.4463405Z 2026-12-07 08:55:35.362 - INFO - Creating Tightening System: TighteningSystem nodes...
+2026-12-07T08:55:45.4464056Z 2026-12-07 08:55:35.362 - INFO - Creating Identification nodes...
+2026-12-07T08:55:45.4464954Z 2026-12-07 08:55:35.362 - INFO - Adding Asset Management...
+2026-12-07T08:55:45.4465559Z 2026-12-07 08:55:35.362 - INFO - Adding Asset Management Folder Nodes...
+2026-12-07T08:55:45.4466004Z 2026-12-07 08:55:35.363 - INFO - Adding Asset Management All Asset Nodes...
+2026-12-07T08:55:45.4466549Z 2026-12-07 08:55:35.363 - INFO - Creating asset nodes and respective properties for each asset...
+2026-12-07T08:55:45.4467477Z 2026-12-07 08:55:35.371 - INFO - Adding references between different asset nodes...
+2026-12-07T08:55:45.4468132Z 2026-12-07 08:55:35.372 - INFO - Completed creation of asset nodes and respective properties for each asset...
+2026-12-07T08:55:45.4468703Z 2026-12-07 08:55:35.372 - INFO - Adding Asset Management Method Nodes...
+2026-12-07T08:55:45.4469118Z 2026-12-07 08:55:35.372 - INFO - Adding Result Management...
+2026-12-07T08:55:45.4469526Z 2026-12-07 08:55:35.372 - INFO - Initialising Result Management Nodes...
+2026-12-07T08:55:45.4469941Z 2026-12-07 08:55:35.372 - INFO - Adding Result Management Nodes...
+2026-12-07T08:55:45.4470365Z 2026-12-07 08:55:35.378 - INFO - Adding Joining Process Management...
+2026-12-07T08:55:45.4470841Z 2026-12-07 08:55:35.378 - INFO - Initialising Joining Process Management Nodes...
+2026-12-07T08:55:45.4471326Z 2026-12-07 08:55:35.378 - INFO - Adding Joining Process Management Nodes...
+2026-12-07T08:55:45.4471747Z 2026-12-07 08:55:35.378 - INFO - Adding Joint Management...
+2026-12-07T08:55:45.4472147Z 2026-12-07 08:55:35.378 - INFO - Initialising Joint Management Nodes...
+2026-12-07T08:55:45.4472564Z 2026-12-07 08:55:35.378 - INFO - Adding Joint Management Nodes...
+2026-12-07T08:55:45.4472988Z 2026-12-07 08:55:35.378 - INFO - GetJoiningProcessList Method Invoked...
+2026-12-07T08:55:45.4473390Z 2026-12-07 08:55:35.378 - INFO - ProductInstanceUri: 
+2026-12-07T08:55:45.4473899Z 2026-12-07 08:55:35.378 - INFO - SimulateJoints: populated 2 joint(s) from JOINING_PROGRAM processes.
+2026-12-07T08:55:45.4474422Z 2026-12-07 08:55:35.379 - INFO - Adding Event Management...
+2026-12-07T08:55:45.4474825Z 2026-12-07 08:55:35.379 - INFO - Initialising Event Management Nodes...
+2026-12-07T08:55:45.4509631Z ##[group]Run docker rm -f opcua-server || true
+2026-12-07T08:55:45.4510258Z docker rm -f opcua-server || true
+2026-12-07T08:55:45.4545431Z shell: /usr/bin/bash -e {0}
+2026-12-07T08:55:45.4545719Z env:
+2026-12-07T08:55:45.4545966Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T08:55:45.4546286Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T08:55:45.4546576Z   DOCKERHUB_USERNAME: 
+2026-12-07T08:55:45.4546825Z   DOCKER_BUILD_SUMMARY: false
+2026-12-07T08:55:45.4547347Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:45.4547802Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-07T08:55:45.4548242Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:45.4548631Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:45.4549031Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T08:55:45.4549465Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-07T08:55:45.4549796Z ##[endgroup]
+2026-12-07T08:55:45.6562092Z opcua-server
+2026-12-07T08:55:45.6678910Z Post job cleanup.
+2026-12-07T08:55:45.8135977Z Post job cleanup.
+2026-12-07T08:55:46.0835175Z ##[group]Removing temp folder /home/runner/work/_temp/docker-actions-toolkit-Hcvp2o
+2026-12-07T08:55:46.0843660Z ##[endgroup]
+2026-12-07T08:55:46.0844466Z ##[group]Post cache
+2026-12-07T08:55:46.0845195Z State not set
+2026-12-07T08:55:46.0845752Z ##[endgroup]
+2026-12-07T08:55:46.1074413Z Post job cleanup.
+2026-12-07T08:55:46.3094128Z ##[group]Removing builder
+2026-12-07T08:55:46.4661955Z [command]/usr/bin/docker buildx rm builder-05bf92bd-5064-44f2-9844-43ac78a6b54c
+2026-12-07T08:55:47.0990892Z builder-05bf92bd-5064-44f2-9844-43ac78a6b54c removed
+2026-12-07T08:55:47.1045820Z ##[endgroup]
+2026-12-07T08:55:47.1046565Z ##[group]Cleaning up certificates
+2026-12-07T08:55:47.1050457Z ##[endgroup]
+2026-12-07T08:55:47.1051155Z ##[group]Post cache
+2026-12-07T08:55:47.1052242Z State not set
+2026-12-07T08:55:47.1053222Z ##[endgroup]
+2026-12-07T08:55:47.1241692Z Post job cleanup.
+2026-12-07T08:55:47.2147777Z [command]/usr/bin/git version
+2026-12-07T08:55:47.2201430Z git version 2.56.1
+2026-12-07T08:55:47.2276210Z Temporarily overriding HOME='/home/runner/work/_temp/996ed2c8-b595-4930-bee9-9f568ac99420' before making global git config changes
+2026-12-07T08:55:47.2277673Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T08:55:47.2284835Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-07T08:55:47.2333297Z Removing SSH command configuration
+2026-12-07T08:55:47.2342833Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T08:55:47.2393433Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T08:55:47.2756239Z Removing HTTP extra header
+2026-12-07T08:55:47.2763860Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T08:55:47.2809169Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T08:55:47.3158776Z Removing includeIf entries pointing to credentials config files
+2026-12-07T08:55:47.3165586Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T08:55:47.3202513Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T08:55:47.3683911Z Cleaning up orphan processes

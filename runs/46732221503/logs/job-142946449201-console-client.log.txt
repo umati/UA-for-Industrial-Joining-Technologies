@@ -1,0 +1,536 @@
+﻿2026-12-01T19:58:21.7706702Z Current runner version: '2.338.2'
+2026-12-01T19:58:21.7731390Z ##[group]Runner Image Provisioner
+2026-12-01T19:58:21.7732048Z Hosted Compute Agent
+2026-12-01T19:58:21.7732488Z Version: 20261111.635
+2026-12-01T19:58:21.7732890Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-01T19:58:21.7733372Z Build Date: 2026-11-11T01:49:01Z
+2026-12-01T19:58:21.7733835Z Worker ID: {b379bedc-00af-4198-b12b-c27ac9600882}
+2026-12-01T19:58:21.7734269Z Region: centralus
+2026-12-01T19:58:21.7734604Z Cloud: Azure
+2026-12-01T19:58:21.7734989Z ##[endgroup]
+2026-12-01T19:58:21.7736248Z ##[group]Operating System
+2026-12-01T19:58:21.7736720Z Ubuntu
+2026-12-01T19:58:21.7737067Z 26.04.1
+2026-12-01T19:58:21.7737464Z LTS
+2026-12-01T19:58:21.7737834Z ##[endgroup]
+2026-12-01T19:58:21.7738209Z ##[group]Runner Image
+2026-12-01T19:58:21.7738619Z Image: ubuntu-26.04
+2026-12-01T19:58:21.7738987Z Version: 20261122.9.1
+2026-12-01T19:58:21.7739869Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-01T19:58:21.7740797Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-01T19:58:21.7741417Z ##[endgroup]
+2026-12-01T19:58:21.7742167Z ##[group]GITHUB_TOKEN Permissions
+2026-12-01T19:58:21.7743644Z Contents: read
+2026-12-01T19:58:21.7744012Z Metadata: read
+2026-12-01T19:58:21.7744450Z ##[endgroup]
+2026-12-01T19:58:21.7747074Z Secret source: Actions
+2026-12-01T19:58:21.7747923Z Cache mode: write
+2026-12-01T19:58:21.7748873Z Prepare workflow directory
+2026-12-01T19:58:21.8059278Z Prepare all required actions
+2026-12-01T19:58:21.8118405Z Getting action download info
+2026-12-01T19:58:22.2261991Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-01T19:58:22.2965698Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-01T19:58:22.3979262Z Download action repository 'umati/UA-for-Industrial-Joining-Technologies@09f6886d86824b0cfa52e2a7ef99e712497788e4' (SHA:09f6886d86824b0cfa52e2a7ef99e712497788e4)
+2026-12-01T19:58:25.2435386Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-01T19:58:25.4070937Z Complete job name: Console Client
+2026-12-01T19:58:25.4850298Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-01T19:58:25.4850790Z with:
+2026-12-01T19:58:25.4850948Z   persist-credentials: false
+2026-12-01T19:58:25.4851184Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-01T19:58:25.4853282Z   token: ***
+2026-12-01T19:58:25.4853425Z   ssh-strict: true
+2026-12-01T19:58:25.4853582Z   ssh-user: git
+2026-12-01T19:58:25.4853715Z   clean: true
+2026-12-01T19:58:25.4853865Z   sparse-checkout-cone-mode: true
+2026-12-01T19:58:25.4854039Z   fetch-depth: 1
+2026-12-01T19:58:25.4854183Z   fetch-tags: false
+2026-12-01T19:58:25.4854352Z   show-progress: true
+2026-12-01T19:58:25.4854500Z   lfs: false
+2026-12-01T19:58:25.4854624Z   submodules: false
+2026-12-01T19:58:25.4854757Z   set-safe-directory: true
+2026-12-01T19:58:25.4854914Z   allow-unsafe-pr-checkout: false
+2026-12-01T19:58:25.4855318Z env:
+2026-12-01T19:58:25.4855460Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:25.4855712Z ##[endgroup]
+2026-12-01T19:58:25.6943962Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-01T19:58:25.6945394Z ##[group]Getting Git version info
+2026-12-01T19:58:25.6945798Z Working directory is '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-01T19:58:25.6946280Z [command]/usr/bin/git version
+2026-12-01T19:58:25.7002710Z git version 2.56.1
+2026-12-01T19:58:25.7019862Z ##[endgroup]
+2026-12-01T19:58:25.7029857Z Temporarily overriding HOME='/home/runner/work/_temp/c63f980e-6e23-434d-9e62-859ca90bca6d' before making global git config changes
+2026-12-01T19:58:25.7031035Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T19:58:25.7035681Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-01T19:58:25.7141262Z Deleting the contents of '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-01T19:58:25.7144525Z ##[group]Determining repository object format
+2026-12-01T19:58:25.7151308Z ##[endgroup]
+2026-12-01T19:58:25.7162107Z ##[group]Initializing the repository
+2026-12-01T19:58:25.7163237Z [command]/usr/bin/git init /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-01T19:58:25.7252351Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-01T19:58:25.7253021Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-01T19:58:25.7253516Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-01T19:58:25.7253984Z hint: call:
+2026-12-01T19:58:25.7254187Z hint:
+2026-12-01T19:58:25.7254542Z hint: 	git config --global init.defaultBranch <name>
+2026-12-01T19:58:25.7254848Z hint:
+2026-12-01T19:58:25.7255262Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-01T19:58:25.7255766Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-01T19:58:25.7256139Z hint:
+2026-12-01T19:58:25.7256339Z hint: 	git branch -m <name>
+2026-12-01T19:58:25.7256575Z hint:
+2026-12-01T19:58:25.7256897Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-01T19:58:25.7259213Z Initialized empty Git repository in /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-01T19:58:25.7270271Z [command]/usr/bin/git remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-01T19:58:25.7340869Z ##[endgroup]
+2026-12-01T19:58:25.7341442Z ##[group]Disabling automatic garbage collection
+2026-12-01T19:58:25.7348902Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-01T19:58:25.7398258Z ##[endgroup]
+2026-12-01T19:58:25.7399815Z ##[group]Setting up auth
+2026-12-01T19:58:25.7400494Z Removing SSH command configuration
+2026-12-01T19:58:25.7403714Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T19:58:25.7487754Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T19:58:25.7911541Z Removing HTTP extra header
+2026-12-01T19:58:25.7916558Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T19:58:25.7956742Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T19:58:25.8250138Z Removing includeIf entries pointing to credentials config files
+2026-12-01T19:58:25.8254466Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T19:58:25.8307401Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T19:58:25.8589674Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-fddac7c5-a335-4ea8-a2e6-5eb5b3aa2dd0.config http.https://github.com/.extraheader AUTHORIZATION: basic [REDACTED_AUTH]
+2026-12-01T19:58:25.8634068Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path /home/runner/work/_temp/git-credentials-fddac7c5-a335-4ea8-a2e6-5eb5b3aa2dd0.config
+2026-12-01T19:58:25.8671210Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-fddac7c5-a335-4ea8-a2e6-5eb5b3aa2dd0.config
+2026-12-01T19:58:25.8769622Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-fddac7c5-a335-4ea8-a2e6-5eb5b3aa2dd0.config
+2026-12-01T19:58:25.8810551Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-fddac7c5-a335-4ea8-a2e6-5eb5b3aa2dd0.config
+2026-12-01T19:58:25.8859924Z ##[endgroup]
+2026-12-01T19:58:25.8860266Z ##[group]Fetching the repository
+2026-12-01T19:58:25.8867599Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +09f6886d86824b0cfa52e2a7ef99e712497788e4:refs/remotes/origin/main
+2026-12-01T19:58:27.0040182Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-01T19:58:27.0041278Z  * [new ref]         09f6886d86824b0cfa52e2a7ef99e712497788e4 -> origin/main
+2026-12-01T19:58:27.0049452Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-01T19:58:27.0077642Z   origin/main
+2026-12-01T19:58:27.0084844Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-01T19:58:27.0110649Z 09f6886d86824b0cfa52e2a7ef99e712497788e4
+2026-12-01T19:58:27.0114537Z ##[endgroup]
+2026-12-01T19:58:27.0114966Z ##[group]Determining the checkout info
+2026-12-01T19:58:27.0115670Z ##[endgroup]
+2026-12-01T19:58:27.0120409Z [command]/usr/bin/git sparse-checkout disable
+2026-12-01T19:58:27.0181512Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-01T19:58:27.0215715Z ##[group]Checking out the ref
+2026-12-01T19:58:27.0220656Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-01T19:58:27.2192351Z Switched to a new branch 'main'
+2026-12-01T19:58:27.2196187Z branch 'main' set up to track 'origin/main'.
+2026-12-01T19:58:27.2216802Z ##[endgroup]
+2026-12-01T19:58:27.2276095Z [command]/usr/bin/git log -1 --format=%H
+2026-12-01T19:58:27.2301426Z 09f6886d86824b0cfa52e2a7ef99e712497788e4
+2026-12-01T19:58:27.2314871Z ##[group]Removing auth
+2026-12-01T19:58:27.2315335Z Removing SSH command configuration
+2026-12-01T19:58:27.2316885Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T19:58:27.2355328Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T19:58:27.2636619Z Removing HTTP extra header
+2026-12-01T19:58:27.2639592Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T19:58:27.2673887Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T19:58:27.2936870Z Removing includeIf entries pointing to credentials config files
+2026-12-01T19:58:27.2939496Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T19:58:27.2971265Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-01T19:58:27.2972090Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-01T19:58:27.2972613Z includeif.gitdir:/github/workspace/.git.path
+2026-12-01T19:58:27.2973095Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T19:58:27.2980790Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-01T19:58:27.3006498Z /home/runner/work/_temp/git-credentials-fddac7c5-a335-4ea8-a2e6-5eb5b3aa2dd0.config
+2026-12-01T19:58:27.3016899Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-fddac7c5\-a335\-4ea8\-a2e6\-5eb5b3aa2dd0\.config
+2026-12-01T19:58:27.3054992Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-01T19:58:27.3080459Z /home/runner/work/_temp/git-credentials-fddac7c5-a335-4ea8-a2e6-5eb5b3aa2dd0.config
+2026-12-01T19:58:27.3088778Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-fddac7c5\-a335\-4ea8\-a2e6\-5eb5b3aa2dd0\.config
+2026-12-01T19:58:27.3129185Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-01T19:58:27.3157603Z /github/runner_temp/git-credentials-fddac7c5-a335-4ea8-a2e6-5eb5b3aa2dd0.config
+2026-12-01T19:58:27.3165620Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-fddac7c5\-a335\-4ea8\-a2e6\-5eb5b3aa2dd0\.config
+2026-12-01T19:58:27.3205511Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T19:58:27.3232337Z /github/runner_temp/git-credentials-fddac7c5-a335-4ea8-a2e6-5eb5b3aa2dd0.config
+2026-12-01T19:58:27.3240947Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-fddac7c5\-a335\-4ea8\-a2e6\-5eb5b3aa2dd0\.config
+2026-12-01T19:58:27.3281696Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T19:58:27.3544417Z Removing credentials config '/home/runner/work/_temp/git-credentials-fddac7c5-a335-4ea8-a2e6-5eb5b3aa2dd0.config'
+2026-12-01T19:58:27.3554114Z ##[endgroup]
+2026-12-01T19:58:27.3790890Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-01T19:58:27.3791171Z with:
+2026-12-01T19:58:27.3791326Z   python-version-file: .python-version
+2026-12-01T19:58:27.3791510Z   check-latest: false
+2026-12-01T19:58:27.3793303Z   token: ***
+2026-12-01T19:58:27.3793509Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-01T19:58:27.3793755Z   update-environment: true
+2026-12-01T19:58:27.3793912Z   allow-prereleases: false
+2026-12-01T19:58:27.3794068Z   freethreaded: false
+2026-12-01T19:58:27.3794207Z env:
+2026-12-01T19:58:27.3794345Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:27.3794515Z ##[endgroup]
+2026-12-01T19:58:27.4700704Z Resolved .python-version as 3.14
+2026-12-01T19:58:27.4701399Z ##[group]Installed versions
+2026-12-01T19:58:27.5611022Z Successfully set up CPython (3.14.10)
+2026-12-01T19:58:27.5611587Z ##[endgroup]
+2026-12-01T19:58:27.5791382Z ##[group]Run umati/UA-for-Industrial-Joining-Technologies/.github/actions/setup-uv-pypi@09f6886d86824b0cfa52e2a7ef99e712497788e4
+2026-12-01T19:58:27.5791754Z env:
+2026-12-01T19:58:27.5791901Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:27.5792118Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:27.5792404Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-01T19:58:27.5792678Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:27.5792963Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:27.5793209Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:27.5793476Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-01T19:58:27.5793679Z ##[endgroup]
+2026-12-01T19:58:27.5857965Z ##[start-action display=Install pinned uv from PyPI;id=__self.__run]
+2026-12-01T19:58:27.5899987Z ##[group]Run set -euo pipefail
+2026-12-01T19:58:27.5900733Z set -euo pipefail
+2026-12-01T19:58:27.5901036Z pin_file="${GITHUB_WORKSPACE}/.uv-version"
+2026-12-01T19:58:27.5901382Z if [[ ! -f "${pin_file}" ]]; then
+2026-12-01T19:58:27.5901682Z   echo "Missing ${pin_file}" >&2
+2026-12-01T19:58:27.5901951Z   exit 1
+2026-12-01T19:58:27.5902142Z fi
+2026-12-01T19:58:27.5902391Z version="$(tr -d '[:space:]' < "${pin_file}")"
+2026-12-01T19:58:27.5902788Z if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([a-zA-Z0-9._+-]*)?$ ]]; then
+2026-12-01T19:58:27.5903325Z   echo "Invalid .uv-version contents: '${version}'" >&2
+2026-12-01T19:58:27.5903750Z   exit 1
+2026-12-01T19:58:27.5903976Z fi
+2026-12-01T19:58:27.5904464Z python -m pip install --disable-pip-version-check --no-input "uv==${version}"
+2026-12-01T19:58:27.5904989Z installed="$(uv --version | awk '{print $2}')"
+2026-12-01T19:58:27.5905527Z if [[ "${installed}" != "${version}" ]]; then
+2026-12-01T19:58:27.5905924Z   echo "Expected uv ${version}, got ${installed}" >&2
+2026-12-01T19:58:27.5906346Z   exit 1
+2026-12-01T19:58:27.5906617Z fi
+2026-12-01T19:58:27.5906934Z echo "Installed uv ${installed} from PyPI"
+2026-12-01T19:58:27.6278947Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-01T19:58:27.6279221Z env:
+2026-12-01T19:58:27.6279379Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:27.6279604Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:27.6279865Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-01T19:58:27.6280120Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:27.6280354Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:27.6280587Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:27.6280849Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-01T19:58:27.6281061Z ##[endgroup]
+2026-12-01T19:58:30.7888503Z Collecting uv==0.13.10
+2026-12-01T19:58:30.8442458Z   Downloading uv-0.13.10-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (11 kB)
+2026-12-01T19:58:30.8691408Z Downloading uv-0.13.10-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (17.7 MB)
+2026-12-01T19:58:31.0536289Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.7/17.7 MB 118.9 MB/s  0:00:00
+2026-12-01T19:58:31.3036309Z Installing collected packages: uv
+2026-12-01T19:58:31.4537353Z Successfully installed uv-0.13.10
+2026-12-01T19:58:31.5714812Z Installed uv 0.13.10 from PyPI
+2026-12-01T19:58:31.5728009Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=3986]
+2026-12-01T19:58:31.5787084Z ##[group]Run uv sync --locked
+2026-12-01T19:58:31.5787321Z uv sync --locked
+2026-12-01T19:58:31.5787505Z echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+2026-12-01T19:58:31.5787721Z echo "VIRTUAL_ENV=$PWD/.venv" >> "$GITHUB_ENV"
+2026-12-01T19:58:31.5817340Z shell: /usr/bin/bash -e {0}
+2026-12-01T19:58:31.5817498Z env:
+2026-12-01T19:58:31.5817643Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:31.5817853Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:31.5818115Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-01T19:58:31.5818372Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:31.5818598Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:31.5818829Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:31.5819061Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-01T19:58:31.5819328Z ##[endgroup]
+2026-12-01T19:58:31.6533100Z Using CPython 3.14.10 interpreter at: /opt/hostedtoolcache/Python/3.14.10/x64/bin/python3
+2026-12-01T19:58:31.6533423Z Creating virtual environment at: .venv
+2026-12-01T19:58:31.6557697Z Resolved 68 packages in 0.94ms
+2026-12-01T19:58:31.7427626Z Downloading ruff (10.2MiB)
+2026-12-01T19:58:31.7429471Z Downloading pyright (5.9MiB)
+2026-12-01T19:58:31.7431314Z Downloading pip (1.9MiB)
+2026-12-01T19:58:31.7442769Z Downloading ast-serialize (1.3MiB)
+2026-12-01T19:58:31.7445416Z Downloading cryptography (4.5MiB)
+2026-12-01T19:58:31.7447646Z Downloading pygments (1.2MiB)
+2026-12-01T19:58:31.7448643Z Downloading virtualenv (5.5MiB)
+2026-12-01T19:58:31.7452806Z Downloading mypy (14.7MiB)
+2026-12-01T19:58:32.2060148Z  Downloaded pygments
+2026-12-01T19:58:32.2166481Z  Downloaded ast-serialize
+2026-12-01T19:58:32.2446298Z  Downloaded pip
+2026-12-01T19:58:32.3338562Z  Downloaded cryptography
+2026-12-01T19:58:32.3437355Z  Downloaded virtualenv
+2026-12-01T19:58:32.3789488Z  Downloaded ruff
+2026-12-01T19:58:32.5347883Z  Downloaded mypy
+2026-12-01T19:58:32.5348204Z  Downloaded pyright
+2026-12-01T19:58:32.5350860Z Prepared 66 packages in 878ms
+2026-12-01T19:58:32.6569341Z Installed 66 packages in 121ms
+2026-12-01T19:58:32.6569733Z  + aiofiles==25.1.0
+2026-12-01T19:58:32.6570084Z  + aiosqlite==0.22.1
+2026-12-01T19:58:32.6570303Z  + anyio==4.16.0
+2026-12-01T19:58:32.6570520Z  + ast-serialize==0.13.1
+2026-12-01T19:58:32.6570749Z  + asyncua==2.1.0
+2026-12-01T19:58:32.6571028Z  + bandit==1.9.4
+2026-12-01T19:58:32.6571247Z  + boolean-py==5.0
+2026-12-01T19:58:32.6571604Z  + cachecontrol==0.15.0
+2026-12-01T19:58:32.6571896Z  + certifi==2026.11.20
+2026-12-01T19:58:32.6572113Z  + cffi==2.1.1
+2026-12-01T19:58:32.6572326Z  + cfgv==3.5.0
+2026-12-01T19:58:32.6572535Z  + charset-normalizer==3.5.3
+2026-12-01T19:58:32.6572816Z  + coverage==7.18.0
+2026-12-01T19:58:32.6573034Z  + cryptography==50.0.2
+2026-12-01T19:58:32.6573239Z  + cyclonedx-python-lib==11.13.0
+2026-12-01T19:58:32.6573402Z  + defusedxml==0.7.1
+2026-12-01T19:58:32.6573537Z  + detect-secrets==1.5.0
+2026-12-01T19:58:32.6573753Z  + distlib==0.4.4
+2026-12-01T19:58:32.6573953Z  + filelock==4.3.2
+2026-12-01T19:58:32.6574158Z  + identify==2.6.20
+2026-12-01T19:58:32.6574353Z  + idna==3.20
+2026-12-01T19:58:32.6574578Z  + iniconfig==2.3.1
+2026-12-01T19:58:32.6574782Z  + librt==0.17.0
+2026-12-01T19:58:32.6574977Z  + license-expression==30.4.4
+2026-12-01T19:58:32.6575322Z  + markdown-it-py==4.3.0
+2026-12-01T19:58:32.6575530Z  + mdurl==0.1.2
+2026-12-01T19:58:32.6575713Z  + msgpack==1.2.4
+2026-12-01T19:58:32.6575906Z  + mypy==2.4.1
+2026-12-01T19:58:32.6576097Z  + mypy-extensions==1.2.0
+2026-12-01T19:58:32.6576317Z  + nodeenv==1.12.0
+2026-12-01T19:58:32.6576516Z  + orjson==3.13.0
+2026-12-01T19:58:32.6576725Z  + packageurl-python==0.17.6
+2026-12-01T19:58:32.6576951Z  + packaging==26.4
+2026-12-01T19:58:32.6577142Z  + pathspec==1.1.1
+2026-12-01T19:58:32.6577334Z  + pip==26.3
+2026-12-01T19:58:32.6577520Z  + pip-api==0.0.35
+2026-12-01T19:58:32.6578058Z  + pip-audit==2.10.1
+2026-12-01T19:58:32.6578280Z  + pip-requirements-parser==32.0.1
+2026-12-01T19:58:32.6578546Z  + platformdirs==4.14.9
+2026-12-01T19:58:32.6578762Z  + pluggy==1.7.0
+2026-12-01T19:58:32.6578983Z  + pre-commit==4.7.0
+2026-12-01T19:58:32.6579198Z  + py-serializable==2.2.0
+2026-12-01T19:58:32.6579425Z  + pycparser==3.12
+2026-12-01T19:58:32.6579624Z  + pyfakefs==6.3.2
+2026-12-01T19:58:32.6579824Z  + pygments==2.21.0
+2026-12-01T19:58:32.6580028Z  + pyparsing==3.3.3
+2026-12-01T19:58:32.6580224Z  + pyright==1.1.414
+2026-12-01T19:58:32.6580426Z  + pytest==9.2.0
+2026-12-01T19:58:32.6580630Z  + pytest-asyncio==1.5.0
+2026-12-01T19:58:32.6580853Z  + pytest-cov==7.1.0
+2026-12-01T19:58:32.6581069Z  + pytest-timeout==2.4.0
+2026-12-01T19:58:32.6581352Z  + python-dateutil==4.0.0
+2026-12-01T19:58:32.6581617Z  + python-discovery==1.9.8
+2026-12-01T19:58:32.6581843Z  + pytz==2026.6
+2026-12-01T19:58:32.6582032Z  + pyyaml==6.0.4
+2026-12-01T19:58:32.6582237Z  + requests==2.34.2
+2026-12-01T19:58:32.6582423Z  + rich==15.0.0
+2026-12-01T19:58:32.6582613Z  + ruff==0.17.6
+2026-12-01T19:58:32.6582811Z  + sortedcontainers==2.4.0
+2026-12-01T19:58:32.6583030Z  + stevedore==5.10.0
+2026-12-01T19:58:32.6583231Z  + tomli==2.5.0
+2026-12-01T19:58:32.6583618Z  + tomli-w==1.2.0
+2026-12-01T19:58:32.6583874Z  + typing-extensions==4.16.0
+2026-12-01T19:58:32.6584272Z  + tzdata==2026.6
+2026-12-01T19:58:32.6584473Z  + urllib3==2.8.0
+2026-12-01T19:58:32.6584649Z  + virtualenv==21.15.14
+2026-12-01T19:58:32.6704382Z ##[group]Run mkdir -p test-results
+2026-12-01T19:58:32.6704760Z mkdir -p test-results
+2026-12-01T19:58:32.6746696Z shell: /usr/bin/bash -e {0}
+2026-12-01T19:58:32.6747007Z env:
+2026-12-01T19:58:32.6747227Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:32.6747572Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:32.6747978Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-01T19:58:32.6748365Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:32.6748731Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:32.6749109Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:32.6749498Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-01T19:58:32.6750312Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Console_Client/.venv
+2026-12-01T19:58:32.6750974Z ##[endgroup]
+2026-12-01T19:58:32.6866439Z ##[group]Run python -m pytest tests/unit/ -q \
+2026-12-01T19:58:32.6866693Z python -m pytest tests/unit/ -q \
+2026-12-01T19:58:32.6866887Z   --junitxml=test-results/pytest.xml \
+2026-12-01T19:58:32.6867066Z   --cov=. \
+2026-12-01T19:58:32.6867236Z   --cov-report=xml:test-results/coverage.xml \
+2026-12-01T19:58:32.6867435Z   --cov-report=term-missing
+2026-12-01T19:58:32.6896557Z shell: /usr/bin/bash -e {0}
+2026-12-01T19:58:32.6896718Z env:
+2026-12-01T19:58:32.6896857Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:32.6897065Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:32.6897315Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-01T19:58:32.6897586Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:32.6897813Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:32.6898081Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:32.6898308Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-01T19:58:32.6898743Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Console_Client/.venv
+2026-12-01T19:58:32.6899156Z ##[endgroup]
+2026-12-01T19:58:36.6688239Z ============================= test session starts ==============================
+2026-12-01T19:58:36.6688780Z platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0
+2026-12-01T19:58:36.6689524Z rootdir: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Console_Client
+2026-12-01T19:58:36.6690197Z configfile: pyproject.toml
+2026-12-01T19:58:36.6690669Z plugins: anyio-4.16.0, timeout-2.4.0, asyncio-1.5.0, cov-7.1.0, pyfakefs-6.3.2, platformdirs-4.14.9
+2026-12-01T19:58:36.6691476Z asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=module, asyncio_default_test_loop_scope=function
+2026-12-01T19:58:36.6691991Z collected 652 items
+2026-12-01T19:58:36.6692119Z 
+2026-12-01T19:58:36.6770157Z tests/unit/test_call_structure.py .........                              [  1%]
+2026-12-01T19:58:36.6912042Z tests/unit/test_client_config_and_main.py ...........................    [  5%]
+2026-12-01T19:58:36.7283875Z tests/unit/test_coverage_phase5.py ......................                [  8%]
+2026-12-01T19:58:36.7344229Z tests/unit/test_docker_freshness.py ..........                           [ 10%]
+2026-12-01T19:58:36.7422813Z tests/unit/test_event_handler.py .......                                 [ 11%]
+2026-12-01T19:58:36.8645663Z tests/unit/test_event_handler_extended.py ............                   [ 13%]
+2026-12-01T19:58:36.8723800Z tests/unit/test_event_types_unit.py ......                               [ 14%]
+2026-12-01T19:58:36.8781759Z tests/unit/test_ijt_logger.py ..............                             [ 16%]
+2026-12-01T19:58:36.9275470Z tests/unit/test_import_paths.py .............................            [ 20%]
+2026-12-01T19:58:36.9788725Z tests/unit/test_independence.py .                                        [ 21%]
+2026-12-01T19:58:37.1087106Z tests/unit/test_main_extended.py ...............                         [ 23%]
+2026-12-01T19:58:37.1391492Z tests/unit/test_method_caller.py ...........................             [ 27%]
+2026-12-01T19:58:41.1877874Z tests/unit/test_opcua_client.py .......................                  [ 30%]
+2026-12-01T19:58:42.0876941Z tests/unit/test_opcua_client_extended.py ............................... [ 35%]
+2026-12-01T19:58:44.1088840Z ........                                                                 [ 36%]
+2026-12-01T19:58:44.2497241Z tests/unit/test_opcua_security_support.py .............                  [ 38%]
+2026-12-01T19:58:44.2673399Z tests/unit/test_repo_hygiene.py .................................        [ 44%]
+2026-12-01T19:58:46.8863422Z tests/unit/test_resource_management.py ........                          [ 45%]
+2026-12-01T19:58:47.2115955Z tests/unit/test_result_event_handler.py ..................               [ 48%]
+2026-12-01T19:58:47.2208056Z tests/unit/test_result_transfer_time_helpers.py ........                 [ 49%]
+2026-12-01T19:58:47.2445020Z tests/unit/test_ruff_format_guard.py .                                   [ 49%]
+2026-12-01T19:58:48.0980964Z tests/unit/test_runner_step_result.py ...........................        [ 53%]
+2026-12-01T19:58:48.7538109Z tests/unit/test_security.py ...............                              [ 55%]
+2026-12-01T19:58:48.7667634Z tests/unit/test_serialize_data.py .....................................  [ 61%]
+2026-12-01T19:58:48.7713502Z tests/unit/test_serialize_data_extended.py ..........                    [ 63%]
+2026-12-01T19:58:48.7908142Z tests/unit/test_setup_client.py ........................................ [ 69%]
+2026-12-01T19:58:49.0100746Z ........................................................................ [ 80%]
+2026-12-01T19:58:49.0459415Z ...........................                                              [ 84%]
+2026-12-01T19:58:51.2410572Z tests/unit/test_static_analysis.py .............                         [ 86%]
+2026-12-01T19:58:51.2618373Z tests/unit/test_utils.py ...............................                 [ 91%]
+2026-12-01T19:58:51.3048589Z tests/unit/test_utils_extended.py ...................................... [ 96%]
+2026-12-01T19:58:51.3170657Z ......                                                                   [ 97%]
+2026-12-01T19:58:51.7262230Z tests/unit/test_wire_format_contracts.py ..............                  [100%]
+2026-12-01T19:58:51.7262601Z 
+2026-12-01T19:58:51.7263213Z - generated xml file: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Console_Client/test-results/pytest.xml -
+2026-12-01T19:58:51.7264085Z ================================ tests coverage ================================
+2026-12-01T19:58:51.7264503Z _______________ coverage: platform linux, python 3.14.10-final-0 _______________
+2026-12-01T19:58:51.7264767Z 
+2026-12-01T19:58:51.7264882Z Name                        Stmts   Miss  Cover   Missing
+2026-12-01T19:58:51.7265474Z ---------------------------------------------------------
+2026-12-01T19:58:51.7265773Z client_config.py                4      0   100%
+2026-12-01T19:58:51.7266057Z docker_freshness.py            43      0   100%
+2026-12-01T19:58:51.7266330Z event_handler.py               70      0   100%
+2026-12-01T19:58:51.7266601Z event_types.py                 15      0   100%
+2026-12-01T19:58:51.7266864Z ijt_logger.py                  26      0   100%
+2026-12-01T19:58:51.7267117Z main.py                        94      0   100%
+2026-12-01T19:58:51.7267372Z method_caller.py              107      0   100%
+2026-12-01T19:58:51.7268106Z opcua_client.py               235      1    99%   285
+2026-12-01T19:58:51.7268444Z opcua_security_support.py     128      4    97%   48-49, 240-241
+2026-12-01T19:58:51.7268783Z result_event_handler.py        35      1    97%   55
+2026-12-01T19:58:51.7269069Z serialize_data.py              63      0   100%
+2026-12-01T19:58:51.7269373Z utils.py                      285      8    97%   96, 99, 111, 117-120, 285
+2026-12-01T19:58:51.7269707Z ---------------------------------------------------------
+2026-12-01T19:58:51.7270009Z TOTAL                        1105     14    99%
+2026-12-01T19:58:51.7270336Z Coverage XML written to file test-results/coverage.xml
+2026-12-01T19:58:51.7270709Z Required test coverage of 95.0% reached. Total coverage: 98.73%
+2026-12-01T19:58:51.7271066Z ============================= 652 passed in 16.94s =============================
+2026-12-01T19:58:52.1452114Z ##[group]Run python -m bandit -r . -c "/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/pyproject.toml" --severity-level medium -f json -o test-results/bandit.json
+2026-12-01T19:58:52.1453018Z python -m bandit -r . -c "/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/pyproject.toml" --severity-level medium -f json -o test-results/bandit.json
+2026-12-01T19:58:52.1483147Z shell: /usr/bin/bash -e {0}
+2026-12-01T19:58:52.1483317Z env:
+2026-12-01T19:58:52.1483463Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:52.1483683Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:52.1483954Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-01T19:58:52.1484222Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:52.1484462Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:52.1484762Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:52.1485019Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-01T19:58:52.1485604Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Console_Client/.venv
+2026-12-01T19:58:52.1486012Z ##[endgroup]
+2026-12-01T19:58:52.4820502Z [main]	INFO	profile include tests: None
+2026-12-01T19:58:52.4820896Z [main]	INFO	profile exclude tests: B101
+2026-12-01T19:58:52.4821184Z [main]	INFO	cli include tests: None
+2026-12-01T19:58:52.4821459Z [main]	INFO	cli exclude tests: None
+2026-12-01T19:58:52.6176226Z [tester]	WARNING	nosec encountered (B324), but no failed test on file ./opcua_security_support.py:189
+2026-12-01T19:58:52.6176912Z [tester]	WARNING	nosec encountered (B324), but no failed test on file ./opcua_security_support.py:189
+2026-12-01T19:58:52.7115317Z [tester]	WARNING	nosec encountered (B607), but no failed test on file ./setup_client.py:203
+2026-12-01T19:58:52.7115992Z [tester]	WARNING	nosec encountered (B603), but no failed test on file ./setup_client.py:203
+2026-12-01T19:58:52.7138917Z [tester]	WARNING	nosec encountered (B603), but no failed test on file ./setup_client.py:277
+2026-12-01T19:58:52.7185485Z [tester]	WARNING	nosec encountered (B603), but no failed test on file ./setup_client.py:404
+2026-12-01T19:58:52.7217517Z [tester]	WARNING	nosec encountered (B603), but no failed test on file ./setup_client.py:494
+2026-12-01T19:58:52.7231224Z [tester]	WARNING	nosec encountered (B603), but no failed test on file ./setup_client.py:542
+2026-12-01T19:58:53.2440701Z Working... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+2026-12-01T19:58:53.2448228Z [json]	INFO	JSON output written to file: test-results/bandit.json
+2026-12-01T19:58:53.3626585Z ##[group]Run python -m pip_audit --format json -o test-results/pip-audit.json --progress-spinner off
+2026-12-01T19:58:53.3627038Z python -m pip_audit --format json -o test-results/pip-audit.json --progress-spinner off
+2026-12-01T19:58:53.3656311Z shell: /usr/bin/bash -e {0}
+2026-12-01T19:58:53.3656645Z env:
+2026-12-01T19:58:53.3656782Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:53.3657025Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:53.3657291Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-01T19:58:53.3657559Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:53.3657797Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:53.3658041Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:53.3658280Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-01T19:58:53.3658811Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Console_Client/.venv
+2026-12-01T19:58:53.3659217Z ##[endgroup]
+2026-12-01T19:58:55.8610269Z No known vulnerabilities found
+2026-12-01T19:58:55.9676458Z ##[group]Run python -m ruff check . --output-format=github
+2026-12-01T19:58:55.9677021Z python -m ruff check . --output-format=github
+2026-12-01T19:58:55.9718573Z shell: /usr/bin/bash -e {0}
+2026-12-01T19:58:55.9719137Z env:
+2026-12-01T19:58:55.9734149Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:55.9734507Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:55.9734933Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-01T19:58:55.9735549Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:55.9735939Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:55.9736317Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:55.9736689Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-01T19:58:55.9737609Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Console_Client/.venv
+2026-12-01T19:58:55.9738349Z ##[endgroup]
+2026-12-01T19:58:56.0191077Z ##[group]Run python -m mypy . --ignore-missing-imports --no-error-summary
+2026-12-01T19:58:56.0191428Z python -m mypy . --ignore-missing-imports --no-error-summary
+2026-12-01T19:58:56.0221456Z shell: /usr/bin/bash -e {0}
+2026-12-01T19:58:56.0221617Z env:
+2026-12-01T19:58:56.0221761Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:56.0221976Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:56.0222228Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-01T19:58:56.0222478Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:56.0222711Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:56.0222937Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:56.0223169Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-01T19:58:56.0223674Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Console_Client/.venv
+2026-12-01T19:58:56.0224096Z ##[endgroup]
+2026-12-01T19:58:57.8503744Z tests/unit/test_runner_step_result.py:72: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+2026-12-01T19:58:57.8504999Z tests/unit/test_runner_step_result.py:92: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+2026-12-01T19:58:57.8506214Z tests/unit/test_runner_step_result.py:133: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+2026-12-01T19:58:57.8507274Z tests/unit/test_runner_step_result.py:163: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+2026-12-01T19:58:57.8508321Z tests/unit/test_runner_step_result.py:213: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+2026-12-01T19:58:59.3871966Z tests/live/conftest.py:543: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+2026-12-01T19:58:59.5962869Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-01T19:58:59.5963130Z with:
+2026-12-01T19:58:59.5963271Z   name: results-console-client
+2026-12-01T19:58:59.5963473Z   path: OPC_UA_Clients/Release2/IJT_Console_Client/test-results/
+2026-12-01T19:58:59.5963681Z   retention-days: 14
+2026-12-01T19:58:59.5963828Z   if-no-files-found: warn
+2026-12-01T19:58:59.5963983Z   compression-level: 6
+2026-12-01T19:58:59.5964114Z   overwrite: false
+2026-12-01T19:58:59.5964248Z   include-hidden-files: false
+2026-12-01T19:58:59.5964394Z   archive: true
+2026-12-01T19:58:59.5964521Z env:
+2026-12-01T19:58:59.5964657Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T19:58:59.5964875Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:59.5965339Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-01T19:58:59.5965600Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:59.5965881Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:59.5966126Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-01T19:58:59.5966356Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-01T19:58:59.5966799Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Console_Client/.venv
+2026-12-01T19:58:59.5967214Z ##[endgroup]
+2026-12-01T19:58:59.7168564Z With the provided path, there will be 4 files uploaded
+2026-12-01T19:58:59.7169163Z Artifact name is valid!
+2026-12-01T19:58:59.7169397Z Root directory input is valid!
+2026-12-01T19:59:00.0807185Z Uploading artifact: results-console-client.zip
+2026-12-01T19:59:00.0827873Z Beginning upload of artifact content to blob storage
+2026-12-01T19:59:00.2827213Z Uploaded bytes 17117
+2026-12-01T19:59:00.3204679Z Finished uploading artifact content to blob storage!
+2026-12-01T19:59:00.3205542Z SHA256 digest of uploaded artifact is 70e5a5af5ac90629d3833c1abc9d5d7faa5f13bbf78284971c10477cd657ee42
+2026-12-01T19:59:00.3206095Z Finalizing artifact upload
+2026-12-01T19:59:00.7608978Z Artifact results-console-client successfully finalized. Artifact ID 15534236995
+2026-12-01T19:59:00.7609720Z Artifact results-console-client has been successfully uploaded! Final size is 17117 bytes. Artifact ID is 15534236995
+2026-12-01T19:59:00.7612850Z Artifact download URL: https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions/runs/46732221503/artifacts/15534236995
+2026-12-01T19:59:00.7786336Z Post job cleanup.
+2026-12-01T19:59:00.8823730Z Post job cleanup.
+2026-12-01T19:59:00.9522516Z [command]/usr/bin/git version
+2026-12-01T19:59:00.9565504Z git version 2.56.1
+2026-12-01T19:59:00.9602292Z Temporarily overriding HOME='/home/runner/work/_temp/249fb075-7a9c-45e1-b825-76110d2be869' before making global git config changes
+2026-12-01T19:59:00.9603094Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T19:59:00.9607742Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-01T19:59:00.9657733Z Removing SSH command configuration
+2026-12-01T19:59:00.9663189Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T19:59:00.9706310Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T19:59:01.0049148Z Removing HTTP extra header
+2026-12-01T19:59:01.0054809Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T19:59:01.0095376Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T19:59:01.0369067Z Removing includeIf entries pointing to credentials config files
+2026-12-01T19:59:01.0376698Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T19:59:01.0413958Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T19:59:01.0842719Z Evaluate and set job outputs
+2026-12-01T19:59:01.0849004Z Set output 'mypy_result'
+2026-12-01T19:59:01.0850269Z Set output 'ruff_result'
+2026-12-01T19:59:01.0850893Z Cleaning up orphan processes
