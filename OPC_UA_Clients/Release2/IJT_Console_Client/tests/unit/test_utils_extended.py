@@ -43,16 +43,15 @@ def _preserve_test_artifacts() -> bool:
 # ── _to_json_str / _to_json_bytes ──
 
 
-def test_to_json_str_with_orjson_returns_string():
-    """_to_json_str returns a str when orjson is available."""
+def test_to_json_str_returns_string():
+    """_to_json_str returns a str."""
     result = _to_json_str({"a": 1})
     assert isinstance(result, str)
     assert '"a"' in result
 
 
-def test_to_json_str_with_orjson_none_uses_stdlib(monkeypatch):
-    """_to_json_str falls back to stdlib json when utils.orjson is None."""
-    monkeypatch.setattr("utils.orjson", None)
+def test_to_json_str_uses_stdlib():
+    """_to_json_str produces JSON compatible with the standard library."""
     result = _to_json_str({"x": 42})
     assert isinstance(result, str)
     import json
@@ -60,9 +59,8 @@ def test_to_json_str_with_orjson_none_uses_stdlib(monkeypatch):
     assert json.loads(result) == {"x": 42}
 
 
-def test_to_json_str_orjson_none_fallback_ensure_ascii(monkeypatch):
-    """Fallback path uses ensure_ascii=True and does not crash on unicode."""
-    monkeypatch.setattr("utils.orjson", None)
+def test_to_json_str_ensure_ascii():
+    """_to_json_str uses ensure_ascii=True without crashing on unicode."""
     result = _to_json_str({"msg": "café"})
     assert isinstance(result, str)
 
@@ -74,9 +72,8 @@ def test_to_json_bytes_returns_bytes():
     assert b"k" in result
 
 
-def test_to_json_bytes_orjson_none(monkeypatch):
-    """_to_json_bytes works via stdlib fallback when orjson is None."""
-    monkeypatch.setattr("utils.orjson", None)
+def test_to_json_bytes_with_list():
+    """_to_json_bytes handles lists."""
     result = _to_json_bytes([1, 2, 3])
     assert isinstance(result, bytes)
 
@@ -659,21 +656,6 @@ async def test_log_result_to_file_exception_is_caught(monkeypatch):
         monkeypatch.chdir(orig_cwd)
         if not _preserve_test_artifacts():
             shutil.rmtree(work_dir, ignore_errors=True)
-
-
-# ── _to_json_str — orjson.dumps raises (L23-24) ──
-
-
-def test_to_json_str_orjson_raises_falls_back_to_stdlib(monkeypatch):
-    """_to_json_str falls back to stdlib json when orjson.dumps raises (covers L23-24)."""
-    from unittest.mock import Mock
-
-    monkeypatch.setattr("utils.orjson.dumps", Mock(side_effect=ValueError("bad")))
-    result = _to_json_str({"x": 1})
-    assert isinstance(result, str)
-    import json
-
-    assert json.loads(result) == {"x": 1}
 
 
 # ── log_joining_system_event — non-empty ConditionSubClassId/Name (L212, L217) ──

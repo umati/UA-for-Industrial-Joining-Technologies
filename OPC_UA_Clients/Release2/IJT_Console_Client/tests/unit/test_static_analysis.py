@@ -487,8 +487,6 @@ def test_no_unused_importorskip_assignments():
 
 
 _BROAD_EXCEPTION_FILES = [
-    ("serialize_data.py", "except ImportError"),
-    ("utils.py", "except ImportError"),
     ("method_caller.py", "except (ValueError, TypeError)"),
 ]
 
@@ -498,7 +496,7 @@ def test_import_exception_specificity(filename, expected_except):
     """Source files must use specific exception types, not bare 'except Exception'.
 
     Regression tests for M-4 and M-5: broad except Exception was masking real
-    errors during orjson import and method return status parsing.
+    errors during method return status parsing.
     """
     path = _CONSOLE_ROOT / filename
     if not path.exists():

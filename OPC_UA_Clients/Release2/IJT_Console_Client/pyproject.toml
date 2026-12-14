@@ -7,7 +7,6 @@ dependencies = [
     "asyncua==2.1.0",
     "pytz~=2026.1",
     "aiofiles~=25.1",
-    "orjson~=3.11",
     "packaging>=26.3",
 ]
 
@@ -141,12 +140,11 @@ reportOperatorIssue = "none"
 
 [tool.pylint.main]
 # asyncua members are generated at runtime from OPC UA NodeSet XML;
-# orjson is a C-extension whose .dumps member is not visible to pylint.
 ignore-paths = ["^\\.venv.*", "^\\.venv_test.*", "^\\.venv_ci.*", "^\\.venv_wsl.*", "^pytest-cache-files-.*"]
 
 [tool.pylint.messages-control]
 disable = [
-    "no-member",               # asyncua.ua.* and orjson.dumps: C-extension / runtime-generated
+    "no-member",               # asyncua.ua.* members are generated at runtime
     "broad-exception-caught",  # OPC UA can raise many exception types; broad catch is intentional
     "logging-fstring-interpolation",  # f-strings in log calls chosen for readability
     "logging-not-lazy",        # see above

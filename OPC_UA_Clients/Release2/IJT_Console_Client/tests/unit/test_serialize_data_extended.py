@@ -14,27 +14,24 @@ from serialize_data import (
     serialize_value,
 )
 
-# ── _json_dumps — orjson=None fallback ──
+# ── _json_dumps ──
 
 
-def test_json_dumps_stdlib_fallback_returns_valid_json(monkeypatch):
-    """_json_dumps uses stdlib json when orjson is None."""
-    monkeypatch.setattr("serialize_data.orjson", None)
+def test_json_dumps_stdlib_returns_valid_json():
+    """_json_dumps produces valid JSON."""
     result = _json_dumps({"hello": "world"})
     assert isinstance(result, str)
     assert json.loads(result) == {"hello": "world"}
 
 
-def test_json_dumps_stdlib_fallback_with_list(monkeypatch):
-    """_json_dumps stdlib fallback handles lists correctly."""
-    monkeypatch.setattr("serialize_data.orjson", None)
+def test_json_dumps_stdlib_with_list():
+    """_json_dumps handles lists correctly."""
     result = _json_dumps([1, 2, 3])
     assert json.loads(result) == [1, 2, 3]
 
 
-def test_json_dumps_stdlib_fallback_with_none(monkeypatch):
-    """_json_dumps stdlib fallback handles None correctly."""
-    monkeypatch.setattr("serialize_data.orjson", None)
+def test_json_dumps_stdlib_with_none():
+    """_json_dumps handles None correctly."""
     result = _json_dumps(None)
     assert json.loads(result) is None
 

@@ -4,7 +4,7 @@ Comprehensive tests for IJT_Console_Client/serialize_data.py
 Covers every public function and edge case:
 - serialize_value: None, bool, int, float, str, datetime, dict, list, tuple,
   custom class (__dict__), custom class (__slots__), bytes fallback,
-  _freeze exclusion, nested structures, orjson/json compatibility
+  _freeze exclusion, nested structures, JSON compatibility
 - serialize_class_instance_as_dict: __dict__ and __slots__ paths
 - serialize_full_event: alias for serialize_value
 - serialize_tuple: normal, error path returns "{}"
@@ -246,7 +246,7 @@ def test_serialize_tuple_with_nested_object():
 
 def test_serialize_tuple_error_returns_empty_json():
     """If serialization fails, returns {} as a JSON string."""
-    # We can't easily break orjson/json with a normal class,
+    # We can't easily break JSON serialization with a normal class,
     # but we can verify that the function ALWAYS returns valid JSON.
     result = serialize_tuple([("ok", 1)])
     assert json.loads(result) == {"ok": 1}

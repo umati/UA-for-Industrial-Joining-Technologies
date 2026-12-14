@@ -1,3 +1,4 @@
+import json
 import re
 import traceback
 from datetime import datetime, timezone
@@ -10,22 +11,8 @@ from asyncua import Client, ua
 from asyncua.ua import String
 from asyncua.ua.uaerrors import UaError
 
-# ---- START: robust JSON import (fallback if orjson is missing) ----
-try:
-    import orjson  # fast path
-except ImportError:
-    orjson = None  # type: ignore[assignment]
-
 
 def _to_json_str(obj) -> str:
-    if orjson is not None:
-        try:
-            return orjson.dumps(obj).decode("utf-8")
-        except Exception as exc:
-            ijt_log.debug(f"orjson serialization failed; using stdlib json fallback: {exc}")
-
-    import json
-
     # ensure_ascii=True avoids unicode surrogate encoding crashes in noisy payloads
     return json.dumps(obj, ensure_ascii=True, separators=(",", ":"), default=str)
 
@@ -33,8 +20,6 @@ def _to_json_str(obj) -> str:
 def _to_json_bytes(obj) -> bytes:
     return _to_json_str(obj).encode("utf-8")
 
-
-# ---- END: robust JSON import ----
 
 from client_config import ENABLE_RESULT_FILE_LOGGING
 from ijt_logger import ijt_log

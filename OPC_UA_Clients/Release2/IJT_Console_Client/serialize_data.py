@@ -1,20 +1,11 @@
+import json
 from datetime import datetime as std_datetime
 from typing import Any
 
 from ijt_logger import ijt_log
 
-try:
-    import orjson
-except ImportError:
-    orjson = None  # type: ignore[assignment]
-
 
 def _json_dumps(obj: Any) -> str:
-    if orjson is not None:
-        return orjson.dumps(obj).decode("utf-8")
-
-    import json
-
     return json.dumps(obj, ensure_ascii=False)
 
 

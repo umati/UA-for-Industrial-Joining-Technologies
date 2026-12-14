@@ -78,7 +78,6 @@ _STDLIB_AND_THIRD_PARTY = {
     "asyncua",
     "pytz",
     "aiofiles",
-    "orjson",
     "cryptography",
     "OpenSSL",
     "packaging",

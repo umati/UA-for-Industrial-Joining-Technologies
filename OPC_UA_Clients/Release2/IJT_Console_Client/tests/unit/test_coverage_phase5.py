@@ -4,12 +4,10 @@
 Targets:
 - event_handler.py:122-123 (CancelledError pass)
 - main.py:142-145 (task cancellation cleanup)
-- serialize_data.py:8-9 (orjson import fallback)
-- utils.py:16-17, 87-88, 102-103, 109-111, 114, 117, 136, 140, 144, 149, 153, 158-161
+- utils.py:77-78, 92-93, 99-101, 104, 107, 126, 130, 134, 139, 143, 148-151
 """
 
 import asyncio
-import importlib
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,87 +23,6 @@ from asyncua.ua.uaerrors import UaError
 
 import utils
 from event_handler import EventHandler
-
-# ══════════════════════════════════════════════════════════════════════════════
-# serialize_data.py:8-9 — orjson import fallback
-# ══════════════════════════════════════════════════════════════════════════════
-
-
-def test_serialize_data_import_without_orjson():
-    """serialize_data.py:8-9 import fallback is exercised by patching orjson to None."""
-    # The import fallback at lines 8-9 is covered by simply using _json_dumps
-    # when orjson is not available. This is a simplified test.
-    import serialize_data
-
-    # Temporarily set orjson to None to trigger the fallback
-    original = serialize_data.orjson
-    serialize_data.orjson = None  # type: ignore[assignment]
-
-    try:
-        # This exercises the fallback path in _json_dumps
-        result = serialize_data._json_dumps({"test": "value"})
-        assert isinstance(result, str)
-        assert "test" in result
-    finally:
-        serialize_data.orjson = original
-
-
-def test_serialize_data_json_dumps_fallback():
-    """_json_dumps uses stdlib json when orjson is None."""
-    import serialize_data
-
-    original_orjson = serialize_data.orjson
-    serialize_data.orjson = None  # type: ignore[assignment]
-
-    try:
-        result = serialize_data._json_dumps({"x": 42})
-        assert isinstance(result, str)
-        assert '"x"' in result
-    finally:
-        serialize_data.orjson = original_orjson
-
-
-def test_serialize_data_import_falls_back_when_orjson_is_unavailable():
-    """The optional dependency import itself falls back to the standard library."""
-    import serialize_data
-
-    with patch.dict(sys.modules, {"orjson": None}):
-        fallback_module = importlib.reload(serialize_data)
-        assert fallback_module.orjson is None
-        assert fallback_module._json_dumps({"key": "value"}) == '{"key": "value"}'
-
-    importlib.reload(fallback_module)
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# utils.py:16-17 — orjson import fallback in utils
-# ══════════════════════════════════════════════════════════════════════════════
-
-
-def test_utils_import_without_orjson():
-    """utils.py imports cleanly when orjson is unavailable."""
-    # The import fallback at lines 16-17 is covered by this test
-    # Temporarily set orjson to None to simulate missing orjson
-    original = utils.orjson
-    utils.orjson = None  # type: ignore[assignment]
-
-    try:
-        # This exercises the fallback in _to_json_str
-        result = utils._to_json_str({"test": "data"})
-        assert isinstance(result, str)
-    finally:
-        utils.orjson = original
-
-
-def test_utils_import_falls_back_when_orjson_is_unavailable():
-    """The optional dependency import is safe on platforms without orjson."""
-    with patch.dict(sys.modules, {"orjson": None}):
-        fallback_module = importlib.reload(utils)
-        assert fallback_module.orjson is None
-        assert fallback_module._to_json_str({"key": "value"}) == '{"key":"value"}'
-
-    importlib.reload(fallback_module)
-
 
 # ══════════════════════════════════════════════════════════════════════════════
 # utils.py:87-88 — namespace fallback via NamespaceArray
