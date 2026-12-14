@@ -548,7 +548,9 @@ jobs:
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          # OPC UA analyzer 2.0.4 code fixers require the System.Composition
+          # assemblies bundled with the .NET 11 dotnet-format tool.
+          dotnet-version: '11.0.x'
 
       - name: Prepare C# test-result artifacts
         shell: pwsh
