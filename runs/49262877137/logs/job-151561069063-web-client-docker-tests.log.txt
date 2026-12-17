@@ -1,0 +1,1522 @@
+﻿2026-12-14T10:16:25.5359749Z Current runner version: '2.338.2'
+2026-12-14T10:16:25.5386767Z ##[group]Runner Image Provisioner
+2026-12-14T10:16:25.5387795Z Hosted Compute Agent
+2026-12-14T10:16:25.5388526Z Version: 20261111.635
+2026-12-14T10:16:25.5389430Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-14T10:16:25.5390369Z Build Date: 2026-11-11T01:49:01Z
+2026-12-14T10:16:25.5391368Z Worker ID: {7e0b8e77-e0aa-4526-867a-718ea3f415a2}
+2026-12-14T10:16:25.5392500Z Region: eastus2
+2026-12-14T10:16:25.5393207Z Cloud: Azure
+2026-12-14T10:16:25.5394017Z ##[endgroup]
+2026-12-14T10:16:25.5396131Z ##[group]Operating System
+2026-12-14T10:16:25.5397120Z Ubuntu
+2026-12-14T10:16:25.5397779Z 26.04.1
+2026-12-14T10:16:25.5398391Z LTS
+2026-12-14T10:16:25.5399080Z ##[endgroup]
+2026-12-14T10:16:25.5399759Z ##[group]Runner Image
+2026-12-14T10:16:25.5400636Z Image: ubuntu-26.04
+2026-12-14T10:16:25.5401357Z Version: 20261129.15.1
+2026-12-14T10:16:25.5403122Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-14T10:16:25.5405131Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-14T10:16:25.5406469Z ##[endgroup]
+2026-12-14T10:16:25.5407833Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T10:16:25.5410184Z Contents: read
+2026-12-14T10:16:25.5410951Z Metadata: read
+2026-12-14T10:16:25.5411955Z ##[endgroup]
+2026-12-14T10:16:25.5414283Z Secret source: Actions
+2026-12-14T10:16:25.5415554Z Cache mode: write
+2026-12-14T10:16:25.5416526Z Prepare workflow directory
+2026-12-14T10:16:25.5975953Z Prepare all required actions
+2026-12-14T10:16:25.6057482Z Getting action download info
+2026-12-14T10:16:25.9377731Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-14T10:16:26.0214665Z Download action repository 'docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550' (SHA:8aa5831fb8d48d8f76594c7ddde61ae58019f550)
+2026-12-14T10:16:26.2448295Z Download action repository 'docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069' (SHA:f87e5991a6d7451dcb8d9637bfbc97413f497069)
+2026-12-14T10:16:26.4828083Z Download action repository 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc' (SHA:c3c9e263c25d99ce0380d002d59b67737d91b0dc)
+2026-12-14T10:16:26.7132511Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-14T10:16:26.9249065Z Complete job name: Web Client - Docker Tests
+2026-12-14T10:16:27.0049398Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-14T10:16:27.0050948Z with:
+2026-12-14T10:16:27.0051889Z   persist-credentials: false
+2026-12-14T10:16:27.0052955Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:16:27.0060302Z   token: ***
+2026-12-14T10:16:27.0061024Z   ssh-strict: true
+2026-12-14T10:16:27.0061922Z   ssh-user: git
+2026-12-14T10:16:27.0062677Z   clean: true
+2026-12-14T10:16:27.0063448Z   sparse-checkout-cone-mode: true
+2026-12-14T10:16:27.0064332Z   fetch-depth: 1
+2026-12-14T10:16:27.0065300Z   fetch-tags: false
+2026-12-14T10:16:27.0066179Z   show-progress: true
+2026-12-14T10:16:27.0067000Z   lfs: false
+2026-12-14T10:16:27.0138416Z   submodules: false
+2026-12-14T10:16:27.0139424Z   set-safe-directory: true
+2026-12-14T10:16:27.0140410Z   allow-unsafe-pr-checkout: false
+2026-12-14T10:16:27.0141853Z env:
+2026-12-14T10:16:27.0142666Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:16:27.0143709Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:16:27.0144603Z   DOCKERHUB_USERNAME: 
+2026-12-14T10:16:27.0145424Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:16:27.0146248Z ##[endgroup]
+2026-12-14T10:16:27.2382638Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:16:27.2385718Z ##[group]Getting Git version info
+2026-12-14T10:16:27.2387951Z Working directory is '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-14T10:16:27.2390923Z [command]/usr/bin/git version
+2026-12-14T10:16:27.2392023Z git version 2.56.1
+2026-12-14T10:16:27.2399382Z ##[endgroup]
+2026-12-14T10:16:27.2405450Z Temporarily overriding HOME='/home/runner/work/_temp/6e86d8cd-9470-4c91-8af3-54dfeeb35011' before making global git config changes
+2026-12-14T10:16:27.2408647Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T10:16:27.2411874Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:16:27.2466265Z Deleting the contents of '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-14T10:16:27.2475740Z ##[group]Determining repository object format
+2026-12-14T10:16:27.2477976Z ##[endgroup]
+2026-12-14T10:16:27.2479834Z ##[group]Initializing the repository
+2026-12-14T10:16:27.2482800Z [command]/usr/bin/git init /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:16:27.2562822Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-14T10:16:27.2564689Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-14T10:16:27.2566341Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-14T10:16:27.2568124Z hint: call:
+2026-12-14T10:16:27.2569067Z hint:
+2026-12-14T10:16:27.2570179Z hint: 	git config --global init.defaultBranch <name>
+2026-12-14T10:16:27.2571208Z hint:
+2026-12-14T10:16:27.2580537Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-14T10:16:27.2583742Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-14T10:16:27.2585490Z hint:
+2026-12-14T10:16:27.2586459Z hint: 	git branch -m <name>
+2026-12-14T10:16:27.2587811Z hint:
+2026-12-14T10:16:27.2589380Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-14T10:16:27.2591916Z Initialized empty Git repository in /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-14T10:16:27.2595585Z [command]/usr/bin/git remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:16:27.2631061Z ##[endgroup]
+2026-12-14T10:16:27.2633250Z ##[group]Disabling automatic garbage collection
+2026-12-14T10:16:27.2634899Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-14T10:16:27.2678188Z ##[endgroup]
+2026-12-14T10:16:27.2680034Z ##[group]Setting up auth
+2026-12-14T10:16:27.2681865Z Removing SSH command configuration
+2026-12-14T10:16:27.2683805Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:16:27.2713453Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T10:16:27.3225418Z Removing HTTP extra header
+2026-12-14T10:16:27.3229907Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:16:27.3258534Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T10:16:27.3493224Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:16:27.3494842Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:16:27.3526517Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T10:16:27.3755239Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-2687c294-f9e1-45c3-82ae-ada886d6ceca.config http.https://github.com/.extraheader AUTHORIZATION: basic [REDACTED_AUTH]
+2026-12-14T10:16:27.3788357Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path /home/runner/work/_temp/git-credentials-2687c294-f9e1-45c3-82ae-ada886d6ceca.config
+2026-12-14T10:16:27.3816861Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-2687c294-f9e1-45c3-82ae-ada886d6ceca.config
+2026-12-14T10:16:27.3847115Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-2687c294-f9e1-45c3-82ae-ada886d6ceca.config
+2026-12-14T10:16:27.3874259Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-2687c294-f9e1-45c3-82ae-ada886d6ceca.config
+2026-12-14T10:16:27.3900452Z ##[endgroup]
+2026-12-14T10:16:27.3902178Z ##[group]Fetching the repository
+2026-12-14T10:16:27.3906117Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +15c6e9612f812e3ee51a3aaecd241e0cf5b5cf0d:refs/remotes/origin/main
+2026-12-14T10:16:29.2272639Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:16:29.2273537Z  * [new ref]         15c6e9612f812e3ee51a3aaecd241e0cf5b5cf0d -> origin/main
+2026-12-14T10:16:29.2280615Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-14T10:16:29.2305262Z   origin/main
+2026-12-14T10:16:29.2312482Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-14T10:16:29.2332748Z 15c6e9612f812e3ee51a3aaecd241e0cf5b5cf0d
+2026-12-14T10:16:29.2336425Z ##[endgroup]
+2026-12-14T10:16:29.2337170Z ##[group]Determining the checkout info
+2026-12-14T10:16:29.2337947Z ##[endgroup]
+2026-12-14T10:16:29.2340909Z [command]/usr/bin/git sparse-checkout disable
+2026-12-14T10:16:29.2610498Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-14T10:16:29.3032995Z ##[group]Checking out the ref
+2026-12-14T10:16:29.3037198Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-14T10:16:29.5102324Z Switched to a new branch 'main'
+2026-12-14T10:16:29.5105724Z branch 'main' set up to track 'origin/main'.
+2026-12-14T10:16:29.5128968Z ##[endgroup]
+2026-12-14T10:16:29.5170860Z [command]/usr/bin/git log -1 --format=%H
+2026-12-14T10:16:29.5196218Z 15c6e9612f812e3ee51a3aaecd241e0cf5b5cf0d
+2026-12-14T10:16:29.5205997Z ##[group]Removing auth
+2026-12-14T10:16:29.5210386Z Removing SSH command configuration
+2026-12-14T10:16:29.5210765Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:16:29.5239122Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T10:16:29.5473370Z Removing HTTP extra header
+2026-12-14T10:16:29.5475952Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:16:29.5503212Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T10:16:29.5731972Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:16:29.5732688Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:16:29.5756636Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-14T10:16:29.5757908Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-14T10:16:29.5758834Z includeif.gitdir:/github/workspace/.git.path
+2026-12-14T10:16:29.5759308Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T10:16:29.5764597Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-14T10:16:29.5784827Z /home/runner/work/_temp/git-credentials-2687c294-f9e1-45c3-82ae-ada886d6ceca.config
+2026-12-14T10:16:29.5798774Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-2687c294\-f9e1\-45c3\-82ae\-ada886d6ceca\.config
+2026-12-14T10:16:29.5829597Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-14T10:16:29.5851163Z /home/runner/work/_temp/git-credentials-2687c294-f9e1-45c3-82ae-ada886d6ceca.config
+2026-12-14T10:16:29.5860326Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-2687c294\-f9e1\-45c3\-82ae\-ada886d6ceca\.config
+2026-12-14T10:16:29.5890141Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-14T10:16:29.5910176Z /github/runner_temp/git-credentials-2687c294-f9e1-45c3-82ae-ada886d6ceca.config
+2026-12-14T10:16:29.5916661Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-2687c294\-f9e1\-45c3\-82ae\-ada886d6ceca\.config
+2026-12-14T10:16:29.5945959Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T10:16:29.5965279Z /github/runner_temp/git-credentials-2687c294-f9e1-45c3-82ae-ada886d6ceca.config
+2026-12-14T10:16:29.5971788Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-2687c294\-f9e1\-45c3\-82ae\-ada886d6ceca\.config
+2026-12-14T10:16:29.6000300Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T10:16:29.6225765Z Removing credentials config '/home/runner/work/_temp/git-credentials-2687c294-f9e1-45c3-82ae-ada886d6ceca.config'
+2026-12-14T10:16:29.6240438Z ##[endgroup]
+2026-12-14T10:16:29.6455835Z ##[group]Run docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+2026-12-14T10:16:29.6456187Z with:
+2026-12-14T10:16:29.6456380Z   driver: docker-container
+2026-12-14T10:16:29.6456585Z   use: true
+2026-12-14T10:16:29.6456765Z   keep-state: false
+2026-12-14T10:16:29.6456950Z   cache-binary: true
+2026-12-14T10:16:29.6457149Z   cleanup: true
+2026-12-14T10:16:29.6457338Z env:
+2026-12-14T10:16:29.6457528Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:16:29.6457777Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:16:29.6458003Z   DOCKERHUB_USERNAME: 
+2026-12-14T10:16:29.6458213Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:16:29.6458417Z ##[endgroup]
+2026-12-14T10:16:29.7989848Z ##[group]Docker info
+2026-12-14T10:16:29.8014817Z [command]/usr/bin/docker version
+2026-12-14T10:16:29.8873391Z Client: Docker Engine - Community
+2026-12-14T10:16:29.8873891Z  Version:           29.4.2
+2026-12-14T10:16:29.8874214Z  API version:       1.54
+2026-12-14T10:16:29.8874812Z  Go version:        go1.26.2
+2026-12-14T10:16:29.8875169Z  Git commit:        055a478
+2026-12-14T10:16:29.8875413Z  Built:             Fri May  1 10:24:04 2026
+2026-12-14T10:16:29.8875656Z  OS/Arch:           linux/amd64
+2026-12-14T10:16:29.8875879Z  Context:           default
+2026-12-14T10:16:29.8876016Z 
+2026-12-14T10:16:29.8876181Z Server: Docker Engine - Community
+2026-12-14T10:16:29.8876412Z  Engine:
+2026-12-14T10:16:29.8876585Z   Version:          29.4.2
+2026-12-14T10:16:29.8876866Z   API version:      1.54 (minimum version 1.40)
+2026-12-14T10:16:29.8877141Z   Go version:       go1.26.2
+2026-12-14T10:16:29.8877691Z   Git commit:       d329809
+2026-12-14T10:16:29.8877920Z   Built:            Fri May  1 10:24:04 2026
+2026-12-14T10:16:29.8878191Z   OS/Arch:          linux/amd64
+2026-12-14T10:16:29.8878415Z   Experimental:     false
+2026-12-14T10:16:29.8878661Z  containerd:
+2026-12-14T10:16:29.8878919Z   Version:          v2.4.2
+2026-12-14T10:16:29.8879219Z   GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-14T10:16:29.8879534Z  runc:
+2026-12-14T10:16:29.8879714Z   Version:          1.5.3
+2026-12-14T10:16:29.8879960Z   GitCommit:        v1.5.3-0-g46365c62
+2026-12-14T10:16:29.8880238Z  docker-init:
+2026-12-14T10:16:29.8880425Z   Version:          0.19.0
+2026-12-14T10:16:29.8880672Z   GitCommit:        de40ad0
+2026-12-14T10:16:29.8917517Z [command]/usr/bin/docker info
+2026-12-14T10:16:30.0623031Z Client: Docker Engine - Community
+2026-12-14T10:16:30.0623441Z  Version:    29.4.2
+2026-12-14T10:16:30.0623716Z  Context:    default
+2026-12-14T10:16:30.0623980Z  Debug Mode: false
+2026-12-14T10:16:30.0624265Z  Plugins:
+2026-12-14T10:16:30.0624523Z   buildx: Docker Buildx (Docker Inc.)
+2026-12-14T10:16:30.0624848Z     Version:  v0.39.1
+2026-12-14T10:16:30.0625195Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+2026-12-14T10:16:30.0625618Z   compose: Docker Compose (Docker Inc.)
+2026-12-14T10:16:30.0625952Z     Version:  v5.1.3
+2026-12-14T10:16:30.0626308Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+2026-12-14T10:16:30.0626593Z 
+2026-12-14T10:16:30.0626669Z Server:
+2026-12-14T10:16:30.0626826Z  Containers: 0
+2026-12-14T10:16:30.0626992Z   Running: 0
+2026-12-14T10:16:30.0627168Z   Paused: 0
+2026-12-14T10:16:30.0627331Z   Stopped: 0
+2026-12-14T10:16:30.0627498Z  Images: 6
+2026-12-14T10:16:30.0627665Z  Server Version: 29.4.2
+2026-12-14T10:16:30.0627875Z  Storage Driver: overlayfs
+2026-12-14T10:16:30.0628103Z   driver-type: io.containerd.snapshotter.v1
+2026-12-14T10:16:30.0628348Z  Logging Driver: json-file
+2026-12-14T10:16:30.0628545Z  Cgroup Driver: systemd
+2026-12-14T10:16:30.0628733Z  Cgroup Version: 2
+2026-12-14T10:16:30.0628937Z  Plugins:
+2026-12-14T10:16:30.0629101Z   Volume: local
+2026-12-14T10:16:30.0629302Z   Network: bridge host ipvlan macvlan null overlay
+2026-12-14T10:16:30.0629669Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+2026-12-14T10:16:30.0629979Z  CDI spec directories:
+2026-12-14T10:16:30.0630207Z   /etc/cdi
+2026-12-14T10:16:30.0630755Z   /var/run/cdi
+2026-12-14T10:16:30.0630928Z  Swarm: inactive
+2026-12-14T10:16:30.0631121Z  Runtimes: io.containerd.runc.v2 runc
+2026-12-14T10:16:30.0631349Z  Default Runtime: runc
+2026-12-14T10:16:30.0631748Z  Init Binary: docker-init
+2026-12-14T10:16:30.0632103Z  containerd version: b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-14T10:16:30.0632384Z  runc version: v1.5.3-0-g46365c62
+2026-12-14T10:16:30.0632603Z  init version: de40ad0
+2026-12-14T10:16:30.0632791Z  Security Options:
+2026-12-14T10:16:30.0632961Z   apparmor
+2026-12-14T10:16:30.0633116Z   seccomp
+2026-12-14T10:16:30.0633276Z    Profile: builtin
+2026-12-14T10:16:30.0633453Z   cgroupns
+2026-12-14T10:16:30.0633622Z  Kernel Version: 7.0.0-1020-azure
+2026-12-14T10:16:30.0633837Z  Operating System: Ubuntu 26.04.1 LTS
+2026-12-14T10:16:30.0634061Z  OSType: linux
+2026-12-14T10:16:30.0634236Z  Architecture: x86_64
+2026-12-14T10:16:30.0634418Z  CPUs: 4
+2026-12-14T10:16:30.0634584Z  Total Memory: 15.61GiB
+2026-12-14T10:16:30.0634775Z  Name: runnervm5g69j
+2026-12-14T10:16:30.0634976Z  ID: 5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe
+2026-12-14T10:16:30.0635216Z  Docker Root Dir: /var/lib/docker
+2026-12-14T10:16:30.0635423Z  Debug Mode: false
+2026-12-14T10:16:30.0635733Z  Username: githubactions
+2026-12-14T10:16:30.0636037Z  Experimental: false
+2026-12-14T10:16:30.0636234Z  Insecure Registries:
+2026-12-14T10:16:30.0636412Z   127.0.0.0/8
+2026-12-14T10:16:30.0639899Z   ::1/128
+2026-12-14T10:16:30.0640189Z  Live Restore Enabled: false
+2026-12-14T10:16:30.0640504Z  Firewall Backend: iptables
+2026-12-14T10:16:30.0640744Z 
+2026-12-14T10:16:30.0644346Z ##[endgroup]
+2026-12-14T10:16:30.1343109Z ##[group]Buildx version
+2026-12-14T10:16:30.1362301Z [command]/usr/bin/docker buildx version
+2026-12-14T10:16:30.1869475Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+2026-12-14T10:16:30.1904729Z ##[endgroup]
+2026-12-14T10:16:30.2061358Z ##[group]Inspecting default docker context
+2026-12-14T10:16:30.2203481Z [
+2026-12-14T10:16:30.2203879Z   {
+2026-12-14T10:16:30.2204085Z     "Name": "default",
+2026-12-14T10:16:30.2204302Z     "Metadata": {},
+2026-12-14T10:16:30.2204498Z     "Endpoints": {
+2026-12-14T10:16:30.2204696Z       "docker": {
+2026-12-14T10:16:30.2204906Z         "Host": "unix:///var/run/docker.sock",
+2026-12-14T10:16:30.2205167Z         "SkipTLSVerify": false
+2026-12-14T10:16:30.2205388Z       }
+2026-12-14T10:16:30.2205549Z     },
+2026-12-14T10:16:30.2205832Z     "TLSMaterial": {},
+2026-12-14T10:16:30.2206075Z     "Storage": {
+2026-12-14T10:16:30.2206326Z       "MetadataPath": "<IN MEMORY>",
+2026-12-14T10:16:30.2206652Z       "TLSPath": "<IN MEMORY>"
+2026-12-14T10:16:30.2206936Z     }
+2026-12-14T10:16:30.2207162Z   }
+2026-12-14T10:16:30.2207390Z ]
+2026-12-14T10:16:30.2207906Z ##[endgroup]
+2026-12-14T10:16:30.2763655Z ##[group]Pulling BuildKit image(s)
+2026-12-14T10:16:30.2787498Z [command]/usr/bin/docker pull moby/buildkit:buildx-stable-1
+2026-12-14T10:16:30.5890196Z buildx-stable-1: Pulling from moby/buildkit
+2026-12-14T10:16:30.7046124Z f543bfdc1d1b: Pulling fs layer
+2026-12-14T10:16:30.7046423Z 76e8d5d386d8: Pulling fs layer
+2026-12-14T10:16:30.7046732Z a3f5474d1bb7: Pulling fs layer
+2026-12-14T10:16:30.7047045Z 881fc932939e: Pulling fs layer
+2026-12-14T10:16:30.7048926Z 7c0e5f1c34f8: Pulling fs layer
+2026-12-14T10:16:30.7049168Z 82f2ee086c90: Pulling fs layer
+2026-12-14T10:16:30.7049383Z b54a0436d46f: Pulling fs layer
+2026-12-14T10:16:30.7947905Z f543bfdc1d1b: Download complete
+2026-12-14T10:16:30.7948468Z a3f5474d1bb7: Download complete
+2026-12-14T10:16:30.7949167Z 82f2ee086c90: Download complete
+2026-12-14T10:16:30.7949492Z 76e8d5d386d8: Download complete
+2026-12-14T10:16:30.8947081Z 881fc932939e: Download complete
+2026-12-14T10:16:30.8949573Z 44136fa355b3: Already exists
+2026-12-14T10:16:30.8953810Z 02d366c1d97e: Download complete
+2026-12-14T10:16:30.9952360Z 7c0e5f1c34f8: Download complete
+2026-12-14T10:16:30.9952806Z 889356b1f99c: Download complete
+2026-12-14T10:16:30.9953132Z edb6908cb443: Download complete
+2026-12-14T10:16:30.9954916Z c43a12aa689e: Download complete
+2026-12-14T10:16:30.9957249Z 44136fa355b3: Already exists
+2026-12-14T10:16:31.0997690Z 881fc932939e: Pull complete
+2026-12-14T10:16:31.5945573Z b54a0436d46f: Download complete
+2026-12-14T10:16:31.5964690Z a3f5474d1bb7: Pull complete
+2026-12-14T10:16:31.5968766Z 82f2ee086c90: Pull complete
+2026-12-14T10:16:31.6002684Z 7c0e5f1c34f8: Pull complete
+2026-12-14T10:16:32.2452845Z f543bfdc1d1b: Pull complete
+2026-12-14T10:16:32.2462660Z 76e8d5d386d8: Pull complete
+2026-12-14T10:16:32.2469821Z b54a0436d46f: Pull complete
+2026-12-14T10:16:32.2470560Z Digest: sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+2026-12-14T10:16:32.2471206Z Status: Downloaded newer image for moby/buildkit:buildx-stable-1
+2026-12-14T10:16:32.2478505Z docker.io/moby/buildkit:buildx-stable-1
+2026-12-14T10:16:32.2505139Z ##[endgroup]
+2026-12-14T10:16:32.2505958Z ##[group]Creating a new builder instance
+2026-12-14T10:16:32.3175898Z [command]/usr/bin/docker buildx create --name builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d1 --driver docker-container --buildkitd-flags --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host --use
+2026-12-14T10:16:32.3737310Z builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d1
+2026-12-14T10:16:32.3773798Z ##[endgroup]
+2026-12-14T10:16:32.3774275Z ##[group]Booting builder
+2026-12-14T10:16:32.3810071Z [command]/usr/bin/docker buildx inspect --bootstrap --builder builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d1
+2026-12-14T10:16:32.4431018Z #1 [internal] booting buildkit
+2026-12-14T10:16:32.5944645Z #1 pulling image moby/buildkit:buildx-stable-1
+2026-12-14T10:16:32.6798695Z #1 pulling image moby/buildkit:buildx-stable-1 0.2s done
+2026-12-14T10:16:32.8680594Z #1 creating container buildx_buildkit_builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d10
+2026-12-14T10:16:36.1116215Z #1 creating container buildx_buildkit_builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d10 3.2s done
+2026-12-14T10:16:36.1381476Z #1 DONE 3.7s
+2026-12-14T10:16:36.1653414Z Name:          builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d1
+2026-12-14T10:16:36.1654342Z Driver:        docker-container
+2026-12-14T10:16:36.1654907Z Last Activity: 2026-12-14 10:16:32 +0000 UTC
+2026-12-14T10:16:36.1655205Z 
+2026-12-14T10:16:36.1655395Z Nodes:
+2026-12-14T10:16:36.1655881Z Name:                  builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d10
+2026-12-14T10:16:36.1656370Z Endpoint:              unix:///var/run/docker.sock
+2026-12-14T10:16:36.1656798Z Status:                running
+2026-12-14T10:16:36.1657502Z BuildKit daemon flags: --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host
+2026-12-14T10:16:36.1658331Z BuildKit version:      v0.35.2
+2026-12-14T10:16:36.1658935Z Platforms:             linux/amd64, linux/amd64/v2, linux/amd64/v3, linux/amd64/v4, linux/386
+2026-12-14T10:16:36.1659384Z Labels:
+2026-12-14T10:16:36.1659696Z  org.mobyproject.buildkit.worker.executor:         oci
+2026-12-14T10:16:36.1660185Z  org.mobyproject.buildkit.worker.hostname:         58e53995c21c
+2026-12-14T10:16:36.1660701Z  org.mobyproject.buildkit.worker.network:          host
+2026-12-14T10:16:36.1661180Z  org.mobyproject.buildkit.worker.oci.process-mode: sandbox
+2026-12-14T10:16:36.1661812Z  org.mobyproject.buildkit.worker.selinux.enabled:  false
+2026-12-14T10:16:36.1662306Z  org.mobyproject.buildkit.worker.snapshotter:      overlayfs
+2026-12-14T10:16:36.1662738Z GC Policy rule#0:
+2026-12-14T10:16:36.1662997Z  All:            false
+2026-12-14T10:16:36.1663429Z  Filters:        type==source.local type==exec.cachemount type==source.git.checkout
+2026-12-14T10:16:36.1663914Z  Keep Duration:  48h0m0s
+2026-12-14T10:16:36.1664206Z  Max Used Space: 488.3MiB
+2026-12-14T10:16:36.1664483Z GC Policy rule#1:
+2026-12-14T10:16:36.1664724Z  All:            false
+2026-12-14T10:16:36.1664986Z  Keep Duration:  1440h0m0s
+2026-12-14T10:16:36.1665263Z  Reserved Space: 9.313GiB
+2026-12-14T10:16:36.1665537Z  Max Used Space: 93.13GiB
+2026-12-14T10:16:36.1665810Z  Min Free Space: 27.01GiB
+2026-12-14T10:16:36.1666086Z GC Policy rule#2:
+2026-12-14T10:16:36.1666692Z  All:            false
+2026-12-14T10:16:36.1666900Z  Reserved Space: 9.313GiB
+2026-12-14T10:16:36.1667082Z  Max Used Space: 93.13GiB
+2026-12-14T10:16:36.1667263Z  Min Free Space: 27.01GiB
+2026-12-14T10:16:36.1667441Z GC Policy rule#3:
+2026-12-14T10:16:36.1667609Z  All:            true
+2026-12-14T10:16:36.1667786Z  Reserved Space: 9.313GiB
+2026-12-14T10:16:36.1667971Z  Max Used Space: 93.13GiB
+2026-12-14T10:16:36.1668170Z  Min Free Space: 27.01GiB
+2026-12-14T10:16:36.1705480Z ##[endgroup]
+2026-12-14T10:16:36.2578849Z ##[group]Inspect builder
+2026-12-14T10:16:36.2619566Z {
+2026-12-14T10:16:36.2619784Z   "nodes": [
+2026-12-14T10:16:36.2619966Z     {
+2026-12-14T10:16:36.2620213Z       "name": "builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d10",
+2026-12-14T10:16:36.2620537Z       "endpoint": "unix:///var/run/docker.sock",
+2026-12-14T10:16:36.2620792Z       "status": "running",
+2026-12-14T10:16:36.2621357Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+2026-12-14T10:16:36.2622475Z       "buildkit": "v0.35.2",
+2026-12-14T10:16:36.2622958Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+2026-12-14T10:16:36.2646438Z       "features": {
+2026-12-14T10:16:36.2646954Z         "Automatically load images to the Docker Engine image store": true,
+2026-12-14T10:16:36.2647472Z         "Cache export": true,
+2026-12-14T10:16:36.2647751Z         "Direct push": true,
+2026-12-14T10:16:36.2647992Z         "Docker exporter": true,
+2026-12-14T10:16:36.2648237Z         "Multi-platform build": true,
+2026-12-14T10:16:36.2648772Z         "OCI exporter": true
+2026-12-14T10:16:36.2648987Z       },
+2026-12-14T10:16:36.2649169Z       "labels": {
+2026-12-14T10:16:36.2649406Z         "org.mobyproject.buildkit.worker.executor": "oci",
+2026-12-14T10:16:36.2649785Z         "org.mobyproject.buildkit.worker.hostname": "58e53995c21c",
+2026-12-14T10:16:36.2650131Z         "org.mobyproject.buildkit.worker.network": "host",
+2026-12-14T10:16:36.2650516Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+2026-12-14T10:16:36.2650911Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+2026-12-14T10:16:36.2651274Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+2026-12-14T10:16:36.2651725Z       },
+2026-12-14T10:16:36.2651959Z       "gcPolicy": [
+2026-12-14T10:16:36.2652157Z         {
+2026-12-14T10:16:36.2652338Z           "all": false,
+2026-12-14T10:16:36.2652536Z           "filter": [
+2026-12-14T10:16:36.2652840Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+2026-12-14T10:16:36.2653179Z           ],
+2026-12-14T10:16:36.2653367Z           "keepDuration": "48h0m0s",
+2026-12-14T10:16:36.2653603Z           "maxUsedSpace": "488.3MiB"
+2026-12-14T10:16:36.2653829Z         },
+2026-12-14T10:16:36.2654003Z         {
+2026-12-14T10:16:36.2654175Z           "all": false,
+2026-12-14T10:16:36.2654374Z           "keepDuration": "1440h0m0s",
+2026-12-14T10:16:36.2654620Z           "reservedSpace": "9.313GiB",
+2026-12-14T10:16:36.2654855Z           "maxUsedSpace": "93.13GiB",
+2026-12-14T10:16:36.2655097Z           "minFreeSpace": "27.01GiB"
+2026-12-14T10:16:36.2655312Z         },
+2026-12-14T10:16:36.2655468Z         {
+2026-12-14T10:16:36.2655649Z           "all": false,
+2026-12-14T10:16:36.2655861Z           "reservedSpace": "9.313GiB",
+2026-12-14T10:16:36.2656099Z           "maxUsedSpace": "93.13GiB",
+2026-12-14T10:16:36.2656342Z           "minFreeSpace": "27.01GiB"
+2026-12-14T10:16:36.2656556Z         },
+2026-12-14T10:16:36.2656721Z         {
+2026-12-14T10:16:36.2656882Z           "all": true,
+2026-12-14T10:16:36.2657084Z           "reservedSpace": "9.313GiB",
+2026-12-14T10:16:36.2657317Z           "maxUsedSpace": "93.13GiB",
+2026-12-14T10:16:36.2657528Z           "minFreeSpace": "27.01GiB"
+2026-12-14T10:16:36.2657742Z         }
+2026-12-14T10:16:36.2657912Z       ]
+2026-12-14T10:16:36.2658072Z     }
+2026-12-14T10:16:36.2658240Z   ],
+2026-12-14T10:16:36.2658611Z   "name": "builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d1",
+2026-12-14T10:16:36.2658907Z   "driver": "docker-container",
+2026-12-14T10:16:36.2659151Z   "lastActivity": "2026-12-14T10:16:32.000Z"
+2026-12-14T10:16:36.2659386Z }
+2026-12-14T10:16:36.2659769Z ##[endgroup]
+2026-12-14T10:16:36.2660094Z ##[group]BuildKit version
+2026-12-14T10:16:36.2660350Z builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d10: v0.35.2
+2026-12-14T10:16:36.2660744Z ##[endgroup]
+2026-12-14T10:16:36.2813616Z ##[group]Run docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+2026-12-14T10:16:36.2814376Z with:
+2026-12-14T10:16:36.2814752Z   context: .
+2026-12-14T10:16:36.2814981Z   file: OPC_UA_Clients/Release2/IJT_Web_Client/Dockerfile
+2026-12-14T10:16:36.2815243Z   target: test
+2026-12-14T10:16:36.2815424Z   tags: ijt-web-client:test-ci
+2026-12-14T10:16:36.2815622Z   load: true
+2026-12-14T10:16:36.2815824Z   cache-from: type=gha,scope=webclient-docker-test
+2026-12-14T10:16:36.2816120Z   cache-to: type=gha,scope=webclient-docker-test,mode=max
+2026-12-14T10:16:36.2816385Z   no-cache: false
+2026-12-14T10:16:36.2816555Z   pull: false
+2026-12-14T10:16:36.2816721Z   push: false
+2026-12-14T10:16:36.2818622Z   github-token: ***
+2026-12-14T10:16:36.2818806Z env:
+2026-12-14T10:16:36.2818992Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:16:36.2819236Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:16:36.2819450Z   DOCKERHUB_USERNAME: 
+2026-12-14T10:16:36.2819708Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:16:36.2819916Z ##[endgroup]
+2026-12-14T10:16:36.4825880Z ##[group]GitHub Actions runtime token ACs
+2026-12-14T10:16:36.4833287Z refs/heads/main: read/write
+2026-12-14T10:16:36.4833828Z ##[endgroup]
+2026-12-14T10:16:36.4845104Z ##[group]Docker info
+2026-12-14T10:16:36.4906932Z [command]/usr/bin/docker version
+2026-12-14T10:16:36.5138076Z Client: Docker Engine - Community
+2026-12-14T10:16:36.5157503Z  Version:           29.4.2
+2026-12-14T10:16:36.5158026Z  API version:       1.54
+2026-12-14T10:16:36.5158711Z  Go version:        go1.26.2
+2026-12-14T10:16:36.5159158Z  Git commit:        055a478
+2026-12-14T10:16:36.5159474Z  Built:             Fri May  1 10:24:04 2026
+2026-12-14T10:16:36.5159815Z  OS/Arch:           linux/amd64
+2026-12-14T10:16:36.5160112Z  Context:           default
+2026-12-14T10:16:36.5160293Z 
+2026-12-14T10:16:36.5160418Z Server: Docker Engine - Community
+2026-12-14T10:16:36.5160725Z  Engine:
+2026-12-14T10:16:36.5160956Z   Version:          29.4.2
+2026-12-14T10:16:36.5161311Z   API version:      1.54 (minimum version 1.40)
+2026-12-14T10:16:36.5162099Z   Go version:       go1.26.2
+2026-12-14T10:16:36.5162399Z   Git commit:       d329809
+2026-12-14T10:16:36.5162725Z   Built:            Fri May  1 10:24:04 2026
+2026-12-14T10:16:36.5162965Z   OS/Arch:          linux/amd64
+2026-12-14T10:16:36.5163178Z   Experimental:     false
+2026-12-14T10:16:36.5163376Z  containerd:
+2026-12-14T10:16:36.5163548Z   Version:          v2.4.2
+2026-12-14T10:16:36.5163794Z   GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-14T10:16:36.5164061Z  runc:
+2026-12-14T10:16:36.5164227Z   Version:          1.5.3
+2026-12-14T10:16:36.5164430Z   GitCommit:        v1.5.3-0-g46365c62
+2026-12-14T10:16:36.5164657Z  docker-init:
+2026-12-14T10:16:36.5164836Z   Version:          0.19.0
+2026-12-14T10:16:36.5165033Z   GitCommit:        de40ad0
+2026-12-14T10:16:36.5174781Z [command]/usr/bin/docker info
+2026-12-14T10:16:36.5763145Z Client: Docker Engine - Community
+2026-12-14T10:16:36.5763911Z  Version:    29.4.2
+2026-12-14T10:16:36.5764276Z  Context:    default
+2026-12-14T10:16:36.5764576Z  Debug Mode: false
+2026-12-14T10:16:36.5764864Z  Plugins:
+2026-12-14T10:16:36.5765175Z   buildx: Docker Buildx (Docker Inc.)
+2026-12-14T10:16:36.5765515Z     Version:  v0.39.1
+2026-12-14T10:16:36.5765863Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+2026-12-14T10:16:36.5766267Z   compose: Docker Compose (Docker Inc.)
+2026-12-14T10:16:36.5766608Z     Version:  v5.1.3
+2026-12-14T10:16:36.5766958Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+2026-12-14T10:16:36.5767270Z 
+2026-12-14T10:16:36.5767442Z Server:
+2026-12-14T10:16:36.5767707Z  Containers: 1
+2026-12-14T10:16:36.5767991Z   Running: 1
+2026-12-14T10:16:36.5768266Z   Paused: 0
+2026-12-14T10:16:36.5768542Z   Stopped: 0
+2026-12-14T10:16:36.5768811Z  Images: 7
+2026-12-14T10:16:36.5769107Z  Server Version: 29.4.2
+2026-12-14T10:16:36.5769438Z  Storage Driver: overlayfs
+2026-12-14T10:16:36.5770120Z   driver-type: io.containerd.snapshotter.v1
+2026-12-14T10:16:36.5770498Z  Logging Driver: json-file
+2026-12-14T10:16:36.5770802Z  Cgroup Driver: systemd
+2026-12-14T10:16:36.5771091Z  Cgroup Version: 2
+2026-12-14T10:16:36.5771380Z  Plugins:
+2026-12-14T10:16:36.5771815Z   Volume: local
+2026-12-14T10:16:36.5772130Z   Network: bridge host ipvlan macvlan null overlay
+2026-12-14T10:16:36.5772568Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+2026-12-14T10:16:36.5772989Z  CDI spec directories:
+2026-12-14T10:16:36.5773276Z   /etc/cdi
+2026-12-14T10:16:36.5773537Z   /var/run/cdi
+2026-12-14T10:16:36.5773807Z  Swarm: inactive
+2026-12-14T10:16:36.5774108Z  Runtimes: io.containerd.runc.v2 runc
+2026-12-14T10:16:36.5774441Z  Default Runtime: runc
+2026-12-14T10:16:36.5774733Z  Init Binary: docker-init
+2026-12-14T10:16:36.5775119Z  containerd version: b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-14T10:16:36.5775511Z  runc version: v1.5.3-0-g46365c62
+2026-12-14T10:16:36.5775831Z  init version: de40ad0
+2026-12-14T10:16:36.5776125Z  Security Options:
+2026-12-14T10:16:36.5776405Z   apparmor
+2026-12-14T10:16:36.5776668Z   seccomp
+2026-12-14T10:16:36.5776945Z    Profile: builtin
+2026-12-14T10:16:36.5777368Z   cgroupns
+2026-12-14T10:16:36.5777646Z  Kernel Version: 7.0.0-1020-azure
+2026-12-14T10:16:36.5777979Z  Operating System: Ubuntu 26.04.1 LTS
+2026-12-14T10:16:36.5778298Z  OSType: linux
+2026-12-14T10:16:36.5778580Z  Architecture: x86_64
+2026-12-14T10:16:36.5778865Z  CPUs: 4
+2026-12-14T10:16:36.5779132Z  Total Memory: 15.61GiB
+2026-12-14T10:16:36.5779421Z  Name: runnervm5g69j
+2026-12-14T10:16:36.5779730Z  ID: 5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe
+2026-12-14T10:16:36.5780085Z  Docker Root Dir: /var/lib/docker
+2026-12-14T10:16:36.5780397Z  Debug Mode: false
+2026-12-14T10:16:36.5780684Z  Username: githubactions
+2026-12-14T10:16:36.5780980Z  Experimental: false
+2026-12-14T10:16:36.5781281Z  Insecure Registries:
+2026-12-14T10:16:36.5781712Z   127.0.0.0/8
+2026-12-14T10:16:36.5782040Z   ::1/128
+2026-12-14T10:16:36.5782318Z  Live Restore Enabled: false
+2026-12-14T10:16:36.5782639Z  Firewall Backend: iptables
+2026-12-14T10:16:36.5782869Z 
+2026-12-14T10:16:36.5793542Z ##[endgroup]
+2026-12-14T10:16:36.5794186Z ##[group]Proxy configuration
+2026-12-14T10:16:36.5797018Z No proxy configuration found
+2026-12-14T10:16:36.5797793Z ##[endgroup]
+2026-12-14T10:16:36.6450979Z ##[group]Buildx version
+2026-12-14T10:16:36.6469248Z [command]/usr/bin/docker buildx version
+2026-12-14T10:16:36.7012182Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+2026-12-14T10:16:36.7048205Z ##[endgroup]
+2026-12-14T10:16:36.7048674Z ##[group]Builder info
+2026-12-14T10:16:36.7922763Z {
+2026-12-14T10:16:36.7922979Z   "nodes": [
+2026-12-14T10:16:36.7923171Z     {
+2026-12-14T10:16:36.7923434Z       "name": "builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d10",
+2026-12-14T10:16:36.7923760Z       "endpoint": "unix:///var/run/docker.sock",
+2026-12-14T10:16:36.7924008Z       "status": "running",
+2026-12-14T10:16:36.7924453Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+2026-12-14T10:16:36.7924883Z       "buildkit": "v0.35.2",
+2026-12-14T10:16:36.7925192Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+2026-12-14T10:16:36.7925527Z       "features": {
+2026-12-14T10:16:36.7925785Z         "Automatically load images to the Docker Engine image store": true,
+2026-12-14T10:16:36.7926089Z         "Cache export": true,
+2026-12-14T10:16:36.7926293Z         "Direct push": true,
+2026-12-14T10:16:36.7926493Z         "Docker exporter": true,
+2026-12-14T10:16:36.7926714Z         "Multi-platform build": true,
+2026-12-14T10:16:36.7926934Z         "OCI exporter": true
+2026-12-14T10:16:36.7927123Z       },
+2026-12-14T10:16:36.7927276Z       "labels": {
+2026-12-14T10:16:36.7927512Z         "org.mobyproject.buildkit.worker.executor": "oci",
+2026-12-14T10:16:36.7927842Z         "org.mobyproject.buildkit.worker.hostname": "58e53995c21c",
+2026-12-14T10:16:36.7928436Z         "org.mobyproject.buildkit.worker.network": "host",
+2026-12-14T10:16:36.7928777Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+2026-12-14T10:16:36.7929146Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+2026-12-14T10:16:36.7929487Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+2026-12-14T10:16:36.7929758Z       },
+2026-12-14T10:16:36.7929928Z       "gcPolicy": [
+2026-12-14T10:16:36.7930100Z         {
+2026-12-14T10:16:36.7930268Z           "all": false,
+2026-12-14T10:16:36.7930449Z           "filter": [
+2026-12-14T10:16:36.7930715Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+2026-12-14T10:16:36.7931014Z           ],
+2026-12-14T10:16:36.7931190Z           "keepDuration": "48h0m0s",
+2026-12-14T10:16:36.7931406Z           "maxUsedSpace": "488.3MiB"
+2026-12-14T10:16:36.7931752Z         },
+2026-12-14T10:16:36.7931906Z         {
+2026-12-14T10:16:36.7932067Z           "all": false,
+2026-12-14T10:16:36.7932269Z           "keepDuration": "1440h0m0s",
+2026-12-14T10:16:36.7932487Z           "reservedSpace": "9.313GiB",
+2026-12-14T10:16:36.7932706Z           "maxUsedSpace": "93.13GiB",
+2026-12-14T10:16:36.7933064Z           "minFreeSpace": "27.01GiB"
+2026-12-14T10:16:36.7933267Z         },
+2026-12-14T10:16:36.7933644Z         {
+2026-12-14T10:16:36.7933865Z           "all": false,
+2026-12-14T10:16:36.7934193Z           "reservedSpace": "9.313GiB",
+2026-12-14T10:16:36.7934588Z           "maxUsedSpace": "93.13GiB",
+2026-12-14T10:16:36.7934975Z           "minFreeSpace": "27.01GiB"
+2026-12-14T10:16:36.7935327Z         },
+2026-12-14T10:16:36.7935552Z         {
+2026-12-14T10:16:36.7935786Z           "all": true,
+2026-12-14T10:16:36.7936055Z           "reservedSpace": "9.313GiB",
+2026-12-14T10:16:36.7936381Z           "maxUsedSpace": "93.13GiB",
+2026-12-14T10:16:36.7936704Z           "minFreeSpace": "27.01GiB"
+2026-12-14T10:16:36.7936999Z         }
+2026-12-14T10:16:36.7937219Z       ]
+2026-12-14T10:16:36.7937437Z     }
+2026-12-14T10:16:36.7937659Z   ],
+2026-12-14T10:16:36.7937955Z   "name": "builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d1",
+2026-12-14T10:16:36.7938367Z   "driver": "docker-container",
+2026-12-14T10:16:36.7938697Z   "lastActivity": "2026-12-14T10:16:32.000Z"
+2026-12-14T10:16:36.7939019Z }
+2026-12-14T10:16:36.7939577Z ##[endgroup]
+2026-12-14T10:16:36.9426145Z [command]/usr/bin/docker buildx build --cache-from type=gha,scope=webclient-docker-test --cache-to type=gha,scope=webclient-docker-test,mode=max --file OPC_UA_Clients/Release2/IJT_Web_Client/Dockerfile --iidfile /home/runner/work/_temp/docker-actions-toolkit-nXoxR7/build-iidfile-e32eeff375.txt --tag ijt-web-client:test-ci --target test --load --metadata-file /home/runner/work/_temp/docker-actions-toolkit-nXoxR7/build-metadata-162e75469a.json .
+2026-12-14T10:16:37.2815359Z #0 building with "builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d1" instance using docker-container driver
+2026-12-14T10:16:37.2815823Z 
+2026-12-14T10:16:37.2815945Z #1 [internal] load build definition from Dockerfile
+2026-12-14T10:16:37.2816257Z #1 transferring dockerfile: 3.60kB done
+2026-12-14T10:16:37.2816498Z #1 DONE 0.0s
+2026-12-14T10:16:37.2816597Z 
+2026-12-14T10:16:37.2816775Z #2 [auth] nikolaik/python-nodejs:pull token for registry-1.docker.io
+2026-12-14T10:16:37.2817386Z #2 DONE 0.0s
+2026-12-14T10:16:37.2817491Z 
+2026-12-14T10:16:37.2817815Z #3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb
+2026-12-14T10:16:37.4964046Z #3 ...
+2026-12-14T10:16:37.4964222Z 
+2026-12-14T10:16:37.4964669Z #4 [internal] load metadata for docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:16:37.4965217Z #4 DONE 0.4s
+2026-12-14T10:16:37.6468400Z 
+2026-12-14T10:16:37.6469028Z #3 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb
+2026-12-14T10:16:37.6954369Z #3 DONE 0.6s
+2026-12-14T10:16:37.8406133Z 
+2026-12-14T10:16:37.8406720Z #5 [internal] load .dockerignore
+2026-12-14T10:16:37.8407115Z #5 transferring context: 2.08kB done
+2026-12-14T10:16:37.8407447Z #5 DONE 0.0s
+2026-12-14T10:16:37.8407585Z 
+2026-12-14T10:16:37.8407712Z #6 [internal] load build context
+2026-12-14T10:16:37.8408021Z #6 DONE 0.0s
+2026-12-14T10:16:37.8408160Z 
+2026-12-14T10:16:37.8408743Z #7 [base 1/9] FROM docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:16:37.8409898Z #7 resolve docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3 done
+2026-12-14T10:16:37.8410668Z #7 DONE 0.0s
+2026-12-14T10:16:37.8410820Z 
+2026-12-14T10:16:37.8411203Z #8 FROM ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb
+2026-12-14T10:16:37.8412195Z #8 resolve ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb done
+2026-12-14T10:16:37.8412805Z #8 DONE 0.0s
+2026-12-14T10:16:37.8412897Z 
+2026-12-14T10:16:37.8413104Z #9 importing cache manifest from gha:18132614154958155011
+2026-12-14T10:16:37.8413638Z #9 DONE 0.1s
+2026-12-14T10:16:38.0784957Z 
+2026-12-14T10:16:38.0785718Z #6 [internal] load build context
+2026-12-14T10:16:38.0786197Z #6 transferring context: 3.30MB 0.1s done
+2026-12-14T10:16:38.0786558Z #6 DONE 0.1s
+2026-12-14T10:16:38.0786718Z 
+2026-12-14T10:16:38.0787204Z #10 [base 7/9] COPY OPC_UA_Clients/Release2/IJT_Web_Client/pyproject.toml      OPC_UA_Clients/Release2/IJT_Web_Client/uv.lock ./
+2026-12-14T10:16:38.0787726Z #10 CACHED
+2026-12-14T10:16:38.0787857Z 
+2026-12-14T10:16:38.0788006Z #11 [base 8/9] RUN uv sync --locked --no-dev
+2026-12-14T10:16:38.0788237Z #11 CACHED
+2026-12-14T10:16:38.0788326Z 
+2026-12-14T10:16:38.0788968Z #12 [base 6/9] COPY scripts/opcua_session_policy.py      scripts/opcua_session_policy_loader.py      scripts/tool_bootstrap.py      scripts/simulator_extract.py /app/scripts/
+2026-12-14T10:16:38.0789812Z #12 CACHED
+2026-12-14T10:16:38.0789954Z 
+2026-12-14T10:16:38.0790474Z #13 [base 9/9] COPY OPC_UA_Clients/Release2/IJT_Web_Client/package.json      OPC_UA_Clients/Release2/IJT_Web_Client/package-lock.json* ./
+2026-12-14T10:16:38.0791206Z #13 CACHED
+2026-12-14T10:16:38.0791346Z 
+2026-12-14T10:16:38.0792099Z #14 [test 1/4] RUN uv sync --locked &&     (npm ci --ignore-scripts --no-audit --no-fund || npm install --legacy-peer-deps --ignore-scripts --no-audit --no-fund)
+2026-12-14T10:16:38.0792712Z #14 CACHED
+2026-12-14T10:16:38.0792835Z 
+2026-12-14T10:16:38.0792958Z #15 [base 3/9] WORKDIR /app
+2026-12-14T10:16:38.0793282Z #15 CACHED
+2026-12-14T10:16:38.0793425Z 
+2026-12-14T10:16:38.0794099Z #16 [base 4/9] RUN apt-get update && apt-get install -y --no-install-recommends     build-essential git curl ca-certificates &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+2026-12-14T10:16:38.0794974Z #16 CACHED
+2026-12-14T10:16:38.0795119Z 
+2026-12-14T10:16:38.0795409Z #17 [test 2/4] COPY scripts/ijt_live_readiness.py /app/scripts/ijt_live_readiness.py
+2026-12-14T10:16:38.0795902Z #17 CACHED
+2026-12-14T10:16:38.0796041Z 
+2026-12-14T10:16:38.0796275Z #18 [test 3/4] COPY .dockerignore /tmp/ijt-build-contract/.dockerignore
+2026-12-14T10:16:38.0796558Z #18 CACHED
+2026-12-14T10:16:38.0796654Z 
+2026-12-14T10:16:38.0797166Z #19 [base 2/9] COPY --from=ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb /uv /uvx /bin/
+2026-12-14T10:16:38.0797691Z #19 CACHED
+2026-12-14T10:16:38.0797842Z 
+2026-12-14T10:16:38.0797994Z #20 [base 5/9] COPY .uv-version /app/.uv-version
+2026-12-14T10:16:38.0798382Z #20 CACHED
+2026-12-14T10:16:38.0798523Z 
+2026-12-14T10:16:38.0798708Z #21 [test 4/4] COPY OPC_UA_Clients/Release2/IJT_Web_Client/. .
+2026-12-14T10:16:38.1338189Z #21 CACHED
+2026-12-14T10:16:38.2380335Z 
+2026-12-14T10:16:38.2380914Z #22 exporting to oci image format
+2026-12-14T10:16:38.2381306Z #22 exporting layers done
+2026-12-14T10:16:38.2382398Z #22 exporting manifest sha256:f7b4e11cf5874f79623be7bec820b28ee85c4aa359423b1a81e5165d6ff95117 done
+2026-12-14T10:16:38.2383178Z #22 exporting config sha256:108c342a23b7f530ebf10f4704b1adce8e677ae22514a0049dbda5838e25bd08 done
+2026-12-14T10:16:43.5369895Z #22 ...
+2026-12-14T10:16:43.5370936Z 
+2026-12-14T10:16:43.5371292Z #21 [test 4/4] COPY OPC_UA_Clients/Release2/IJT_Web_Client/. .
+2026-12-14T10:16:43.5371991Z #21 sha256:bf91223243cbc684d84b24bc7a345cd2b4ae660202814d16d46b9cc4e06dd077 784.79kB / 784.79kB 0.0s done
+2026-12-14T10:16:43.5372584Z #21 sha256:58c447da347e74de7fa9644d20b4fc8baf6f922a3d52cf472d1b0530ab4c39ff 250B / 250B 0.0s done
+2026-12-14T10:16:43.5373629Z #21 sha256:0d266882e2e67823f198496792ea3c612f8fe46498b84d2058025ebd850b6de3 865.73kB / 865.73kB 0.1s done
+2026-12-14T10:16:43.5374218Z #21 sha256:8a2af12f8dbb1022773fb1b5699556fa3703f5249291fa4ed61ed6015dcd6f70 3.33kB / 3.33kB 0.0s done
+2026-12-14T10:16:43.5374816Z #21 sha256:615c77d5988394ecd2b115c806f44798f165c3749f0f29c600b58df55c46091c 59.85MB / 59.85MB 1.2s done
+2026-12-14T10:16:43.5375459Z #21 sha256:6eefb2f5d3e91a6cfc577476bbec26bb63f0d0fc31f904493f400833783aa2c2 49.38MB / 49.38MB 1.5s done
+2026-12-14T10:16:43.5376453Z #21 sha256:42f0cc32f2e355552fbfad163210ddc51f7b8bc7cfaddb2a41bd9c4a7c5e3c49 25.64MB / 25.64MB 1.4s done
+2026-12-14T10:16:43.5377082Z #21 sha256:38985a14f2b1b8215895ecb448f3dfc4067cb494aa00b547c78c9a012e9b2460 67.81MB / 67.81MB 1.4s done
+2026-12-14T10:16:43.5377683Z #21 sha256:fce383fd4bcae4e008b78c12e8cf84cb1fa9582c873030b9cce936837b308462 37.98kB / 37.98kB 0.0s done
+2026-12-14T10:16:43.5378280Z #21 sha256:7654fbfc185d733c507c36a4310e8729883d55eb6678cdbd1bd3427e87e613cd 6.10MB / 6.10MB 0.1s done
+2026-12-14T10:16:43.5378936Z #21 sha256:e7272a918094ebc3b66e08b23223afd37614df4ba4518b2dfd9da5ee9247fce6 236.40MB / 236.40MB 3.9s
+2026-12-14T10:16:43.5379579Z #21 sha256:24829062e8266295e4aa73fbc216cb7523bb755e7f4e917d23a614d2f13aa2fb 16.43MB / 16.43MB 0.3s done
+2026-12-14T10:16:43.5380241Z #21 sha256:e636a39670e049b2ae85a878003f8403dda94cf0e8803ad2ce55d1513ebef1c0 29.80MB / 29.80MB 0.4s done
+2026-12-14T10:16:43.5380878Z #21 sha256:4f5a878af3c7f42930951eb2488ee497ac45104235ca8c4ad7479ae6c542a6e4 3.00MB / 3.00MB 0.2s done
+2026-12-14T10:16:43.5381698Z #21 sha256:35ff0e38ba72445ae65f01729cf9ea5a5280214bc8ba0e25cb56bdcfa066daf7 19.33MB / 19.33MB 0.3s done
+2026-12-14T10:16:43.5382438Z #21 sha256:f5d8895092ce34a1b6530fea703a925595c995c1a6e6fb9e4027df07a5d79caf 146B / 146B 0.2s done
+2026-12-14T10:16:43.5383024Z #21 sha256:76322bcd9556894b7dfadfabfb8da5dd41b138fab83ac464da0f3ee25d7e34be 1.02kB / 1.02kB 0.0s done
+2026-12-14T10:16:43.5383566Z #21 sha256:6152631f8ca324556924f9ce9dee4f81d80fb1b5aaa99e8f4626d2334d1ffd2a 93B / 93B 0.0s done
+2026-12-14T10:16:43.5384160Z #21 sha256:9b41ce9d9f75507346d4372b0a2567b371f61f0812b99036a0ceea5262175f4d 86.51kB / 86.51kB 0.1s done
+2026-12-14T10:16:43.5384776Z #21 sha256:234aca07cb7ca109be20b0a53e0fb66f3c12e37c7981fb1894c06000c8daf0d7 10.23kB / 10.23kB 0.1s done
+2026-12-14T10:16:43.5385328Z #21 sha256:d2847be8a5351490d08fc30f0f24e9a0f8636dffb1d55d8731f48ca1b7ce2dff 7.36kB / 7.36kB 0.0s done
+2026-12-14T10:16:43.5385910Z #21 sha256:104e5dcb41d2e7f805fb5573ec00344a790ead4607c011195f0bd3192ae486af 7.43MB / 7.43MB 0.1s done
+2026-12-14T10:16:43.5386544Z #21 sha256:fc8deb375116f040aa2fcbc0e7d35f9ab1dba43874d04043c28d853448519f39 167.03MB / 167.03MB 2.3s done
+2026-12-14T10:16:43.5387189Z #21 sha256:65de76be5fab1796369badcb699d2b472bc18fc5bbe12573130b7dc7026292ab 91.34MB / 91.34MB 1.1s done
+2026-12-14T10:16:44.5228937Z #21 sha256:e7272a918094ebc3b66e08b23223afd37614df4ba4518b2dfd9da5ee9247fce6 236.40MB / 236.40MB 4.7s done
+2026-12-14T10:16:44.5231342Z #21 DONE 6.4s
+2026-12-14T10:16:44.5232693Z 
+2026-12-14T10:16:44.5232999Z #22 exporting to oci image format
+2026-12-14T10:16:44.5233345Z #22 sending tarball
+2026-12-14T10:17:07.7965069Z #22 ...
+2026-12-14T10:17:07.7965904Z 
+2026-12-14T10:17:07.7966300Z #23 importing to docker
+2026-12-14T10:17:07.9514932Z #23 DONE 0.0s
+2026-12-14T10:17:07.9515162Z 
+2026-12-14T10:17:07.9515578Z #22 exporting to oci image format
+2026-12-14T10:17:07.9515895Z #22 sending tarball 23.4s done
+2026-12-14T10:17:07.9516124Z #22 DONE 29.7s
+2026-12-14T10:17:07.9516232Z 
+2026-12-14T10:17:07.9516407Z #24 exporting to GitHub Actions Cache
+2026-12-14T10:17:07.9516706Z #24 preparing build cache for export
+2026-12-14T10:17:08.3025472Z #24 preparing build cache for export 0.5s done
+2026-12-14T10:17:08.3025936Z #24 sending cache export
+2026-12-14T10:17:09.3331830Z #24 sending cache export 1.0s done
+2026-12-14T10:17:09.3332309Z #24 DONE 1.5s
+2026-12-14T10:17:09.3530652Z 
+2026-12-14T10:17:09.3531115Z #25 resolving provenance for metadata file
+2026-12-14T10:17:09.3531515Z #25 DONE 0.0s
+2026-12-14T10:17:09.3963028Z ##[group]ImageID
+2026-12-14T10:17:09.3963547Z sha256:f7b4e11cf5874f79623be7bec820b28ee85c4aa359423b1a81e5165d6ff95117
+2026-12-14T10:17:09.3964225Z ##[endgroup]
+2026-12-14T10:17:09.3964691Z ##[group]Digest
+2026-12-14T10:17:09.3969951Z sha256:f7b4e11cf5874f79623be7bec820b28ee85c4aa359423b1a81e5165d6ff95117
+2026-12-14T10:17:09.3970781Z ##[endgroup]
+2026-12-14T10:17:09.3971248Z ##[group]Metadata
+2026-12-14T10:17:09.3977707Z ::stop-commands::***
+2026-12-14T10:17:09.3977937Z {
+2026-12-14T10:17:09.3978443Z   "buildx.build.provenance": {
+2026-12-14T10:17:09.3978695Z     "builder": {
+2026-12-14T10:17:09.3978875Z       "id": ""
+2026-12-14T10:17:09.3979045Z     },
+2026-12-14T10:17:09.3979294Z     "buildType": "https://mobyproject.org/buildkit@v1",
+2026-12-14T10:17:09.3979588Z     "materials": [
+2026-12-14T10:17:09.3979773Z       {
+2026-12-14T10:17:09.3980514Z         "uri": "pkg:docker/nikolaik/python-nodejs@python3.14-nodejs24?digest=sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3&platform=linux%2Famd64",
+2026-12-14T10:17:09.3981199Z         "digest": {
+2026-12-14T10:17:09.3981488Z           "sha256": "78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3"
+2026-12-14T10:17:09.3982111Z         }
+2026-12-14T10:17:09.3982348Z       },
+2026-12-14T10:17:09.3982576Z       {
+2026-12-14T10:17:09.3983261Z         "uri": "pkg:docker/ghcr.io/astral-sh/uv@0.13.12?digest=sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb&platform=linux%2Famd64",
+2026-12-14T10:17:09.3983789Z         "digest": {
+2026-12-14T10:17:09.3984072Z           "sha256": "9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb"
+2026-12-14T10:17:09.3984391Z         }
+2026-12-14T10:17:09.3984553Z       }
+2026-12-14T10:17:09.3984718Z     ],
+2026-12-14T10:17:09.3984888Z     "invocation": {
+2026-12-14T10:17:09.3985070Z       "configSource": {
+2026-12-14T10:17:09.3985273Z         "entryPoint": "Dockerfile"
+2026-12-14T10:17:09.3985481Z       },
+2026-12-14T10:17:09.3985652Z       "parameters": {
+2026-12-14T10:17:09.3985867Z         "frontend": "dockerfile.v0",
+2026-12-14T10:17:09.3986087Z         "args": {
+2026-12-14T10:17:09.3986267Z           "target": "test"
+2026-12-14T10:17:09.3986474Z         },
+2026-12-14T10:17:09.3986655Z         "locals": [
+2026-12-14T10:17:09.3986853Z           {
+2026-12-14T10:17:09.3987044Z             "name": "context"
+2026-12-14T10:17:09.3987250Z           },
+2026-12-14T10:17:09.3987423Z           {
+2026-12-14T10:17:09.3987618Z             "name": "dockerfile"
+2026-12-14T10:17:09.3987844Z           }
+2026-12-14T10:17:09.3988003Z         ],
+2026-12-14T10:17:09.3988179Z         "root": {
+2026-12-14T10:17:09.3988372Z           "configSource": {
+2026-12-14T10:17:09.3988579Z             "path": "Dockerfile"
+2026-12-14T10:17:09.3988795Z           },
+2026-12-14T10:17:09.3988970Z           "request": {
+2026-12-14T10:17:09.3989153Z             "args": {
+2026-12-14T10:17:09.3989358Z               "target": "test",
+2026-12-14T10:17:09.3989571Z               "vcs:localdir:context": ".",
+2026-12-14T10:17:09.3989955Z               "vcs:localdir:dockerfile": "OPC_UA_Clients/Release2/IJT_Web_Client",
+2026-12-14T10:17:09.3990357Z               "vcs:revision": "15c6e9612f812e3ee51a3aaecd241e0cf5b5cf0d",
+2026-12-14T10:17:09.3990796Z               "vcs:source": "https://github.com/umati/UA-for-Industrial-Joining-Technologies"
+2026-12-14T10:17:09.3991348Z             }
+2026-12-14T10:17:09.3991678Z           }
+2026-12-14T10:17:09.3991905Z         },
+2026-12-14T10:17:09.3992087Z         "compatibilityVersion": 30
+2026-12-14T10:17:09.3992507Z       },
+2026-12-14T10:17:09.3992861Z       "environment": {
+2026-12-14T10:17:09.3993244Z         "dockerfileVersion": "1.29.0",
+2026-12-14T10:17:09.3993744Z         "github_actor": "mohitkumaragarwal",
+2026-12-14T10:17:09.3994145Z         "github_actor_id": "56719162",
+2026-12-14T10:17:09.3994513Z         "github_event_name": "push",
+2026-12-14T10:17:09.3994971Z         "github_event_payload": {
+2026-12-14T10:17:09.3995354Z           "after": "15c6e9612f812e3ee51a3aaecd241e0cf5b5cf0d",
+2026-12-14T10:17:09.3995779Z           "base_ref": null,
+2026-12-14T10:17:09.3996183Z           "before": "25b300bf4dd311eda5e166cd29e7f522c4cec590",
+2026-12-14T10:17:09.3996533Z           "commits": [
+2026-12-14T10:17:09.3996877Z             {
+2026-12-14T10:17:09.3997215Z               "author": {
+2026-12-14T10:17:09.3997623Z                 "email": "29139614+renovate[bot]@users.noreply.github.com",
+2026-12-14T10:17:09.3998078Z                 "name": "renovate[bot]",
+2026-12-14T10:17:09.3998562Z                 "username": "renovate[bot]"
+2026-12-14T10:17:09.3998940Z               },
+2026-12-14T10:17:09.3999232Z               "committer": {
+2026-12-14T10:17:09.4012982Z                 "email": "noreply@github.com",
+2026-12-14T10:17:09.4013270Z                 "name": "GitHub",
+2026-12-14T10:17:09.4013497Z                 "username": "web-flow"
+2026-12-14T10:17:09.4013750Z               },
+2026-12-14T10:17:09.4013963Z               "distinct": true,
+2026-12-14T10:17:09.4014218Z               "id": "15c6e9612f812e3ee51a3aaecd241e0cf5b5cf0d",
+2026-12-14T10:17:09.4014775Z               "message": "Update Docker image digest updates (#758)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+2026-12-14T10:17:09.4015290Z               "timestamp": "2026-12-14T11:14:50+01:00",
+2026-12-14T10:17:09.4015621Z               "tree_id": "16b697771cf0b8f44f70e3d04c17e77cb316bab0",
+2026-12-14T10:17:09.4016164Z               "url": "https://github.com/umati/UA-for-Industrial-Joining-Technologies/commit/15c6e9612f812e3ee51a3aaecd241e0cf5b5cf0d"
+2026-12-14T10:17:09.4016660Z             }
+2026-12-14T10:17:09.4016857Z           ],
+2026-12-14T10:17:09.4017265Z           "compare": "https://github.com/umati/UA-for-Industrial-Joining-Technologies/compare/25b300bf4dd3...15c6e9612f81",
+2026-12-14T10:17:09.4017734Z           "created": false,
+2026-12-14T10:17:09.4017951Z           "deleted": false,
+2026-12-14T10:17:09.4018150Z           "forced": false,
+2026-12-14T10:17:09.4018375Z           "head_commit": {
+2026-12-14T10:17:09.4018581Z             "author": {
+2026-12-14T10:17:09.4018858Z               "email": "29139614+renovate[bot]@users.noreply.github.com",
+2026-12-14T10:17:09.4019183Z               "name": "renovate[bot]",
+2026-12-14T10:17:09.4019433Z               "username": "renovate[bot]"
+2026-12-14T10:17:09.4019658Z             },
+2026-12-14T10:17:09.4019851Z             "committer": {
+2026-12-14T10:17:09.4020076Z               "email": "noreply@github.com",
+2026-12-14T10:17:09.4020446Z               "name": "GitHub",
+2026-12-14T10:17:09.4020692Z               "username": "web-flow"
+2026-12-14T10:17:09.4020922Z             },
+2026-12-14T10:17:09.4021121Z             "distinct": true,
+2026-12-14T10:17:09.4021374Z             "id": "15c6e9612f812e3ee51a3aaecd241e0cf5b5cf0d",
+2026-12-14T10:17:09.4022060Z             "message": "Update Docker image digest updates (#758)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+2026-12-14T10:17:09.4022565Z             "timestamp": "2026-12-14T11:14:50+01:00",
+2026-12-14T10:17:09.4022846Z             "tree_id": "16b697771cf0b8f44f70e3d04c17e77cb316bab0",
+2026-12-14T10:17:09.4023334Z             "url": "https://github.com/umati/UA-for-Industrial-Joining-Technologies/commit/15c6e9612f812e3ee51a3aaecd241e0cf5b5cf0d"
+2026-12-14T10:17:09.4023939Z           },
+2026-12-14T10:17:09.4024116Z           "organization": {
+2026-12-14T10:17:09.4024428Z             "avatar_url": "https://avatars.githubusercontent.com/u/64034877?v=4",
+2026-12-14T10:17:09.4025061Z             "description": "The global initiative for open communication interfaces for the machine building industries and their customers, operated by VDW and VDMA.",
+2026-12-14T10:17:09.4025651Z             "events_url": "https://api.github.com/orgs/umati/events",
+2026-12-14T10:17:09.4025971Z             "hooks_url": "https://api.github.com/orgs/umati/hooks",
+2026-12-14T10:17:09.4026292Z             "id": 64034877,
+2026-12-14T10:17:09.4026673Z             "issues_url": "https://api.github.com/orgs/umati/issues",
+2026-12-14T10:17:09.4027136Z             "login": "umati",
+2026-12-14T10:17:09.4027544Z             "members_url": "https://api.github.com/orgs/umati/members{/member}",
+2026-12-14T10:17:09.4028045Z             "node_id": "MDEyOk9yZ2FuaXphdGlvbjY0MDM0ODc3",
+2026-12-14T10:17:09.4028508Z             "public_members_url": "https://api.github.com/orgs/umati/public_members{/member}",
+2026-12-14T10:17:09.4028970Z             "repos_url": "https://api.github.com/orgs/umati/repos",
+2026-12-14T10:17:09.4029440Z             "url": "https://api.github.com/orgs/umati"
+2026-12-14T10:17:09.4029708Z           },
+2026-12-14T10:17:09.4029889Z           "pusher": {
+2026-12-14T10:17:09.4030148Z             "email": "56719162+mohitkumaragarwal@users.noreply.github.com",
+2026-12-14T10:17:09.4030453Z             "name": "mohitkumaragarwal"
+2026-12-14T10:17:09.4030667Z           },
+2026-12-14T10:17:09.4030841Z           "ref": "refs/heads/main",
+2026-12-14T10:17:09.4031055Z           "repository": {
+2026-12-14T10:17:09.4031259Z             "allow_forking": true,
+2026-12-14T10:17:09.4031892Z             "archive_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/{archive_format}{/ref}",
+2026-12-14T10:17:09.4032345Z             "archived": false,
+2026-12-14T10:17:09.4032735Z             "assignees_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/assignees{/user}",
+2026-12-14T10:17:09.4033340Z             "blobs_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/git/blobs{/sha}",
+2026-12-14T10:17:09.4033930Z             "branches_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/branches{/branch}",
+2026-12-14T10:17:09.4034465Z             "clone_url": "https://github.com/umati/UA-for-Industrial-Joining-Technologies.git",
+2026-12-14T10:17:09.4035054Z             "collaborators_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/collaborators{/collaborator}",
+2026-12-14T10:17:09.4035695Z             "comments_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/comments{/number}",
+2026-12-14T10:17:09.4036267Z             "commits_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/commits{/sha}",
+2026-12-14T10:17:09.4036856Z             "compare_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/compare/{base}...{head}",
+2026-12-14T10:17:09.4037460Z             "contents_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/contents/{+path}",
+2026-12-14T10:17:09.4038034Z             "contributors_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/contributors",
+2026-12-14T10:17:09.4038444Z             "created_at": 1668030109,
+2026-12-14T10:17:09.4038669Z             "custom_properties": {},
+2026-12-14T10:17:09.4038891Z             "default_branch": "main",
+2026-12-14T10:17:09.4039282Z             "deployments_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/deployments",
+2026-12-14T10:17:09.4040064Z             "description": "The purpose of the IJT group is to define data models and data access standards for various joining techniques such as Tightening, Gluing, Riveting, Flow Drill Fastening, etc.",
+2026-12-14T10:17:09.4040794Z             "disabled": false,
+2026-12-14T10:17:09.4041176Z             "downloads_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/downloads",
+2026-12-14T10:17:09.4041888Z             "events_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/events",
+2026-12-14T10:17:09.4042272Z             "fork": false,
+2026-12-14T10:17:09.4042466Z             "forks": 3,
+2026-12-14T10:17:09.4042659Z             "forks_count": 3,
+2026-12-14T10:17:09.4043003Z             "forks_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/forks",
+2026-12-14T10:17:09.4043443Z             "full_name": "umati/UA-for-Industrial-Joining-Technologies",
+2026-12-14T10:17:09.4043916Z             "git_commits_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/git/commits{/sha}",
+2026-12-14T10:17:09.4044503Z             "git_refs_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/git/refs{/sha}",
+2026-12-14T10:17:09.4045055Z             "git_tags_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/git/tags{/sha}",
+2026-12-14T10:17:09.4045679Z             "git_url": "git://github.com/umati/UA-for-Industrial-Joining-Technologies.git",
+2026-12-14T10:17:09.4046099Z             "has_discussions": true,
+2026-12-14T10:17:09.4046484Z             "has_downloads": true,
+2026-12-14T10:17:09.4046811Z             "has_issues": true,
+2026-12-14T10:17:09.4047095Z             "has_pages": true,
+2026-12-14T10:17:09.4047383Z             "has_projects": true,
+2026-12-14T10:17:09.4047706Z             "has_pull_requests": true,
+2026-12-14T10:17:09.4048038Z             "has_wiki": true,
+2026-12-14T10:17:09.4048329Z             "homepage": null,
+2026-12-14T10:17:09.4048875Z             "hooks_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/hooks",
+2026-12-14T10:17:09.4049651Z             "html_url": "https://github.com/umati/UA-for-Industrial-Joining-Technologies",
+2026-12-14T10:17:09.4050168Z             "id": 564042082,
+2026-12-14T10:17:09.4050458Z             "is_template": false,
+2026-12-14T10:17:09.4051197Z             "issue_comment_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/issues/comments{/number}",
+2026-12-14T10:17:09.4052430Z             "issue_events_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/issues/events{/number}",
+2026-12-14T10:17:09.4053407Z             "issues_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/issues{/number}",
+2026-12-14T10:17:09.4054298Z             "keys_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/keys{/key_id}",
+2026-12-14T10:17:09.4055191Z             "labels_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/labels{/name}",
+2026-12-14T10:17:09.4055820Z             "language": "Python",
+2026-12-14T10:17:09.4056421Z             "languages_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/languages",
+2026-12-14T10:17:09.4057034Z             "license": {
+2026-12-14T10:17:09.4057321Z               "key": "other",
+2026-12-14T10:17:09.4057610Z               "name": "Other",
+2026-12-14T10:17:09.4057929Z               "node_id": "MDc6TGljZW5zZTA=",
+2026-12-14T10:17:09.4058283Z               "spdx_id": "NOASSERTION",
+2026-12-14T10:17:09.4058607Z               "url": null
+2026-12-14T10:17:09.4058877Z             },
+2026-12-14T10:17:09.4059135Z             "master_branch": "main",
+2026-12-14T10:17:09.4059713Z             "merges_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/merges",
+2026-12-14T10:17:09.4060655Z             "milestones_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/milestones{/number}",
+2026-12-14T10:17:09.4061311Z             "mirror_url": null,
+2026-12-14T10:17:09.4061908Z             "name": "UA-for-Industrial-Joining-Technologies",
+2026-12-14T10:17:09.4062544Z             "node_id": "R_kgDOIZ6ZYg",
+2026-12-14T10:17:09.4063356Z             "notifications_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/notifications{?since,all,participating}",
+2026-12-14T10:17:09.4064144Z             "open_issues": 5,
+2026-12-14T10:17:09.4064447Z             "open_issues_count": 5,
+2026-12-14T10:17:09.4064758Z             "organization": "umati",
+2026-12-14T10:17:09.4065074Z             "owner": {
+2026-12-14T10:17:09.4065491Z               "avatar_url": "https://avatars.githubusercontent.com/u/64034877?v=4",
+2026-12-14T10:17:09.4065985Z               "email": "info@umati.org",
+2026-12-14T10:17:09.4066442Z               "events_url": "https://api.github.com/users/umati/events{/privacy}",
+2026-12-14T10:17:09.4067032Z               "followers_url": "https://api.github.com/users/umati/followers",
+2026-12-14T10:17:09.4067655Z               "following_url": "https://api.github.com/users/umati/following{/other_user}",
+2026-12-14T10:17:09.4068281Z               "gists_url": "https://api.github.com/users/umati/gists{/gist_id}",
+2026-12-14T10:17:09.4068739Z               "gravatar_id": "",
+2026-12-14T10:17:09.4069258Z               "html_url": "https://github.com/umati",
+2026-12-14T10:17:09.4069633Z               "id": 64034877,
+2026-12-14T10:17:09.4069930Z               "login": "umati",
+2026-12-14T10:17:09.4070231Z               "name": "umati",
+2026-12-14T10:17:09.4070587Z               "node_id": "MDEyOk9yZ2FuaXphdGlvbjY0MDM0ODc3",
+2026-12-14T10:17:09.4071100Z               "organizations_url": "https://api.github.com/users/umati/orgs",
+2026-12-14T10:17:09.4071876Z               "received_events_url": "https://api.github.com/users/umati/received_events",
+2026-12-14T10:17:09.4072480Z               "repos_url": "https://api.github.com/users/umati/repos",
+2026-12-14T10:17:09.4072896Z               "site_admin": false,
+2026-12-14T10:17:09.4073385Z               "starred_url": "https://api.github.com/users/umati/starred{/owner}{/repo}",
+2026-12-14T10:17:09.4074053Z               "subscriptions_url": "https://api.github.com/users/umati/subscriptions",
+2026-12-14T10:17:09.4074591Z               "type": "Organization",
+2026-12-14T10:17:09.4074979Z               "url": "https://api.github.com/users/umati",
+2026-12-14T10:17:09.4075385Z               "user_view_type": "public"
+2026-12-14T10:17:09.4075707Z             },
+2026-12-14T10:17:09.4075964Z             "private": false,
+2026-12-14T10:17:09.4076297Z             "pull_request_creation_policy": "all",
+2026-12-14T10:17:09.4076972Z             "pulls_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/pulls{/number}",
+2026-12-14T10:17:09.4077616Z             "pushed_at": 1797243290,
+2026-12-14T10:17:09.4078250Z             "releases_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/releases{/id}",
+2026-12-14T10:17:09.4078885Z             "size": 894589,
+2026-12-14T10:17:09.4079362Z             "ssh_url": "git@github.com:umati/UA-for-Industrial-Joining-Technologies.git",
+2026-12-14T10:17:09.4079883Z             "stargazers": 7,
+2026-12-14T10:17:09.4080184Z             "stargazers_count": 7,
+2026-12-14T10:17:09.4080817Z             "stargazers_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/stargazers",
+2026-12-14T10:17:09.4081864Z             "statuses_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/statuses/{sha}",
+2026-12-14T10:17:09.4082830Z             "subscribers_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/subscribers",
+2026-12-14T10:17:09.4083804Z             "subscription_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/subscription",
+2026-12-14T10:17:09.4084612Z             "svn_url": "https://github.com/umati/UA-for-Industrial-Joining-Technologies",
+2026-12-14T10:17:09.4085358Z             "tags_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/tags",
+2026-12-14T10:17:09.4086311Z             "teams_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/teams",
+2026-12-14T10:17:09.4086811Z             "topics": [],
+2026-12-14T10:17:09.4087179Z             "trees_url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies/git/trees{/sha}",
+2026-12-14T10:17:09.4087585Z             "updated_at": "2026-11-11T14:31:56Z",
+2026-12-14T10:17:09.4087943Z             "url": "https://api.github.com/repos/umati/UA-for-Industrial-Joining-Technologies",
+2026-12-14T10:17:09.4088290Z             "visibility": "public",
+2026-12-14T10:17:09.4088510Z             "watchers": 7,
+2026-12-14T10:17:09.4088714Z             "watchers_count": 7,
+2026-12-14T10:17:09.4088941Z             "web_commit_signoff_required": false
+2026-12-14T10:17:09.4089172Z           },
+2026-12-14T10:17:09.4089338Z           "sender": {
+2026-12-14T10:17:09.4089613Z             "avatar_url": "https://avatars.githubusercontent.com/u/56719162?v=4",
+2026-12-14T10:17:09.4090028Z             "events_url": "https://api.github.com/users/mohitkumaragarwal/events{/privacy}",
+2026-12-14T10:17:09.4090458Z             "followers_url": "https://api.github.com/users/mohitkumaragarwal/followers",
+2026-12-14T10:17:09.4091028Z             "following_url": "https://api.github.com/users/mohitkumaragarwal/following{/other_user}",
+2026-12-14T10:17:09.4091475Z             "gists_url": "https://api.github.com/users/mohitkumaragarwal/gists{/gist_id}",
+2026-12-14T10:17:09.4091994Z             "gravatar_id": "",
+2026-12-14T10:17:09.4092251Z             "html_url": "https://github.com/mohitkumaragarwal",
+2026-12-14T10:17:09.4092517Z             "id": 56719162,
+2026-12-14T10:17:09.4092727Z             "login": "mohitkumaragarwal",
+2026-12-14T10:17:09.4092969Z             "node_id": "MDQ6VXNlcjU2NzE5MTYy",
+2026-12-14T10:17:09.4093298Z             "organizations_url": "https://api.github.com/users/mohitkumaragarwal/orgs",
+2026-12-14T10:17:09.4093750Z             "received_events_url": "https://api.github.com/users/mohitkumaragarwal/received_events",
+2026-12-14T10:17:09.4094175Z             "repos_url": "https://api.github.com/users/mohitkumaragarwal/repos",
+2026-12-14T10:17:09.4094479Z             "site_admin": false,
+2026-12-14T10:17:09.4094805Z             "starred_url": "https://api.github.com/users/mohitkumaragarwal/starred{/owner}{/repo}",
+2026-12-14T10:17:09.4095261Z             "subscriptions_url": "https://api.github.com/users/mohitkumaragarwal/subscriptions",
+2026-12-14T10:17:09.4095607Z             "type": "User",
+2026-12-14T10:17:09.4095848Z             "url": "https://api.github.com/users/mohitkumaragarwal",
+2026-12-14T10:17:09.4096124Z             "user_view_type": "public"
+2026-12-14T10:17:09.4096335Z           }
+2026-12-14T10:17:09.4096497Z         },
+2026-12-14T10:17:09.4096678Z         "github_job": "webclient-docker",
+2026-12-14T10:17:09.4096916Z         "github_ref": "refs/heads/main",
+2026-12-14T10:17:09.4097158Z         "github_ref_name": "main",
+2026-12-14T10:17:09.4097382Z         "github_ref_protected": "true",
+2026-12-14T10:17:09.4097606Z         "github_ref_type": "branch",
+2026-12-14T10:17:09.4097904Z         "github_repository": "umati/UA-for-Industrial-Joining-Technologies",
+2026-12-14T10:17:09.4098226Z         "github_repository_id": "564042082",
+2026-12-14T10:17:09.4098464Z         "github_repository_owner": "umati",
+2026-12-14T10:17:09.4098705Z         "github_repository_owner_id": "64034877",
+2026-12-14T10:17:09.4098948Z         "github_run_attempt": "1",
+2026-12-14T10:17:09.4099165Z         "github_run_id": "49262877137",
+2026-12-14T10:17:09.4099383Z         "github_run_number": "1209",
+2026-12-14T10:17:09.4099597Z         "github_runner_arch": "X64",
+2026-12-14T10:17:09.4099842Z         "github_runner_environment": "github-hosted",
+2026-12-14T10:17:09.4100118Z         "github_runner_image_os": "ubuntu26",
+2026-12-14T10:17:09.4100376Z         "github_runner_image_version": "20261129.15.1",
+2026-12-14T10:17:09.4100657Z         "github_runner_name": "GitHub Actions 1000129031",
+2026-12-14T10:17:09.4101063Z         "github_runner_os": "Linux",
+2026-12-14T10:17:09.4101370Z         "github_runner_tracking_id": "github_34d89077-19da-477b-a6f8-a15c4ba4befd",
+2026-12-14T10:17:09.4101899Z         "github_server_url": "https://github.com",
+2026-12-14T10:17:09.4102242Z         "github_triggering_actor": "mohitkumaragarwal",
+2026-12-14T10:17:09.4102872Z         "github_workflow": "System Tests — Live OPC UA, Browser, Docker, Specification Testing",
+2026-12-14T10:17:09.4103469Z         "github_workflow_ref": "umati/UA-for-Industrial-Joining-Technologies/.github/workflows/integration.yml@refs/heads/main",
+2026-12-14T10:17:09.4103984Z         "github_workflow_sha": "15c6e9612f812e3ee51a3aaecd241e0cf5b5cf0d",
+2026-12-14T10:17:09.4104287Z         "platform": "linux/amd64"
+2026-12-14T10:17:09.4104508Z       }
+2026-12-14T10:17:09.4104668Z     }
+2026-12-14T10:17:09.4104827Z   },
+2026-12-14T10:17:09.4105276Z   "buildx.build.ref": "builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d1/builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d10/6va529qwl14mz7p2hgw0v0qkd",
+2026-12-14T10:17:09.4105769Z   "containerimage.descriptor": {
+2026-12-14T10:17:09.4106047Z     "mediaType": "application/vnd.oci.image.manifest.v1+json",
+2026-12-14T10:17:09.4106573Z     "digest": "sha256:f7b4e11cf5874f79623be7bec820b28ee85c4aa359423b1a81e5165d6ff95117",
+2026-12-14T10:17:09.4106909Z     "size": 4880,
+2026-12-14T10:17:09.4107087Z     "annotations": {
+2026-12-14T10:17:09.4107339Z       "org.opencontainers.image.created": "2026-12-14T10:16:38Z"
+2026-12-14T10:17:09.4107607Z     },
+2026-12-14T10:17:09.4107769Z     "platform": {
+2026-12-14T10:17:09.4107962Z       "architecture": "amd64",
+2026-12-14T10:17:09.4108164Z       "os": "linux"
+2026-12-14T10:17:09.4108335Z     }
+2026-12-14T10:17:09.4108495Z   },
+2026-12-14T10:17:09.4108815Z   "containerimage.digest": "sha256:f7b4e11cf5874f79623be7bec820b28ee85c4aa359423b1a81e5165d6ff95117",
+2026-12-14T10:17:09.4109235Z   "image.name": "docker.io/library/ijt-web-client:test-ci"
+2026-12-14T10:17:09.4109492Z }
+2026-12-14T10:17:09.4109989Z ::***::
+2026-12-14T10:17:09.4110316Z ##[endgroup]
+2026-12-14T10:17:09.4110613Z ##[group]Reference
+2026-12-14T10:17:09.4111015Z builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d1/builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d10/6va529qwl14mz7p2hgw0v0qkd
+2026-12-14T10:17:09.4111724Z ##[endgroup]
+2026-12-14T10:17:09.4112018Z ##[group]Check build summary support
+2026-12-14T10:17:09.4112240Z Build summary disabled
+2026-12-14T10:17:09.4112543Z ##[endgroup]
+2026-12-14T10:17:09.4278243Z ##[group]Run mkdir -p test-results
+2026-12-14T10:17:09.4278561Z mkdir -p test-results
+2026-12-14T10:17:09.4278851Z rm -f test-results/pytest-unit.xml
+2026-12-14T10:17:09.4279113Z docker run --rm \
+2026-12-14T10:17:09.4279596Z   -v "/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/test-results:/out" \
+2026-12-14T10:17:09.4280087Z   ijt-web-client:test-ci \
+2026-12-14T10:17:09.4280361Z   python -m pytest tests/python/unit/ \
+2026-12-14T10:17:09.4280633Z     -m "not checkout_hygiene" \
+2026-12-14T10:17:09.4280873Z     -v --tb=short --no-header \
+2026-12-14T10:17:09.4281132Z     --junitxml=/out/pytest-unit.xml
+2026-12-14T10:17:09.4281407Z python3 scripts/verify_junit_report.py \
+2026-12-14T10:17:09.4281911Z   test-results/pytest-unit.xml \
+2026-12-14T10:17:09.4282172Z   --label "in-image Python unit tests"
+2026-12-14T10:17:09.4315639Z shell: /usr/bin/bash -e {0}
+2026-12-14T10:17:09.4315870Z env:
+2026-12-14T10:17:09.4316065Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:17:09.4316320Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:17:09.4316552Z   DOCKERHUB_USERNAME: 
+2026-12-14T10:17:09.4316752Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:17:09.4316960Z ##[endgroup]
+2026-12-14T10:17:15.4314587Z ============================= test session starts ==============================
+2026-12-14T10:17:17.4724149Z collecting ... collected 932 items / 17 deselected / 915 selected
+2026-12-14T10:17:17.4745903Z 
+2026-12-14T10:17:17.4814180Z tests/python/unit/test_backend_manager.py::test_seed_runtime_resources_overwrites_stale_worker_profile PASSED [  0%]
+2026-12-14T10:17:17.4830122Z tests/python/unit/test_backend_manager.py::test_health_probe_runs_full_connect_namespaces_terminate_contract PASSED [  0%]
+2026-12-14T10:17:17.4842350Z tests/python/unit/test_backend_manager.py::test_health_probe_rejects_wrong_namespace_envelope PASSED [  0%]
+2026-12-14T10:17:17.4854841Z tests/python/unit/test_backend_manager.py::test_assert_healthy_reports_crashed_backend_with_typed_error PASSED [  0%]
+2026-12-14T10:17:17.4875000Z tests/python/unit/test_backend_manager.py::test_start_is_idempotent_after_services_are_started PASSED [  0%]
+2026-12-14T10:17:17.4886463Z tests/python/unit/test_backend_manager.py::test_start_requires_opcua_launcher_when_port_is_closed PASSED [  0%]
+2026-12-14T10:17:17.4898289Z tests/python/unit/test_backend_manager.py::test_start_fails_loudly_when_managed_port_is_already_in_use PASSED [  0%]
+2026-12-14T10:17:17.4910676Z tests/python/unit/test_backend_manager.py::test_stop_releases_ports_or_fails_loudly PASSED [  0%]
+2026-12-14T10:17:17.4923010Z tests/python/unit/test_backend_manager.py::test_stop_fails_when_port_remains_open PASSED [  0%]
+2026-12-14T10:17:17.4930585Z tests/python/unit/test_call_structure.py::test_named_constants_have_correct_values PASSED [  1%]
+2026-12-14T10:17:17.4938767Z tests/python/unit/test_call_structure.py::test_structured_call_types_are_centralized[3029] PASSED [  1%]
+2026-12-14T10:17:17.4946678Z tests/python/unit/test_call_structure.py::test_structured_call_types_are_centralized[3010] PASSED [  1%]
+2026-12-14T10:17:17.4953271Z tests/python/unit/test_call_structure.py::test_builtin_call_type_does_not_require_custom_builder PASSED [  1%]
+2026-12-14T10:17:17.4961006Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[1-1] PASSED [  1%]
+2026-12-14T10:17:17.4968913Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[2-2] PASSED [  1%]
+2026-12-14T10:17:17.4977251Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[3-3] PASSED [  1%]
+2026-12-14T10:17:17.4985669Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[4-4] PASSED [  1%]
+2026-12-14T10:17:17.4993832Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[5-5] PASSED [  1%]
+2026-12-14T10:17:17.5002044Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[6-6] PASSED [  2%]
+2026-12-14T10:17:17.5009320Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[7-7] PASSED [  2%]
+2026-12-14T10:17:17.5017038Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[8-8] PASSED [  2%]
+2026-12-14T10:17:17.5025070Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[9-9] PASSED [  2%]
+2026-12-14T10:17:17.5034497Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[10-10] PASSED [  2%]
+2026-12-14T10:17:17.5042429Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[11-11] PASSED [  2%]
+2026-12-14T10:17:17.5049933Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[12-12] PASSED [  2%]
+2026-12-14T10:17:17.5058131Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[13-13] PASSED [  2%]
+2026-12-14T10:17:17.5064696Z tests/python/unit/test_call_structure.py::test_trimmed_string_maps_to_string PASSED [  2%]
+2026-12-14T10:17:17.5071122Z tests/python/unit/test_call_structure.py::test_builtin_type_map_has_no_extra_numeric_ids PASSED [  3%]
+2026-12-14T10:17:17.5078049Z tests/python/unit/test_call_structure.py::test_create_call_structure_string_type PASSED [  3%]
+2026-12-14T10:17:17.5085157Z tests/python/unit/test_call_structure.py::test_create_call_structure_int32_type PASSED [  3%]
+2026-12-14T10:17:17.5091345Z tests/python/unit/test_call_structure.py::test_create_call_structure_float_type PASSED [  3%]
+2026-12-14T10:17:17.5097728Z tests/python/unit/test_call_structure.py::test_create_call_structure_double_type PASSED [  3%]
+2026-12-14T10:17:17.5104725Z tests/python/unit/test_call_structure.py::test_create_call_structure_boolean_type PASSED [  3%]
+2026-12-14T10:17:17.5111238Z tests/python/unit/test_call_structure.py::test_create_call_structure_uint32_type PASSED [  3%]
+2026-12-14T10:17:17.5117905Z tests/python/unit/test_call_structure.py::test_create_call_structure_int16_type PASSED [  3%]
+2026-12-14T10:17:17.5124705Z tests/python/unit/test_call_structure.py::test_create_call_structure_uint16_type PASSED [  3%]
+2026-12-14T10:17:17.5130791Z tests/python/unit/test_call_structure.py::test_create_call_structure_int64_type PASSED [  4%]
+2026-12-14T10:17:17.5137426Z tests/python/unit/test_call_structure.py::test_create_call_structure_uint64_type PASSED [  4%]
+2026-12-14T10:17:17.5143974Z tests/python/unit/test_call_structure.py::test_create_call_structure_sbyte_type PASSED [  4%]
+2026-12-14T10:17:17.5149965Z tests/python/unit/test_call_structure.py::test_create_call_structure_byte_type PASSED [  4%]
+2026-12-14T10:17:17.5156433Z tests/python/unit/test_call_structure.py::test_create_call_structure_trimmed_string PASSED [  4%]
+2026-12-14T10:17:17.5165621Z tests/python/unit/test_call_structure.py::test_create_call_structure_unknown_type_falls_back_to_string PASSED [  4%]
+2026-12-14T10:17:17.5174131Z tests/python/unit/test_call_structure.py::test_create_call_structure_zero_type_falls_back_to_string PASSED [  4%]
+2026-12-14T10:17:17.5181662Z tests/python/unit/test_call_structure.py::test_joining_process_type_with_non_list_returns_null PASSED [  4%]
+2026-12-14T10:17:17.5189313Z tests/python/unit/test_call_structure.py::test_joining_process_type_with_empty_list_returns_null PASSED [  4%]
+2026-12-14T10:17:17.5197967Z tests/python/unit/test_call_structure.py::test_joining_process_type_with_two_elements_returns_null PASSED [  5%]
+2026-12-14T10:17:17.5205861Z tests/python/unit/test_call_structure.py::test_joining_process_type_with_none_returns_null PASSED [  5%]
+2026-12-14T10:17:17.5220582Z tests/python/unit/test_call_structure.py::test_joining_process_type_happy_path PASSED [  5%]
+2026-12-14T10:17:17.5232769Z tests/python/unit/test_call_structure.py::test_joining_process_type_accepts_wrapped_schema_rows PASSED [  5%]
+2026-12-14T10:17:17.5247570Z tests/python/unit/test_call_structure.py::test_entity_data_type_array_happy_path PASSED [  5%]
+2026-12-14T10:17:17.5264938Z tests/python/unit/test_call_structure.py::test_entity_data_type_array_empty_list PASSED [  5%]
+2026-12-14T10:17:17.5278491Z tests/python/unit/test_call_structure.py::test_entity_data_type_array_accepts_schema_field_rows PASSED [  5%]
+2026-12-14T10:17:17.5290659Z tests/python/unit/test_call_structure.py::test_generic_structure_payload_happy_path PASSED [  5%]
+2026-12-14T10:17:17.5302673Z tests/python/unit/test_call_structure.py::test_generic_structure_array_payload_happy_path PASSED [  5%]
+2026-12-14T10:17:17.5314390Z tests/python/unit/test_call_structure.py::test_generic_structure_payload_without_name_resolves_by_datatype PASSED [  6%]
+2026-12-14T10:17:17.5325764Z tests/python/unit/test_call_structure.py::test_generic_structure_field_list_payload_is_accepted PASSED [  6%]
+2026-12-14T10:17:17.5338520Z tests/python/unit/test_call_structure.py::test_signal_data_type_variant_field_casting PASSED [  6%]
+2026-12-14T10:17:17.5352117Z tests/python/unit/test_call_structure.py::test_joint_data_type_nested_entities_are_cast_to_entity_datatype PASSED [  6%]
+2026-12-14T10:17:17.5360595Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[None-4-0] PASSED [  6%]
+2026-12-14T10:17:17.5369376Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[-10-0.0] PASSED [  6%]
+2026-12-14T10:17:17.5377582Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[7-7-7] PASSED [  6%]
+2026-12-14T10:17:17.5385881Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[2.5-11-2.5] PASSED [  6%]
+2026-12-14T10:17:17.5394219Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[abc-4-abc] PASSED [  6%]
+2026-12-14T10:17:17.5402358Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[abc-11-abc] PASSED [  6%]
+2026-12-14T10:17:17.5409261Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_datetime_and_localizedtext_paths PASSED [  7%]
+2026-12-14T10:17:17.5416331Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_variant_and_bool_paths PASSED [  7%]
+2026-12-14T10:17:17.5422669Z tests/python/unit/test_call_structure.py::test_field_entry_mapping_and_extraction_helpers_cover_invalid_rows PASSED [  7%]
+2026-12-14T10:17:17.5430533Z tests/python/unit/test_call_structure.py::test_resolve_structure_class_handles_lookup_failures_and_registry_fallback PASSED [  7%]
+2026-12-14T10:17:17.5439783Z tests/python/unit/test_call_structure.py::test_build_extension_object_failure_paths_are_null_safe PASSED [  7%]
+2026-12-14T10:17:17.5454095Z tests/python/unit/test_call_structure.py::test_create_call_structure_returns_null_variant_when_extension_build_fails PASSED [  7%]
+2026-12-14T10:17:17.5460792Z tests/python/unit/test_call_structure.py::test_remaining_scalar_helper_paths_are_covered PASSED [  7%]
+2026-12-14T10:17:17.5476351Z tests/python/unit/test_call_structure.py::test_try_coerce_int_and_entity_array_invalid_rows_are_safe PASSED [  7%]
+2026-12-14T10:17:17.5484207Z tests/python/unit/test_call_structure.py::test_resolve_structure_class_namespace_mismatch_and_second_registry_loop PASSED [  7%]
+2026-12-14T10:17:17.5491801Z tests/python/unit/test_call_structure.py::test_coerce_bool_and_second_typeid_registry_pass_handle_nonstandard_inputs PASSED [  8%]
+2026-12-14T10:17:17.5499942Z tests/python/unit/test_call_structure.py::test_second_typeid_registry_pass_ignores_a_matching_type_in_another_namespace PASSED [  8%]
+2026-12-14T10:17:17.5514667Z tests/python/unit/test_connection.py::test_session_policy_loader_requires_full_repo_checkout PASSED [  8%]
+2026-12-14T10:17:17.5523834Z tests/python/unit/test_connection.py::test_connection_logger_uses_endpoint_identity PASSED [  8%]
+2026-12-14T10:17:17.5539029Z tests/python/unit/test_connection.py::test_is_connection_open_returns_false_when_no_client PASSED [  8%]
+2026-12-14T10:17:17.5551477Z tests/python/unit/test_connection.py::test_is_connection_open_returns_false_when_client_is_none PASSED [  8%]
+2026-12-14T10:17:17.5563351Z tests/python/unit/test_connection.py::test_is_connection_open_returns_true_for_asyncua_2_connected_session PASSED [  8%]
+2026-12-14T10:17:17.5575502Z tests/python/unit/test_connection.py::test_is_connection_open_returns_false_without_active_session PASSED [  8%]
+2026-12-14T10:17:17.7631183Z tests/python/unit/test_connection.py::test_connect_returns_exception_when_all_retries_fail PASSED [  8%]
+2026-12-14T10:17:17.9670324Z tests/python/unit/test_connection.py::test_connect_uses_explicit_single_probe_attempt PASSED [  9%]
+2026-12-14T10:17:18.1708138Z tests/python/unit/test_connection.py::test_connect_docker_url_rewrite PASSED [  9%]
+2026-12-14T10:17:18.3747950Z tests/python/unit/test_connection.py::test_connect_docker_mode_does_not_rewrite_without_host_bridge_opt_in PASSED [  9%]
+2026-12-14T10:17:18.5801229Z tests/python/unit/test_connection.py::test_connect_sends_connection_established_on_success PASSED [  9%]
+2026-12-14T10:17:18.7860858Z tests/python/unit/test_connection.py::test_connect_loads_ijt_type_definitions_on_both_clients PASSED [  9%]
+2026-12-14T10:17:18.9918307Z tests/python/unit/test_connection.py::test_connect_configures_long_watchdog_interval PASSED [  9%]
+2026-12-14T10:17:19.1978539Z tests/python/unit/test_connection.py::test_connect_uses_default_watchdog_interval_for_invalid_env PASSED [  9%]
+2026-12-14T10:17:19.1991402Z tests/python/unit/test_connection.py::test_terminate_does_nothing_when_already_terminated PASSED [  9%]
+2026-12-14T10:17:19.7019683Z tests/python/unit/test_connection.py::test_terminate_skips_when_no_client PASSED [  9%]
+2026-12-14T10:17:19.7036867Z tests/python/unit/test_connection.py::test_unsubscribe_skips_when_connection_not_open PASSED [ 10%]
+2026-12-14T10:17:19.7056888Z tests/python/unit/test_connection.py::test_unsubscribe_deletes_result_subscription PASSED [ 10%]
+2026-12-14T10:17:19.7070521Z tests/python/unit/test_connection.py::test_methodcall_returns_exception_when_not_connected PASSED [ 10%]
+2026-12-14T10:17:19.7094507Z tests/python/unit/test_connection.py::test_methodcall_returns_normalized_result_contract PASSED [ 10%]
+2026-12-14T10:17:19.7148572Z tests/python/unit/test_connection.py::test_methodcall_void_method_has_no_output_arguments PASSED [ 10%]
+2026-12-14T10:17:19.7171028Z tests/python/unit/test_connection.py::test_methodcall_uaerror_keeps_normalized_failure_contract PASSED [ 10%]
+2026-12-14T10:17:19.7182707Z tests/python/unit/test_connection.py::test_serialize_argument_definition_keeps_schema_shape PASSED [ 10%]
+2026-12-14T10:17:19.7191438Z tests/python/unit/test_connection.py::test_serialize_argument_definition_accepts_resolved_field_definitions PASSED [ 10%]
+2026-12-14T10:17:19.7215187Z tests/python/unit/test_connection.py::test_methodcall_valid_keys_connected_reaches_get_node PASSED [ 10%]
+2026-12-14T10:17:19.7244548Z tests/python/unit/test_connection.py::test_methodcall_string_argument_type_mapping PASSED [ 11%]
+2026-12-14T10:17:19.7273345Z tests/python/unit/test_connection.py::test_methodcall_uint32_negative_value_abs_applied PASSED [ 11%]
+2026-12-14T10:17:19.7302796Z tests/python/unit/test_connection.py::test_methodcall_localized_text_dict_converted_to_ua_type PASSED [ 11%]
+2026-12-14T10:17:19.7327695Z tests/python/unit/test_connection.py::test_methodcall_argument_count_mismatch_logs_but_continues PASSED [ 11%]
+2026-12-14T10:17:19.7349810Z tests/python/unit/test_connection.py::test_methodcall_missing_input_arguments_node_returns_exception PASSED [ 11%]
+2026-12-14T10:17:19.7376437Z tests/python/unit/test_connection.py::test_methodcall_array_argument_creates_list_variant PASSED [ 11%]
+2026-12-14T10:17:19.7407782Z tests/python/unit/test_connection.py::test_methodcall_generic_structure_array_uses_create_call_structure PASSED [ 11%]
+2026-12-14T10:17:19.7437998Z tests/python/unit/test_connection.py::test_methodcall_structure_field_list_uses_create_call_structure PASSED [ 11%]
+2026-12-14T10:17:19.7468062Z tests/python/unit/test_connection.py::test_methodcall_sendjoint_diagnostics_supports_slot_based_extension_objects PASSED [ 11%]
+2026-12-14T10:17:19.7474734Z tests/python/unit/test_connection.py::test_id_object_to_string_returns_string_unchanged PASSED [ 12%]
+2026-12-14T10:17:19.7481053Z tests/python/unit/test_connection.py::test_id_object_to_string_dict_integer_identifier PASSED [ 12%]
+2026-12-14T10:17:19.7488200Z tests/python/unit/test_connection.py::test_id_object_to_string_dict_string_identifier PASSED [ 12%]
+2026-12-14T10:17:19.7494792Z tests/python/unit/test_connection.py::test_id_object_to_string_dict_zero_namespace PASSED [ 12%]
+2026-12-14T10:17:19.7501087Z tests/python/unit/test_connection.py::test_id_object_to_string_fallback_on_int PASSED [ 12%]
+2026-12-14T10:17:19.7507885Z tests/python/unit/test_connection.py::test_id_object_to_string_fallback_on_none PASSED [ 12%]
+2026-12-14T10:17:19.7514538Z tests/python/unit/test_connection.py::test_id_object_to_string_fallback_on_list PASSED [ 12%]
+2026-12-14T10:17:19.7528275Z tests/python/unit/test_connection.py::test_connect_returns_immediately_when_already_open PASSED [ 12%]
+2026-12-14T10:17:20.0589786Z tests/python/unit/test_connection.py::test_connect_subscription_client_fails_falls_back_to_single_session PASSED [ 12%]
+2026-12-14T10:17:20.6688108Z tests/python/unit/test_connection.py::test_connect_failure_after_subscription_open_closes_both_sessions PASSED [ 13%]
+2026-12-14T10:17:20.8722855Z tests/python/unit/test_connection.py::test_connect_cancellation_closes_partially_open_session PASSED [ 13%]
+2026-12-14T10:17:20.8756718Z tests/python/unit/test_connection.py::test_terminate_cancellation_finishes_both_session_disconnects PASSED [ 13%]
+2026-12-14T10:17:20.8784967Z tests/python/unit/test_connection.py::test_connect_sleeps_between_retries PASSED [ 13%]
+2026-12-14T10:17:20.8809599Z tests/python/unit/test_connection.py::test_terminate_client_disconnect_timeout PASSED [ 13%]
+2026-12-14T10:17:20.8831157Z tests/python/unit/test_connection.py::test_terminate_client_disconnect_generic_exception PASSED [ 13%]
+2026-12-14T10:17:20.8857640Z tests/python/unit/test_connection.py::test_terminate_subscription_client_disconnect_timeout PASSED [ 13%]
+2026-12-14T10:17:20.8881465Z tests/python/unit/test_connection.py::test_terminate_subscription_client_disconnect_generic_exception PASSED [ 13%]
+2026-12-14T10:17:20.8904522Z tests/python/unit/test_connection.py::test_terminate_outer_except_when_unsubscribe_raises PASSED [ 13%]
+2026-12-14T10:17:20.8922146Z tests/python/unit/test_connection.py::test_unsubscribe_result_subscription_delete_raises PASSED [ 13%]
+2026-12-14T10:17:20.8939595Z tests/python/unit/test_connection.py::test_unsubscribe_deletes_joining_subscription PASSED [ 14%]
+2026-12-14T10:17:20.8959656Z tests/python/unit/test_connection.py::test_unsubscribe_joining_subscription_delete_raises PASSED [ 14%]
+2026-12-14T10:17:20.8973209Z tests/python/unit/test_connection.py::test_namespaces_returns_namespace_list_when_connected PASSED [ 14%]
+2026-12-14T10:17:20.8988152Z tests/python/unit/test_connection.py::test_namespaces_returns_exception_on_error PASSED [ 14%]
+2026-12-14T10:17:20.9005563Z tests/python/unit/test_connection.py::test_subscribe_returns_exception_when_namespace_lookup_fails PASSED [ 14%]
+2026-12-14T10:17:20.9019086Z tests/python/unit/test_connection.py::test_read_product_instance_uri_returns_empty_when_paths_not_accessible PASSED [ 14%]
+2026-12-14T10:17:20.9044309Z tests/python/unit/test_connection.py::test_subscribe_creates_both_subscriptions_when_no_eventtype PASSED [ 14%]
+2026-12-14T10:17:20.9068257Z tests/python/unit/test_connection.py::test_subscribe_creates_only_result_subscription_for_resultevent PASSED [ 14%]
+2026-12-14T10:17:20.9092016Z tests/python/unit/test_connection.py::test_subscribe_creates_only_joining_subscription_for_joiningsystemevent PASSED [ 14%]
+2026-12-14T10:17:20.9117617Z tests/python/unit/test_connection.py::test_subscribe_skips_already_active_subscriptions PASSED [ 15%]
+2026-12-14T10:17:20.9137762Z tests/python/unit/test_connection.py::test_read_variable_node_fetches_value PASSED [ 15%]
+2026-12-14T10:17:20.9160605Z tests/python/unit/test_connection.py::test_read_non_variable_node_does_not_fetch_value PASSED [ 15%]
+2026-12-14T10:17:20.9190327Z tests/python/unit/test_connection.py::test_read_method_arguments_include_resolved_field_definitions PASSED [ 15%]
+2026-12-14T10:17:20.9205770Z tests/python/unit/test_connection.py::test_read_exception_returns_exception_dict PASSED [ 15%]
+2026-12-14T10:17:20.9244721Z tests/python/unit/test_connection.py::test_pathtoid_success_returns_serialized_nodeid PASSED [ 15%]
+2026-12-14T10:17:20.9262170Z tests/python/unit/test_connection.py::test_pathtoid_exception_returns_exception_dict PASSED [ 15%]
+2026-12-14T10:17:20.9286019Z tests/python/unit/test_connection.py::test_browse_with_details_true_includes_type_definition_field PASSED [ 15%]
+2026-12-14T10:17:20.9305618Z tests/python/unit/test_connection.py::test_read_product_instance_uri_returns_tools_found_on_first_path PASSED [ 15%]
+2026-12-14T10:17:20.9326564Z tests/python/unit/test_connection.py::test_read_product_instance_uri_child_pi_read_raises_skips_child PASSED [ 16%]
+2026-12-14T10:17:20.9350591Z tests/python/unit/test_connection.py::test_methodcall_preserves_uncertain_status_and_output_arguments PASSED [ 16%]
+2026-12-14T10:17:20.9376231Z tests/python/unit/test_connection.py::test_methodcall_preserves_bad_status_and_output_arguments PASSED [ 16%]
+2026-12-14T10:17:20.9405051Z tests/python/unit/test_connection.py::test_methodcall_list_of_ints_hits_array_else_branch PASSED [ 16%]
+2026-12-14T10:17:20.9432047Z tests/python/unit/test_connection.py::test_methodcall_converts_iso_datetime_to_opc_ua_datetime PASSED [ 16%]
+2026-12-14T10:17:20.9461147Z tests/python/unit/test_connection.py::test_methodcall_digit_string_value_is_converted_to_int PASSED [ 16%]
+2026-12-14T10:17:20.9489659Z tests/python/unit/test_connection.py::test_methodcall_float_with_int_type_promotes_to_double PASSED [ 16%]
+2026-12-14T10:17:20.9518035Z tests/python/unit/test_connection.py::test_methodcall_bool_value_reaches_bool_branch PASSED [ 16%]
+2026-12-14T10:17:20.9544259Z tests/python/unit/test_connection.py::test_methodcall_arg_mapping_exception_falls_back_to_create_call_structure PASSED [ 16%]
+2026-12-14T10:17:20.9575593Z tests/python/unit/test_connection.py::test_methodcall_uses_server_declared_joining_process_structure_type PASSED [ 17%]
+2026-12-14T10:17:20.9599848Z tests/python/unit/test_connection.py::test_methodcall_uaerror_bad_too_many_sessions_returns_specific_message PASSED [ 17%]
+2026-12-14T10:17:20.9622436Z tests/python/unit/test_connection.py::test_methodcall_uaerror_secure_channel_closed_connection_alive_returns_unknown_state PASSED [ 17%]
+2026-12-14T10:17:20.9647380Z tests/python/unit/test_connection.py::test_methodcall_uaerror_secure_channel_closed_connection_dead_returns_exception PASSED [ 17%]
+2026-12-14T10:17:20.9669739Z tests/python/unit/test_connection.py::test_methodcall_uaerror_generic_returns_opc_ua_error_message PASSED [ 17%]
+2026-12-14T10:17:20.9695052Z tests/python/unit/test_connection.py::test_methodcall_generic_exception_unhandled_connection_alive_returns_unknown_state PASSED [ 17%]
+2026-12-14T10:17:20.9717534Z tests/python/unit/test_connection.py::test_methodcall_generic_exception_unhandled_connection_dead_returns_exception PASSED [ 17%]
+2026-12-14T10:17:20.9752107Z tests/python/unit/test_connection.py::test_connection_helper_failure_contracts_are_explicit PASSED [ 17%]
+2026-12-14T10:17:20.9766188Z tests/python/unit/test_connection.py::test_resolve_argument_field_definitions_handles_absent_cached_and_unreadable_datatypes PASSED [ 17%]
+2026-12-14T10:17:20.9782040Z tests/python/unit/test_connection.py::test_cleanup_failed_connect_attempt_tolerates_timed_out_disconnects PASSED [ 18%]
+2026-12-14T10:17:21.0826108Z tests/python/unit/test_connection.py::test_connect_keeps_main_session_when_subscription_cleanup_fails PASSED [ 18%]
+2026-12-14T10:17:21.0859014Z tests/python/unit/test_connection.py::test_methodcall_sendjoint_diagnostics_records_extension_object_fields PASSED [ 18%]
+2026-12-14T10:17:21.0889020Z tests/python/unit/test_connection.py::test_methodcall_sendjoint_diagnostics_uses_public_attributes_when_known_fields_absent PASSED [ 18%]
+2026-12-14T10:17:21.0928629Z tests/python/unit/test_connection.py::test_methodcall_sendjoint_diagnostics_skips_non_extension_arguments PASSED [ 18%]
+2026-12-14T10:17:21.0958764Z tests/python/unit/test_connection.py::test_methodcall_sendjoint_diagnostics_never_prevents_method_execution PASSED [ 18%]
+2026-12-14T10:17:21.1037800Z tests/python/unit/test_connection.py::test_connection_module_reload_adds_shared_scripts_directory_to_sys_path PASSED [ 18%]
+2026-12-14T10:17:21.1045525Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_dockerfile_exists PASSED [ 18%]
+2026-12-14T10:17:21.1054456Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_from_instruction_present PASSED [ 18%]
+2026-12-14T10:17:21.1062856Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_workdir_is_app PASSED [ 19%]
+2026-12-14T10:17:21.1070991Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_expose_includes_port_3000 PASSED [ 19%]
+2026-12-14T10:17:21.1078941Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_expose_includes_port_8001 PASSED [ 19%]
+2026-12-14T10:17:21.1087255Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_user_instruction_present_for_non_root PASSED [ 19%]
+2026-12-14T10:17:21.1095067Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_user_is_not_root PASSED [ 19%]
+2026-12-14T10:17:21.1103178Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_cmd_does_not_contain_serve_flag PASSED [ 19%]
+2026-12-14T10:17:21.1110959Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_production_stage_uses_setup_project PASSED [ 19%]
+2026-12-14T10:17:21.1119676Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_healthcheck_present PASSED [ 19%]
+2026-12-14T10:17:21.1127631Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_multi_stage_build_has_test_and_production_stages PASSED [ 19%]
+2026-12-14T10:17:21.1134852Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_npm_installs_suppress_audit_and_funding_noise PASSED [ 20%]
+2026-12-14T10:17:21.1141781Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_npm_update_notifier_disabled PASSED [ 20%]
+2026-12-14T10:17:21.1148801Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_shared_runtime_helpers_are_available_in_all_image_stages PASSED [ 20%]
+2026-12-14T10:17:21.1159344Z tests/python/unit/test_docker.py::TestDockerBuildContext::test_every_copied_script_is_allowlisted_in_root_dockerignore PASSED [ 20%]
+2026-12-14T10:17:21.1167258Z tests/python/unit/test_docker.py::TestDockerBuildContext::test_local_runtime_directories_are_excluded_from_build_context PASSED [ 20%]
+2026-12-14T10:17:21.1175001Z tests/python/unit/test_docker.py::TestDockerBuildContext::test_no_dead_web_client_dockerignore PASSED [ 20%]
+2026-12-14T10:17:21.1181725Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_file_exists PASSED [ 20%]
+2026-12-14T10:17:21.1590088Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_has_ijt_web_client_service PASSED [ 20%]
+2026-12-14T10:17:21.1620804Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_ijt_web_client_exposes_port_3000 PASSED [ 20%]
+2026-12-14T10:17:21.1651136Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_ijt_web_client_exposes_port_8001 PASSED [ 20%]
+2026-12-14T10:17:21.1658472Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_file_ports_raw_text_includes_3000 PASSED [ 21%]
+2026-12-14T10:17:21.1665866Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_file_ports_raw_text_includes_8001 PASSED [ 21%]
+2026-12-14T10:17:21.1673210Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_file_not_contains_serve_flag PASSED [ 21%]
+2026-12-14T10:17:21.1703850Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_opts_into_docker_host_endpoint_rewrite PASSED [ 21%]
+2026-12-14T10:17:21.1711985Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_healthcheck_uses_websocket_script PASSED [ 21%]
+2026-12-14T10:17:21.1742428Z tests/python/unit/test_docker.py::TestDockerCompose::test_dev_compose_remounts_shared_scripts_after_project_bind_mount PASSED [ 21%]
+2026-12-14T10:17:21.1760609Z tests/python/unit/test_docker.py::TestDockerSmokeCompose::test_smoke_stack_runs_only_the_prebuilt_image PASSED [ 21%]
+2026-12-14T10:17:21.6799415Z tests/python/unit/test_docker_healthcheck.py::test_healthcheck_fails_when_websocket_is_tcp_only PASSED [ 21%]
+2026-12-14T10:17:22.1834032Z tests/python/unit/test_docker_healthcheck.py::test_healthcheck_fails_on_http_server_error PASSED [ 21%]
+2026-12-14T10:17:22.7441809Z tests/python/unit/test_docker_healthcheck.py::test_healthcheck_passes_with_http_and_websocket_upgrade PASSED [ 22%]
+2026-12-14T10:17:22.7450420Z tests/python/unit/test_docker_image_layout.py::test_dockerfile_copies_simulator_extract_and_peers PASSED [ 22%]
+2026-12-14T10:17:22.7460580Z tests/python/unit/test_docker_image_layout.py::test_every_dockerfile_copied_script_exists_in_shared_scripts_dir PASSED [ 22%]
+2026-12-14T10:17:22.7494596Z tests/python/unit/test_docker_image_layout.py::test_simulator_extract_imports_under_shared_policy PASSED [ 22%]
+2026-12-14T10:17:22.7513736Z tests/python/unit/test_docker_image_layout.py::test_policy_fails_hard_in_docker_but_soft_skips_on_host PASSED [ 22%]
+2026-12-14T10:17:22.7521762Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[connect] PASSED [ 22%]
+2026-12-14T10:17:22.7529009Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[terminate] PASSED [ 22%]
+2026-12-14T10:17:22.7536310Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[subscribe] PASSED [ 22%]
+2026-12-14T10:17:22.7543973Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[read] PASSED [ 22%]
+2026-12-14T10:17:22.7551140Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[pathtoid] PASSED [ 23%]
+2026-12-14T10:17:22.7558545Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[namespaces] PASSED [ 23%]
+2026-12-14T10:17:22.7566404Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[browse] PASSED [ 23%]
+2026-12-14T10:17:22.7574095Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[methodcall] PASSED [ 23%]
+2026-12-14T10:17:22.7580969Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[read_product_instance_uri] PASSED [ 23%]
+2026-12-14T10:17:22.7588186Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[is_connection_open] PASSED [ 23%]
+2026-12-14T10:17:22.7595725Z tests/python/unit/test_ijt_interface.py::test_required_static_asset_exists[src/resources/digital_twin.jpg] PASSED [ 23%]
+2026-12-14T10:17:22.7603172Z tests/python/unit/test_ijt_interface.py::test_required_static_asset_exists[src/resources/settings.default.json] PASSED [ 23%]
+2026-12-14T10:17:22.7610363Z tests/python/unit/test_ijt_interface.py::test_required_static_asset_exists[src/resources/connectionpoints.default.json] PASSED [ 23%]
+2026-12-14T10:17:22.7617716Z tests/python/unit/test_ijt_interface.py::test_jointdemo_uses_absolute_image_path PASSED [ 24%]
+2026-12-14T10:17:22.7699933Z tests/python/unit/test_ijt_interface.py::test_no_js_uses_stale_three_level_node_modules_path PASSED [ 24%]
+2026-12-14T10:17:22.7716766Z tests/python/unit/test_ijt_interface.py::test_unknown_command_returns_structured_error PASSED [ 24%]
+2026-12-14T10:17:22.7735241Z tests/python/unit/test_ijt_interface.py::test_get_settings_uses_resource_file PASSED [ 24%]
+2026-12-14T10:17:22.7747476Z tests/python/unit/test_ijt_interface.py::test_get_method_metadata_returns_stable_domain_groups PASSED [ 24%]
+2026-12-14T10:17:22.7763972Z tests/python/unit/test_ijt_interface.py::test_set_settings_writes_json PASSED [ 24%]
+2026-12-14T10:17:22.7789459Z tests/python/unit/test_ijt_interface.py::test_disconnect_terminates_all_connections PASSED [ 24%]
+2026-12-14T10:17:22.7796596Z tests/python/unit/test_ijt_interface.py::test_build_response_includes_uniqueid_when_provided PASSED [ 24%]
+2026-12-14T10:17:22.7803392Z tests/python/unit/test_ijt_interface.py::test_build_response_omits_uniqueid_when_none PASSED [ 24%]
+2026-12-14T10:17:22.7809943Z tests/python/unit/test_ijt_interface.py::test_build_response_adds_error_block_on_exception_data PASSED [ 25%]
+2026-12-14T10:17:22.7816800Z tests/python/unit/test_ijt_interface.py::test_build_response_no_error_block_on_clean_data PASSED [ 25%]
+2026-12-14T10:17:22.7823188Z tests/python/unit/test_ijt_interface.py::test_build_response_treats_uncertain_method_status_as_completed_response PASSED [ 25%]
+2026-12-14T10:17:22.7829597Z tests/python/unit/test_ijt_interface.py::test_build_response_zero_uniqueid_is_included PASSED [ 25%]
+2026-12-14T10:17:22.7846982Z tests/python/unit/test_ijt_interface.py::test_handle_terminate_connection_calls_safe_terminate PASSED [ 25%]
+2026-12-14T10:17:22.7859068Z tests/python/unit/test_ijt_interface.py::test_handle_terminate_connection_unknown_endpoint_returns_empty PASSED [ 25%]
+2026-12-14T10:17:22.7875402Z tests/python/unit/test_ijt_interface.py::test_handle_terminate_connection_tolerates_terminate_error PASSED [ 25%]
+2026-12-14T10:17:22.7893028Z tests/python/unit/test_ijt_interface.py::test_disconnect_is_idempotent PASSED [ 25%]
+2026-12-14T10:17:22.7907894Z tests/python/unit/test_ijt_interface.py::test_ensure_connection_open_returns_true_when_already_open PASSED [ 25%]
+2026-12-14T10:17:22.7926364Z tests/python/unit/test_ijt_interface.py::test_ensure_connection_open_reconnects_when_closed PASSED [ 26%]
+2026-12-14T10:17:22.7942816Z tests/python/unit/test_ijt_interface.py::test_ensure_connection_open_returns_false_on_exception_result PASSED [ 26%]
+2026-12-14T10:17:22.7957931Z tests/python/unit/test_ijt_interface.py::test_ensure_connection_open_returns_false_on_raised_exception PASSED [ 26%]
+2026-12-14T10:17:22.7975455Z tests/python/unit/test_ijt_interface.py::test_handle_terminate_command_via_handle PASSED [ 26%]
+2026-12-14T10:17:22.7999558Z tests/python/unit/test_ijt_interface.py::test_handle_missing_endpoint_returns_exception PASSED [ 26%]
+2026-12-14T10:17:22.8000504Z tests/python/unit/test_ijt_interface.py::test_resource_path_returns_path_in_existing_directory PASSED [ 26%]
+2026-12-14T10:17:22.8007587Z tests/python/unit/test_ijt_interface.py::test_resource_path_uses_isolated_runtime_directory_without_moving_defaults PASSED [ 26%]
+2026-12-14T10:17:22.8015837Z tests/python/unit/test_ijt_interface.py::test_resource_path_fallback_when_no_candidate_directory PASSED [ 26%]
+2026-12-14T10:17:22.8022545Z tests/python/unit/test_ijt_interface.py::test_normalize_json_keys_lower_handles_list PASSED [ 26%]
+2026-12-14T10:17:22.8039546Z tests/python/unit/test_ijt_interface.py::test_call_connection_returns_exception_when_ensure_open_fails PASSED [ 26%]
+2026-12-14T10:17:22.8055237Z tests/python/unit/test_ijt_interface.py::test_call_connection_returns_exception_for_disallowed_method PASSED [ 27%]
+2026-12-14T10:17:22.8069088Z tests/python/unit/test_ijt_interface.py::test_call_connection_returns_exception_on_attribute_error PASSED [ 27%]
+2026-12-14T10:17:22.8085714Z tests/python/unit/test_ijt_interface.py::test_call_connection_returns_exception_on_method_exception PASSED [ 27%]
+2026-12-14T10:17:22.8147930Z tests/python/unit/test_ijt_interface.py::test_handle_get_connection_points_returns_exception_on_read_error PASSED [ 27%]
+2026-12-14T10:17:22.8182425Z tests/python/unit/test_ijt_interface.py::test_handle_set_connection_points_logs_on_write_error PASSED [ 27%]
+2026-12-14T10:17:22.8203128Z tests/python/unit/test_ijt_interface.py::test_handle_get_settings_returns_exception_on_generic_error PASSED [ 27%]
+2026-12-14T10:17:22.8224298Z tests/python/unit/test_ijt_interface.py::test_handle_set_settings_logs_on_write_error PASSED [ 27%]
+2026-12-14T10:17:22.8247229Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_terminates_existing_connection PASSED [ 27%]
+2026-12-14T10:17:22.8268120Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_terminates_existing_connection_even_on_terminate_error PASSED [ 27%]
+2026-12-14T10:17:22.8283836Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_creates_new_connection PASSED [ 28%]
+2026-12-14T10:17:22.8308459Z tests/python/unit/test_ijt_interface.py::test_disconnect_cancels_inflight_endpoint_connect PASSED [ 28%]
+2026-12-14T10:17:22.8321282Z tests/python/unit/test_ijt_interface.py::test_disconnected_interface_rejects_new_endpoint_connect PASSED [ 28%]
+2026-12-14T10:17:22.8338752Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_reuses_existing_open_connection PASSED [ 28%]
+2026-12-14T10:17:22.8358640Z tests/python/unit/test_ijt_interface.py::test_concurrent_connect_requests_create_only_one_endpoint_session PASSED [ 28%]
+2026-12-14T10:17:22.8374281Z tests/python/unit/test_ijt_interface.py::test_handle_test_connection_reuses_existing_open_connection_without_terminating PASSED [ 28%]
+2026-12-14T10:17:22.8394188Z tests/python/unit/test_ijt_interface.py::test_handle_test_connection_uses_temporary_connection_without_storing PASSED [ 28%]
+2026-12-14T10:17:22.8407589Z tests/python/unit/test_ijt_interface.py::test_handle_get_connectionpoints_command PASSED [ 28%]
+2026-12-14T10:17:22.8420858Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_returns_response PASSED [ 28%]
+2026-12-14T10:17:22.8432171Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_rejects_invalid_endpoint PASSED [ 29%]
+2026-12-14T10:17:22.8443443Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_rejects_duplicate_endpoint PASSED [ 29%]
+2026-12-14T10:17:22.8460370Z tests/python/unit/test_ijt_interface.py::test_handle_get_connectionpoints_normalizes_schema PASSED [ 29%]
+2026-12-14T10:17:22.8479892Z tests/python/unit/test_ijt_interface.py::test_handle_get_connectionpoints_recovers_from_backup_when_runtime_json_is_corrupt PASSED [ 29%]
+2026-12-14T10:17:22.8497049Z tests/python/unit/test_ijt_interface.py::test_handle_get_default_connectionpoints_reads_default_template PASSED [ 29%]
+2026-12-14T10:17:22.8523204Z tests/python/unit/test_ijt_interface.py::test_handle_reset_connectionpoints_persists_defaults PASSED [ 29%]
+2026-12-14T10:17:22.8536701Z tests/python/unit/test_ijt_interface.py::test_handle_read_product_instance_uri_command PASSED [ 29%]
+2026-12-14T10:17:22.8550407Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_command PASSED [ 29%]
+2026-12-14T10:17:22.8563939Z tests/python/unit/test_ijt_interface.py::test_handle_test_connection_command PASSED [ 29%]
+2026-12-14T10:17:22.8578345Z tests/python/unit/test_ijt_interface.py::test_handle_inner_exception_sets_return_values PASSED [ 30%]
+2026-12-14T10:17:22.8585179Z tests/python/unit/test_ijt_interface.py::test_ijt_interface_del_is_callable PASSED [ 30%]
+2026-12-14T10:17:22.8601006Z tests/python/unit/test_ijt_interface.py::test_handle_get_connection_points_returns_data_when_file_exists PASSED [ 30%]
+2026-12-14T10:17:22.8617420Z tests/python/unit/test_ijt_interface.py::test_handle_get_connection_points_preserves_persisted_local_endpoint PASSED [ 30%]
+2026-12-14T10:17:22.8628791Z tests/python/unit/test_ijt_interface.py::test_handle_get_settings_returns_exception_on_file_not_found PASSED [ 30%]
+2026-12-14T10:17:22.8652862Z tests/python/unit/test_ijt_interface.py::test_missing_runtime_resources_are_created_from_defaults PASSED [ 30%]
+2026-12-14T10:17:22.8673154Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_returns_exception_when_connect_raises PASSED [ 30%]
+2026-12-14T10:17:22.8683825Z tests/python/unit/test_ijt_interface.py::test_safe_terminate_is_noop_when_connection_is_none PASSED [ 30%]
+2026-12-14T10:17:22.8691001Z tests/python/unit/test_ijt_interface.py::test_plugin_registry_rejects_empty_command_name PASSED [ 30%]
+2026-12-14T10:17:22.8698069Z tests/python/unit/test_ijt_interface.py::test_plugin_registry_rejects_whitespace_only_command_name PASSED [ 31%]
+2026-12-14T10:17:22.8705926Z tests/python/unit/test_ijt_interface.py::test_plugin_registry_rejects_non_callable_handler PASSED [ 31%]
+2026-12-14T10:17:22.8711980Z tests/python/unit/test_ijt_interface.py::test_plugin_registry_accepts_valid_command PASSED [ 31%]
+2026-12-14T10:17:22.8731947Z tests/python/unit/test_ijt_interface.py::test_register_plugin_host_skips_bad_spec PASSED [ 31%]
+2026-12-14T10:17:22.8748772Z tests/python/unit/test_ijt_interface.py::test_register_plugin_host_skips_module_without_register PASSED [ 31%]
+2026-12-14T10:17:22.8765653Z tests/python/unit/test_ijt_interface.py::test_register_plugin_host_skips_module_that_raises PASSED [ 31%]
+2026-12-14T10:17:22.8777192Z tests/python/unit/test_ijt_interface.py::test_handle_dispatches_registered_plugin_command PASSED [ 31%]
+2026-12-14T10:17:22.8789975Z tests/python/unit/test_ijt_interface.py::test_handle_plugin_command_exception_returns_error PASSED [ 31%]
+2026-12-14T10:17:22.8797623Z tests/python/unit/test_ijt_interface.py::test_resource_default_path_fallback_when_no_candidate_directory PASSED [ 31%]
+2026-12-14T10:17:22.8804843Z tests/python/unit/test_ijt_interface.py::test_normalize_connectionpoints_payload_handles_legacy_shape_and_invalid_rows PASSED [ 32%]
+2026-12-14T10:17:22.8821261Z tests/python/unit/test_ijt_interface.py::test_read_connectionpoints_payload_with_backup_reraises_when_backup_missing PASSED [ 32%]
+2026-12-14T10:17:22.8834912Z tests/python/unit/test_ijt_interface.py::test_handle_get_default_connection_points_returns_exception_on_read_error PASSED [ 32%]
+2026-12-14T10:17:22.8846004Z tests/python/unit/test_ijt_interface.py::test_handle_set_connection_points_rejects_non_list_payload PASSED [ 32%]
+2026-12-14T10:17:22.8856680Z tests/python/unit/test_ijt_interface.py::test_handle_set_connection_points_rejects_empty_name PASSED [ 32%]
+2026-12-14T10:17:22.8868834Z tests/python/unit/test_ijt_interface.py::test_handle_reset_connection_points_propagates_get_default_exception PASSED [ 32%]
+2026-12-14T10:17:22.8881795Z tests/python/unit/test_ijt_interface.py::test_handle_reset_connection_points_propagates_set_exception PASSED [ 32%]
+2026-12-14T10:17:22.8904444Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_reconnects_when_existing_state_probe_raises PASSED [ 32%]
+2026-12-14T10:17:22.8924686Z tests/python/unit/test_ijt_interface.py::test_handle_test_connection_returns_exception_when_connect_raises PASSED [ 32%]
+2026-12-14T10:17:22.8938633Z tests/python/unit/test_ijt_interface.py::test_handle_routes_default_and_reset_connectionpoints PASSED [ 33%]
+2026-12-14T10:17:22.8947527Z tests/python/unit/test_ijt_interface.py::test_endpoint_address_validation_rejects_non_strings_and_blanks[None-False] PASSED [ 33%]
+2026-12-14T10:17:22.8956110Z tests/python/unit/test_ijt_interface.py::test_endpoint_address_validation_rejects_non_strings_and_blanks[  -False] PASSED [ 33%]
+2026-12-14T10:17:22.8964738Z tests/python/unit/test_ijt_interface.py::test_endpoint_address_validation_rejects_non_strings_and_blanks[ opc.tcp://host:4840 -True] PASSED [ 33%]
+2026-12-14T10:17:22.8971838Z tests/python/unit/test_ijt_interface.py::test_normalize_connectionpoints_payload_accepts_invalid_top_level_and_skips_invalid_rows PASSED [ 33%]
+2026-12-14T10:17:22.8996173Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_replaces_existing_file_with_backup PASSED [ 33%]
+2026-12-14T10:17:22.9019327Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_retries_transient_replace_errors[FileNotFoundError] PASSED [ 33%]
+2026-12-14T10:17:22.9056328Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_retries_transient_replace_errors[PermissionError] PASSED [ 33%]
+2026-12-14T10:17:22.9081119Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_reports_persistent_replace_errors[FileNotFoundError] PASSED [ 33%]
+2026-12-14T10:17:22.9105857Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_reports_persistent_replace_errors[PermissionError] PASSED [ 33%]
+2026-12-14T10:17:22.9118445Z tests/python/unit/test_ijt_interface.py::test_disconnected_interface_rejects_connection_without_prior_cleanup PASSED [ 34%]
+2026-12-14T10:17:22.9138210Z tests/python/unit/test_ijt_interface.py::test_handle_test_connection_continues_after_existing_connection_probe_error PASSED [ 34%]
+2026-12-14T10:17:22.9173747Z tests/python/unit/test_import_paths.py::test_all_mjs_filenames_are_kebab_case PASSED [ 34%]
+2026-12-14T10:17:22.9181162Z tests/python/unit/test_import_paths.py::test_mjs_filename_scan_excludes_dependency_folders PASSED [ 34%]
+2026-12-14T10:17:22.9213539Z tests/python/unit/test_import_paths.py::test_all_src_directories_are_kebab_case PASSED [ 34%]
+2026-12-14T10:17:22.9221093Z tests/python/unit/test_import_paths.py::test_directory_scan_excludes_dependency_folders PASSED [ 34%]
+2026-12-14T10:17:22.9228308Z tests/python/unit/test_import_paths.py::test_vitest_alias_ijt_support_exists PASSED [ 34%]
+2026-12-14T10:17:22.9235278Z tests/python/unit/test_import_paths.py::test_vitest_config_exists PASSED [ 34%]
+2026-12-14T10:17:22.9245418Z tests/python/unit/test_import_paths.py::test_all_python_module_filenames_are_snake_case PASSED [ 34%]
+2026-12-14T10:17:22.9253241Z tests/python/unit/test_independence.py::test_no_cross_client_imports PASSED [ 35%]
+2026-12-14T10:17:22.9282837Z tests/python/unit/test_index.py::test_bootstrap_adds_src_path_when_absent PASSED [ 35%]
+2026-12-14T10:17:22.9294004Z tests/python/unit/test_index.py::test_websocket_logger_suppresses_invalid_http_handshake PASSED [ 35%]
+2026-12-14T10:17:22.9301141Z tests/python/unit/test_index.py::test_websocket_logger_keeps_real_handler_failures_visible PASSED [ 35%]
+2026-12-14T10:17:22.9324469Z tests/python/unit/test_index.py::TestHandler::test_shutdown_guard_closes_immediately PASSED [ 35%]
+2026-12-14T10:17:22.9350187Z tests/python/unit/test_index.py::TestHandler::test_normal_message_dispatched_to_handle PASSED [ 35%]
+2026-12-14T10:17:22.9378185Z tests/python/unit/test_index.py::TestHandler::test_browser_close_cancels_inflight_request_before_cleanup PASSED [ 35%]
+2026-12-14T10:17:22.9403852Z tests/python/unit/test_index.py::TestHandler::test_json_decode_error_sends_error_response PASSED [ 35%]
+2026-12-14T10:17:22.9426251Z tests/python/unit/test_index.py::TestHandler::test_connection_closed_handled_gracefully PASSED [ 35%]
+2026-12-14T10:17:22.9456798Z tests/python/unit/test_index.py::TestHandler::test_generic_exception_handled_gracefully PASSED [ 36%]
+2026-12-14T10:17:22.9478941Z tests/python/unit/test_index.py::TestHandler::test_handler_registers_and_removes_from_active_sets PASSED [ 36%]
+2026-12-14T10:17:22.9503528Z tests/python/unit/test_index.py::TestHandler::test_handler_unknown_remote_address PASSED [ 36%]
+2026-12-14T10:17:22.9516427Z tests/python/unit/test_index.py::TestShutdown::test_shutdown_sets_flag_and_logs PASSED [ 36%]
+2026-12-14T10:17:22.9534375Z tests/python/unit/test_index.py::TestShutdown::test_double_shutdown_is_noop PASSED [ 36%]
+2026-12-14T10:17:22.9552353Z tests/python/unit/test_index.py::TestShutdown::test_shutdown_stops_websocket_server PASSED [ 36%]
+2026-12-14T10:17:22.9573267Z tests/python/unit/test_index.py::TestShutdown::test_shutdown_disconnects_active_handlers PASSED [ 36%]
+2026-12-14T10:17:22.9615035Z tests/python/unit/test_index.py::TestShutdown::test_shutdown_closes_active_websockets PASSED [ 36%]
+2026-12-14T10:17:22.9627829Z tests/python/unit/test_index.py::TestShutdown::test_shutdown_no_server_no_handlers PASSED [ 36%]
+2026-12-14T10:17:22.9654404Z tests/python/unit/test_index.py::TestMain::test_valid_ws_port_from_env PASSED [ 37%]
+2026-12-14T10:17:22.9683155Z tests/python/unit/test_index.py::TestMain::test_invalid_ws_port_falls_back_to_8001 PASSED [ 37%]
+2026-12-14T10:17:22.9708313Z tests/python/unit/test_index.py::TestMain::test_signal_handlers_registered_on_non_windows PASSED [ 37%]
+2026-12-14T10:17:22.9736060Z tests/python/unit/test_index.py::TestMain::test_signal_handler_not_implemented_error_on_non_windows PASSED [ 37%]
+2026-12-14T10:17:22.9768513Z tests/python/unit/test_index.py::TestMain::test_windows_signal_handler_schedules_shutdown PASSED [ 37%]
+2026-12-14T10:17:22.9780971Z tests/python/unit/test_live_server_readiness.py::test_fixture_fail_fast_when_marker_port_closed_includes_log_paths PASSED [ 37%]
+2026-12-14T10:17:22.9795287Z tests/python/unit/test_live_server_readiness.py::test_start_process_with_opcua_logs_appends_and_closes_parent_handles PASSED [ 37%]
+2026-12-14T10:17:22.9806823Z tests/python/unit/test_live_server_readiness.py::test_protocol_warmup_retries_first_opcua_connect PASSED [ 37%]
+2026-12-14T10:17:22.9814148Z tests/python/unit/test_live_server_readiness.py::test_protocol_warmup_defaults_match_ci_startup_budget PASSED [ 37%]
+2026-12-14T10:17:22.9827275Z tests/python/unit/test_live_server_readiness.py::test_protocol_warmup_retries_first_websocket_backend_response PASSED [ 38%]
+2026-12-14T10:17:22.9839399Z tests/python/unit/test_live_server_readiness.py::test_extract_known_failure_signatures_finds_0x80010000 PASSED [ 38%]
+2026-12-14T10:17:22.9852652Z tests/python/unit/test_live_server_readiness.py::test_extract_known_failure_signatures_truncates_long_logs PASSED [ 38%]
+2026-12-14T10:17:22.9865288Z tests/python/unit/test_live_server_readiness.py::test_protocol_warmup_retries_and_surfaces_wrong_websocket_ack PASSED [ 38%]
+2026-12-14T10:17:22.9875388Z tests/python/unit/test_live_server_readiness.py::test_protocol_warmup_accepts_websocket_backend_exception_response PASSED [ 38%]
+2026-12-14T10:17:22.9882152Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_full_url PASSED [ 38%]
+2026-12-14T10:17:22.9889226Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_localhost PASSED [ 38%]
+2026-12-14T10:17:22.9896105Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_ip_address PASSED [ 38%]
+2026-12-14T10:17:22.9902520Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_no_port_uses_default PASSED [ 38%]
+2026-12-14T10:17:22.9909054Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_no_host_uses_localhost_fallback PASSED [ 39%]
+2026-12-14T10:17:22.9915389Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_with_path PASSED [ 39%]
+2026-12-14T10:17:22.9928483Z tests/python/unit/test_network_utils.py::test_endpoint_reachable_returns_true_when_connect_ex_is_zero PASSED [ 39%]
+2026-12-14T10:17:22.9944369Z tests/python/unit/test_network_utils.py::test_endpoint_reachable_returns_false_when_connect_ex_is_nonzero PASSED [ 39%]
+2026-12-14T10:17:22.9956762Z tests/python/unit/test_network_utils.py::test_endpoint_reachable_closes_socket_on_exception PASSED [ 39%]
+2026-12-14T10:17:22.9969117Z tests/python/unit/test_network_utils.py::test_endpoint_reachable_default_timeout PASSED [ 39%]
+2026-12-14T10:17:22.9985635Z tests/python/unit/test_network_utils.py::test_endpoint_reachable_uses_AF_INET_SOCK_STREAM PASSED [ 39%]
+2026-12-14T10:17:23.0094507Z tests/python/unit/test_repo_hygiene.py::TestNoHardcodedSecrets::test_no_hardcoded_secrets_in_python_source PASSED [ 39%]
+2026-12-14T10:17:23.0102339Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_model_to_html_no_variable_shadowing PASSED [ 39%]
+2026-12-14T10:17:23.0109786Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_result_manager_object_assign_filters_proto_keys PASSED [ 40%]
+2026-12-14T10:17:23.0116784Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_connection_graphics_uses_textcontent_not_innerhtml PASSED [ 40%]
+2026-12-14T10:17:23.0124528Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_settings_labels_use_textcontent_not_innerhtml PASSED [ 40%]
+2026-12-14T10:17:23.0131876Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_joint_demo_thead_uses_dom_not_innerhtml PASSED [ 40%]
+2026-12-14T10:17:23.0139326Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_address_space_readandstructure_rejects_on_error PASSED [ 40%]
+2026-12-14T10:17:23.0829732Z ##[error]The operation was canceled.
+2026-12-14T10:17:23.0885421Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-14T10:17:23.0885751Z with:
+2026-12-14T10:17:23.0885937Z   name: results-webclient-docker
+2026-12-14T10:17:23.0886156Z   path: test-results/
+2026-12-14T10:17:23.0886350Z   retention-days: 3
+2026-12-14T10:17:23.0886544Z   if-no-files-found: warn
+2026-12-14T10:17:23.0886747Z   compression-level: 6
+2026-12-14T10:17:23.0886937Z   overwrite: false
+2026-12-14T10:17:23.0887128Z   include-hidden-files: false
+2026-12-14T10:17:23.0887332Z   archive: true
+2026-12-14T10:17:23.0887507Z env:
+2026-12-14T10:17:23.0887691Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:17:23.0887945Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:17:23.0888165Z   DOCKERHUB_USERNAME: 
+2026-12-14T10:17:23.0888357Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:17:23.0888557Z ##[endgroup]
+2026-12-14T10:17:23.2055025Z ##[warning]No files were found with the provided path: test-results/. No artifacts will be uploaded.
+2026-12-14T10:17:23.2131273Z ##[group]Run docker rm -f ijt-web-prod || true
+2026-12-14T10:17:23.2131791Z docker rm -f ijt-web-prod || true
+2026-12-14T10:17:23.2163840Z shell: /usr/bin/bash -e {0}
+2026-12-14T10:17:23.2164076Z env:
+2026-12-14T10:17:23.2164272Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:17:23.2164566Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:17:23.2164834Z   DOCKERHUB_USERNAME: 
+2026-12-14T10:17:23.2165028Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:17:23.2165235Z ##[endgroup]
+2026-12-14T10:17:23.2345234Z Error response from daemon: No such container: ijt-web-prod
+2026-12-14T10:17:23.2475573Z Post job cleanup.
+2026-12-14T10:17:23.4419589Z ##[group]Removing temp folder /home/runner/work/_temp/docker-actions-toolkit-nXoxR7
+2026-12-14T10:17:23.4426325Z ##[endgroup]
+2026-12-14T10:17:23.4426637Z ##[group]Post cache
+2026-12-14T10:17:23.4427345Z State not set
+2026-12-14T10:17:23.4427701Z ##[endgroup]
+2026-12-14T10:17:23.4616147Z Post job cleanup.
+2026-12-14T10:17:23.6190145Z ##[group]Removing builder
+2026-12-14T10:17:23.7389054Z [command]/usr/bin/docker buildx rm builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d1
+2026-12-14T10:17:23.9649942Z builder-fd0692c7-bf17-4cb8-9779-2c67cf61e5d1 removed
+2026-12-14T10:17:23.9689860Z ##[endgroup]
+2026-12-14T10:17:23.9690406Z ##[group]Cleaning up certificates
+2026-12-14T10:17:23.9692631Z ##[endgroup]
+2026-12-14T10:17:23.9693055Z ##[group]Post cache
+2026-12-14T10:17:23.9694071Z State not set
+2026-12-14T10:17:23.9694463Z ##[endgroup]
+2026-12-14T10:17:23.9843091Z Post job cleanup.
+2026-12-14T10:17:24.0563932Z [command]/usr/bin/git version
+2026-12-14T10:17:24.0603971Z git version 2.56.1
+2026-12-14T10:17:24.0636872Z Temporarily overriding HOME='/home/runner/work/_temp/13dafc2b-0135-4fd0-91ec-10ce9540e67a' before making global git config changes
+2026-12-14T10:17:24.0638010Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T10:17:24.0641328Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:17:24.0676203Z Removing SSH command configuration
+2026-12-14T10:17:24.0682297Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:17:24.0715567Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T10:17:24.0999073Z Removing HTTP extra header
+2026-12-14T10:17:24.1000661Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:17:24.1040526Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T10:17:24.1315322Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:17:24.1320699Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:17:24.1352139Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T10:17:24.1721974Z Cleaning up orphan processes
+2026-12-14T10:17:24.1958613Z Terminate orphan process: pid (3210) (docker)

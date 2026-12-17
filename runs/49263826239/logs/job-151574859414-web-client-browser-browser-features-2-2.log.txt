@@ -1,0 +1,451 @@
+﻿2026-12-14T10:37:37.4280103Z Current runner version: '2.338.2'
+2026-12-14T10:37:37.4299009Z ##[group]Runner Image Provisioner
+2026-12-14T10:37:37.4299686Z Hosted Compute Agent
+2026-12-14T10:37:37.4300181Z Version: 20261111.635
+2026-12-14T10:37:37.4300679Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-14T10:37:37.4301228Z Build Date: 2026-11-11T01:49:01Z
+2026-12-14T10:37:37.4301732Z Worker ID: {ba7840f5-7f61-4ed1-9d10-6e39742ac0b9}
+2026-12-14T10:37:37.4302321Z Region: us-west-2
+2026-12-14T10:37:37.4303292Z Cloud: AWS
+2026-12-14T10:37:37.4303699Z ##[endgroup]
+2026-12-14T10:37:37.4304692Z ##[group]Operating System
+2026-12-14T10:37:37.4305180Z Ubuntu
+2026-12-14T10:37:37.4305587Z 26.04.1
+2026-12-14T10:37:37.4305976Z LTS
+2026-12-14T10:37:37.4306391Z ##[endgroup]
+2026-12-14T10:37:37.4306782Z ##[group]Runner Image
+2026-12-14T10:37:37.4307252Z Image: ubuntu-26.04
+2026-12-14T10:37:37.4307673Z Version: 20261129.15.1
+2026-12-14T10:37:37.4308635Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-14T10:37:37.4309759Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-14T10:37:37.4310503Z ##[endgroup]
+2026-12-14T10:37:37.4311373Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T10:37:37.4313322Z Contents: read
+2026-12-14T10:37:37.4313753Z Metadata: read
+2026-12-14T10:37:37.4314181Z Packages: read
+2026-12-14T10:37:37.4314619Z ##[endgroup]
+2026-12-14T10:37:37.4316323Z Secret source: Actions
+2026-12-14T10:37:37.4317028Z Cache mode: write
+2026-12-14T10:37:37.4317516Z Prepare workflow directory
+2026-12-14T10:37:37.4584866Z Prepare all required actions
+2026-12-14T10:37:37.4637040Z Getting action download info
+2026-12-14T10:37:37.9537795Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-14T10:37:40.1021791Z Download action repository 'docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550' (SHA:8aa5831fb8d48d8f76594c7ddde61ae58019f550)
+2026-12-14T10:37:40.4707752Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-14T10:37:40.8075914Z Complete job name: Web Client Browser - Browser Features (2/2)
+2026-12-14T10:37:40.8713662Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-14T10:37:40.8714363Z with:
+2026-12-14T10:37:40.8714679Z   persist-credentials: false
+2026-12-14T10:37:40.8715145Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:37:40.8717913Z   token: ***
+2026-12-14T10:37:40.8718211Z   ssh-strict: true
+2026-12-14T10:37:40.8718555Z   ssh-user: git
+2026-12-14T10:37:40.8719003Z   clean: true
+2026-12-14T10:37:40.8719290Z   sparse-checkout-cone-mode: true
+2026-12-14T10:37:40.8719608Z   fetch-depth: 1
+2026-12-14T10:37:40.8719862Z   fetch-tags: false
+2026-12-14T10:37:40.8720153Z   show-progress: true
+2026-12-14T10:37:40.8720491Z   lfs: false
+2026-12-14T10:37:40.8720755Z   submodules: false
+2026-12-14T10:37:40.8721068Z   set-safe-directory: true
+2026-12-14T10:37:40.8721388Z   allow-unsafe-pr-checkout: false
+2026-12-14T10:37:40.8722204Z env:
+2026-12-14T10:37:40.8722540Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:37:40.8723249Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:37:40.8723664Z ##[endgroup]
+2026-12-14T10:37:44.8970770Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:37:44.8972660Z ##[group]Getting Git version info
+2026-12-14T10:37:44.8973698Z Working directory is '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-14T10:37:44.8974846Z [command]/usr/bin/git version
+2026-12-14T10:37:44.8979400Z git version 2.56.1
+2026-12-14T10:37:44.8993389Z ##[endgroup]
+2026-12-14T10:37:44.8999880Z Temporarily overriding HOME='/home/runner/work/_temp/c264e220-d7e4-4bd2-a088-8049adffe89e' before making global git config changes
+2026-12-14T10:37:44.9000793Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T10:37:44.9003822Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:37:44.9393622Z Deleting the contents of '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-14T10:37:44.9395722Z ##[group]Determining repository object format
+2026-12-14T10:37:44.9396970Z ##[endgroup]
+2026-12-14T10:37:44.9397559Z ##[group]Initializing the repository
+2026-12-14T10:37:44.9401195Z [command]/usr/bin/git init /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:37:44.9878096Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-14T10:37:44.9878736Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-14T10:37:44.9879189Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-14T10:37:44.9879967Z hint: call:
+2026-12-14T10:37:44.9880185Z hint:
+2026-12-14T10:37:44.9880475Z hint: 	git config --global init.defaultBranch <name>
+2026-12-14T10:37:44.9880769Z hint:
+2026-12-14T10:37:44.9881090Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-14T10:37:44.9881516Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-14T10:37:44.9881847Z hint:
+2026-12-14T10:37:44.9882053Z hint: 	git branch -m <name>
+2026-12-14T10:37:44.9882287Z hint:
+2026-12-14T10:37:44.9882587Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-14T10:37:44.9911039Z Initialized empty Git repository in /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-14T10:37:44.9918701Z [command]/usr/bin/git remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:37:44.9993620Z ##[endgroup]
+2026-12-14T10:37:44.9994462Z ##[group]Disabling automatic garbage collection
+2026-12-14T10:37:44.9995037Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-14T10:37:45.0016312Z ##[endgroup]
+2026-12-14T10:37:45.0016921Z ##[group]Setting up auth
+2026-12-14T10:37:45.0017501Z Removing SSH command configuration
+2026-12-14T10:37:45.0020587Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:37:45.0042670Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T10:37:45.2832301Z Removing HTTP extra header
+2026-12-14T10:37:45.2836862Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:37:45.2864668Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T10:37:45.3038775Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:37:45.3043672Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:37:45.3073256Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T10:37:45.3250275Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-5e4b4af2-94be-4274-9941-0b4b41a6c7c0.config http.https://github.com/.extraheader AUTHORIZATION: basic [REDACTED_AUTH]
+2026-12-14T10:37:45.3277372Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path /home/runner/work/_temp/git-credentials-5e4b4af2-94be-4274-9941-0b4b41a6c7c0.config
+2026-12-14T10:37:45.3299097Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-5e4b4af2-94be-4274-9941-0b4b41a6c7c0.config
+2026-12-14T10:37:45.3327213Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-5e4b4af2-94be-4274-9941-0b4b41a6c7c0.config
+2026-12-14T10:37:45.3347281Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-5e4b4af2-94be-4274-9941-0b4b41a6c7c0.config
+2026-12-14T10:37:45.3366423Z ##[endgroup]
+2026-12-14T10:37:45.3366866Z ##[group]Fetching the repository
+2026-12-14T10:37:45.3371478Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +35e47af5f69e71f4413ba31f5ff35d18b8d39cf3:refs/remotes/origin/main
+2026-12-14T10:37:47.7119611Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:37:47.7120339Z  * [new ref]         35e47af5f69e71f4413ba31f5ff35d18b8d39cf3 -> origin/main
+2026-12-14T10:37:47.7127125Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-14T10:37:47.7150415Z   origin/main
+2026-12-14T10:37:47.7157518Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-14T10:37:47.7176949Z 35e47af5f69e71f4413ba31f5ff35d18b8d39cf3
+2026-12-14T10:37:47.7178622Z ##[endgroup]
+2026-12-14T10:37:47.7179082Z ##[group]Determining the checkout info
+2026-12-14T10:37:47.7179549Z ##[endgroup]
+2026-12-14T10:37:47.7182550Z [command]/usr/bin/git sparse-checkout disable
+2026-12-14T10:37:47.7240851Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-14T10:37:47.7261465Z ##[group]Checking out the ref
+2026-12-14T10:37:47.7264375Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-14T10:37:47.9430212Z Switched to a new branch 'main'
+2026-12-14T10:37:47.9440035Z branch 'main' set up to track 'origin/main'.
+2026-12-14T10:37:47.9451530Z ##[endgroup]
+2026-12-14T10:37:47.9518722Z [command]/usr/bin/git log -1 --format=%H
+2026-12-14T10:37:47.9532581Z 35e47af5f69e71f4413ba31f5ff35d18b8d39cf3
+2026-12-14T10:37:47.9540732Z ##[group]Removing auth
+2026-12-14T10:37:47.9541149Z Removing SSH command configuration
+2026-12-14T10:37:47.9544902Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:37:47.9567837Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T10:37:47.9765675Z Removing HTTP extra header
+2026-12-14T10:37:47.9767951Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:37:47.9789752Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T10:37:47.9966532Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:37:47.9969751Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:37:47.9990804Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-14T10:37:47.9991794Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-14T10:37:47.9992590Z includeif.gitdir:/github/workspace/.git.path
+2026-12-14T10:37:47.9993262Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T10:37:47.9997601Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-14T10:37:48.0013620Z /home/runner/work/_temp/git-credentials-5e4b4af2-94be-4274-9941-0b4b41a6c7c0.config
+2026-12-14T10:37:48.0020932Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-5e4b4af2\-94be\-4274\-9941\-0b4b41a6c7c0\.config
+2026-12-14T10:37:48.0049555Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-14T10:37:48.0064396Z /home/runner/work/_temp/git-credentials-5e4b4af2-94be-4274-9941-0b4b41a6c7c0.config
+2026-12-14T10:37:48.0069526Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-5e4b4af2\-94be\-4274\-9941\-0b4b41a6c7c0\.config
+2026-12-14T10:37:48.0092021Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-14T10:37:48.0108093Z /github/runner_temp/git-credentials-5e4b4af2-94be-4274-9941-0b4b41a6c7c0.config
+2026-12-14T10:37:48.0113572Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-5e4b4af2\-94be\-4274\-9941\-0b4b41a6c7c0\.config
+2026-12-14T10:37:48.0135551Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T10:37:48.0150147Z /github/runner_temp/git-credentials-5e4b4af2-94be-4274-9941-0b4b41a6c7c0.config
+2026-12-14T10:37:48.0156014Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-5e4b4af2\-94be\-4274\-9941\-0b4b41a6c7c0\.config
+2026-12-14T10:37:48.0176699Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T10:37:48.0351354Z Removing credentials config '/home/runner/work/_temp/git-credentials-5e4b4af2-94be-4274-9941-0b4b41a6c7c0.config'
+2026-12-14T10:37:48.0359053Z ##[endgroup]
+2026-12-14T10:37:48.0530416Z ##[group]Run docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+2026-12-14T10:37:48.0530792Z with:
+2026-12-14T10:37:48.0531004Z   registry: ghcr.io
+2026-12-14T10:37:48.0531251Z   username: mohitkumaragarwal
+2026-12-14T10:37:48.0533872Z   password: ***
+2026-12-14T10:37:48.0534091Z   logout: true
+2026-12-14T10:37:48.0534320Z env:
+2026-12-14T10:37:48.0534544Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:37:48.0534826Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:37:48.0535217Z ##[endgroup]
+2026-12-14T10:37:48.2178787Z Logging into ghcr.io...
+2026-12-14T10:37:50.5085873Z Login Succeeded!
+2026-12-14T10:37:50.5193967Z ##[group]Run set -euo pipefail
+2026-12-14T10:37:50.5194349Z set -euo pipefail
+2026-12-14T10:37:50.5194775Z # No tag polling, no inferred identity. resolve-browser-image already
+2026-12-14T10:37:50.5195183Z # pulled this digest on its runner and validated its metadata
+2026-12-14T10:37:50.5195573Z # fingerprint; this pull is a per-runner cache warm-up so the
+2026-12-14T10:37:50.5195959Z # subsequent docker run is local.
+2026-12-14T10:37:50.5196257Z if ! [[ "$IMG" =~ @sha256:[0-9a-f]{64}$ ]]; then
+2026-12-14T10:37:50.5196649Z   echo "::error::IJT_BROWSER_CI_IMAGE is not digest-qualified: ${IMG}" >&2
+2026-12-14T10:37:50.5196990Z   exit 1
+2026-12-14T10:37:50.5197185Z fi
+2026-12-14T10:37:50.5197421Z docker pull "$IMG"
+2026-12-14T10:37:50.5197750Z docker image inspect "$IMG" --format 'id={{.Id}} created={{.Created}}'
+2026-12-14T10:37:50.5220289Z shell: /usr/bin/bash -e {0}
+2026-12-14T10:37:50.5220688Z env:
+2026-12-14T10:37:50.5220942Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:37:50.5221255Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:37:50.5221967Z   IMG: ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci@sha256:39effc596646aa26520e35ecef9ff107b1698a0facb6cbf7a3cbd14e37c394cf
+2026-12-14T10:37:50.5222942Z ##[endgroup]
+2026-12-14T10:37:51.1320176Z ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci@sha256:39effc596646aa26520e35ecef9ff107b1698a0facb6cbf7a3cbd14e37c394cf: Pulling from umati/ua-for-industrial-joining-technologies/ijt-browser-ci
+2026-12-14T10:37:51.5705455Z 4f4fb700ef54: Pulling fs layer
+2026-12-14T10:37:51.5705892Z 46fecb251314: Pulling fs layer
+2026-12-14T10:37:51.5706413Z 16b7ed82be53: Pulling fs layer
+2026-12-14T10:37:51.5706733Z effc291842ec: Pulling fs layer
+2026-12-14T10:37:51.5707013Z e40cbb0fc087: Pulling fs layer
+2026-12-14T10:37:51.5707311Z e9a1366626db: Pulling fs layer
+2026-12-14T10:37:51.5707636Z 0849533303c9: Pulling fs layer
+2026-12-14T10:37:51.5707890Z ad532344a62d: Pulling fs layer
+2026-12-14T10:37:51.5708205Z 245c91b0e5fd: Pulling fs layer
+2026-12-14T10:37:51.5708475Z 49e6042be9e2: Pulling fs layer
+2026-12-14T10:37:51.5708750Z ca85fa4559b2: Pulling fs layer
+2026-12-14T10:37:51.5709066Z 91bed779dc33: Pulling fs layer
+2026-12-14T10:37:51.5709349Z 1f6b508a9dbf: Pulling fs layer
+2026-12-14T10:37:51.5709664Z 31dabcb1de5f: Pulling fs layer
+2026-12-14T10:37:51.5709928Z 2bb54f2f46c9: Pulling fs layer
+2026-12-14T10:37:51.5710199Z 053511de1aba: Pulling fs layer
+2026-12-14T10:37:51.5710486Z cd2512e865a7: Pulling fs layer
+2026-12-14T10:37:51.5710779Z c4ea58393ec3: Pulling fs layer
+2026-12-14T10:37:51.6426075Z 4f4fb700ef54: Already exists
+2026-12-14T10:37:51.7423900Z 1f6b508a9dbf: Download complete
+2026-12-14T10:37:51.7424774Z 053511de1aba: Download complete
+2026-12-14T10:37:51.7429043Z e9a1366626db: Download complete
+2026-12-14T10:37:51.7432110Z 46fecb251314: Download complete
+2026-12-14T10:37:51.7435747Z 91bed779dc33: Download complete
+2026-12-14T10:37:51.7438092Z e40cbb0fc087: Download complete
+2026-12-14T10:37:51.7442182Z 49e6042be9e2: Download complete
+2026-12-14T10:37:51.8430713Z 44136fa355b3: Already exists
+2026-12-14T10:37:51.9443628Z 31dabcb1de5f: Download complete
+2026-12-14T10:37:52.0442308Z effc291842ec: Download complete
+2026-12-14T10:37:52.0446922Z 74199150d6af: Download complete
+2026-12-14T10:37:52.0465108Z 16b7ed82be53: Download complete
+2026-12-14T10:37:52.0484640Z c4ea58393ec3: Download complete
+2026-12-14T10:37:52.1451775Z d4d8fd6226b1: Download complete
+2026-12-14T10:37:52.2460743Z 245c91b0e5fd: Download complete
+2026-12-14T10:37:52.5443875Z 2bb54f2f46c9: Download complete
+2026-12-14T10:37:52.9434391Z cd2512e865a7: Download complete
+2026-12-14T10:37:53.1640629Z 245c91b0e5fd: Pull complete
+2026-12-14T10:37:53.2455550Z ad532344a62d: Download complete
+2026-12-14T10:37:55.4423299Z ca85fa4559b2: Download complete
+2026-12-14T10:37:55.4560437Z cd2512e865a7: Pull complete
+2026-12-14T10:37:55.6502569Z effc291842ec: Pull complete
+2026-12-14T10:37:55.6513823Z c4ea58393ec3: Pull complete
+2026-12-14T10:37:56.1542004Z 2bb54f2f46c9: Pull complete
+2026-12-14T10:37:56.3482123Z 91bed779dc33: Pull complete
+2026-12-14T10:37:56.3497788Z 49e6042be9e2: Pull complete
+2026-12-14T10:37:56.3512068Z 31dabcb1de5f: Pull complete
+2026-12-14T10:37:56.5457192Z e9a1366626db: Pull complete
+2026-12-14T10:37:56.5494254Z 16b7ed82be53: Pull complete
+2026-12-14T10:37:56.6445359Z 1f6b508a9dbf: Pull complete
+2026-12-14T10:37:58.9464855Z ad532344a62d: Pull complete
+2026-12-14T10:37:59.2423125Z 0849533303c9: Download complete
+2026-12-14T10:37:59.2460255Z 46fecb251314: Pull complete
+2026-12-14T10:37:59.2470557Z e40cbb0fc087: Pull complete
+2026-12-14T10:38:04.0494253Z 0849533303c9: Pull complete
+2026-12-14T10:38:07.7458956Z ca85fa4559b2: Pull complete
+2026-12-14T10:38:07.8180255Z 4f4fb700ef54: Pull complete
+2026-12-14T10:38:07.8185874Z 053511de1aba: Pull complete
+2026-12-14T10:38:07.8186894Z Digest: sha256:39effc596646aa26520e35ecef9ff107b1698a0facb6cbf7a3cbd14e37c394cf
+2026-12-14T10:38:07.8187876Z Status: Downloaded newer image for ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci@sha256:39effc596646aa26520e35ecef9ff107b1698a0facb6cbf7a3cbd14e37c394cf
+2026-12-14T10:38:07.8207420Z ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci@sha256:39effc596646aa26520e35ecef9ff107b1698a0facb6cbf7a3cbd14e37c394cf
+2026-12-14T10:38:07.8543399Z id=sha256:39effc596646aa26520e35ecef9ff107b1698a0facb6cbf7a3cbd14e37c394cf created=2026-12-14T10:31:29.434278594Z
+2026-12-14T10:38:07.8697436Z ##[group]Run set -euo pipefail
+2026-12-14T10:38:07.8697798Z set -euo pipefail
+2026-12-14T10:38:07.8698124Z # GitHub metadata envs are propagated so the in-container Python
+2026-12-14T10:38:07.8698563Z # runner can stamp reports/summaries with the run identity. They are
+2026-12-14T10:38:07.8698962Z # informational only; the run still executes under --network=none.
+2026-12-14T10:38:07.8699334Z docker run --rm --init \
+2026-12-14T10:38:07.8699589Z   --network=none \
+2026-12-14T10:38:07.8699852Z   --user "$(id -u):$(id -g)" \
+2026-12-14T10:38:07.8700120Z   -w /workspace \
+2026-12-14T10:38:07.8700381Z   -v "${GITHUB_WORKSPACE}:/workspace" \
+2026-12-14T10:38:07.8700663Z   -e CI=1 \
+2026-12-14T10:38:07.8700903Z   -e IS_DOCKER=true \
+2026-12-14T10:38:07.8701154Z   -e HOME=/opt/ijt-browser-ci/home \
+2026-12-14T10:38:07.8701592Z   -e npm_config_cache=/opt/ijt-browser-ci/npm-cache \
+2026-12-14T10:38:07.8701887Z   -e npm_config_offline=true \
+2026-12-14T10:38:07.8702207Z   -e PIP_CACHE_DIR=/opt/ijt-browser-ci/pip-cache \
+2026-12-14T10:38:07.8702530Z   -e PIP_NO_INDEX=1 \
+2026-12-14T10:38:07.8703061Z   -e PIP_FIND_LINKS=/opt/ijt-browser-ci/pip-wheelhouse \
+2026-12-14T10:38:07.8703380Z   -e SKIP_VENV_INSTALL=1 \
+2026-12-14T10:38:07.8703921Z   -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+2026-12-14T10:38:07.8704258Z   -e IJT_PLAYWRIGHT_SHARD="$SHARD" \
+2026-12-14T10:38:07.8704547Z   -e GITHUB_RUN_ID="${GITHUB_RUN_ID}" \
+2026-12-14T10:38:07.8704874Z   -e GITHUB_RUN_ATTEMPT="${GITHUB_RUN_ATTEMPT}" \
+2026-12-14T10:38:07.8705208Z   -e GITHUB_SHA="${GITHUB_SHA}" \
+2026-12-14T10:38:07.8705500Z   -e GITHUB_REPOSITORY="${GITHUB_REPOSITORY}" \
+2026-12-14T10:38:07.8705833Z   -e GITHUB_SERVER_URL="${GITHUB_SERVER_URL}" \
+2026-12-14T10:38:07.8706129Z   "$IMG" \
+2026-12-14T10:38:07.8706415Z   bash -lc "python run_all_tests.py --suite \"$SUITE\" --verbose"
+2026-12-14T10:38:07.8725023Z shell: /usr/bin/bash -e {0}
+2026-12-14T10:38:07.8725333Z env:
+2026-12-14T10:38:07.8725595Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:38:07.8725884Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:38:07.8726441Z   IMG: ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci@sha256:39effc596646aa26520e35ecef9ff107b1698a0facb6cbf7a3cbd14e37c394cf
+2026-12-14T10:38:07.8726993Z   SUITE: web-client-e2e-features
+2026-12-14T10:38:07.8727264Z   SHARD: 2/2
+2026-12-14T10:38:07.8727512Z ##[endgroup]
+2026-12-14T10:38:15.2026607Z 
+2026-12-14T10:38:15.2027808Z ╔════════════════════════════════════════════════════════════════╗
+2026-12-14T10:38:15.2028378Z ║  IJT Repository Test Runner                                    ║
+2026-12-14T10:38:15.2028841Z ╚════════════════════════════════════════════════════════════════╝
+2026-12-14T10:38:15.2029232Z 10:38:15 [INFO] Python    : 3.14.11
+2026-12-14T10:38:15.2043678Z 10:38:15 [INFO] Platform  : Linux-7.0.0-1018-aws-x86_64-with-glibc2.39
+2026-12-14T10:38:15.2044138Z 10:38:15 [INFO] Repo root : /workspace
+2026-12-14T10:38:15.2044412Z 10:38:15 [INFO] CI        : True
+2026-12-14T10:38:15.2044671Z 10:38:15 [INFO] Private modules: auto
+2026-12-14T10:38:15.2044934Z 10:38:15 [INFO] Timeout   : 600s per suite
+2026-12-14T10:38:15.2066248Z 10:38:15 [WARNING] Tool unavailable: dotnet (dotnet --version) -- dependent suites will fail naturally.
+2026-12-14T10:38:15.2067421Z 10:38:15 [WARNING] Tool unavailable: docker (docker --version) -- dependent suites will fail naturally.
+2026-12-14T10:38:15.2708110Z 10:38:15 [INFO] Running single suite: web-client-e2e-features
+2026-12-14T10:40:23.3087638Z ▶ webclient runner (e2e-features)  [cwd=/workspace/OPC_UA_Clients/Release2/IJT_Web_Client]
+2026-12-14T10:40:23.3090709Z ──────────────────────────────────────────────────────────────────────────────
+2026-12-14T10:40:23.3091708Z 
+2026-12-14T10:40:23.3101067Z =================================================================
+2026-12-14T10:40:23.3101808Z   IJT Web Client — Cross-Platform Test Runner
+2026-12-14T10:40:23.3102263Z =================================================================
+2026-12-14T10:40:23.3103182Z   [INFO] Python  : /usr/local/bin/python
+2026-12-14T10:40:23.3103631Z   [INFO] Root    : /workspace/OPC_UA_Clients/Release2/IJT_Web_Client
+2026-12-14T10:40:23.3104011Z   [INFO] OS      : linux / x86_64
+2026-12-14T10:40:23.3104409Z   [INFO] OPC UA  : not reachable (opc.tcp://localhost:40469)
+2026-12-14T10:40:23.3104836Z   [INFO] WS      : not reachable (ws://localhost:8005)
+2026-12-14T10:40:23.3105163Z   [INFO] Docker  : not needed
+2026-12-14T10:40:23.3105326Z 
+2026-12-14T10:40:23.3105445Z =================================================================
+2026-12-14T10:40:23.3105840Z   STAGE 1  Install / verify Python test dependencies
+2026-12-14T10:40:23.3106183Z =================================================================
+2026-12-14T10:40:23.3106695Z   [INFO] SKIP_VENV_INSTALL=1 — skipping pip install
+2026-12-14T10:40:23.3106920Z 
+2026-12-14T10:40:23.3107026Z CMD: python dependency probe
+2026-12-14T10:40:23.3107194Z 
+2026-12-14T10:40:23.3107316Z =================================================================
+2026-12-14T10:40:23.3107664Z   STAGE 1c  npm install (node_modules missing or empty)
+2026-12-14T10:40:23.3108006Z =================================================================
+2026-12-14T10:40:23.3108482Z   [INFO] Missing npm requirements: package:@playwright/test, package:playwright, bin:playwright
+2026-12-14T10:40:23.3108852Z 
+2026-12-14T10:40:23.3108955Z CMD: npm dependencies
+2026-12-14T10:40:23.3109108Z 
+2026-12-14T10:40:23.3109204Z added 282 packages in 2s
+2026-12-14T10:40:23.3109367Z 
+2026-12-14T10:40:23.3109489Z =================================================================
+2026-12-14T10:40:23.3109809Z   STAGE 5  Install Playwright browsers
+2026-12-14T10:40:23.3110241Z =================================================================
+2026-12-14T10:40:23.3110439Z 
+2026-12-14T10:40:23.3110551Z CMD: playwright chromium availability
+2026-12-14T10:40:23.3110995Z   [INFO] [server] Launching simulator on port 40469 (attempt 1/2, copied to /tmp/ijt-sim/40469)
+2026-12-14T10:40:23.3111457Z   [INFO] Waiting up to 30s for port 40469 ...
+2026-12-14T10:40:23.3111761Z   [PASS] OPC UA server ready on :40469
+2026-12-14T10:40:23.3112097Z   [INFO] Starting WebSocket backend for Playwright E2E on :8005
+2026-12-14T10:40:23.3112446Z   [PASS] WebSocket backend ready on :8005
+2026-12-14T10:40:23.3112633Z 
+2026-12-14T10:40:23.3112919Z =================================================================
+2026-12-14T10:40:23.3113300Z   STAGE 7a  Playwright E2E — features
+2026-12-14T10:40:23.3113584Z =================================================================
+2026-12-14T10:40:23.3113783Z 
+2026-12-14T10:40:23.3113896Z CMD: playwright features-shard-2of2
+2026-12-14T10:40:23.3114080Z 
+2026-12-14T10:40:23.3114084Z 
+2026-12-14T10:40:23.3114207Z Running 33 tests using 1 worker, shard 2 of 2
+2026-12-14T10:40:23.3114408Z 
+2026-12-14T10:40:23.3114800Z [1/33] [features] › tests/e2e/methods.spec.mjs:29:1 › Methods tab: SimulateJobResult is present and callable
+2026-12-14T10:40:23.3115638Z [2/33] [features] › tests/e2e/methods.spec.mjs:37:1 › Methods tab: Simulate_Batch_or_SYNC_Result (all aliases) is callable
+2026-12-14T10:40:23.3116378Z [3/33] [features] › tests/e2e/methods.spec.mjs:49:1 › Methods tab: SimulateEvents (all aliases) is callable
+2026-12-14T10:40:23.3117073Z [4/33] [features] › tests/e2e/methods.spec.mjs:57:1 › Methods tab: running all simulations produces events
+2026-12-14T10:40:23.3117901Z [5/33] [features] › tests/e2e/methods.spec.mjs:70:1 › Methods tab: GetIdentifiers and GetIOSignals accept optional empty arrays in browser flow
+2026-12-14T10:40:23.3118941Z [6/33] [features] › tests/e2e/methods.spec.mjs:80:1 › WS: methodcall for SimulateSingleResult succeeds
+2026-12-14T10:40:23.3119535Z [7/33] [features] › tests/e2e/methods.spec.mjs:99:1 › WS: methodcall with invalid node returns exception (not crash)
+2026-12-14T10:40:23.3120116Z [8/33] [features] › tests/e2e/methods.spec.mjs:115:1 › WS regression: methodcall with wrong key "object_node" returns exception field
+2026-12-14T10:40:23.3120758Z [9/33] [features] › tests/e2e/methods.spec.mjs:130:1 › WS regression: methodcall with correct "objectnode"/"methodnode" keys passes None guard
+2026-12-14T10:40:23.3121322Z [10/33] [features] › tests/e2e/ok-rate.spec.mjs:16:1 › OkRate: view renders after connecting
+2026-12-14T10:40:23.3121755Z [11/33] [features] › tests/e2e/ok-rate.spec.mjs:22:1 › OkRate: percentage value is displayed
+2026-12-14T10:40:23.3122216Z [12/33] [features] › tests/e2e/ok-rate.spec.mjs:31:1 › OkRate: simulate OK result button exists and responds
+2026-12-14T10:40:23.3122860Z [13/33] [features] › tests/e2e/ok-rate.spec.mjs:43:1 › OkRate: simulate NOT OK result button exists and responds
+2026-12-14T10:40:23.3123453Z [14/33] [features] › tests/e2e/ok-rate.spec.mjs:54:1 › OkRate: rate increases to 100% after clearing and simulating one OK
+2026-12-14T10:40:23.3123984Z [15/33] [features] › tests/e2e/ok-rate.spec.mjs:80:1 › OkRate: rate decreases after simulating a NOT OK result
+2026-12-14T10:40:23.3124449Z [16/33] [features] › tests/e2e/ok-rate.spec.mjs:109:1 › OkRate: clear counters resets display
+2026-12-14T10:40:23.3124933Z [17/33] [features] › tests/e2e/results.spec.mjs:20:1 › Results: header with both dropdowns is visible after connect
+2026-12-14T10:40:23.3125558Z [18/33] [features] › tests/e2e/results.spec.mjs:33:1 › Results: single-tightening list has ≥ 4 options after simulation
+2026-12-14T10:40:23.3126095Z [19/33] [features] › tests/e2e/results.spec.mjs:43:1 › Results: latest single-tightening renders .resTightening nodes
+2026-12-14T10:40:23.3126612Z [20/33] [features] › tests/e2e/results.spec.mjs:57:1 › Results: job-result list has ≥ 3 options after simulation
+2026-12-14T10:40:23.3127159Z [21/33] [features] › tests/e2e/results.spec.mjs:67:1 › Results: latest job renders nested .resJob and .resTightening nodes
+2026-12-14T10:40:23.3127693Z [22/33] [features] › tests/e2e/results.spec.mjs:84:1 › Results: batch-result list has ≥ 3 options after simulation
+2026-12-14T10:40:23.3128182Z [23/33] [features] › tests/e2e/results.spec.mjs:94:1 › Results: latest batch renders .resBatch node
+2026-12-14T10:40:23.3128716Z [24/33] [features] › tests/e2e/results.spec.mjs:109:1 › Results: .complewrapper is present in draw area for all result types
+2026-12-14T10:40:23.3129228Z [25/33] [features] › tests/e2e/results.spec.mjs:127:1 › Results: import controls are visible
+2026-12-14T10:40:23.3129740Z [26/33] [features] › tests/e2e/results.spec.mjs:134:1 › Results: skip-duplicates import mode reports duplicate skip reason
+2026-12-14T10:40:23.3130297Z [27/33] [features] › tests/e2e/results.spec.mjs:168:1 › WS: result event payload has valid ResultMetaData structure
+2026-12-14T10:40:23.3130828Z [28/33] [features] › tests/e2e/servers.spec.mjs:44:1 › Servers: tab is reachable from Settings view level
+2026-12-14T10:40:23.3131311Z [29/33] [features] › tests/e2e/servers.spec.mjs:49:1 › Servers: server list renders after opening tab
+2026-12-14T10:40:23.3131901Z [30/33] [features] › tests/e2e/servers.spec.mjs:56:1 › Servers: LOCAL endpoint appears in the server list
+2026-12-14T10:40:23.3132410Z [31/33] [features] › tests/e2e/servers.spec.mjs:62:1 › Servers: Add new server button exists in Settings view
+2026-12-14T10:40:23.3133107Z [32/33] [features] › tests/e2e/servers.spec.mjs:69:1 › Servers: saving with one invalid endpoint still keeps valid rows
+2026-12-14T10:40:23.3133694Z [33/33] [features] › tests/e2e/servers.spec.mjs:84:1 › Servers: page does not crash when switching between view levels rapidly
+2026-12-14T10:40:23.3134058Z   33 passed (1.9m)
+2026-12-14T10:40:23.3134157Z 
+2026-12-14T10:40:23.3134252Z =================================================================
+2026-12-14T10:40:23.3134550Z   TEST SUMMARY
+2026-12-14T10:40:23.3134721Z =================================================================
+2026-12-14T10:40:23.3135030Z   [PASS]  pip-install                         exit=0  0.0s
+2026-12-14T10:40:23.3135279Z          ^ skipped via SKIP_VENV_INSTALL
+2026-12-14T10:40:23.3135513Z   [PASS]  npm-install                         exit=0  2.3s
+2026-12-14T10:40:23.3135776Z   [PASS]  playwright-install                  exit=0  0.2s
+2026-12-14T10:40:23.3136029Z          ^ chromium browser already installed
+2026-12-14T10:40:23.3136352Z   [PASS]  playwright-features                 exit=0  112.7s
+2026-12-14T10:40:23.3136516Z 
+2026-12-14T10:40:23.3136589Z   Total time: 127.9s
+2026-12-14T10:40:23.3136691Z 
+2026-12-14T10:40:23.3136778Z   ALL TESTS PASSED
+2026-12-14T10:40:23.3136962Z =================================================================
+2026-12-14T10:40:23.3137115Z 
+2026-12-14T10:40:23.3137117Z 
+2026-12-14T10:40:23.3137182Z [stderr]
+2026-12-14T10:40:23.3137442Z npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+2026-12-14T10:40:23.3137879Z npm warn install-scripts   tesseract.js@7.0.0 (postinstall: opencollective-postinstall || true)
+2026-12-14T10:40:23.3138215Z npm warn install-scripts
+2026-12-14T10:40:23.3138576Z npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+2026-12-14T10:40:23.3139119Z [WebServer]  WARN  Checking for updates failed (use `--debug` to see full error)
+2026-12-14T10:40:23.3139479Z   ✔ web-client-e2e-features (128.0s)
+2026-12-14T10:40:23.3139771Z 10:40:23 [INFO] Timing JSON: /workspace/test-results/timing/timing-aggregate.json
+2026-12-14T10:40:23.3785292Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-14T10:40:23.3785666Z with:
+2026-12-14T10:40:23.3785980Z   name: results-live-webclient-web-client-e2e-features-shard-2of2
+2026-12-14T10:40:23.3786391Z   path: OPC_UA_Clients/Release2/IJT_Web_Client/test-results/
+2026-12-14T10:40:23.3786725Z   retention-days: 3
+2026-12-14T10:40:23.3786992Z   if-no-files-found: warn
+2026-12-14T10:40:23.3787266Z   compression-level: 6
+2026-12-14T10:40:23.3787502Z   overwrite: false
+2026-12-14T10:40:23.3787804Z   include-hidden-files: false
+2026-12-14T10:40:23.3788053Z   archive: true
+2026-12-14T10:40:23.3788288Z env:
+2026-12-14T10:40:23.3788516Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:40:23.3788779Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:40:23.3789096Z ##[endgroup]
+2026-12-14T10:40:23.4940748Z With the provided path, there will be 9 files uploaded
+2026-12-14T10:40:23.4944293Z Artifact name is valid!
+2026-12-14T10:40:23.4945013Z Root directory input is valid!
+2026-12-14T10:40:24.1939114Z Uploading artifact: results-live-webclient-web-client-e2e-features-shard-2of2.zip
+2026-12-14T10:40:24.1966457Z Beginning upload of artifact content to blob storage
+2026-12-14T10:40:25.0668945Z Uploaded bytes 159667
+2026-12-14T10:40:25.1562436Z Finished uploading artifact content to blob storage!
+2026-12-14T10:40:25.1563425Z SHA256 digest of uploaded artifact is 6899a5dc6df2cd119a2621e7e319c26f66e4cc5fc9b5c48c80f5be75b8fbc2e1
+2026-12-14T10:40:25.1564178Z Finalizing artifact upload
+2026-12-14T10:40:25.6629405Z Artifact results-live-webclient-web-client-e2e-features-shard-2of2 successfully finalized. Artifact ID 16741152476
+2026-12-14T10:40:25.6630537Z Artifact results-live-webclient-web-client-e2e-features-shard-2of2 has been successfully uploaded! Final size is 159667 bytes. Artifact ID is 16741152476
+2026-12-14T10:40:25.6631609Z Artifact download URL: https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions/runs/49263826239/artifacts/16741152476
+2026-12-14T10:40:25.6769474Z Post job cleanup.
+2026-12-14T10:40:25.8354263Z ##[group]Logout from ghcr.io
+2026-12-14T10:40:25.8389488Z [command]/usr/bin/docker logout ghcr.io
+2026-12-14T10:40:25.8509657Z Removing login credentials for ghcr.io
+2026-12-14T10:40:25.8531589Z ##[endgroup]
+2026-12-14T10:40:25.8532443Z ##[group]Post cache
+2026-12-14T10:40:25.8533035Z State not set
+2026-12-14T10:40:25.8533427Z ##[endgroup]
+2026-12-14T10:40:25.8653883Z Post job cleanup.
+2026-12-14T10:40:25.9321044Z [command]/usr/bin/git version
+2026-12-14T10:40:25.9360237Z git version 2.56.1
+2026-12-14T10:40:25.9384261Z Temporarily overriding HOME='/home/runner/work/_temp/b687f331-8c66-4b8b-a13d-4d7474cf3095' before making global git config changes
+2026-12-14T10:40:25.9385284Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T10:40:25.9389808Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:40:25.9410926Z Removing SSH command configuration
+2026-12-14T10:40:25.9415093Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:40:25.9438564Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T10:40:25.9630210Z Removing HTTP extra header
+2026-12-14T10:40:25.9634484Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:40:25.9667459Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T10:40:25.9939782Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:40:25.9940469Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:40:25.9957902Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T10:40:26.0321784Z Cleaning up orphan processes

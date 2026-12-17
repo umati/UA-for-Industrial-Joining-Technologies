@@ -1,0 +1,376 @@
+﻿2026-12-01T18:39:09.1844054Z Current runner version: '2.338.2'
+2026-12-01T18:39:09.1878837Z ##[group]Runner Image Provisioner
+2026-12-01T18:39:09.1879901Z Hosted Compute Agent
+2026-12-01T18:39:09.1880699Z Version: 20261111.635
+2026-12-01T18:39:09.1881468Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-01T18:39:09.1882359Z Build Date: 2026-11-11T01:49:01Z
+2026-12-01T18:39:09.1883168Z Worker ID: {0eecf326-11f5-4550-9846-72159423be91}
+2026-12-01T18:39:09.1883977Z Region: eastus
+2026-12-01T18:39:09.1884617Z Cloud: Azure
+2026-12-01T18:39:09.1885186Z ##[endgroup]
+2026-12-01T18:39:09.1887190Z ##[group]Operating System
+2026-12-01T18:39:09.1888068Z Microsoft Windows Server 2025
+2026-12-01T18:39:09.1888762Z 10.0.26100
+2026-12-01T18:39:09.1889332Z Datacenter
+2026-12-01T18:39:09.1890015Z ##[endgroup]
+2026-12-01T18:39:09.1890642Z ##[group]Runner Image
+2026-12-01T18:39:09.1891342Z Image: windows-2025-vs2026
+2026-12-01T18:39:09.1892073Z Version: 20261123.321.1
+2026-12-01T18:39:09.1894025Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+2026-12-01T18:39:09.1896187Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+2026-12-01T18:39:09.1897441Z ##[endgroup]
+2026-12-01T18:39:09.1898850Z ##[group]GITHUB_TOKEN Permissions
+2026-12-01T18:39:09.1900932Z Contents: read
+2026-12-01T18:39:09.1901628Z Metadata: read
+2026-12-01T18:39:09.1902412Z ##[endgroup]
+2026-12-01T18:39:09.1904541Z Secret source: Actions
+2026-12-01T18:39:09.1905320Z Cache mode: write
+2026-12-01T18:39:09.1905882Z Prepare workflow directory
+2026-12-01T18:39:09.2259146Z Prepare all required actions
+2026-12-01T18:39:09.2329754Z Getting action download info
+2026-12-01T18:39:09.5638075Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-01T18:39:09.6756567Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-01T18:39:09.7974908Z Download action repository 'umati/UA-for-Industrial-Joining-Technologies@26083adb2f10896d4812526e496b49d0fc30ea58' (SHA:26083adb2f10896d4812526e496b49d0fc30ea58)
+2026-12-01T18:39:11.3381406Z Download action repository 'docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069' (SHA:f87e5991a6d7451dcb8d9637bfbc97413f497069)
+2026-12-01T18:39:11.8544250Z Download action repository 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc' (SHA:c3c9e263c25d99ce0380d002d59b67737d91b0dc)
+2026-12-01T18:39:12.5980956Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-01T18:39:12.8084975Z Complete job name: Console OPC UA Security - Windows
+2026-12-01T18:39:12.9270947Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-01T18:39:12.9271901Z with:
+2026-12-01T18:39:12.9272083Z   persist-credentials: false
+2026-12-01T18:39:12.9272378Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-01T18:39:12.9274990Z   token: ***
+2026-12-01T18:39:12.9275187Z   ssh-strict: true
+2026-12-01T18:39:12.9275344Z   ssh-user: git
+2026-12-01T18:39:12.9275497Z   clean: true
+2026-12-01T18:39:12.9275668Z   sparse-checkout-cone-mode: true
+2026-12-01T18:39:12.9275863Z   fetch-depth: 1
+2026-12-01T18:39:12.9276012Z   fetch-tags: false
+2026-12-01T18:39:12.9276160Z   show-progress: true
+2026-12-01T18:39:12.9276316Z   lfs: false
+2026-12-01T18:39:12.9276451Z   submodules: false
+2026-12-01T18:39:12.9276601Z   set-safe-directory: true
+2026-12-01T18:39:12.9276783Z   allow-unsafe-pr-checkout: false
+2026-12-01T18:39:12.9277185Z env:
+2026-12-01T18:39:12.9277339Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T18:39:12.9277594Z ##[endgroup]
+2026-12-01T18:39:13.0552949Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-01T18:39:13.0554227Z ##[group]Getting Git version info
+2026-12-01T18:39:13.0557168Z Working directory is 'D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies'
+2026-12-01T18:39:13.1205948Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-01T18:39:13.4324424Z git version 2.56.1.windows.1
+2026-12-01T18:39:13.4371994Z ##[endgroup]
+2026-12-01T18:39:13.4386727Z Temporarily overriding HOME='D:\a\_temp\e063af3a-26ab-499a-92cc-f0f785677e8a' before making global git config changes
+2026-12-01T18:39:13.4387323Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T18:39:13.4396120Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies
+2026-12-01T18:39:13.5048716Z Deleting the contents of 'D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies'
+2026-12-01T18:39:13.5053285Z ##[group]Determining repository object format
+2026-12-01T18:39:13.5055237Z ##[endgroup]
+2026-12-01T18:39:13.5055611Z ##[group]Initializing the repository
+2026-12-01T18:39:13.5063334Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies
+2026-12-01T18:39:13.6169518Z Initialized empty Git repository in D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-01T18:39:13.6215851Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-01T18:39:13.6872088Z ##[endgroup]
+2026-12-01T18:39:13.6872629Z ##[group]Disabling automatic garbage collection
+2026-12-01T18:39:13.6880741Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-01T18:39:13.7251469Z ##[endgroup]
+2026-12-01T18:39:13.7251992Z ##[group]Setting up auth
+2026-12-01T18:39:13.7252374Z Removing SSH command configuration
+2026-12-01T18:39:13.7262805Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T18:39:13.7627008Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-01T18:39:15.2310887Z Removing HTTP extra header
+2026-12-01T18:39:15.2319773Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T18:39:15.2651181Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-01T18:39:15.7637355Z Removing includeIf entries pointing to credentials config files
+2026-12-01T18:39:15.7646741Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T18:39:15.7981834Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-01T18:39:16.2886036Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-de91d787-b4b0-483c-a9e7-1b3020a48f40.config http.https://github.com/.extraheader "AUTHORIZATION: basic [REDACTED_AUTH]"
+2026-12-01T18:39:16.3236291Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path D:\a\_temp\git-credentials-de91d787-b4b0-483c-a9e7-1b3020a48f40.config
+2026-12-01T18:39:16.3568614Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path D:\a\_temp\git-credentials-de91d787-b4b0-483c-a9e7-1b3020a48f40.config
+2026-12-01T18:39:16.3953009Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-de91d787-b4b0-483c-a9e7-1b3020a48f40.config
+2026-12-01T18:39:16.4326990Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-de91d787-b4b0-483c-a9e7-1b3020a48f40.config
+2026-12-01T18:39:16.4667809Z ##[endgroup]
+2026-12-01T18:39:16.4668146Z ##[group]Fetching the repository
+2026-12-01T18:39:16.4681892Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +26083adb2f10896d4812526e496b49d0fc30ea58:refs/remotes/origin/main
+2026-12-01T18:39:17.8486019Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-01T18:39:17.8486864Z  * [new ref]         26083adb2f10896d4812526e496b49d0fc30ea58 -> origin/main
+2026-12-01T18:39:17.8536478Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
+2026-12-01T18:39:17.8947027Z   origin/main
+2026-12-01T18:39:17.8995788Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/main
+2026-12-01T18:39:17.9337981Z 26083adb2f10896d4812526e496b49d0fc30ea58
+2026-12-01T18:39:17.9372507Z ##[endgroup]
+2026-12-01T18:39:17.9372837Z ##[group]Determining the checkout info
+2026-12-01T18:39:17.9373512Z ##[endgroup]
+2026-12-01T18:39:17.9381299Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-01T18:39:18.0207306Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-01T18:39:18.0554126Z ##[group]Checking out the ref
+2026-12-01T18:39:18.0564960Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-12-01T18:39:18.5078800Z Switched to a new branch 'main'
+2026-12-01T18:39:18.5147100Z branch 'main' set up to track 'origin/main'.
+2026-12-01T18:39:18.5228905Z ##[endgroup]
+2026-12-01T18:39:18.5693895Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-01T18:39:18.6005422Z 26083adb2f10896d4812526e496b49d0fc30ea58
+2026-12-01T18:39:18.6051914Z ##[group]Removing auth
+2026-12-01T18:39:18.6052361Z Removing SSH command configuration
+2026-12-01T18:39:18.6061595Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T18:39:18.6413783Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-01T18:39:19.1518561Z Removing HTTP extra header
+2026-12-01T18:39:19.1526233Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T18:39:19.1869564Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-01T18:39:19.7053978Z Removing includeIf entries pointing to credentials config files
+2026-12-01T18:39:19.7060172Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T18:39:19.7377580Z includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-01T18:39:19.7379246Z includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-01T18:39:19.7379924Z includeif.gitdir:/github/workspace/.git.path
+2026-12-01T18:39:19.7380299Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T18:39:19.7420887Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-01T18:39:19.7726017Z D:\a\_temp\git-credentials-de91d787-b4b0-483c-a9e7-1b3020a48f40.config
+2026-12-01T18:39:19.7768576Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path D\:\\a\\_temp\\git\-credentials\-de91d787\-b4b0\-483c\-a9e7\-1b3020a48f40\.config
+2026-12-01T18:39:19.8116466Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-01T18:39:19.8402586Z D:\a\_temp\git-credentials-de91d787-b4b0-483c-a9e7-1b3020a48f40.config
+2026-12-01T18:39:19.8445412Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-de91d787\-b4b0\-483c\-a9e7\-1b3020a48f40\.config
+2026-12-01T18:39:19.8769226Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-01T18:39:19.9049423Z /github/runner_temp/git-credentials-de91d787-b4b0-483c-a9e7-1b3020a48f40.config
+2026-12-01T18:39:19.9090489Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-de91d787\-b4b0\-483c\-a9e7\-1b3020a48f40\.config
+2026-12-01T18:39:19.9419849Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-01T18:39:19.9746518Z /github/runner_temp/git-credentials-de91d787-b4b0-483c-a9e7-1b3020a48f40.config
+2026-12-01T18:39:19.9797276Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-de91d787\-b4b0\-483c\-a9e7\-1b3020a48f40\.config
+2026-12-01T18:39:20.0229234Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-01T18:39:20.6547321Z Removing credentials config 'D:\a\_temp\git-credentials-de91d787-b4b0-483c-a9e7-1b3020a48f40.config'
+2026-12-01T18:39:20.6558450Z ##[endgroup]
+2026-12-01T18:39:20.6939030Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-01T18:39:20.6939448Z with:
+2026-12-01T18:39:20.6939731Z   python-version-file: .python-version
+2026-12-01T18:39:20.6940092Z   check-latest: false
+2026-12-01T18:39:20.6942257Z   token: ***
+2026-12-01T18:39:20.6942517Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-01T18:39:20.6942827Z   update-environment: true
+2026-12-01T18:39:20.6943012Z   allow-prereleases: false
+2026-12-01T18:39:20.6943180Z   freethreaded: false
+2026-12-01T18:39:20.6943349Z env:
+2026-12-01T18:39:20.6943507Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T18:39:20.6943707Z ##[endgroup]
+2026-12-01T18:39:20.8181559Z Resolved .python-version as 3.14
+2026-12-01T18:39:20.8182767Z ##[group]Installed versions
+2026-12-01T18:39:20.8358516Z Successfully set up CPython (3.14.10)
+2026-12-01T18:39:20.8359373Z ##[endgroup]
+2026-12-01T18:39:20.8616727Z ##[group]Run umati/UA-for-Industrial-Joining-Technologies/.github/actions/setup-uv-pypi@26083adb2f10896d4812526e496b49d0fc30ea58
+2026-12-01T18:39:20.8617283Z env:
+2026-12-01T18:39:20.8617460Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T18:39:20.8617751Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:20.8618118Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-01T18:39:20.8618465Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:20.8618769Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:20.8619057Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:20.8619291Z ##[endgroup]
+2026-12-01T18:39:20.8667380Z ##[start-action display=Install pinned uv from PyPI;id=__self.__run]
+2026-12-01T18:39:20.8841464Z ##[group]Run set -euo pipefail
+2026-12-01T18:39:20.8841742Z set -euo pipefail
+2026-12-01T18:39:20.8842032Z pin_file="${GITHUB_WORKSPACE}/.uv-version"
+2026-12-01T18:39:20.8842298Z if [[ ! -f "${pin_file}" ]]; then
+2026-12-01T18:39:20.8842513Z   echo "Missing ${pin_file}" >&2
+2026-12-01T18:39:20.8842705Z   exit 1
+2026-12-01T18:39:20.8842846Z fi
+2026-12-01T18:39:20.8843041Z version="$(tr -d '[:space:]' < "${pin_file}")"
+2026-12-01T18:39:20.8843341Z if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([a-zA-Z0-9._+-]*)?$ ]]; then
+2026-12-01T18:39:20.8843671Z   echo "Invalid .uv-version contents: '${version}'" >&2
+2026-12-01T18:39:20.8843906Z   exit 1
+2026-12-01T18:39:20.8844047Z fi
+2026-12-01T18:39:20.8844561Z python -m pip install --disable-pip-version-check --no-input "uv==${version}"
+2026-12-01T18:39:20.8844930Z installed="$(uv --version | awk '{print $2}')"
+2026-12-01T18:39:20.8845172Z if [[ "${installed}" != "${version}" ]]; then
+2026-12-01T18:39:20.8845424Z   echo "Expected uv ${version}, got ${installed}" >&2
+2026-12-01T18:39:20.8845654Z   exit 1
+2026-12-01T18:39:20.8845784Z fi
+2026-12-01T18:39:20.8845957Z echo "Installed uv ${installed} from PyPI"
+2026-12-01T18:39:20.9171205Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-01T18:39:20.9171572Z env:
+2026-12-01T18:39:20.9171755Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T18:39:20.9172039Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:20.9172390Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-01T18:39:20.9172727Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:20.9173034Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:20.9173353Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:20.9173586Z ##[endgroup]
+2026-12-01T18:39:26.4799691Z Collecting uv==0.13.10
+2026-12-01T18:39:26.5251668Z   Downloading uv-0.13.10-py3-none-win_amd64.whl.metadata (11 kB)
+2026-12-01T18:39:26.5651020Z Downloading uv-0.13.10-py3-none-win_amd64.whl (15.7 MB)
+2026-12-01T18:39:26.8444072Z    ---------------------------------------- 15.7/15.7 MB 60.4 MB/s  0:00:00
+2026-12-01T18:39:27.1234937Z Installing collected packages: uv
+2026-12-01T18:39:27.2658844Z Successfully installed uv-0.13.10
+2026-12-01T18:39:27.7733543Z Installed uv 0.13.10 from PyPI
+2026-12-01T18:39:27.7779870Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=6911]
+2026-12-01T18:39:27.7936172Z ##[group]Run python run_all_tests.py --opcua-security --opcua-security-target console-client-opcua-security-windows --opcua-security-sut windows --junit-xml test-results/opcua-security-console-client-opcua-security-windows.xml
+2026-12-01T18:39:27.7937571Z python run_all_tests.py --opcua-security --opcua-security-target console-client-opcua-security-windows --opcua-security-sut windows --junit-xml test-results/opcua-security-console-client-opcua-security-windows.xml
+2026-12-01T18:39:27.8716744Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-01T18:39:27.8717042Z env:
+2026-12-01T18:39:27.8717226Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T18:39:27.8717506Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:27.8717860Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-01T18:39:27.8718206Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:27.8718610Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:27.8718912Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:39:27.8719162Z   IJT_OPCUA_SECURITY_SUT: windows
+2026-12-01T18:39:27.8720203Z   IJT_OPCUA_SECURITY_TARGET: console-client-opcua-security-windows
+2026-12-01T18:39:27.8720470Z   IJT_DOCKER_COMPOSE_BUILD: 0
+2026-12-01T18:39:27.8720655Z   OPCUA_SERVER_PORT: 40477
+2026-12-01T18:39:27.8720909Z   OPCUA_SERVER_URL: opc.tcp://localhost:40477
+2026-12-01T18:39:27.8721146Z ##[endgroup]
+2026-12-01T18:39:28.2603825Z   Synchronizing .venv_test with uv (group dev)...
+2026-12-01T18:39:28.3759376Z Using CPython 3.14.10 interpreter at: C:\hostedtoolcache\windows\Python\3.14.10\x64\python3.exe
+2026-12-01T18:39:28.3760039Z Creating virtual environment at: .venv_test
+2026-12-01T18:39:28.4020296Z Resolved 68 packages in 1ms
+2026-12-01T18:39:28.5362889Z Downloading pip (1.9MiB)
+2026-12-01T18:39:28.5600108Z Downloading pyright (5.9MiB)
+2026-12-01T18:39:28.5608989Z Downloading virtualenv (5.5MiB)
+2026-12-01T18:39:28.5632184Z Downloading ruff (9.9MiB)
+2026-12-01T18:39:28.5711738Z Downloading pygments (1.2MiB)
+2026-12-01T18:39:28.5736754Z Downloading ast-serialize (1.1MiB)
+2026-12-01T18:39:28.5758004Z Downloading cryptography (3.6MiB)
+2026-12-01T18:39:28.6854646Z Downloading mypy (11.0MiB)
+2026-12-01T18:39:29.0666383Z  Downloaded ast-serialize
+2026-12-01T18:39:35.3056844Z  Downloaded ruff
+2026-12-01T18:39:35.3638707Z  Downloaded virtualenv
+2026-12-01T18:39:36.5383815Z  Downloaded cryptography
+2026-12-01T18:39:36.7184745Z  Downloaded pygments
+2026-12-01T18:39:37.9792765Z  Downloaded pip
+2026-12-01T18:39:39.6714420Z  Downloaded mypy
+2026-12-01T18:39:42.7281215Z  Downloaded pyright
+2026-12-01T18:39:42.7308268Z Prepared 67 packages in 14.32s
+2026-12-01T18:39:42.7345262Z warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+2026-12-01T18:39:42.7355249Z          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+2026-12-01T18:39:42.7356250Z          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+2026-12-01T18:39:47.6274978Z Installed 67 packages in 4.89s
+2026-12-01T18:39:47.6276592Z  + aiofiles==25.1.0
+2026-12-01T18:39:47.6278255Z  + aiosqlite==0.22.1
+2026-12-01T18:39:47.6279117Z  + anyio==4.16.0
+2026-12-01T18:39:47.6280158Z  + ast-serialize==0.13.1
+2026-12-01T18:39:47.6281241Z  + asyncua==2.1.0
+2026-12-01T18:39:47.6282285Z  + bandit==1.9.4
+2026-12-01T18:39:47.6283090Z  + boolean-py==5.0
+2026-12-01T18:39:47.6284051Z  + cachecontrol==0.15.0
+2026-12-01T18:39:47.6285235Z  + certifi==2026.11.20
+2026-12-01T18:39:47.6286172Z  + cffi==2.1.1
+2026-12-01T18:39:47.6287608Z  + cfgv==3.5.0
+2026-12-01T18:39:47.6288697Z  + charset-normalizer==3.5.3
+2026-12-01T18:39:47.6289642Z  + colorama==0.4.6
+2026-12-01T18:39:47.6290726Z  + coverage==7.18.0
+2026-12-01T18:39:47.6293917Z  + cryptography==50.0.2
+2026-12-01T18:39:47.6294352Z  + cyclonedx-python-lib==11.13.0
+2026-12-01T18:39:47.6294558Z  + defusedxml==0.7.1
+2026-12-01T18:39:47.6295497Z  + detect-secrets==1.5.0
+2026-12-01T18:39:47.6296405Z  + distlib==0.4.4
+2026-12-01T18:39:47.6297307Z  + filelock==4.3.2
+2026-12-01T18:39:47.6298599Z  + identify==2.6.20
+2026-12-01T18:39:47.6299367Z  + idna==3.20
+2026-12-01T18:39:47.6300278Z  + iniconfig==2.3.1
+2026-12-01T18:39:47.6301430Z  + librt==0.17.0
+2026-12-01T18:39:47.6302452Z  + license-expression==30.4.4
+2026-12-01T18:39:47.6303601Z  + markdown-it-py==4.3.0
+2026-12-01T18:39:47.6304551Z  + mdurl==0.1.2
+2026-12-01T18:39:47.6305426Z  + msgpack==1.2.4
+2026-12-01T18:39:47.6306401Z  + mypy==2.4.1
+2026-12-01T18:39:47.6307215Z  + mypy-extensions==1.2.0
+2026-12-01T18:39:47.6308220Z  + nodeenv==1.12.0
+2026-12-01T18:39:47.6309128Z  + orjson==3.13.0
+2026-12-01T18:39:47.6310072Z  + packageurl-python==0.17.6
+2026-12-01T18:39:47.6310987Z  + packaging==26.4
+2026-12-01T18:39:47.6312043Z  + pathspec==1.1.1
+2026-12-01T18:39:47.6312955Z  + pip==26.3
+2026-12-01T18:39:47.6313892Z  + pip-api==0.0.35
+2026-12-01T18:39:47.6314856Z  + pip-audit==2.10.1
+2026-12-01T18:39:47.6315897Z  + pip-requirements-parser==32.0.1
+2026-12-01T18:39:47.6317178Z  + platformdirs==4.14.9
+2026-12-01T18:39:47.6318367Z  + pluggy==1.7.0
+2026-12-01T18:39:47.6319429Z  + pre-commit==4.7.0
+2026-12-01T18:39:47.6320692Z  + py-serializable==2.2.0
+2026-12-01T18:39:47.6321439Z  + pycparser==3.12
+2026-12-01T18:39:47.6322513Z  + pyfakefs==6.3.2
+2026-12-01T18:39:47.6323477Z  + pygments==2.21.0
+2026-12-01T18:39:47.6324485Z  + pyparsing==3.3.3
+2026-12-01T18:39:47.6325471Z  + pyright==1.1.414
+2026-12-01T18:39:47.6326934Z  + pytest==9.2.0
+2026-12-01T18:39:47.6328327Z  + pytest-asyncio==1.5.0
+2026-12-01T18:39:47.6329300Z  + pytest-cov==7.1.0
+2026-12-01T18:39:47.6330274Z  + pytest-timeout==2.4.0
+2026-12-01T18:39:47.6331409Z  + python-dateutil==4.0.0
+2026-12-01T18:39:47.6332219Z  + python-discovery==1.9.8
+2026-12-01T18:39:47.6333087Z  + pytz==2026.6
+2026-12-01T18:39:47.6334167Z  + pyyaml==6.0.4
+2026-12-01T18:39:47.6335202Z  + requests==2.34.2
+2026-12-01T18:39:47.6336160Z  + rich==15.0.0
+2026-12-01T18:39:47.6338336Z  + ruff==0.17.6
+2026-12-01T18:39:47.6338915Z  + sortedcontainers==2.4.0
+2026-12-01T18:39:47.6340110Z  + stevedore==5.10.0
+2026-12-01T18:39:47.6341036Z  + tomli==2.5.0
+2026-12-01T18:39:47.6342014Z  + tomli-w==1.2.0
+2026-12-01T18:39:47.6342938Z  + typing-extensions==4.16.0
+2026-12-01T18:39:47.6343844Z  + tzdata==2026.6
+2026-12-01T18:39:47.6344862Z  + urllib3==2.8.0
+2026-12-01T18:39:47.6345868Z  + virtualenv==21.15.14
+2026-12-01T18:39:47.8138500Z   Re-launching under venv Python: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Console_Client\.venv_test\Scripts\python.exe
+2026-12-01T18:39:47.9107227Z 
+2026-12-01T18:39:47.9110268Z ╔══════════════════════════════════════════════════╗
+2026-12-01T18:39:47.9110944Z ║  IJT Console Client — Test Suite                 ║
+2026-12-01T18:39:47.9111436Z ╚══════════════════════════════════════════════════╝
+2026-12-01T18:39:47.9111691Z 
+2026-12-01T18:39:47.9111831Z   ── Sanity Checks ──
+2026-12-01T18:39:47.9111988Z 
+2026-12-01T18:39:47.9112131Z   ── OPC UA Security ──
+2026-12-01T18:44:36.7825184Z ────────────────────────────────────────────────────
+2026-12-01T18:44:36.7856464Z   [SANITY] Python >= 3.14 ..................... PASS (0.0s)  (3.14.10)
+2026-12-01T18:44:36.7857148Z   [SANITY] uv.lock ............................ PASS (0.0s)
+2026-12-01T18:44:36.7857663Z   [SANITY] pyproject.toml ..................... PASS (0.0s)
+2026-12-01T18:44:36.7858133Z   [SANITY] test-results/ dir .................. PASS (0.0s)
+2026-12-01T18:44:36.7858894Z   [OPC UA SECURITY] console-client-opcua-security-windows (windows)  PASS (288.9s)  (39 passed in 286.39s (0:04:46))
+2026-12-01T18:44:36.7859738Z ────────────────────────────────────────────────────
+2026-12-01T18:44:36.7861516Z   Result: PASS  passed=5  warned=0  failed=0  skipped=0  (elapsed: 288.9s)
+2026-12-01T18:44:36.7862191Z ════════════════════════════════════════════════════
+2026-12-01T18:44:36.7862472Z 
+2026-12-01T18:44:36.9293567Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-01T18:44:36.9294062Z with:
+2026-12-01T18:44:36.9294436Z   name: results-console-client-opcua-security-console-client-opcua-security-windows
+2026-12-01T18:44:36.9294907Z   path: OPC_UA_Clients/Release2/IJT_Console_Client/test-results/
+2026-12-01T18:44:36.9295158Z   retention-days: 14
+2026-12-01T18:44:36.9295364Z   if-no-files-found: warn
+2026-12-01T18:44:36.9295625Z   compression-level: 6
+2026-12-01T18:44:36.9295835Z   overwrite: false
+2026-12-01T18:44:36.9296044Z   include-hidden-files: false
+2026-12-01T18:44:36.9296280Z   archive: true
+2026-12-01T18:44:36.9296471Z env:
+2026-12-01T18:44:36.9296669Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-01T18:44:36.9296989Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:44:36.9297388Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-01T18:44:36.9297861Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:44:36.9298409Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:44:36.9298762Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-01T18:44:36.9299048Z ##[endgroup]
+2026-12-01T18:44:37.0831165Z With the provided path, there will be 1 file uploaded
+2026-12-01T18:44:37.0835620Z Artifact name is valid!
+2026-12-01T18:44:37.0836950Z Root directory input is valid!
+2026-12-01T18:44:37.2681281Z Uploading artifact: results-console-client-opcua-security-console-client-opcua-security-windows.zip
+2026-12-01T18:44:37.2712043Z Beginning upload of artifact content to blob storage
+2026-12-01T18:44:37.3372407Z Uploaded bytes 1050
+2026-12-01T18:44:37.3535637Z Finished uploading artifact content to blob storage!
+2026-12-01T18:44:37.3536436Z SHA256 digest of uploaded artifact is 7d3ed5005fbdd0e5425e296d284a84b184c5d1f878def80afb1d666d993851b5
+2026-12-01T18:44:37.3537144Z Finalizing artifact upload
+2026-12-01T18:44:37.7228920Z Artifact results-console-client-opcua-security-console-client-opcua-security-windows successfully finalized. Artifact ID 15524532362
+2026-12-01T18:44:37.7229976Z Artifact results-console-client-opcua-security-console-client-opcua-security-windows has been successfully uploaded! Final size is 1050 bytes. Artifact ID is 15524532362
+2026-12-01T18:44:37.7236270Z Artifact download URL: https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions/runs/46717181161/artifacts/15524532362
+2026-12-01T18:44:37.7542556Z Post job cleanup.
+2026-12-01T18:44:37.9076196Z Post job cleanup.
+2026-12-01T18:44:38.0698984Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-01T18:44:38.1009343Z git version 2.56.1.windows.1
+2026-12-01T18:44:38.1069607Z Temporarily overriding HOME='D:\a\_temp\28fddd91-2744-41a6-84a0-971b141a17c4' before making global git config changes
+2026-12-01T18:44:38.1070637Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T18:44:38.1078620Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies
+2026-12-01T18:44:38.1421899Z Removing SSH command configuration
+2026-12-01T18:44:38.1431705Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T18:44:38.1767262Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-01T18:44:38.6497265Z Removing HTTP extra header
+2026-12-01T18:44:38.6506389Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T18:44:38.6924761Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-01T18:44:39.1871534Z Removing includeIf entries pointing to credentials config files
+2026-12-01T18:44:39.1881593Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T18:44:39.2203108Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-01T18:44:39.7578710Z Cleaning up orphan processes

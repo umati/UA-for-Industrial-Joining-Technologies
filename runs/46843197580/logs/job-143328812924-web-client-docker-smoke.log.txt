@@ -1,0 +1,373 @@
+﻿2026-12-02T08:38:53.3935494Z Current runner version: '2.338.2'
+2026-12-02T08:38:53.3951415Z ##[group]Runner Image Provisioner
+2026-12-02T08:38:53.3951917Z Hosted Compute Agent
+2026-12-02T08:38:53.3952276Z Version: 20261111.635
+2026-12-02T08:38:53.3952683Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T08:38:53.3953095Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T08:38:53.3953764Z Worker ID: {0853de33-729d-4edb-93da-f796b8a3af16}
+2026-12-02T08:38:53.3954172Z Region: westus3
+2026-12-02T08:38:53.3954534Z Cloud: Azure
+2026-12-02T08:38:53.3954881Z ##[endgroup]
+2026-12-02T08:38:53.3955599Z ##[group]Operating System
+2026-12-02T08:38:53.3955968Z Ubuntu
+2026-12-02T08:38:53.3956281Z 26.04.1
+2026-12-02T08:38:53.3956607Z LTS
+2026-12-02T08:38:53.3956953Z ##[endgroup]
+2026-12-02T08:38:53.3957268Z ##[group]Runner Image
+2026-12-02T08:38:53.3957600Z Image: ubuntu-26.04
+2026-12-02T08:38:53.3958154Z Version: 20261122.9.1
+2026-12-02T08:38:53.3958845Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-02T08:38:53.3959702Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-02T08:38:53.3960219Z ##[endgroup]
+2026-12-02T08:38:53.3960914Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T08:38:53.3962047Z Contents: read
+2026-12-02T08:38:53.3962386Z Metadata: read
+2026-12-02T08:38:53.3962705Z ##[endgroup]
+2026-12-02T08:38:53.3963921Z Secret source: Actions
+2026-12-02T08:38:53.3964452Z Cache mode: write
+2026-12-02T08:38:53.3964897Z Prepare workflow directory
+2026-12-02T08:38:53.4201611Z Prepare all required actions
+2026-12-02T08:38:53.4243382Z Getting action download info
+2026-12-02T08:38:53.8284753Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-02T08:38:53.9056085Z Download action repository 'docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069' (SHA:f87e5991a6d7451dcb8d9637bfbc97413f497069)
+2026-12-02T08:38:54.5119362Z Download action repository 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc' (SHA:c3c9e263c25d99ce0380d002d59b67737d91b0dc)
+2026-12-02T08:38:55.2642928Z Complete job name: Web Client - Docker Smoke
+2026-12-02T08:38:55.3273962Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-02T08:38:55.3274945Z with:
+2026-12-02T08:38:55.3275473Z   persist-credentials: false
+2026-12-02T08:38:55.3276252Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-02T08:38:55.3281636Z   token: ***
+2026-12-02T08:38:55.3282164Z   ssh-strict: true
+2026-12-02T08:38:55.3282711Z   ssh-user: git
+2026-12-02T08:38:55.3283236Z   clean: true
+2026-12-02T08:38:55.3283799Z   sparse-checkout-cone-mode: true
+2026-12-02T08:38:55.3284434Z   fetch-depth: 1
+2026-12-02T08:38:55.3284970Z   fetch-tags: false
+2026-12-02T08:38:55.3285527Z   show-progress: true
+2026-12-02T08:38:55.3286072Z   lfs: false
+2026-12-02T08:38:55.3286580Z   submodules: false
+2026-12-02T08:38:55.3287130Z   set-safe-directory: true
+2026-12-02T08:38:55.3287849Z   allow-unsafe-pr-checkout: false
+2026-12-02T08:38:55.3288548Z env:
+2026-12-02T08:38:55.3289087Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T08:38:55.3289812Z   DOCKER_BUILD_SUMMARY: false
+2026-12-02T08:38:55.3290453Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-02T08:38:55.3291085Z ##[endgroup]
+2026-12-02T08:38:55.5560580Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-02T08:38:55.5562644Z ##[group]Getting Git version info
+2026-12-02T08:38:55.5563928Z Working directory is '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-02T08:38:55.5565783Z [command]/usr/bin/git version
+2026-12-02T08:38:55.5573005Z git version 2.56.1
+2026-12-02T08:38:55.5585214Z ##[endgroup]
+2026-12-02T08:38:55.5593061Z Temporarily overriding HOME='/home/runner/work/_temp/28f86f73-8ef0-447f-9c59-62fa54fa1995' before making global git config changes
+2026-12-02T08:38:55.5594865Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T08:38:55.5597240Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-02T08:38:55.5669742Z Deleting the contents of '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-02T08:38:55.5672515Z ##[group]Determining repository object format
+2026-12-02T08:38:55.5674059Z ##[endgroup]
+2026-12-02T08:38:55.5675305Z ##[group]Initializing the repository
+2026-12-02T08:38:55.5677177Z [command]/usr/bin/git init /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-02T08:38:55.5759632Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T08:38:55.5761658Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T08:38:55.5763556Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T08:38:55.5765052Z hint: call:
+2026-12-02T08:38:55.5765888Z hint:
+2026-12-02T08:38:55.5766899Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T08:38:55.5768189Z hint:
+2026-12-02T08:38:55.5769492Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T08:38:55.5771239Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T08:38:55.5772695Z hint:
+2026-12-02T08:38:55.5773533Z hint: 	git branch -m <name>
+2026-12-02T08:38:55.5774458Z hint:
+2026-12-02T08:38:55.5775645Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T08:38:55.5778364Z Initialized empty Git repository in /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-02T08:38:55.5783057Z [command]/usr/bin/git remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-02T08:38:55.5833192Z ##[endgroup]
+2026-12-02T08:38:55.5834836Z ##[group]Disabling automatic garbage collection
+2026-12-02T08:38:55.5839952Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T08:38:55.5883189Z ##[endgroup]
+2026-12-02T08:38:55.5884909Z ##[group]Setting up auth
+2026-12-02T08:38:55.5885529Z Removing SSH command configuration
+2026-12-02T08:38:55.5888904Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T08:38:55.5925691Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T08:38:55.6289611Z Removing HTTP extra header
+2026-12-02T08:38:55.6294756Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T08:38:55.6324800Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T08:38:55.6540836Z Removing includeIf entries pointing to credentials config files
+2026-12-02T08:38:55.6545583Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T08:38:55.6579698Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T08:38:55.6787219Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-68c3a4af-a0cd-4693-911f-b0da7e2738cb.config http.https://github.com/.extraheader AUTHORIZATION: basic [REDACTED_AUTH]
+2026-12-02T08:38:55.6819566Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path /home/runner/work/_temp/git-credentials-68c3a4af-a0cd-4693-911f-b0da7e2738cb.config
+2026-12-02T08:38:55.6847180Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-68c3a4af-a0cd-4693-911f-b0da7e2738cb.config
+2026-12-02T08:38:55.6876189Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-68c3a4af-a0cd-4693-911f-b0da7e2738cb.config
+2026-12-02T08:38:55.6902548Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-68c3a4af-a0cd-4693-911f-b0da7e2738cb.config
+2026-12-02T08:38:55.6931413Z ##[endgroup]
+2026-12-02T08:38:55.6932231Z ##[group]Fetching the repository
+2026-12-02T08:38:55.6937121Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5ef562b5f845ce67d8fecaa70bf98c0007ad6c10:refs/remotes/origin/main
+2026-12-02T08:38:57.6804454Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-02T08:38:57.6805043Z  * [new ref]         5ef562b5f845ce67d8fecaa70bf98c0007ad6c10 -> origin/main
+2026-12-02T08:38:57.6811546Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-02T08:38:57.6834619Z   origin/main
+2026-12-02T08:38:57.6840339Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-02T08:38:57.6860090Z 5ef562b5f845ce67d8fecaa70bf98c0007ad6c10
+2026-12-02T08:38:57.6863034Z ##[endgroup]
+2026-12-02T08:38:57.6863293Z ##[group]Determining the checkout info
+2026-12-02T08:38:57.6865264Z ##[endgroup]
+2026-12-02T08:38:57.6866946Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T08:38:57.6913856Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T08:38:57.6938926Z ##[group]Checking out the ref
+2026-12-02T08:38:57.6942516Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-02T08:38:57.8652823Z Switched to a new branch 'main'
+2026-12-02T08:38:57.8655134Z branch 'main' set up to track 'origin/main'.
+2026-12-02T08:38:57.8734767Z ##[endgroup]
+2026-12-02T08:38:57.8736442Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T08:38:57.8746604Z 5ef562b5f845ce67d8fecaa70bf98c0007ad6c10
+2026-12-02T08:38:57.8756924Z ##[group]Removing auth
+2026-12-02T08:38:57.8757211Z Removing SSH command configuration
+2026-12-02T08:38:57.8757966Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T08:38:57.8790498Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T08:38:57.8996891Z Removing HTTP extra header
+2026-12-02T08:38:57.9000169Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T08:38:57.9024878Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T08:38:57.9223464Z Removing includeIf entries pointing to credentials config files
+2026-12-02T08:38:57.9225763Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T08:38:57.9248298Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-02T08:38:57.9249001Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-02T08:38:57.9249505Z includeif.gitdir:/github/workspace/.git.path
+2026-12-02T08:38:57.9249878Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T08:38:57.9254562Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-02T08:38:57.9273317Z /home/runner/work/_temp/git-credentials-68c3a4af-a0cd-4693-911f-b0da7e2738cb.config
+2026-12-02T08:38:57.9285416Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-68c3a4af\-a0cd\-4693\-911f\-b0da7e2738cb\.config
+2026-12-02T08:38:57.9313085Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-02T08:38:57.9333470Z /home/runner/work/_temp/git-credentials-68c3a4af-a0cd-4693-911f-b0da7e2738cb.config
+2026-12-02T08:38:57.9340828Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-68c3a4af\-a0cd\-4693\-911f\-b0da7e2738cb\.config
+2026-12-02T08:38:57.9367065Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-02T08:38:57.9386018Z /github/runner_temp/git-credentials-68c3a4af-a0cd-4693-911f-b0da7e2738cb.config
+2026-12-02T08:38:57.9391157Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-68c3a4af\-a0cd\-4693\-911f\-b0da7e2738cb\.config
+2026-12-02T08:38:57.9417556Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T08:38:57.9435952Z /github/runner_temp/git-credentials-68c3a4af-a0cd-4693-911f-b0da7e2738cb.config
+2026-12-02T08:38:57.9440790Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-68c3a4af\-a0cd\-4693\-911f\-b0da7e2738cb\.config
+2026-12-02T08:38:57.9467244Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T08:38:57.9670356Z Removing credentials config '/home/runner/work/_temp/git-credentials-68c3a4af-a0cd-4693-911f-b0da7e2738cb.config'
+2026-12-02T08:38:57.9678069Z ##[endgroup]
+2026-12-02T08:38:57.9844801Z ##[group]Run docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+2026-12-02T08:38:57.9845039Z with:
+2026-12-02T08:38:57.9845171Z   driver: docker-container
+2026-12-02T08:38:57.9845307Z   use: true
+2026-12-02T08:38:57.9845421Z   keep-state: false
+2026-12-02T08:38:57.9845544Z   cache-binary: true
+2026-12-02T08:38:57.9845667Z   cleanup: true
+2026-12-02T08:38:57.9845780Z env:
+2026-12-02T08:38:57.9845903Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T08:38:57.9846068Z   DOCKER_BUILD_SUMMARY: false
+2026-12-02T08:38:57.9846217Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-02T08:38:57.9846367Z ##[endgroup]
+2026-12-02T08:38:58.1084374Z ##[group]Docker info
+2026-12-02T08:38:58.1090892Z [command]/usr/bin/docker version
+2026-12-02T08:38:58.2103022Z Client: Docker Engine - Community
+2026-12-02T08:38:58.2103637Z  Version:           29.4.2
+2026-12-02T08:38:58.2104114Z  API version:       1.54
+2026-12-02T08:38:58.2104405Z  Go version:        go1.26.2
+2026-12-02T08:38:58.2105256Z  Git commit:        055a478
+2026-12-02T08:38:58.2106020Z  Built:             Fri May  1 10:24:04 2026
+2026-12-02T08:38:58.2106328Z  OS/Arch:           linux/amd64
+2026-12-02T08:38:58.2106562Z  Context:           default
+2026-12-02T08:38:58.2106700Z 
+2026-12-02T08:38:58.2106814Z Server: Docker Engine - Community
+2026-12-02T08:38:58.2107042Z  Engine:
+2026-12-02T08:38:58.2107225Z   Version:          29.4.2
+2026-12-02T08:38:58.2107463Z   API version:      1.54 (minimum version 1.40)
+2026-12-02T08:38:58.2107730Z   Go version:       go1.26.2
+2026-12-02T08:38:58.2108186Z   Git commit:       d329809
+2026-12-02T08:38:58.2108423Z   Built:            Fri May  1 10:24:04 2026
+2026-12-02T08:38:58.2108670Z   OS/Arch:          linux/amd64
+2026-12-02T08:38:58.2108891Z   Experimental:     false
+2026-12-02T08:38:58.2109106Z  containerd:
+2026-12-02T08:38:58.2109288Z   Version:          v2.4.2
+2026-12-02T08:38:58.2109546Z   GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-02T08:38:58.2110198Z  runc:
+2026-12-02T08:38:58.2110405Z   Version:          1.5.3
+2026-12-02T08:38:58.2110617Z   GitCommit:        v1.5.3-0-g46365c62
+2026-12-02T08:38:58.2110842Z  docker-init:
+2026-12-02T08:38:58.2111024Z   Version:          0.19.0
+2026-12-02T08:38:58.2111228Z   GitCommit:        de40ad0
+2026-12-02T08:38:58.2156999Z [command]/usr/bin/docker info
+2026-12-02T08:38:58.4009882Z Client: Docker Engine - Community
+2026-12-02T08:38:58.4018804Z  Version:    29.4.2
+2026-12-02T08:38:58.4019022Z  Context:    default
+2026-12-02T08:38:58.4019213Z  Debug Mode: false
+2026-12-02T08:38:58.4019390Z  Plugins:
+2026-12-02T08:38:58.4019573Z   buildx: Docker Buildx (Docker Inc.)
+2026-12-02T08:38:58.4019799Z     Version:  v0.39.1
+2026-12-02T08:38:58.4020052Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+2026-12-02T08:38:58.4020339Z   compose: Docker Compose (Docker Inc.)
+2026-12-02T08:38:58.4020562Z     Version:  v5.1.3
+2026-12-02T08:38:58.4020794Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+2026-12-02T08:38:58.4021037Z 
+2026-12-02T08:38:58.4021105Z Server:
+2026-12-02T08:38:58.4021263Z  Containers: 0
+2026-12-02T08:38:58.4021432Z   Running: 0
+2026-12-02T08:38:58.4021610Z   Paused: 0
+2026-12-02T08:38:58.4021771Z   Stopped: 0
+2026-12-02T08:38:58.4021933Z  Images: 6
+2026-12-02T08:38:58.4022097Z  Server Version: 29.4.2
+2026-12-02T08:38:58.4022296Z  Storage Driver: overlayfs
+2026-12-02T08:38:58.4022515Z   driver-type: io.containerd.snapshotter.v1
+2026-12-02T08:38:58.4022758Z  Logging Driver: json-file
+2026-12-02T08:38:58.4022957Z  Cgroup Driver: systemd
+2026-12-02T08:38:58.4023145Z  Cgroup Version: 2
+2026-12-02T08:38:58.4023316Z  Plugins:
+2026-12-02T08:38:58.4023472Z   Volume: local
+2026-12-02T08:38:58.4023677Z   Network: bridge host ipvlan macvlan null overlay
+2026-12-02T08:38:58.4024016Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+2026-12-02T08:38:58.4024327Z  CDI spec directories:
+2026-12-02T08:38:58.4024535Z   /etc/cdi
+2026-12-02T08:38:58.4024698Z   /var/run/cdi
+2026-12-02T08:38:58.4025244Z  Swarm: inactive
+2026-12-02T08:38:58.4025443Z  Runtimes: io.containerd.runc.v2 runc
+2026-12-02T08:38:58.4025672Z  Default Runtime: runc
+2026-12-02T08:38:58.4025878Z  Init Binary: docker-init
+2026-12-02T08:38:58.4026137Z  containerd version: b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-02T08:38:58.4026424Z  runc version: v1.5.3-0-g46365c62
+2026-12-02T08:38:58.4026675Z  init version: de40ad0
+2026-12-02T08:38:58.4026861Z  Security Options:
+2026-12-02T08:38:58.4027034Z   apparmor
+2026-12-02T08:38:58.4027193Z   seccomp
+2026-12-02T08:38:58.4027355Z    Profile: builtin
+2026-12-02T08:38:58.4027530Z   cgroupns
+2026-12-02T08:38:58.4027699Z  Kernel Version: 7.0.0-1020-azure
+2026-12-02T08:38:58.4028368Z  Operating System: Ubuntu 26.04.1 LTS
+2026-12-02T08:38:58.4028583Z  OSType: linux
+2026-12-02T08:38:58.4028756Z  Architecture: x86_64
+2026-12-02T08:38:58.4028931Z  CPUs: 4
+2026-12-02T08:38:58.4029094Z  Total Memory: 15.61GiB
+2026-12-02T08:38:58.4029284Z  Name: runnervm3lb7s
+2026-12-02T08:38:58.4029497Z  ID: a6d3115e-9d26-40a8-b55a-6b18da56de28
+2026-12-02T08:38:58.4029730Z  Docker Root Dir: /var/lib/docker
+2026-12-02T08:38:58.4029941Z  Debug Mode: false
+2026-12-02T08:38:58.4030124Z  Username: githubactions
+2026-12-02T08:38:58.4030317Z  Experimental: false
+2026-12-02T08:38:58.4030501Z  Insecure Registries:
+2026-12-02T08:38:58.4036190Z   ::1/128
+2026-12-02T08:38:58.4036310Z   127.0.0.0/8
+2026-12-02T08:38:58.4036436Z  Live Restore Enabled: false
+2026-12-02T08:38:58.4036585Z  Firewall Backend: iptables
+2026-12-02T08:38:58.4036678Z 
+2026-12-02T08:38:58.4037547Z ##[endgroup]
+2026-12-02T08:38:58.4630475Z ##[group]Buildx version
+2026-12-02T08:38:58.4643560Z [command]/usr/bin/docker buildx version
+2026-12-02T08:38:58.5055667Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+2026-12-02T08:38:58.5092015Z ##[endgroup]
+2026-12-02T08:38:58.5232544Z ##[group]Inspecting default docker context
+2026-12-02T08:38:58.5358502Z [
+2026-12-02T08:38:58.5358964Z   {
+2026-12-02T08:38:58.5359122Z     "Name": "default",
+2026-12-02T08:38:58.5359803Z     "Metadata": {},
+2026-12-02T08:38:58.5359979Z     "Endpoints": {
+2026-12-02T08:38:58.5360144Z       "docker": {
+2026-12-02T08:38:58.5360340Z         "Host": "unix:///var/run/docker.sock",
+2026-12-02T08:38:58.5360594Z         "SkipTLSVerify": false
+2026-12-02T08:38:58.5360831Z       }
+2026-12-02T08:38:58.5360988Z     },
+2026-12-02T08:38:58.5361157Z     "TLSMaterial": {},
+2026-12-02T08:38:58.5361361Z     "Storage": {
+2026-12-02T08:38:58.5361576Z       "MetadataPath": "<IN MEMORY>",
+2026-12-02T08:38:58.5361838Z       "TLSPath": "<IN MEMORY>"
+2026-12-02T08:38:58.5362077Z     }
+2026-12-02T08:38:58.5362280Z   }
+2026-12-02T08:38:58.5362435Z ]
+2026-12-02T08:38:58.5362897Z ##[endgroup]
+2026-12-02T08:38:58.5903983Z ##[group]Pulling BuildKit image(s)
+2026-12-02T08:38:58.5925305Z [command]/usr/bin/docker pull moby/buildkit:buildx-stable-1
+2026-12-02T08:38:59.3391776Z buildx-stable-1: Pulling from moby/buildkit
+2026-12-02T08:38:59.5805459Z 881fc932939e: Pulling fs layer
+2026-12-02T08:38:59.5807490Z 7ecbe013a2a5: Pulling fs layer
+2026-12-02T08:38:59.5808630Z 48124e8335c1: Pulling fs layer
+2026-12-02T08:38:59.5808934Z 68eab75b32f8: Pulling fs layer
+2026-12-02T08:38:59.5809106Z 861e3ecba141: Pulling fs layer
+2026-12-02T08:38:59.5809245Z f38beb44996e: Pulling fs layer
+2026-12-02T08:38:59.5809381Z b00df0a8296e: Pulling fs layer
+2026-12-02T08:38:59.7150377Z 7ecbe013a2a5: Download complete
+2026-12-02T08:38:59.8148665Z b00df0a8296e: Download complete
+2026-12-02T08:38:59.8148983Z 881fc932939e: Download complete
+2026-12-02T08:38:59.8149195Z 68eab75b32f8: Download complete
+2026-12-02T08:38:59.8152718Z 861e3ecba141: Download complete
+2026-12-02T08:38:59.9166142Z 44136fa355b3: Already exists
+2026-12-02T08:38:59.9169756Z f38beb44996e: Download complete
+2026-12-02T08:39:00.4189507Z 881fc932939e: Pull complete
+2026-12-02T08:39:00.5156403Z 44136fa355b3: Already exists
+2026-12-02T08:39:00.5156832Z f696aadad5f0: Download complete
+2026-12-02T08:39:00.5160117Z f67e563b7969: Download complete
+2026-12-02T08:39:00.5163530Z 48124e8335c1: Download complete
+2026-12-02T08:39:00.5163960Z 34a6d5dab7a2: Download complete
+2026-12-02T08:39:00.6149257Z 6c828ac2cd75: Download complete
+2026-12-02T08:39:00.6187482Z f38beb44996e: Pull complete
+2026-12-02T08:39:00.7171079Z b00df0a8296e: Pull complete
+2026-12-02T08:39:00.7184867Z 861e3ecba141: Pull complete
+2026-12-02T08:39:01.2162661Z 68eab75b32f8: Pull complete
+2026-12-02T08:39:01.2173851Z 48124e8335c1: Pull complete
+2026-12-02T08:39:01.2275774Z 7ecbe013a2a5: Pull complete
+2026-12-02T08:39:01.2276845Z Digest: sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
+2026-12-02T08:39:01.2278481Z Status: Downloaded newer image for moby/buildkit:buildx-stable-1
+2026-12-02T08:39:01.2280544Z docker.io/moby/buildkit:buildx-stable-1
+2026-12-02T08:39:01.2313569Z ##[endgroup]
+2026-12-02T08:39:01.2314232Z ##[group]Creating a new builder instance
+2026-12-02T08:39:01.2884939Z [command]/usr/bin/docker buildx create --name builder-3a16f31a-973f-4cde-b9dc-1d4992ecd694 --driver docker-container --buildkitd-flags --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host --use
+2026-12-02T08:39:01.5213513Z builder-3a16f31a-973f-4cde-b9dc-1d4992ecd694
+2026-12-02T08:39:01.5254269Z ##[endgroup]
+2026-12-02T08:39:01.5254537Z ##[group]Booting builder
+2026-12-02T08:39:01.5283985Z [command]/usr/bin/docker buildx inspect --bootstrap --builder builder-3a16f31a-973f-4cde-b9dc-1d4992ecd694
+2026-12-02T08:39:01.5691365Z #1 [internal] booting buildkit
+2026-12-02T08:39:01.7197050Z #1 pulling image moby/buildkit:buildx-stable-1
+2026-12-02T08:39:02.5258887Z ##[error]The operation was canceled.
+2026-12-02T08:39:02.5309825Z ##[group]Run docker compose -f docker-compose.smoke.yml ps ijt_web_client
+2026-12-02T08:39:02.5310184Z docker compose -f docker-compose.smoke.yml ps ijt_web_client
+2026-12-02T08:39:02.5344942Z shell: /usr/bin/bash -e {0}
+2026-12-02T08:39:02.5345180Z env:
+2026-12-02T08:39:02.5345307Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T08:39:02.5345700Z   DOCKER_BUILD_SUMMARY: false
+2026-12-02T08:39:02.5345930Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-02T08:39:02.5346146Z ##[endgroup]
+2026-12-02T08:39:02.6480026Z NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+2026-12-02T08:39:02.6536442Z ##[group]Run docker compose -f docker-compose.smoke.yml logs --tail 120 ijt_web_client
+2026-12-02T08:39:02.6536782Z docker compose -f docker-compose.smoke.yml logs --tail 120 ijt_web_client
+2026-12-02T08:39:02.6562848Z shell: /usr/bin/bash -e {0}
+2026-12-02T08:39:02.6562988Z env:
+2026-12-02T08:39:02.6563108Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T08:39:02.6563266Z   DOCKER_BUILD_SUMMARY: false
+2026-12-02T08:39:02.6563405Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-02T08:39:02.6563546Z ##[endgroup]
+2026-12-02T08:39:02.7145873Z ##[group]Run docker compose -f docker-compose.smoke.yml down -v
+2026-12-02T08:39:02.7146163Z docker compose -f docker-compose.smoke.yml down -v
+2026-12-02T08:39:02.7172644Z shell: /usr/bin/bash -e {0}
+2026-12-02T08:39:02.7172788Z env:
+2026-12-02T08:39:02.7172912Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T08:39:02.7173070Z   DOCKER_BUILD_SUMMARY: false
+2026-12-02T08:39:02.7173209Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-02T08:39:02.7173351Z ##[endgroup]
+2026-12-02T08:39:02.7900412Z Post job cleanup.
+2026-12-02T08:39:02.9002424Z ##[group]Removing builder
+2026-12-02T08:39:02.9810424Z [command]/usr/bin/docker buildx rm builder-3a16f31a-973f-4cde-b9dc-1d4992ecd694
+2026-12-02T08:39:03.0328114Z builder-3a16f31a-973f-4cde-b9dc-1d4992ecd694 removed
+2026-12-02T08:39:03.0379536Z ##[endgroup]
+2026-12-02T08:39:03.0408765Z ##[group]Cleaning up certificates
+2026-12-02T08:39:03.0409194Z ##[endgroup]
+2026-12-02T08:39:03.0409532Z ##[group]Post cache
+2026-12-02T08:39:03.0409741Z State not set
+2026-12-02T08:39:03.0410042Z ##[endgroup]
+2026-12-02T08:39:03.0562883Z Post job cleanup.
+2026-12-02T08:39:03.1118946Z [command]/usr/bin/git version
+2026-12-02T08:39:03.1152784Z git version 2.56.1
+2026-12-02T08:39:03.1176934Z Temporarily overriding HOME='/home/runner/work/_temp/14abd564-e7b8-4ccf-9e17-f2b2b15e384d' before making global git config changes
+2026-12-02T08:39:03.1177573Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T08:39:03.1181573Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-02T08:39:03.1212651Z Removing SSH command configuration
+2026-12-02T08:39:03.1216286Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T08:39:03.1246411Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T08:39:03.1509107Z Removing HTTP extra header
+2026-12-02T08:39:03.1516108Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T08:39:03.1538339Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T08:39:03.1774553Z Removing includeIf entries pointing to credentials config files
+2026-12-02T08:39:03.1779555Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T08:39:03.1807461Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T08:39:03.2159758Z Cleaning up orphan processes

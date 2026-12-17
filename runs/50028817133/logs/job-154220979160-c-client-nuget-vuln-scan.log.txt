@@ -1,0 +1,218 @@
+﻿2026-12-17T10:13:46.5584089Z Current runner version: '2.338.2'
+2026-12-17T10:13:46.5608210Z ##[group]Runner Image Provisioner
+2026-12-17T10:13:46.5609097Z Hosted Compute Agent
+2026-12-17T10:13:46.5609828Z Version: 20261207.648
+2026-12-17T10:13:46.5610481Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-17T10:13:46.5611301Z Build Date: 2026-12-07T12:11:09Z
+2026-12-17T10:13:46.5612365Z Worker ID: {89fc2067-6337-4736-81f8-cf2482d649d7}
+2026-12-17T10:13:46.5613160Z Region: eastus2
+2026-12-17T10:13:46.5613799Z Cloud: Azure
+2026-12-17T10:13:46.5614406Z ##[endgroup]
+2026-12-17T10:13:46.5616199Z ##[group]Operating System
+2026-12-17T10:13:46.5616914Z Microsoft Windows Server 2025
+2026-12-17T10:13:46.5617555Z 10.0.26100
+2026-12-17T10:13:46.5618167Z Datacenter
+2026-12-17T10:13:46.5618685Z ##[endgroup]
+2026-12-17T10:13:46.5619430Z ##[group]Runner Image
+2026-12-17T10:13:46.5620148Z Image: windows-2025-vs2026
+2026-12-17T10:13:46.5620783Z Version: 20261207.335.1
+2026-12-17T10:13:46.5622576Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+2026-12-17T10:13:46.5624841Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+2026-12-17T10:13:46.5625999Z ##[endgroup]
+2026-12-17T10:13:46.5627249Z ##[group]GITHUB_TOKEN Permissions
+2026-12-17T10:13:46.5630058Z Contents: read
+2026-12-17T10:13:46.5630695Z Metadata: read
+2026-12-17T10:13:46.5631340Z ##[endgroup]
+2026-12-17T10:13:46.5633763Z Secret source: Actions
+2026-12-17T10:13:46.5634815Z Cache mode: write
+2026-12-17T10:13:46.5635535Z Prepare workflow directory
+2026-12-17T10:13:46.6008093Z Prepare all required actions
+2026-12-17T10:13:46.6065945Z Getting action download info
+2026-12-17T10:13:46.8952988Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-17T10:13:47.0102252Z Download action repository 'actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73' (SHA:0f4a354dd5547a28c70b7853dbd95d5b67886e73)
+2026-12-17T10:13:47.3817695Z Complete job name: C# Client - NuGet Vuln Scan
+2026-12-17T10:13:47.5715367Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-17T10:13:47.5716954Z with:
+2026-12-17T10:13:47.5717279Z   persist-credentials: false
+2026-12-17T10:13:47.5717755Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-17T10:13:47.5721141Z   token: ***
+2026-12-17T10:13:47.5721454Z   ssh-strict: true
+2026-12-17T10:13:47.5721768Z   ssh-user: git
+2026-12-17T10:13:47.5722065Z   clean: true
+2026-12-17T10:13:47.5722383Z   sparse-checkout-cone-mode: true
+2026-12-17T10:13:47.5722764Z   fetch-depth: 1
+2026-12-17T10:13:47.5723060Z   fetch-tags: false
+2026-12-17T10:13:47.5723370Z   show-progress: true
+2026-12-17T10:13:47.5723687Z   lfs: false
+2026-12-17T10:13:47.5723968Z   submodules: false
+2026-12-17T10:13:47.5724281Z   set-safe-directory: true
+2026-12-17T10:13:47.5724642Z   allow-unsafe-pr-checkout: false
+2026-12-17T10:13:47.5725467Z env:
+2026-12-17T10:13:47.5725786Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-17T10:13:47.5726251Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-17T10:13:47.5726621Z ##[endgroup]
+2026-12-17T10:13:47.6968446Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-17T10:13:47.6969872Z ##[group]Getting Git version info
+2026-12-17T10:13:47.6970606Z Working directory is 'D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies'
+2026-12-17T10:13:47.7556180Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-17T10:13:48.1489145Z git version 2.56.1.windows.2
+2026-12-17T10:13:48.1528312Z ##[endgroup]
+2026-12-17T10:13:48.1542638Z Temporarily overriding HOME='D:\a\_temp\70787f1b-fa01-4c46-957e-7e622282d2f0' before making global git config changes
+2026-12-17T10:13:48.1544415Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T10:13:48.1551571Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies
+2026-12-17T10:13:48.2125658Z Deleting the contents of 'D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies'
+2026-12-17T10:13:48.2129220Z ##[group]Determining repository object format
+2026-12-17T10:13:48.2130741Z ##[endgroup]
+2026-12-17T10:13:48.2131817Z ##[group]Initializing the repository
+2026-12-17T10:13:48.2138491Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies
+2026-12-17T10:13:48.2902203Z Initialized empty Git repository in D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-17T10:13:48.2938419Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-17T10:13:48.3498882Z ##[endgroup]
+2026-12-17T10:13:48.3500297Z ##[group]Disabling automatic garbage collection
+2026-12-17T10:13:48.3507356Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-17T10:13:48.3787363Z ##[endgroup]
+2026-12-17T10:13:48.3788725Z ##[group]Setting up auth
+2026-12-17T10:13:48.3789758Z Removing SSH command configuration
+2026-12-17T10:13:48.3796644Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T10:13:48.4077729Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-17T10:13:49.7780448Z Removing HTTP extra header
+2026-12-17T10:13:49.7788876Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T10:13:49.8080768Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-17T10:13:50.2111931Z Removing includeIf entries pointing to credentials config files
+2026-12-17T10:13:50.2122504Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T10:13:50.2442300Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-17T10:13:50.6567888Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-b251e0a8-735f-4385-8bc4-22c6a5415232.config http.https://github.com/.extraheader "AUTHORIZATION: basic [REDACTED_AUTH]"
+2026-12-17T10:13:50.6868098Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path D:\a\_temp\git-credentials-b251e0a8-735f-4385-8bc4-22c6a5415232.config
+2026-12-17T10:13:50.7173959Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path D:\a\_temp\git-credentials-b251e0a8-735f-4385-8bc4-22c6a5415232.config
+2026-12-17T10:13:50.7527944Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b251e0a8-735f-4385-8bc4-22c6a5415232.config
+2026-12-17T10:13:50.7870052Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b251e0a8-735f-4385-8bc4-22c6a5415232.config
+2026-12-17T10:13:50.8170970Z ##[endgroup]
+2026-12-17T10:13:50.8171455Z ##[group]Fetching the repository
+2026-12-17T10:13:50.8181217Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +44c248aed6abb9965165d945f9becb2aa1d2bfef:refs/remotes/origin/main
+2026-12-17T10:13:52.3649866Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-17T10:13:52.3650772Z  * [new ref]         44c248aed6abb9965165d945f9becb2aa1d2bfef -> origin/main
+2026-12-17T10:13:52.3689904Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
+2026-12-17T10:13:52.4058191Z   origin/main
+2026-12-17T10:13:52.4096612Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/main
+2026-12-17T10:13:52.5022541Z 44c248aed6abb9965165d945f9becb2aa1d2bfef
+2026-12-17T10:13:52.5050184Z ##[endgroup]
+2026-12-17T10:13:52.5050717Z ##[group]Determining the checkout info
+2026-12-17T10:13:52.5051669Z ##[endgroup]
+2026-12-17T10:13:52.5059073Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-17T10:13:52.5441302Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-17T10:13:52.5727897Z ##[group]Checking out the ref
+2026-12-17T10:13:52.5735035Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-12-17T10:13:53.0226425Z Switched to a new branch 'main'
+2026-12-17T10:13:53.0348454Z branch 'main' set up to track 'origin/main'.
+2026-12-17T10:13:53.0429957Z ##[endgroup]
+2026-12-17T10:13:53.0886338Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-17T10:13:53.1156961Z 44c248aed6abb9965165d945f9becb2aa1d2bfef
+2026-12-17T10:13:53.1188831Z ##[group]Removing auth
+2026-12-17T10:13:53.1189332Z Removing SSH command configuration
+2026-12-17T10:13:53.1196377Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T10:13:53.1500710Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-17T10:13:53.5832727Z Removing HTTP extra header
+2026-12-17T10:13:53.5841603Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T10:13:53.6134959Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-17T10:13:54.0787469Z Removing includeIf entries pointing to credentials config files
+2026-12-17T10:13:54.0794123Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T10:13:54.1071233Z includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-17T10:13:54.1072147Z includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-17T10:13:54.1072780Z includeif.gitdir:/github/workspace/.git.path
+2026-12-17T10:13:54.1073126Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-17T10:13:54.1105463Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-17T10:13:54.1365854Z D:\a\_temp\git-credentials-b251e0a8-735f-4385-8bc4-22c6a5415232.config
+2026-12-17T10:13:54.1403082Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path D\:\\a\\_temp\\git\-credentials\-b251e0a8\-735f\-4385\-8bc4\-22c6a5415232\.config
+2026-12-17T10:13:54.1736596Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-17T10:13:54.1987396Z D:\a\_temp\git-credentials-b251e0a8-735f-4385-8bc4-22c6a5415232.config
+2026-12-17T10:13:54.2028609Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-b251e0a8\-735f\-4385\-8bc4\-22c6a5415232\.config
+2026-12-17T10:13:54.2313067Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-17T10:13:54.2570353Z /github/runner_temp/git-credentials-b251e0a8-735f-4385-8bc4-22c6a5415232.config
+2026-12-17T10:13:54.2602797Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b251e0a8\-735f\-4385\-8bc4\-22c6a5415232\.config
+2026-12-17T10:13:54.2887358Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-17T10:13:54.3154414Z /github/runner_temp/git-credentials-b251e0a8-735f-4385-8bc4-22c6a5415232.config
+2026-12-17T10:13:54.3185859Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b251e0a8\-735f\-4385\-8bc4\-22c6a5415232\.config
+2026-12-17T10:13:54.3469026Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-17T10:13:54.7874212Z Removing credentials config 'D:\a\_temp\git-credentials-b251e0a8-735f-4385-8bc4-22c6a5415232.config'
+2026-12-17T10:13:54.7885084Z ##[endgroup]
+2026-12-17T10:13:54.8197407Z ##[group]Run actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+2026-12-17T10:13:54.8197759Z with:
+2026-12-17T10:13:54.8197912Z   dotnet-version: 10.0.x
+2026-12-17T10:13:54.8198102Z   skip-lts-prepass: false
+2026-12-17T10:13:54.8198273Z   cache: false
+2026-12-17T10:13:54.8198413Z env:
+2026-12-17T10:13:54.8198571Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-17T10:13:54.8198805Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-17T10:13:54.8198991Z ##[endgroup]
+2026-12-17T10:13:55.0260302Z [command]"C:\Program Files\PowerShell\7\pwsh.exe" -NoLogo -Sta -NoProfile -NonInteractive -ExecutionPolicy Unrestricted -Command & 'D:\a\_actions\actions\setup-dotnet\0f4a354dd5547a28c70b7853dbd95d5b67886e73\externals\install-dotnet.ps1' -SkipNonVersionedFiles -Runtime dotnet -Channel LTS
+2026-12-17T10:13:57.0824215Z dotnet-install: Downloaded file https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-win-x64.zip size is 36983775 bytes.
+2026-12-17T10:13:57.0826625Z dotnet-install: Either downloaded or local package size can not be measured. One of them may be corrupted.
+2026-12-17T10:13:57.0846325Z dotnet-install: Extracting the archive.
+2026-12-17T10:13:57.9439861Z dotnet-install: Note that the script does not ensure your Windows version is supported during the installation.
+2026-12-17T10:13:57.9443237Z dotnet-install: To check the list of supported versions, go to https://learn.microsoft.com/dotnet/core/install/windows#supported-versions
+2026-12-17T10:13:57.9447661Z dotnet-install: Installed version is 10.0.16
+2026-12-17T10:13:57.9453090Z dotnet-install: Installation finished
+2026-12-17T10:13:58.0526136Z [command]"C:\Program Files\PowerShell\7\pwsh.exe" -NoLogo -Sta -NoProfile -NonInteractive -ExecutionPolicy Unrestricted -Command & 'D:\a\_actions\actions\setup-dotnet\0f4a354dd5547a28c70b7853dbd95d5b67886e73\externals\install-dotnet.ps1' -SkipNonVersionedFiles -Channel 10.0
+2026-12-17T10:14:04.5232234Z dotnet-install: Downloaded file https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.zip size is 303609984 bytes.
+2026-12-17T10:14:04.5235773Z dotnet-install: Either downloaded or local package size can not be measured. One of them may be corrupted.
+2026-12-17T10:14:04.5256214Z dotnet-install: Extracting the archive.
+2026-12-17T10:14:20.7285728Z dotnet-install: Note that the script does not ensure your Windows version is supported during the installation.
+2026-12-17T10:14:20.7287287Z dotnet-install: To check the list of supported versions, go to https://learn.microsoft.com/dotnet/core/install/windows#supported-versions
+2026-12-17T10:14:20.7291314Z dotnet-install: Installed version is 10.0.405
+2026-12-17T10:14:20.7294971Z dotnet-install: Installation finished
+2026-12-17T10:14:20.7887757Z ##[group]Run $target = "Tests\IJT_CSharp_Client.Tests\IJT_CSharp_Client.Tests.csproj"
+2026-12-17T10:14:20.7888355Z $target = "Tests\IJT_CSharp_Client.Tests\IJT_CSharp_Client.Tests.csproj"
+2026-12-17T10:14:20.7888733Z dotnet restore $target --locked-mode
+2026-12-17T10:14:20.8371682Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-17T10:14:20.8371984Z env:
+2026-12-17T10:14:20.8372172Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-17T10:14:20.8372411Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-17T10:14:20.8372624Z   DOTNET_ROOT: C:\Program Files\dotnet
+2026-12-17T10:14:20.8372860Z ##[endgroup]
+2026-12-17T10:14:31.9914425Z   Determining projects to restore...
+2026-12-17T10:14:55.2669198Z   Restored D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_CSharp_Client\Types\UAModel.Machinery\UAModel.Machinery.csproj (in 21.01 sec).
+2026-12-17T10:14:55.2671936Z   Restored D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_CSharp_Client\Types\UAModel.IA\UAModel.IA.csproj (in 21.21 sec).
+2026-12-17T10:14:55.2675614Z   Restored D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_CSharp_Client\IJT_CSharp_Client.csproj (in 21.21 sec).
+2026-12-17T10:14:55.2678059Z   Restored D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_CSharp_Client\Types\UAModel.MachineryResult\UAModel.MachineryResult.csproj (in 8 ms).
+2026-12-17T10:14:55.2681872Z   Restored D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_CSharp_Client\Types\UAModel.IJTTightening\UAModel.IJTTightening.csproj (in 11 ms).
+2026-12-17T10:14:55.2684351Z   Restored D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_CSharp_Client\Types\UAModel.IJTBase\UAModel.IJTBase.csproj (in 12 ms).
+2026-12-17T10:14:55.3123687Z   Restored D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_CSharp_Client\Types\UAModel.DI\UAModel.DI.csproj (in 6 ms).
+2026-12-17T10:14:55.3125224Z   Restored D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_CSharp_Client\Types\UAModel.AMB\UAModel.AMB.csproj (in 7 ms).
+2026-12-17T10:14:56.6274795Z   Restored D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_CSharp_Client\Tests\IJT_CSharp_Client.Tests\IJT_CSharp_Client.Tests.csproj (in 22.7 sec).
+2026-12-17T10:14:57.0080256Z ##[group]Run $target = "Tests\IJT_CSharp_Client.Tests\IJT_CSharp_Client.Tests.csproj"
+2026-12-17T10:14:57.0080933Z $target = "Tests\IJT_CSharp_Client.Tests\IJT_CSharp_Client.Tests.csproj"
+2026-12-17T10:14:57.0081417Z $output = dotnet list $target package --vulnerable --include-transitive --no-restore 2>&1
+2026-12-17T10:14:57.0081783Z Write-Host $output
+2026-12-17T10:14:57.0082212Z if ($output -match "has the following vulnerable packages") {
+2026-12-17T10:14:57.0082555Z   Write-Host "##[error]Vulnerable NuGet packages detected."
+2026-12-17T10:14:57.0082820Z   exit 1
+2026-12-17T10:14:57.0082970Z }
+2026-12-17T10:14:57.0140015Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-17T10:14:57.0140296Z env:
+2026-12-17T10:14:57.0140490Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-17T10:14:57.0140719Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-17T10:14:57.0141902Z   DOTNET_ROOT: C:\Program Files\dotnet
+2026-12-17T10:14:57.0142116Z ##[endgroup]
+2026-12-17T10:14:59.6134187Z  The following sources were used:    https://api.nuget.org/v3/index.json  The given project `IJT_CSharp_Client.Tests` has no vulnerable packages given the current sources.
+2026-12-17T10:14:59.6943710Z Post job cleanup.
+2026-12-17T10:14:59.8352908Z Post job cleanup.
+2026-12-17T10:14:59.9765384Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-17T10:15:00.0055054Z git version 2.56.1.windows.2
+2026-12-17T10:15:00.0108461Z Temporarily overriding HOME='D:\a\_temp\8d0a678b-4fb6-43e6-be76-fac4d41b762c' before making global git config changes
+2026-12-17T10:15:00.0110639Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T10:15:00.0119465Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies
+2026-12-17T10:15:00.0440847Z Removing SSH command configuration
+2026-12-17T10:15:00.0451442Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T10:15:00.0781682Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-17T10:15:00.6040753Z Removing HTTP extra header
+2026-12-17T10:15:00.6049948Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T10:15:00.6363186Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-17T10:15:01.1953777Z Removing includeIf entries pointing to credentials config files
+2026-12-17T10:15:01.1964293Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T10:15:01.2324161Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-17T10:15:01.7670896Z Cleaning up orphan processes
+2026-12-17T10:15:01.7892307Z Terminate orphan process: pid (6888) (MSBuild)
+2026-12-17T10:15:01.7944803Z Terminate orphan process: pid (6536) (conhost)
+2026-12-17T10:15:01.8040723Z Terminate orphan process: pid (4084) (MSBuild)
+2026-12-17T10:15:01.8161525Z Terminate orphan process: pid (4304) (MSBuild)
+2026-12-17T10:15:01.8292535Z Terminate orphan process: pid (3712) (MSBuild)
