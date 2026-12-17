@@ -13,13 +13,14 @@ The `Types/` directory contains C# bindings for IJT and prerequisite companion-s
 
 The type libraries support two compilation models to ensure both modern development efficiency and backwards compatibility:
 
-### 1. Modern Mode (OPC Foundation SDK 2.0.3 — Default)
-- **Compile-Time Roslyn Source Generation:** Type classes are generated on the fly directly from the official companion-spec `*.NodeSet2.xml` files via `<AdditionalFiles Include="*.NodeSet2.xml" />` provided by `Opc.Ua.Core`.
+### 1. Modern Mode (default)
+- **SDK version:** Defined in [Directory.Packages.props](../Directory.Packages.props).
+- **Compile-Time Roslyn Source Generation:** The build supplies the included companion-spec `*.NodeSet2.xml` files as `AdditionalFiles` to the `OPCFoundation.NetStandard.Opc.Ua.SourceGeneration` package.
 - **Target Frameworks:** `net10.0`.
-- **Advantages:** Eliminates ModelCompiler maintenance overhead, eliminates committed class drift, and guarantees exact schema compliance with upstream NodeSet2 files.
+- **Advantages:** Generates types from the included NodeSet2 files rather than maintaining a separate generated class set. The included NodeSets and generated output still require appropriate version and compatibility validation.
 
 ### 2. Legacy Vendor Profile (OPC Foundation SDK 1.5.x — `-p:OpcUaClientOnly=true`)
-- **Pre-Compiled Types:** Uses committed `*.Classes.cs` files compiled against SDK `1.5.378.182`.
+- **Compatibility types:** Builds the committed client-compatible types against the SDK version defined in [Types/Directory.Build.props](../Types/Directory.Build.props). This profile excludes `*.Classes.cs`.
 - **Target Frameworks:** `net48`, `netstandard2.1`, `net6.0`, `net8.0`, `net9.0`.
 - **Usage:** For consumers integrating with older vendor SDKs (e.g., Softing SDK 3.90).
 - **Build command:**

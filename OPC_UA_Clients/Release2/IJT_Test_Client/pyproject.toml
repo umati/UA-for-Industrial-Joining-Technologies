@@ -217,7 +217,7 @@ ignore_errors = true
 
 # ── asyncua stub gaps: per-file overrides (only files that actually need them) ──
 # asyncua ships no type stubs — mypy resolves asyncua types as Any via ignore_missing_imports.
-# Most test files are clean. The 17 files below fire specific stub defects listed here.
+# Most test files are clean. The 19 files below fire specific stub defects listed here.
 # All errors below are asyncua stub defects, not bugs in test logic:
 #   arg-type   — ua.NodeId(int, ns): stub expects Int32|String|Guid|ByteString; int is fine at runtime
 #   union-attr — DataValue.Value / Variant.Value typed Optional; always set after a successful read
@@ -229,7 +229,9 @@ ignore_errors = true
 module = [
     "assets.test_asset_management_structure",
     "specification_tests.test_asset_management",
+    "specification_tests.test_event_notifier_hierarchy",
     "specification_tests.test_events",
+    "specification_tests.test_server_core_model",
     "specification_tests.test_single_result_data",
     "events.data_types.test_event_data_types",
     "events.test_event_types_structure",

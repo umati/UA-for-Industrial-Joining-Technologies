@@ -1,5 +1,11 @@
 # OPC UA IJT Server Simulator Change Log
 
+## 2026-12-17
+
+1. Refreshed the Windows and Linux simulator packages to version 1.20 on the updated OPC UA server stack.
+2. Updated derived event data type attribute lookups and user identity permission handler signatures for stack compatibility.
+3. Verified certificate `AuthorityKeyIdentifier` generation, Windows and Linux native and Docker smoke checks, all four OPC UA security suites, and the full repository test suite (34/34 suites passed, with two known simulator core-model checks marked `xfail`).
+
 ## 2026-12-05
 
 1. Refreshed the Windows and Linux simulator packages.

@@ -125,6 +125,26 @@ NodeId array referencing a nonempty, duplicate-free subset of standard Machinery
 states. Other servers may restrict states per instance, so the four-state
 simulator set is not required. Non-Good values are not treated as valid samples.
 
+OPC UA core checks marked `opcua_core` live in
+`specification_tests/test_server_core_model.py`,
+`specification_tests/test_server_certificate.py` and
+`specification_tests/test_event_notifier_hierarchy.py`. They have no
+`requires_cu` marker and do not add an IJT CU. They check ServerArray and
+NamespaceArray identity, nonempty and unique ServerArray entries, and whether
+remote entries overlap NamespaceArray URIs with the OPC Foundation prefix.
+The prefix check is a heuristic, not by itself proof that a URI cannot identify
+a Server. OPC 10000-5 Sec 6.3.1 does not expressly state the test's blanket
+uniqueness rule. Investigate the actual URI and applicable requirement before
+classifying a failure. The checks also inspect NamespaceMetadata Objects (OPC 10000-5
+Sec 6.3.1, 6.3.13 and 6.3.14), the Server Certificate subjectAltName URI and
+authorityKeyIdentifier (OPC 10000-6 Sec 6.2.2), and the HasNotifier hierarchy
+with EventId delivery at the JoiningSystem, ResultManagement and Server
+notifiers (OPC 10000-3 Sec 7.17 and 7.18, OPC 10000-5 Sec 6.4.2). Optional parts that a Server does
+not expose are skipped. Two checks in `test_server_core_model.py` (`test_server_array_entries_are_non_empty_and_unique`
+and `test_namespace_metadata_mandatory_properties_are_readable`) currently carry `xfail(strict=False)` for known
+simulator server issues (repeated local URI in `Server.ServerArray` and `BadUnexpectedError` when reading
+`StaticNodeIdTypes`), so compliant servers report `XPASS` while simulator CI remains green.
+
 ---
 
 ## Critical Technical Requirements
@@ -300,7 +320,13 @@ IJT_Test_Client/
 │   └── data_types/
 ├── joining_process/              ← JoiningProcessManagement structure + methods
 ├── joint/                        ← JointManagement structure + methods
-├── specification_tests/          ← Specification Unit tests (asset, result, event, joining process, joint)
+│                                   The six folders above are older domain suites. The GitHub
+│                                   System Tests workflow (integration.yml) runs them together with
+│                                   specification_tests/. Default pytest testpaths and
+│                                   run_all_tests.py collect only tests/unit and specification_tests/.
+│                                   Add new live checks to specification_tests/.
+├── specification_tests/          ← Specification tests (24 files: asset, result, event, joining process, joint,
+│   │                               identifiers, feedback and IO, Machinery companion checks, OPC UA core checks)
 │   ├── test_asset_management.py
 │   ├── test_result_access.py
 │   ├── test_events.py

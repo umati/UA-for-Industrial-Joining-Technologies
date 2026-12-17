@@ -8,7 +8,7 @@
 |------|-------|
 | **Location** | `OPC_UA_Clients/Release2/IJT_CSharp_Client/` |
 | **Purpose** | C# OPC UA IJT reference client — interactive menu covering events, results, assets, joining process, and joint management |
-| **Stack** | .NET 10, OPC Foundation UA .NET Standard SDK 2.0.3 (with dual-mode 1.5.378 legacy profile), xUnit, Moq, coverlet |
+| **Stack** | .NET 10, OPC Foundation UA .NET Standard SDK and a separate legacy model-library profile, xUnit, Moq, coverlet |
 | **OPC UA Spec** | OPC UA for Industrial Joining Technologies (IJT Base + Tightening) on top of DI, Machinery, MachineryResult, AMB |
 | **Server default** | `opc.tcp://localhost:40451` |
 
@@ -18,7 +18,7 @@
 
 ```
 OPC UA Core (Part 1-14)
-  └─ ISession (Opc.Ua.Client.ISession) — OPC Foundation SDK 2.0.3 with V2 Managed Subscription Engine
+  └─ ISession (Opc.Ua.Client.ISession) — OPC Foundation SDK with V2 Managed Subscription Engine
 
 Harmonized Companion Specs (DI, Machinery, Machinery/Result, AMB, IA)
   └─ IJT Base + IJT Tightening companion specs (Roslyn Source Generated from NodeSet2.xml)
@@ -52,12 +52,12 @@ IJoiningSystem  ← interface used by management classes and Moq mocks
 - `JoiningSystem` owns `ISession` directly; management classes take `IJoiningSystem` in constructors.
 - Menu item numbers are an implementation detail of `Program.cs` — they are not part of the architecture and will change as features are added. Never hardcode menu numbers in documentation.
 
-### V2 Managed Subscription Engine (SDK 2.0.3)
+### V2 Managed Subscription Engine
 
-The client uses the OPC Foundation SDK 2.0.3 V2 managed subscription engine (`ISubscriptionManager`, `ISubscription`, `IMonitoredItemCollection`):
+The client uses the OPC Foundation SDK V2 managed subscription engine (`ISubscriptionManager`, `ISubscription`, `IMonitoredItemCollection`). The default SDK version is defined in [Directory.Packages.props](../Directory.Packages.props):
 - **Engine Activation:** Explicitly configured via `SubscriptionEngineFactory = new DefaultSubscriptionEngineFactory()` on `DefaultSessionFactory` in `OpcUaSessionConnector.cs`.
 - **Zero-DI Configuration:** Uses `StaticOptionsMonitor<T>` to provide `IOptionsMonitor<T>` options to `ISubscriptionManager.Add` and `IMonitoredItemCollection.TryAdd` without requiring a dependency injection container.
-- **Explicit Publishing:** In SDK 2.0.3, `SubscriptionOptions.PublishingEnabled` defaults to `false`. All subscription initializers explicitly configure `PublishingEnabled = true`, `KeepAliveCount = 10`, `LifetimeCount = 100`, `MaxNotificationsPerPublish = 1000`, and `Priority = 0`.
+- **Explicit Publishing:** All subscription initializers explicitly configure `PublishingEnabled = true`, `KeepAliveCount = 10`, `LifetimeCount = 100`, `MaxNotificationsPerPublish = 1000`, and `Priority = 0`.
 - **Observable Server Readiness:** Monitored item creation occurs asynchronously. `DelegatingSubscriptionNotificationHandler.WaitForReadinessAsync` bounds and confirms server-side item readiness (`item.Created == true`) and status code validation before exposing the active subscription handle.
 - **Monitored Item Admission:** Local admission results from `TryAdd` are strictly validated; admission failure aborts and disposes the subscription.
 - **Collision-Safe Asset Routing:** Monitored items for asset variables are keyed with unique item identifiers mapped internally through `ConcurrentDictionary<string, (string AssetKey, string ChildPath)> _monitoredItemRouting`, preventing routing collisions when asset `DisplayName` contains `/`.
@@ -415,14 +415,16 @@ Always call `JoiningSystem.BrowseMethod(objectId, name, fallbackConstant)` — n
 
 ## Dependencies
 
+Default package versions are centralized in [Directory.Packages.props](../Directory.Packages.props). The separate model-library compatibility profile is defined in [Types/Directory.Build.props](../Types/Directory.Build.props).
+
 | Package | Version | Purpose |
 |---------|---------|---------|
-| `OPCFoundation.NetStandard.Opc.Ua` | 2.0.3 | OPC UA SDK client, core stack, and V2 managed subscription engine |
-| `OPCFoundation.NetStandard.Opc.Ua.Core` | 2.0.3 | Core types and Roslyn Source Generators (`NodeSet2.xml`) |
-| `xunit` | latest | Unit test framework |
-| `Moq` | 4.20.72+ | Mocking `IJoiningSystem` in unit tests |
-| `coverlet.collector` | latest | Code coverage collection |
-| `Microsoft.NET.Test.Sdk` | latest | dotnet test runner |
+| `OPCFoundation.NetStandard.Opc.Ua` | Central SDK version | OPC UA SDK client, core stack, and V2 managed subscription engine |
+| `OPCFoundation.NetStandard.Opc.Ua.Core` | Central SDK version | Core types and Roslyn Source Generators (`NodeSet2.xml`) |
+| `xunit` | Central package version | Unit test framework |
+| `Moq` | Central package version | Mocking `IJoiningSystem` in unit tests |
+| `coverlet.collector` | Central package version | Code coverage collection |
+| `Microsoft.NET.Test.Sdk` | Central package version | dotnet test runner |
 
 
 ### Server Auto-Launch & Port Isolation
@@ -507,7 +509,7 @@ Reference them in your `.csproj`:
 </ItemGroup>
 ```
 
-Build the DLLs with the legacy SDK 1.5-compatible profile (OPC Foundation 1.5.378.182):
+Build the DLLs with the legacy SDK 1.5-compatible profile. Its SDK version is defined in [Types/Directory.Build.props](../Types/Directory.Build.props):
 ```bash
 dotnet restore Types\UAModel.IJTTightening -p:OpcUaClientOnly=true --configfile Types\nuget.config
 dotnet build   Types\UAModel.IJTTightening -p:OpcUaClientOnly=true --no-restore
