@@ -304,14 +304,61 @@ def test_renovate_gates_asyncua_as_one_protocol_upgrade() -> None:
 
 
 def test_renovate_security_alerts_bypass_protocol_and_tooling_gates() -> None:
-    bypass_rules = [rule for rule in _rules() if rule.get("matchIsVulnerabilityAlert") is True]
-    assert len(bypass_rules) == 1
-    rule = bypass_rules[0]
-    assert rule["dependencyDashboardApproval"] is False
-    assert rule["groupName"] is None
-    assert rule["minimumReleaseAge"] is None
-    assert rule["schedule"] == []
-    assert rule["updateNotScheduled"] is True
+    """Security alerts must bypass approval, grouping, schedule, and age via vulnerabilityAlerts."""
+    renovate = _renovate()
+    vuln = renovate["vulnerabilityAlerts"]
+    assert vuln["enabled"] is True
+    assert vuln["automerge"] is False
+    assert vuln["dependencyDashboardApproval"] is False
+    assert vuln["groupName"] is None
+    assert vuln["minimumReleaseAge"] is None
+    assert vuln["schedule"] == []
+    assert vuln["updateNotScheduled"] is True
+
+
+def test_renovate_package_rules_have_valid_selectors() -> None:
+    """Every packageRule must use real Renovate match*/exclude* selectors (no invented keys)."""
+    valid_selectors = {
+        "matchBaseBranches",
+        "matchCategories",
+        "matchConfidence",
+        "matchCurrentAge",
+        "matchCurrentValue",
+        "matchCurrentVersion",
+        "matchDatasources",
+        "matchDepNames",
+        "matchDepPatterns",
+        "matchDepTypes",
+        "matchFileNames",
+        "matchFiles",
+        "matchJsonata",
+        "matchManagers",
+        "matchNewValue",
+        "matchPackageNames",
+        "matchPackagePatterns",
+        "matchPackagePrefixes",
+        "matchPaths",
+        "matchRepositories",
+        "matchSourceUrlPrefixes",
+        "matchSourceUrls",
+        "matchStrings",
+        "matchUpdateTypes",
+        "excludeCategories",
+        "excludeDepNames",
+        "excludeDepPatterns",
+        "excludePackageNames",
+        "excludePackagePatterns",
+        "excludePackagePrefixes",
+    }
+    for index, rule in enumerate(_rules()):
+        selector_keys = {k for k in rule if k.startswith(("match", "exclude"))}
+        unknown = selector_keys - valid_selectors
+        assert not unknown, (
+            f"packageRules[{index}] uses unknown Renovate selector(s): {sorted(unknown)}"
+        )
+        assert selector_keys, (
+            f"packageRules[{index}] must define at least one match*/exclude* selector"
+        )
 
 
 def test_renovate_groups_zizmor_pypi_and_precommit() -> None:
