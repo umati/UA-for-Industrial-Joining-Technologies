@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import sys
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from types import ModuleType
 
@@ -33,9 +35,13 @@ def load_shared_session_policy(start_file: str | Path) -> ModuleType:
     """Import and return the shared OPC UA session policy module."""
 
     scripts_dir = locate_repo_scripts_dir(start_file)
-    if str(scripts_dir) not in sys.path:
-        sys.path.insert(0, str(scripts_dir))
-
-    import opcua_session_policy  # pylint: disable=import-outside-toplevel
-
-    return opcua_session_policy
+    policy_path = (scripts_dir / "opcua_session_policy.py").resolve()
+    path_digest = hashlib.sha256(str(policy_path).encode("utf-8")).hexdigest()[:16]
+    module_name = f"_ijt_opcua_session_policy_{path_digest}"
+    spec = spec_from_file_location(module_name, policy_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load shared OPC UA session policy from {policy_path}")
+    module = module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    return module

@@ -1,10 +1,10 @@
 """
-Wire-level timestamps for subscription notifications (validated asyncua 2.1.0 API).
+Wire-level timestamps for subscription notifications (validated asyncua 2.2.0 API).
 
 Why does this module exist?
 The subscription handler runs in its own asyncio task after asyncua has received, decoded and
 dispatched the PublishResponse. Timing only at handler entry mixes network delivery with client
-decoding and event-loop scheduling. Two version-guarded hooks split those phases:
+decoding and event-loop scheduling. Two capability-validated hooks split those phases:
 
 1. Bytes received: ``UASocketProtocol._call_callback`` runs once a complete (reassembled and, if
    secured, decrypted) message has been read from the socket. A cheap type-id peek records the time

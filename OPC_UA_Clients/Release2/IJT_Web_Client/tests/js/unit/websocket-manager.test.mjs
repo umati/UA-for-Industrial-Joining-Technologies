@@ -83,6 +83,18 @@ describe('WebSocketManager', () => {
     expect(payload.value).toBe(42)
   })
 
+  it('does not replay a request cancelled during reconnect', () => {
+    const manager = new WebSocketManager(() => {}, 'ws://first')
+    manager.send('methodcall', 'ep2', 7, { arguments: [] })
+
+    manager.cancelRequest(7)
+    vi.runAllTimers()
+    const reconnected = MockWebSocket.instances[1]
+    reconnected.open()
+
+    expect(reconnected.sent).toHaveLength(0)
+  })
+
   it('unsubscribe removes a specific callback', () => {
     const manager = new WebSocketManager(() => {}, 'ws://test')
     const cb1 = vi.fn()

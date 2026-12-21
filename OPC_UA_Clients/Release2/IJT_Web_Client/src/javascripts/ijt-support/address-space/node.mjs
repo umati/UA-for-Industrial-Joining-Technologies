@@ -1,3 +1,5 @@
+import { stringifyNodeId } from '../node-id.mjs'
+
 const typeMapping = {
   0: { name: 'error' },
   61: { name: 'relation' },
@@ -61,11 +63,7 @@ class PartialNode {
     if (!this.data?.attributes?.NodeId) {
       return 'ns=0;i=0'
     }
-    let st = ';s='
-    if (Number(this.data.attributes.NodeId.Identifier)) {
-      st = ';i='
-    }
-    return `ns=${this.data.attributes.NodeId.NamespaceIndex}${st}${this.data.attributes.NodeId.Identifier}`
+    return stringifyNodeId(this.data.attributes.NodeId)
   }
 
   get nodeClass () {

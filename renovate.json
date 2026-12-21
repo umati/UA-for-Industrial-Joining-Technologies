@@ -16,6 +16,7 @@
     "vulnerabilityFixStrategy": "lowest",
     "automerge": false,
     "groupName": null,
+    "dependencyDashboardApproval": false,
     "schedule": [],
     "minimumReleaseAge": null,
     "updateNotScheduled": true,
@@ -113,6 +114,16 @@
       "automerge": false
     },
     {
+      "description": "Upgrade asyncua as one approved, age-gated protocol change across every IJT Python client. Exact pins and lockstep CI remain mandatory. Security alerts use the final exception rule.",
+      "matchPackageNames": ["asyncua"],
+      "groupName": "asyncua protocol runtime",
+      "groupSlug": "asyncua-protocol-runtime",
+      "minimumReleaseAge": "7 days",
+      "dependencyDashboardApproval": true,
+      "automerge": false,
+      "addLabels": ["dependencies", "python", "opcua-protocol", "needs-manual-review"]
+    },
+    {
       "description": "Batch routine NuGet minor and patch updates while preserving the OPC Foundation major-version hold. Manual merge only.",
       "matchDatasources": ["nuget"],
       "matchUpdateTypes": ["minor", "patch"],
@@ -161,22 +172,22 @@
       "addLabels": ["dependencies", "needs-manual-review"]
     },
     {
-      "description": "Group Python dev tool updates (mypy, ruff, bandit, pip-audit) into a single weekly reviewed PR with a 3-day minimum release age.",
+      "description": "Group common Python dev tool updates (mypy, ruff, bandit, pip-audit) into one monthly reviewed PR with a 7-day minimum release age.",
       "matchPackageNames": ["mypy", "ruff", "bandit", "pip-audit"],
       "groupName": "Python development tools",
       "groupSlug": "python-dev-tools",
-      "schedule": ["before 7am on monday"],
-      "minimumReleaseAge": "3 days",
+      "schedule": ["before 7am on the first day of the month"],
+      "minimumReleaseAge": "7 days",
       "automerge": false,
       "addLabels": ["dependencies", "python", "needs-manual-review"]
     },
     {
-      "description": "Group pytest ecosystem updates into Python development tools weekly reviewed PR.",
+      "description": "Group the pytest ecosystem into the same monthly common Python toolchain PR.",
       "matchPackagePatterns": ["^pytest"],
       "groupName": "Python development tools",
       "groupSlug": "python-dev-tools",
-      "schedule": ["before 7am on monday"],
-      "minimumReleaseAge": "3 days",
+      "schedule": ["before 7am on the first day of the month"],
+      "minimumReleaseAge": "7 days",
       "automerge": false,
       "addLabels": ["dependencies", "python", "needs-manual-review"]
     },
@@ -237,6 +248,15 @@
       ],
       "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "Security alerts bypass routine approval, cadence, and release-age controls. They remain manual-merge, including asyncua fixes.",
+      "matchIsVulnerabilityAlert": true,
+      "groupName": null,
+      "dependencyDashboardApproval": false,
+      "schedule": [],
+      "minimumReleaseAge": null,
+      "updateNotScheduled": true
     }
   ]
 }

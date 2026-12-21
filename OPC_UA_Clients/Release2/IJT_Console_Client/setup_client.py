@@ -535,8 +535,8 @@ def _install_python_packages() -> None:
         "from packaging.version import Version; "
         "v = asyncua.__version__; "
         "print(v); "
-        "sys.exit(0) if Version(v) >= Version('2.0.1') "
-        "else sys.exit('asyncua ' + v + ' is too old; need >= 2.0.1')"
+        "sys.exit(0) if Version(v) >= Version('2.2.0') "
+        "else sys.exit('asyncua ' + v + ' is too old; need >= 2.2.0')"
     )
     try:
         installed = subprocess.check_output(  # nosec B603
@@ -569,8 +569,8 @@ def _is_runtime_ready() -> bool:
         "import asyncua, sys; "
         "from packaging.version import Version; "
         "v = asyncua.__version__; "
-        "sys.exit(0) if Version(v) >= Version('2.0.1') "
-        "else sys.exit('asyncua ' + v + ' is too old; need >= 2.0.1')"
+        "sys.exit(0) if Version(v) >= Version('2.2.0') "
+        "else sys.exit('asyncua ' + v + ' is too old; need >= 2.2.0')"
     )
     try:
         _run_command([str(python), "-c", _dep_check_cmd])

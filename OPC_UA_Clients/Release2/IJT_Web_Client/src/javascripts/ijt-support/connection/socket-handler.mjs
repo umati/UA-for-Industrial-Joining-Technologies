@@ -1,13 +1,17 @@
+import { stringifyNodeId } from '../node-id.mjs'
+
 /**
  * The purpose of this class is to handle the asyncronous calls and responses to a specific joining system
  */
 
 export class SocketHandler {
-  constructor (webSocketManager, endpointUrl) {
+  constructor (webSocketManager, endpointUrl, requestTimeoutMs = 75_000) {
     this.endpointUrl = endpointUrl
     this.webSocketManager = webSocketManager
+    this.requestTimeoutMs = requestTimeoutMs
     this.callMapping = {}
     this.failMapping = {}
+    this.timeoutMapping = {}
     this.mandatoryLists = {}
     this.uniqueId = 1
     this.registerMandatory('read')
@@ -31,6 +35,7 @@ export class SocketHandler {
    * Close the connection to the endpoint
    */
   close () {
+    this.rejectPending(new Error('WebSocket connection closed'))
     this.webSocketManager.send('terminate connection', this.endpointUrl)
   }
 
@@ -56,8 +61,32 @@ export class SocketHandler {
       this.uniqueId++
       this.callMapping[this.uniqueId] = resolve
       this.failMapping[this.uniqueId] = reject
+      const requestId = this.uniqueId
+      const timer = setTimeout(() => {
+        const failCall = this.failMapping[requestId]
+        this._clearRequest(requestId)
+        failCall?.(new Error(`${command} request timed out after ${this.requestTimeoutMs} ms`))
+      }, this.requestTimeoutMs)
+      timer.unref?.()
+      this.timeoutMapping[requestId] = timer
       this.webSocketManager.send(command, this.endpointUrl, this.uniqueId, payload)
     })
+  }
+
+  _clearRequest (uniqueid) {
+    this.webSocketManager.cancelRequest?.(uniqueid)
+    delete this.callMapping[uniqueid]
+    delete this.failMapping[uniqueid]
+    clearTimeout(this.timeoutMapping[uniqueid])
+    delete this.timeoutMapping[uniqueid]
+  }
+
+  rejectPending (error) {
+    for (const uniqueid of Object.keys(this.failMapping)) {
+      const failCall = this.failMapping[uniqueid]
+      this._clearRequest(uniqueid)
+      failCall?.(error)
+    }
   }
 
   /**
@@ -127,11 +156,7 @@ export class SocketHandler {
    * @returns {string}
    */
   stringify (nodeId) {
-    if (typeof nodeId === 'string' || nodeId instanceof String) {
-      return nodeId
-    }
-    const sep = Number(nodeId.Identifier) ? ';i=' : ';s='
-    return `ns=${nodeId.NamespaceIndex}${sep}${nodeId.Identifier}`
+    return stringifyNodeId(nodeId)
   }
 
   /**
@@ -163,15 +188,13 @@ export class SocketHandler {
         if (msg && uniqueid) {
           if (msg.exception) {
             const failCall = this.failMapping[uniqueid]
-            delete this.callMapping[uniqueid]
-            delete this.failMapping[uniqueid]
+            this._clearRequest(uniqueid)
             if (failCall) {
               failCall({ error: msg.exception, message: msg, node: returnNode })
             }
           } else {
             const callbackFunction = this.callMapping[uniqueid]
-            delete this.callMapping[uniqueid]
-            delete this.failMapping[uniqueid]
+            this._clearRequest(uniqueid)
             if (callbackFunction) {
               callbackFunction({ message: msg, node: returnNode })
             }

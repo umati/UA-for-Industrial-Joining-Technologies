@@ -642,13 +642,24 @@ def _remove_stale_venvs() -> None:
 
 
 def _sync_environment(venv_dir: Path = VENV) -> None:
-    """Synchronize virtual environment dependencies using uv."""
-    if os.environ.get("SKIP_VENV_INSTALL") == "1":
-        logger.info("Skipping uv sync (SKIP_VENV_INSTALL=1)")
-        return
+    """Synchronize or verify virtual environment dependencies using uv."""
     uv = ensure_uv(_HERE)
     env = os.environ.copy()
     env["UV_PROJECT_ENVIRONMENT"] = str(venv_dir.resolve())
+    if os.environ.get("SKIP_VENV_INSTALL") == "1":
+        logger.info("Verifying uv environment (SKIP_VENV_INSTALL=1)")
+        try:
+            subprocess.check_call(
+                [uv, "sync", "--check", "--locked", "--group", "dev"],
+                cwd=str(_HERE),
+                env=env,
+            )
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError(
+                "The existing test environment is not synchronized with pyproject.toml/uv.lock. "
+                "Unset SKIP_VENV_INSTALL and rerun."
+            ) from exc
+        return
     logger.info("Synchronizing %s with uv (group dev)...", venv_dir.name)
     subprocess.check_call(
         [uv, "sync", "--locked", "--group", "dev"],
@@ -2947,10 +2958,15 @@ def entrypoint() -> int:
     try:
         if args.isolated_run:
             return _run_isolated(args)
-        # Prepare a missing interpreter before relaunch, never while a lane is active.
+        # Synchronize the test venv before relaunching whenever it is missing or out of date with uv.lock.
         with resource_lock(_OWNERSHIP_DIR / "test-client.lock"):
             if not _venv_python(VENV).is_file():
                 ensure_venv()
+            else:
+                try:
+                    _verify_prepared_environment()
+                except RuntimeError:
+                    ensure_venv()
         _relaunch_if_needed()
         with resource_lock(_OWNERSHIP_DIR / "test-client.lock"):
             _prepared_environment_path().unlink(missing_ok=True)

@@ -26,7 +26,7 @@ def _hooks_installed():
 
 
 def _body(object_id: int) -> Buffer:
-    return Buffer(nodeid_to_binary(ua.FourByteNodeId(object_id)) + b"payload")
+    return Buffer(nodeid_to_binary(ua.FourByteNodeId(ua.Int32(object_id))) + b"payload")
 
 
 def _fake_protocol(future: asyncio.Future) -> SimpleNamespace:

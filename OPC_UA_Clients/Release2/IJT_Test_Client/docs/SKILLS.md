@@ -210,7 +210,7 @@ Binary:         OPC_UA_Servers/Release2/OPC_UA_IJT_Server_Simulator/opcua_ijt_de
 Extract:        shared scripts/simulator_extract.py — every present ZIP under Release2
                 is extracted (locked staging → rename-aside) into its own folder before auto-launch
 Python:         3.14+  (normal test venv at .venv_test/; local --ci-mode venv at .venv_ci/)
-Key packages:   asyncua (locked to 2.1.0 in uv.lock; keep Web/Test/Console/Performance aligned on the same released version), PyYAML>=6.0, pytest>=9.0.2, pytest-asyncio>=1.3.0, pytest-timeout>=2.4.0
+Key packages:   asyncua (locked to 2.2.0 in uv.lock, keeping Web/Test/Console/Performance aligned on the same released version), PyYAML>=6.0, pytest>=9.0.3, pytest-asyncio>=1.3.0, pytest-timeout>=2.4.0
 Run tests:      .venv_test/bin/python -m pytest -v          (Linux, normal mode)
                 .venv_test\Scripts\python -m pytest -v      (Windows, normal mode)
 Auto-launch:    well-known paths after extract; or set OPCUA_SIMULATOR_EXE=<path>

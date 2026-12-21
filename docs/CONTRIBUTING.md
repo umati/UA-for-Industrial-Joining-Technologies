@@ -41,6 +41,9 @@ missing”). Details:
 For pip deployment and source reuse, see the
 [Python Client Integration Guide](PYTHON_CLIENT_INTEGRATION.md).
 
+Dependency changes must follow the shared toolchain and asyncua policy in
+[Development](DEVELOPMENT.md#shared-python-toolchain-and-asyncua-policy).
+
 ## Testing and Validation
 
 ### Before Committing

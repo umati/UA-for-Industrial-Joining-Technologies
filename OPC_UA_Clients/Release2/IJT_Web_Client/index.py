@@ -41,7 +41,7 @@ class _SuppressInvalidWebSocketHandshake(logging.Filter):
     )
 
     def filter(self, record: logging.LogRecord) -> bool:
-        if record.getMessage() != "opening handshake failed" or record.exc_info is None:
+        if record.getMessage() != "opening handshake failed" or not isinstance(record.exc_info, tuple):
             return True
         details = "".join(traceback.format_exception(*record.exc_info))
         return not any(marker in details for marker in self._NOISY_HANDSHAKE_MARKERS)

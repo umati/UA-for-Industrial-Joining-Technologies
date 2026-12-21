@@ -47,7 +47,7 @@ export class WebSocketManager {
       // Flush messages that were queued during reconnect
       while (this._sendQueue.length > 0) {
         const queued = this._sendQueue.shift()
-        try { this.websocket.send(queued) } catch (e) { ijtLog.error('Flush send failed:', e) }
+        try { this.websocket.send(queued.serialized) } catch (e) { ijtLog.error('Flush send failed:', e) }
       }
     }
 
@@ -175,7 +175,7 @@ export class WebSocketManager {
         ijtLog.warn(`Send queue full (${MAX_SEND_QUEUE}); dropping oldest message`)
         this._sendQueue.shift()
       }
-      this._sendQueue.push(serialized)
+      this._sendQueue.push({ uniqueId, serialized })
       if (!this.connection && !this._reconnecting) {
         this._scheduleReconnect()
       }
@@ -186,8 +186,12 @@ export class WebSocketManager {
       this.websocket.send(serialized)
     } catch (err) {
       ijtLog.error('WebSocket send failed:', err)
-      this._sendQueue.push(serialized)
+      this._sendQueue.push({ uniqueId, serialized })
       this._scheduleReconnect()
     }
+  }
+
+  cancelRequest (uniqueId) {
+    this._sendQueue = this._sendQueue.filter((entry) => entry.uniqueId !== uniqueId)
   }
 }

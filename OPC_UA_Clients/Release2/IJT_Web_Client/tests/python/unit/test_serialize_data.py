@@ -97,9 +97,22 @@ class _SlottedWithWeakref:
 
 @pytest.mark.core
 def test_serialize_class_instance_as_dict_slotted_branch():
-    """Slotted object with __weakref__ uses the elif-slots path (lines 90-102)."""
+    """Slotted object with __weakref__ uses the slots path."""
     obj = _SlottedWithWeakref()
     result = serialize_class_instance_as_dict(obj)
     assert result["pythonclass"] == "_SlottedWithWeakref"
     assert result["value"] == "data"
     assert "broken" not in result
+
+
+@pytest.mark.core
+def test_serialize_full_event_preserves_inherited_slots_on_expanded_node_id():
+    """asyncua 2.2.0 NodeId/ExpandedNodeId inherit __slots__; all NodeId fields must serialize."""
+    from asyncua import ua
+
+    node_id = ua.ExpandedNodeId(1005, 2)
+    result = serialize_full_event(node_id)
+    assert result["pythonclass"] == "ExpandedNodeId"
+    assert result["Identifier"] == 1005
+    assert result["NamespaceIndex"] == 2
+    assert "NodeIdType" in result

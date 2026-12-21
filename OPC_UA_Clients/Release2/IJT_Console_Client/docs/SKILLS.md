@@ -12,7 +12,7 @@ This document describes contributor architecture and test rules.
 |------|-------|
 | **Location** | `OPC_UA_Clients/Release2/IJT_Console_Client/` |
 | **Purpose** | Minimal reference OPC UA IJT console client — events, methods, results |
-| **Stack** | Python 3.14+, asyncua 2.1.0 (locked in `uv.lock`), asyncio, uv |
+| **Stack** | Python 3.14+, asyncua 2.2.0 (locked in `uv.lock`), asyncio, uv |
 | **OPC UA Spec** | OPC UA for Industrial Joining Technologies (IJT) |
 | **Server default** | `opc.tcp://localhost:40451` |
 
@@ -163,19 +163,21 @@ python3 setup_client.py --url="opc.tcp://<ip>:<port>"
 
 ---
 
-## asyncua 2.1.0 Runtime Contract
+## asyncua Runtime Contract
 
-The Console, Web, and Test clients share
-`scripts/opcua_session_policy.py`. It applies the common session lifecycle and
-loads generated types only through asyncua's modern
-`load_data_type_definitions()` API. Do not add deprecated
+Follow the shared [Python dependency policy](../../../../docs/DEVELOPMENT.md#shared-python-toolchain-and-asyncua-policy).
+For this client, use the `scripts/opcua_session_policy.py` entry point and its
+modern `load_data_type_definitions()` API. Do not add deprecated
 `load_type_definitions()` calls or a Console-specific loader fallback.
 
-The same policy preserves generated `AllowSubtypes` metadata and selects the
-correct wire codec: Variant for abstract numeric subtype fields and
-ExtensionObject for structured subtype fields. This is required for
-`SignalDataType` and nested result payloads; the shared binary round-trip tests
-are run against asyncua 2.1.0. The obsolete
+The same policy probes generated `AllowSubtypes` behavior on the
+abstract-number Variant path and structured ExtensionObject path. Bare numeric
+values use asyncua 2.2.0 natively. If structured decoding fails, a minimal
+behavior-gated adapter preserves `Annotated` metadata with
+`include_extras=True`. This is required for `SignalDataType` and
+nested result payloads. The installed release is accepted by the shared
+behavior probe (failing loudly if an incompatible asyncua is installed), not by
+a hard-coded version comparison. The obsolete
 `_send_request` timeout shim was removed because the released client no longer
 has the affected signature.
 

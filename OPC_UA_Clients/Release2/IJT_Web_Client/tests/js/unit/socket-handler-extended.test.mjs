@@ -9,7 +9,7 @@
  *   - registerMandatory — resolve, reject, and multi-callback behaviour
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { SocketHandler } from '../../../src/javascripts/ijt-support/connection/socket-handler.mjs'
 
 // ---------------------------------------------------------------------------
@@ -22,6 +22,7 @@ function makeMockWSM () {
   return {
     callbacks,
     send: vi.fn(),
+    cancelRequest: vi.fn(),
     subscribe: vi.fn((endpointUrl, command, fn) => {
       if (!callbacks[endpointUrl]) callbacks[endpointUrl] = {}
       callbacks[endpointUrl][command] = fn
@@ -88,6 +89,19 @@ describe('SocketHandler — connect / close', () => {
     sh.close()
     expect(wsm.send).toHaveBeenCalledWith('terminate connection', ENDPOINT)
   })
+
+  it('close rejects and removes pending requests', async () => {
+    const { sh } = makeHandler()
+    const promise = sh.readPromise('ns=0;i=84')
+    const uid = sh.uniqueId
+
+    sh.close()
+
+    await expect(promise).rejects.toThrow('WebSocket connection closed')
+    expect(sh.callMapping[uid]).toBeUndefined()
+    expect(sh.failMapping[uid]).toBeUndefined()
+    expect(sh.timeoutMapping[uid]).toBeUndefined()
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -123,6 +137,15 @@ describe('SocketHandler — stringify', () => {
   it('converts string Identifier to ;s= format', () => {
     const { sh } = makeHandler()
     expect(sh.stringify({ NamespaceIndex: 1, Identifier: 'MyNode' })).toBe('ns=1;s=MyNode')
+  })
+
+  it.each([
+    [4, '12345678-1234-5678-1234-567812345678', ';g='],
+    [5, 'AP8=', ';b=']
+  ])('uses the declared non-numeric NodeId type %s', (nodeIdType, identifier, separator) => {
+    const { sh } = makeHandler()
+    expect(sh.stringify({ NamespaceIndex: 1, Identifier: identifier, NodeIdType: nodeIdType }))
+      .toBe(`ns=1${separator}${identifier}`)
   })
 })
 
@@ -164,6 +187,45 @@ describe('SocketHandler — _sendRequest promise resolution', () => {
     await promise
     expect(sh.callMapping[uid]).toBeUndefined()
     expect(sh.failMapping[uid]).toBeUndefined()
+  })
+
+  it('rejects a request that receives no response before the deadline', async () => {
+    vi.useFakeTimers()
+    try {
+      const { wsm, sh } = makeHandler()
+      sh.requestTimeoutMs = 50
+      const promise = sh.readPromise('ns=0;i=84')
+      const uid = sh.uniqueId
+      const rejection = expect(promise).rejects.toThrow('read request timed out after 50 ms')
+
+      await vi.advanceTimersByTimeAsync(50)
+
+      await rejection
+      expect(sh.callMapping[uid]).toBeUndefined()
+      expect(sh.failMapping[uid]).toBeUndefined()
+      expect(sh.timeoutMapping[uid]).toBeUndefined()
+      expect(wsm.cancelRequest).toHaveBeenCalledWith(uid)
+      expect(wsm.send).toHaveBeenCalledOnce()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('allows backend operations to complete within the 60-second contract', async () => {
+    vi.useFakeTimers()
+    try {
+      const { wsm, sh } = makeHandler()
+      expect(sh.requestTimeoutMs).toBeGreaterThan(60_000)
+      const promise = sh.methodCall('ns=1;i=1', 'ns=1;i=2', [])
+      const uid = sh.uniqueId
+
+      await vi.advanceTimersByTimeAsync(60_500)
+      wsm.fire(ENDPOINT, 'methodcall', { ok: true }, uid)
+
+      await expect(promise).resolves.toMatchObject({ message: { ok: true } })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
@@ -284,5 +346,20 @@ describe('SocketHandler — event broadcast (no uniqueid)', () => {
     sh.registerMandatory('event', eventCb)
     wsm.fire(ENDPOINT, 'event', { EventType: { Identifier: 1006 } }) // no uniqueid
     expect(eventCb).toHaveBeenCalledOnce()
+  })
+})
+
+describe('SocketHandler — NodeId formatting edge cases', () => {
+  it('treats null NodeIdType with a string identifier as a string NodeId', () => {
+    const { sh } = makeHandler()
+    expect(
+      sh.stringify({ NamespaceIndex: 2, Identifier: 'TighteningSystem', NodeIdType: null })
+    ).toBe('ns=2;s=TighteningSystem')
+  })
+
+  it('formats numeric zero identifier as an integer NodeId', () => {
+    const { sh } = makeHandler()
+    expect(sh.stringify({ NamespaceIndex: 0, Identifier: 0, NodeIdType: 0 })).toBe('ns=0;i=0')
+    expect(sh.stringify({ NamespaceIndex: 0, Identifier: 0, NodeIdType: null })).toBe('ns=0;i=0')
   })
 })

@@ -1502,8 +1502,8 @@ def _is_runtime_ready():
         "pytz, aiofiles; "
         "from packaging.version import Version; "
         "v = asyncua.__version__; "
-        "ok = Version(v) >= Version('2.0.1'); "
-        "raise SystemExit(0) if ok else SystemExit('asyncua ' + v + ' is too old; need >= 2.0.1')"
+        "ok = Version(v) >= Version('2.2.0'); "
+        "raise SystemExit(0) if ok else SystemExit('asyncua ' + v + ' is too old; need >= 2.2.0')"
     )
     try:
         subprocess.run(

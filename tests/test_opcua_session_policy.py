@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import asyncio
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Annotated, get_args, get_origin
+from types import ModuleType, SimpleNamespace
+from typing import Annotated
 from unittest.mock import AsyncMock
 
 import pytest
@@ -18,11 +19,49 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from opcua_session_policy import (  # noqa: E402
-    apply_asyncua_generated_type_compatibility_patch,
     connect_client,
     disconnect_client,
     is_client_connected,
+    verify_asyncua_compatibility,
 )
+from opcua_session_policy_loader import load_shared_session_policy  # noqa: E402
+
+
+def test_policy_entry_point_avoids_src_package_collision() -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    web_client_dir = repo_root / "OPC_UA_Clients" / "Release2" / "IJT_Web_Client"
+    scripts_dir = repo_root / "scripts"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                f"import sys; sys.path.insert(0, {str(web_client_dir)!r}); "
+                "import src.python.ijt_logger as web_logger; "
+                "before_src = sys.modules['src']; "
+                f"sys.path.insert(0, {str(scripts_dir)!r}); "
+                "import opcua_session_policy as policy; "
+                "assert sys.modules['src'] is before_src; "
+                "policy.verify_asyncua_compatibility()"
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+
+
+def test_policy_loader_uses_requested_file_despite_module_name_collision(
+    monkeypatch,
+) -> None:
+    fake_policy = ModuleType("opcua_session_policy")
+    monkeypatch.setitem(sys.modules, "opcua_session_policy", fake_policy)
+
+    loaded = load_shared_session_policy(__file__)
+
+    assert loaded is not fake_policy
+    assert loaded.__file__ == str((_SCRIPTS_DIR / "opcua_session_policy.py").resolve())
 
 
 @dataclass
@@ -92,19 +131,49 @@ def test_disconnect_client_propagates_cleanup_failure() -> None:
         asyncio.run(disconnect_client(client, settle_delay=0))
 
 
-def test_generated_type_hints_preserve_allow_subtypes_metadata() -> None:
-    apply_asyncua_generated_type_compatibility_patch()
+def test_asyncua_compatibility_is_behavior_based(monkeypatch) -> None:
+    import asyncua
 
-    hints = ua_binary.get_safe_type_hints(_StructuredSubtypeEnvelope, {"ua": ua})
-    field_type = hints["Value"]
+    monkeypatch.setattr(asyncua, "__version__", "99.0.0")
+    policy_module = sys.modules[verify_asyncua_compatibility.__module__]
+    monkeypatch.setattr(policy_module, "_numeric_subtype_round_trips", lambda: True)
+    monkeypatch.setattr(policy_module, "_structured_subtype_round_trips", lambda: True)
 
-    assert get_origin(field_type) is Annotated
-    assert get_args(field_type) == (ua.ExtensionObject, "AllowSubtypes")
+    assert verify_asyncua_compatibility() == "99.0.0"
 
 
-def test_numeric_subtype_round_trips_as_variant() -> None:
-    apply_asyncua_generated_type_compatibility_patch()
+def test_asyncua_compatibility_fails_loudly_on_probe_failure(monkeypatch) -> None:
+    policy_module = sys.modules[verify_asyncua_compatibility.__module__]
+    monkeypatch.setattr(policy_module, "_numeric_subtype_round_trips", lambda: False)
 
+    with pytest.raises(RuntimeError, match="Install asyncua>=2.2.0"):
+        verify_asyncua_compatibility()
+
+
+def test_asyncua_verification_rechecks_runtime_behavior(monkeypatch) -> None:
+    policy_module = sys.modules[verify_asyncua_compatibility.__module__]
+    original_numeric = policy_module._numeric_subtype_round_trips
+    original_structured = policy_module._structured_subtype_round_trips
+    calls = {"numeric": 0, "structured": 0}
+
+    def counted_numeric() -> bool:
+        calls["numeric"] += 1
+        return original_numeric()
+
+    def counted_structured() -> bool:
+        calls["structured"] += 1
+        return original_structured()
+
+    monkeypatch.setattr(policy_module, "_numeric_subtype_round_trips", counted_numeric)
+    monkeypatch.setattr(policy_module, "_structured_subtype_round_trips", counted_structured)
+    verify_asyncua_compatibility()
+    assert calls == {"numeric": 1, "structured": 1}
+
+    verify_asyncua_compatibility()
+    assert calls == {"numeric": 2, "structured": 2}
+
+
+def test_numeric_subtype_round_trips_natively_as_variant() -> None:
     encoded = ua_binary.to_binary(_NumericSubtypeEnvelope, _NumericSubtypeEnvelope())
     decoded = ua_binary.from_binary(_NumericSubtypeEnvelope, ua_binary.Buffer(encoded))
 
@@ -113,9 +182,7 @@ def test_numeric_subtype_round_trips_as_variant() -> None:
     assert decoded.Value.Value == 42
 
 
-def test_structured_subtype_round_trips_as_extension_object() -> None:
-    apply_asyncua_generated_type_compatibility_patch()
-
+def test_structured_subtype_round_trips_natively_as_extension_object() -> None:
     encoded = ua_binary.to_binary(_StructuredSubtypeEnvelope, _StructuredSubtypeEnvelope())
     decoded = ua_binary.from_binary(_StructuredSubtypeEnvelope, ua_binary.Buffer(encoded))
 

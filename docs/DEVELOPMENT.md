@@ -79,7 +79,7 @@ maintenance remain enabled. Package releases must still work with Python 3.14.
 Client manifests retain `requires-python = ">=3.14"`: this is the minimum
 interpreter requirement, not certification of newer Python versions. Python
 3.15 is released and stable, but IJT compatibility with its locked dependencies,
-including asyncua 2.1.0, must be established before changing the maintained runtime.
+including asyncua 2.2.0, must be established before changing the maintained runtime.
 Newer interpreters may be evaluated separately without changing required CI.
 
 After this policy is published to the default branch, Renovate applies it on
@@ -298,6 +298,29 @@ environment, using uv sync or a frozen export. Plain `uv sync` at a client targe
 preflight. The `python-locks-current` hook / `scripts/check_python_locks.py`
 validates root and client `uv.lock` files; `run_precommit_all.py` audits client
 locks for CVEs.
+
+### Shared Python toolchain and asyncua policy
+
+The four Release 2 Python clients keep independent `uv.lock` files because they
+have independent runtime and deployment surfaces. They must still use one
+compatible version of the common development tools: `pytest`, `mypy`, `ruff`,
+`bandit`, and `pip-audit`. A root invariant fails when those requirement
+specifiers or resolved lock versions drift. The update cadence, approval gates,
+and security bypass are owned by [Dependency update policy](TEST_TIERS.md#dependency-update-cadence-renovatejson).
+
+`asyncua` remains exact-pinned in every client and one root invariant requires
+the same released version in all four clients. A protocol-library update can
+affect sessions, binary structures, events, and timing instrumentation, so it
+uses the dedicated review lane defined in
+[Dependency update policy](TEST_TIERS.md#dependency-update-cadence-renovatejson).
+
+Runtime code must not reject a new release only because its version string
+changed. Console, Test, and Web use `scripts/opcua_session_policy.py` to probe
+abstract-number Variant and structured ExtensionObject round trips natively
+without modifying asyncua. Performance's installed wheel is independent of
+repository files and enforces its declared `asyncua>=2.2.0` runtime floor.
+Every `asyncua` upgrade must still pass the shared binary codec tests, live
+OPC UA contract, Performance Client, Web WebSocket API, and browser suites.
 
 **Enforcement:** `requires-python` field enforces minimum Python version
 ```toml

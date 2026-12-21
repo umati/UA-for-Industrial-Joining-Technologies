@@ -231,8 +231,15 @@ are unchanged.
 Routine Renovate branches are created and refreshed before 07:00 on Monday
 in `Europe/Stockholm`. npm minor/patch updates are grouped separately for the
 Web and Node Clients, with separate PyPI and NuGet non-major groups. Existing
-toolchain, coupled-package, and Playwright groups take precedence. Existing
-release-age policies and major-version holds are unchanged.
+toolchain, coupled-package, and Playwright groups take precedence. Major-version
+holds are unchanged.
+
+Common Python development tools are grouped on the first day of each month
+with a seven-day release age. `asyncua` is isolated in the
+`asyncua protocol runtime` group, has the same seven-day age, and additionally
+requires Dependency Dashboard approval. Its exact pin stays identical across
+all four Python clients. Security alerts bypass approval, schedule, and age
+controls while retaining manual merge and the full CI matrix.
 
 Security-alert PRs retain a separate, unscheduled, ungrouped remediation path
 without a release-age gate, including updates to existing security branches.

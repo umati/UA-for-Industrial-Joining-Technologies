@@ -19,6 +19,22 @@ def is_instance_of_class(cls: Any) -> bool:
     return str(type(cls)).startswith("<class") and (hasattr(cls, "__weakref__") or hasattr(cls, "__dict__"))
 
 
+def _iter_slots(obj: Any) -> list[str]:
+    """Collect unique __slots__ names across the full MRO (excluding dunder internals)."""
+    seen: set[str] = set()
+    slots: list[str] = []
+    for cls in type(obj).__mro__:
+        raw_slots = cls.__dict__.get("__slots__")
+        if not raw_slots:
+            continue
+        names = (raw_slots,) if isinstance(raw_slots, str) else raw_slots
+        for name in names:
+            if name not in seen and name not in ("__dict__", "__weakref__", "_freeze"):
+                seen.add(name)
+                slots.append(name)
+    return slots
+
+
 def _to_jsonable(value: Any) -> Any:
     if is_instance_of_class(value):
         return serialize_class_instance_as_dict(value)
@@ -34,9 +50,10 @@ def _to_jsonable(value: Any) -> Any:
         return value.isoformat()
     if isinstance(value, (str, int, float, bool)):
         return value
-    if hasattr(value, "__slots__"):
+    slots = _iter_slots(value)
+    if slots:
         result = {"pythonclass": type(value).__name__}
-        for slot in getattr(value, "__slots__", []):
+        for slot in slots:
             try:
                 result[slot] = _to_jsonable(getattr(value, slot))
             except Exception as exc:
@@ -83,21 +100,19 @@ def serialize_class_instance_as_dict(obj: Any) -> dict:
         serializable attribute.
     """
     result = {"pythonclass": type(obj).__name__}
+    for slot in _iter_slots(obj):
+        try:
+            result[slot] = _to_jsonable(getattr(obj, slot))
+        except Exception as exc:
+            ijt_log.debug(
+                "serialize: skipped slot '%s' on %s: %s",
+                slot,
+                type(obj).__name__,
+                exc,
+            )
+            continue
     if hasattr(obj, "__dict__"):
         for key, value in obj.__dict__.items():
             if key != "_freeze":
                 result[key] = _to_jsonable(value)
-    elif hasattr(obj, "__slots__"):
-        for slot in getattr(obj, "__slots__", []):
-            try:
-                if slot != "_freeze":
-                    result[slot] = _to_jsonable(getattr(obj, slot))
-            except Exception as exc:
-                ijt_log.debug(
-                    "serialize: skipped slot '%s' on %s: %s",
-                    slot,
-                    type(obj).__name__,
-                    exc,
-                )
-                continue
     return result

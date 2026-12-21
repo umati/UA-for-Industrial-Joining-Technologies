@@ -73,6 +73,20 @@ def test_websocket_logger_keeps_real_handler_failures_visible():
     assert index._SuppressInvalidWebSocketHandshake().filter(record)
 
 
+def test_websocket_logger_keeps_non_tuple_exception_metadata_visible():
+    record = logging.LogRecord(
+        name="ijt_web_client.websockets",
+        level=logging.ERROR,
+        pathname=__file__,
+        lineno=0,
+        msg="opening handshake failed",
+        args=(),
+        exc_info=True,
+    )
+
+    assert index._SuppressInvalidWebSocketHandshake().filter(record)
+
+
 # =============================================================================
 # Helpers
 # =============================================================================

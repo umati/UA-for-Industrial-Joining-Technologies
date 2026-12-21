@@ -102,11 +102,17 @@ The clients' uv configuration also contains dependency constraints. Pip does
 not enforce `[tool.uv]` settings when installing project metadata directly.
 Installing only the top-level packages, or using `pip install .` with normal
 dependency resolution, is **not equivalent** to installing the reviewed export.
+Use the reviewed exports rather than copying one client's pins into another.
+The current alignment and upgrade requirements are owned by
+[Development](DEVELOPMENT.md#shared-python-toolchain-and-asyncua-policy).
 
 If your application already has dependencies, resolve and validate conflicts
 explicitly. Do not suppress a conflict using `--no-deps` for third-party packages.
 The Performance Client's source installation below uses `--no-deps` only after
 its complete exported dependency set has been installed.
+
+Do not treat a successful resolver result as OPC UA compatibility proof. Use the
+runtime and protocol checks linked from [Development](DEVELOPMENT.md#shared-python-toolchain-and-asyncua-policy).
 
 ## Client-Specific Integration
 
@@ -173,10 +179,21 @@ do not assume it will use your pip environment.
 
 **Keep the full checkout for the supported reference workflows.** Console,
 Test, and Web use the root-level `scripts/opcua_session_policy_loader.py` and
-`scripts/opcua_session_policy.py` for consistent OPC UA sessions. Some imports
-still depend on the repository's directory depth. Adding those files to an
-arbitrary directory or setting `PYTHONPATH` alone is not a verified standalone
-deployment recipe.
+`scripts/opcua_session_policy.py` entry point for consistent OPC UA sessions.
+The loader resolves the exact repository policy file and loads it under a
+path-derived private module name. It does not mutate `sys.path` or depend on the
+global `opcua_session_policy` module name. The policy reruns its numeric Variant
+and structured ExtensionObject probes at each compatibility check. Bare numeric
+values use asyncua 2.2.0 natively. A behavior-gated adapter preserves
+`Annotated` metadata for structured `AllowSubtypes` fields only when needed.
+Performance has its own packaged session and timeout policy so an installed
+`ijt-perf` wheel remains deterministic and independent of repository files.
+Its exact `asyncua` pin supplies the same supported baseline and it applies the
+same behavior-gated structured adapter, while repository tests continue to
+prove the binary contract. Setup and live-test imports
+still depend on repository assets and directory depth. Adding entry-point files
+to an arbitrary directory or setting `PYTHONPATH` alone is not a verified
+standalone deployment recipe.
 
 Setup/test launchers also use `scripts/tool_bootstrap.py` (uv pin from repo-root
 `.uv-version`) and repository-level test configuration; live tests may need

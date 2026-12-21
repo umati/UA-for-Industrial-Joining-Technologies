@@ -2634,6 +2634,7 @@ _SKIP_DIRS: frozenset[str] = frozenset(
         "__pycache__",
         "bin",
         "obj",
+        "build",
         ".git",
         ".state",
         "pki",
@@ -2834,9 +2835,26 @@ def _suite_root_python_tests() -> SuiteResult:
         )
 
     prep_outputs: list[str] = []
+    import importlib.metadata
     import importlib.util
 
-    if importlib.util.find_spec("asyncua") is None and not _ensure_server_smoke_requirements(
+    def _root_asyncua_needs_sync() -> bool:
+        if importlib.util.find_spec("asyncua") is None:
+            return True
+        req_file = REPO_ROOT / "OPC_UA_Servers" / "Release2" / "tests" / "requirements.txt"
+        if not req_file.is_file():
+            return False
+        for raw_line in req_file.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if line.lower().startswith("asyncua=="):
+                expected_ver = line.split("==", 1)[1].strip()
+                try:
+                    return importlib.metadata.version("asyncua") != expected_ver
+                except importlib.metadata.PackageNotFoundError:
+                    return True
+        return False
+
+    if _root_asyncua_needs_sync() and not _ensure_server_smoke_requirements(
         sys.executable, prep_outputs, "Root Python Tests"
     ):
         return SuiteResult(

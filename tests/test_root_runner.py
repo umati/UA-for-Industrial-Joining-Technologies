@@ -203,11 +203,15 @@ def test_source_scan_prunes_generated_state_but_keeps_project_sources(tmp_path, 
     generated = client / ".state" / "tools" / "python" / "Lib" / "site-packages"
     generated.mkdir(parents=True)
     (generated / "dependency.py").write_text("pass\n", encoding="utf-8")
+    build = client / "build" / "lib" / "package"
+    build.mkdir(parents=True)
+    (build / "generated.py").write_text("pass\n", encoding="utf-8")
     source = client / "src"
     source.mkdir()
     (source / "application.py").write_text("pass\n", encoding="utf-8")
     assert _runner._skip_dir(".state")
     assert not _runner._skip_dir("state")
+    assert _runner._skip_dir("build")
     assert _runner._collect_source_files(tmp_path / "OPC_UA_Clients") == [
         "OPC_UA_Clients/example/src/application.py"
     ]
@@ -497,12 +501,12 @@ def test_python_lock_security_floors_are_enforced() -> None:
         asyncua_direct_pins.add(direct_pin.version)
         assert asyncua_records, f"{name}: asyncua must be present in lock"
         assert all(
-            Version(package["version"]) >= Version("2.0.1") for package in asyncua_records
-        ), f"{name}: asyncua lock entries must meet the 2.0.1 floor"
+            Version(package["version"]) >= Version("2.2.0") for package in asyncua_records
+        ), f"{name}: asyncua lock entries must meet the 2.2.0 floor"
         assert all(package["version"] == direct_pin.version for package in asyncua_records), (
             f"{name}: asyncua lock entries must match direct pin {direct_pin.version}"
         )
-        assert manifest_constraints.get("asyncua") == ">=2.0.1", f"{name}: asyncua constraint"
+        assert manifest_constraints.get("asyncua") == ">=2.2.0", f"{name}: asyncua constraint"
         assert Version(pkgs["cryptography"]) >= Version("50.0.0"), f"{name}: cryptography floor"
         if "pyopenssl" in pkgs:
             assert Version(pkgs["pyopenssl"]) >= Version("26.4.0"), f"{name}: pyopenssl floor"
@@ -513,6 +517,45 @@ def test_python_lock_security_floors_are_enforced() -> None:
         assert manifest_constraints.get("pyopenssl") == ">=26.4.0", f"{name}: pyopenssl constraint"
         assert manifest_constraints.get("idna") == ">=3.15", f"{name}: idna constraint"
     assert len(asyncua_direct_pins) == 1, "All Python clients must use the same asyncua version"
+    expected_pin = next(iter(asyncua_direct_pins))
+    server_requirements = (
+        _runner.REPO_ROOT / "OPC_UA_Servers" / "Release2" / "tests" / "requirements.txt"
+    ).read_text(encoding="utf-8")
+    assert f"asyncua=={expected_pin}" in server_requirements, (
+        "Server smoke-test asyncua pin must match the client pin"
+    )
+
+
+def test_python_clients_share_common_tool_versions() -> None:
+    common_tools = {"pytest", "ruff", "mypy", "bandit", "pip-audit"}
+    tool_requirements: dict[str, set[str]] = {tool: set() for tool in common_tools}
+    tool_lock_versions: dict[str, set[str]] = {tool: set() for tool in common_tools}
+
+    from packaging.requirements import Requirement
+
+    for name in _PYTHON_CLIENT_DIRS:
+        pyproject = tomllib.loads(
+            (getattr(_runner, name) / "pyproject.toml").read_text(encoding="utf-8")
+        )
+        requirements = {
+            Requirement(raw).name.lower(): raw for raw in pyproject["dependency-groups"]["dev"]
+        }
+        lock_data = tomllib.loads((getattr(_runner, name) / "uv.lock").read_text(encoding="utf-8"))
+        locked_packages = {package["name"]: package["version"] for package in lock_data["package"]}
+        for tool in common_tools:
+            assert tool in requirements, f"{name}: missing shared development tool {tool}"
+            tool_requirements[tool].add(requirements[tool])
+            assert tool in locked_packages, f"{name}: missing locked development tool {tool}"
+            tool_lock_versions[tool].add(locked_packages[tool])
+
+    drifted = {tool: specs for tool, specs in tool_requirements.items() if len(specs) != 1}
+    assert not drifted, f"Python clients must share development tool versions: {drifted}"
+    locked_drift = {
+        tool: versions for tool, versions in tool_lock_versions.items() if len(versions) != 1
+    }
+    assert not locked_drift, (
+        f"Python clients must resolve common development tools to the same versions: {locked_drift}"
+    )
 
 
 def test_test_client_pyright_resolves_reporting_scripts() -> None:

@@ -98,6 +98,7 @@ def test_renovate_coupled_groups_override_routine_batches() -> None:
         ("web-client-npm-non-major", "playwright-monorepo"),
         ("python-non-major", "uv-toolchain"),
         ("python-non-major", "cryptography-pyopenssl"),
+        ("python-non-major", "asyncua-protocol-runtime"),
         ("python-non-major", "python-dev-tools"),
         ("python-non-major", "zizmor-lockstep"),
     ):
@@ -277,18 +278,40 @@ def test_product_dockerfiles_pin_base_image_digests() -> None:
     assert "RUNNING_IN_DOCKER" not in server
 
 
-def test_renovate_batches_python_dev_tools_weekly() -> None:
-    """Python dev tools should be batched weekly into one reviewed PR."""
+def test_renovate_batches_python_dev_tools_monthly() -> None:
+    """Common Python dev tools should be batched monthly into one reviewed PR."""
     dev_rules = [rule for rule in _rules() if rule.get("groupSlug") == "python-dev-tools"]
     assert dev_rules, "renovate.json must define a Python dev tools batching rule"
     for rule in dev_rules:
-        assert rule["schedule"] == ["before 7am on monday"]
-        assert rule["minimumReleaseAge"] == "3 days"
+        assert rule["schedule"] == ["before 7am on the first day of the month"]
+        assert rule["minimumReleaseAge"] == "7 days"
         assert rule["automerge"] is False
     package_names = set().union(*(r.get("matchPackageNames", []) for r in dev_rules))
     package_patterns = set().union(*(r.get("matchPackagePatterns", []) for r in dev_rules))
     assert package_names >= {"mypy", "ruff", "bandit", "pip-audit"}
     assert "^pytest" in package_patterns
+
+
+def test_renovate_gates_asyncua_as_one_protocol_upgrade() -> None:
+    rules = [rule for rule in _rules() if rule.get("groupSlug") == "asyncua-protocol-runtime"]
+    assert len(rules) == 1
+    rule = rules[0]
+    assert rule["matchPackageNames"] == ["asyncua"]
+    assert rule["minimumReleaseAge"] == "7 days"
+    assert rule["dependencyDashboardApproval"] is True
+    assert rule["automerge"] is False
+    assert "opcua-protocol" in rule["addLabels"]
+
+
+def test_renovate_security_alerts_bypass_protocol_and_tooling_gates() -> None:
+    bypass_rules = [rule for rule in _rules() if rule.get("matchIsVulnerabilityAlert") is True]
+    assert len(bypass_rules) == 1
+    rule = bypass_rules[0]
+    assert rule["dependencyDashboardApproval"] is False
+    assert rule["groupName"] is None
+    assert rule["minimumReleaseAge"] is None
+    assert rule["schedule"] == []
+    assert rule["updateNotScheduled"] is True
 
 
 def test_renovate_groups_zizmor_pypi_and_precommit() -> None:

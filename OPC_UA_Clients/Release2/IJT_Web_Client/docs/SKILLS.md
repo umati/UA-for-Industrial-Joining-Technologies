@@ -12,7 +12,7 @@ This document describes contributor architecture and test rules.
 |------|-------|
 | **Location** | `OPC_UA_Clients/Release2/IJT_Web_Client/` |
 | **Purpose** | Reference OPC UA IJT client: Python WebSocket backend + Node.js browser frontend |
-| **Stack** | Python 3.14+, asyncua 2.1.0 (locked in `uv.lock`), Node.js 24.15+, Vite/Vitest, ESLint |
+| **Stack** | Python 3.14+, asyncua 2.2.0 (locked in `uv.lock`), Node.js 24.15+, Vite/Vitest, ESLint |
 | **OPC UA Spec** | OPC UA for Industrial Joining Technologies (IJT) |
 | **Docker** | Standalone container healthy on HTTP:3000 + WS:8001; root Phase 2 isolates Docker smoke on HTTP:3008 + WS:8011 (non-root `appuser`) |
 
@@ -192,13 +192,14 @@ Pyright resolves application imports through `src/` and shared readiness imports
 
 ---
 
-## asyncua 2.1.0 Runtime Contract
+## asyncua Runtime Contract
 
 ### Shared session and type loading
 
-Production and live-test clients use the repository-wide
-`scripts/opcua_session_policy.py` through `opcua_session_policy_loader.py`.
-The policy applies the common 600,000 ms session timeout and loads custom types
+Production and live-test clients use the single repository-wide
+`scripts/opcua_session_policy.py` module through
+`opcua_session_policy_loader.py`. The policy applies the common
+600,000 ms session timeout and loads custom types
 only with `load_data_type_definitions()`. Do not restore deprecated
 `load_type_definitions()` calls or client-specific loader sequences.
 
@@ -216,20 +217,25 @@ subscription). Browser WebSocket closure cancels in-flight connect/retry work,
 and failed or cancelled attempts disconnect both sessions before retrying with
 fresh clients. Explicit endpoint termination is cancellation-safe so WebSocket
 closure cannot interrupt it between unsubscribe and session disconnect.
-Flattened Web Docker images must copy both shared session-policy modules, `tool_bootstrap.py`,
+Flattened Web Docker images must copy `opcua_session_policy.py`,
+`opcua_session_policy_loader.py`, `tool_bootstrap.py`,
 and `simulator_extract.py` into `/app/scripts`, plus repo-root `.uv-version` to `/app/.uv-version`
-(import-time uv pin for `tool_bootstrap`); every `COPY scripts/<file>` needs a matching
+(import-time uv pin for `tool_bootstrap`). Every `COPY scripts/<file>` needs a matching
 `!scripts/<file>` line in the ROOT `.dockerignore`, and `!.uv-version` must remain allowlisted
 (the only ignore file for this repo-root context — never add a Web Client `.dockerignore`).
 Runners load `simulator_extract` only via `tool_bootstrap.import_simulator_extract` (host
 soft-skip, Docker hard-fail). The dev `docker-compose.yml` re-mounts
-`../../../scripts:/app/scripts:ro` after `.:/app`.
+`../../../scripts:/app/scripts:ro` after `.:/app`. Browser requests time out at 75 seconds,
+exceeding the Python backend's 60-second operation limit, and timed-out or
+disconnected requests are removed from the WebSocket replay queue.
 
-The shared adapter preserves generated `Annotated[..., "AllowSubtypes"]`
-metadata, uses Variant encoding only for abstract numeric subtype fields such as
-`SignalDataType.SignalValue`, and retains ExtensionObject encoding for structured
-subtype fields. Root binary round-trip tests guard both categories and pass with
-asyncua 2.1.0.
+The shared policy verifies numeric Variant and structured ExtensionObject
+round trips for generated `AllowSubtypes` fields. Bare numeric values use
+asyncua 2.2.0 natively. If structured decoding fails, a minimal behavior-gated
+adapter preserves `Annotated` metadata with `include_extras=True`. The policy
+fails loudly if an incompatible asyncua build is installed. The exact client
+pin and approval matrix are owned by
+[Python dependency policy](../../../../docs/DEVELOPMENT.md#shared-python-toolchain-and-asyncua-policy).
 
 The former `_send_request` timeout shim was removed when asyncua stopped using
 the affected hard-coded timeout signature.
@@ -399,7 +405,7 @@ test image intentionally contains the Web Client project without the repository
 root `.git` metadata and root-level files.
 | Action versions | `actions/checkout@v6`, `setup-python@v6`, `setup-node@v6` (all current) |
 | Python version | `3.14` (stable in actions manifest) |
-| asyncua | pinned to released `2.1.0` in `pyproject.toml` / `uv.lock`; keep Web/Test/Console/Performance clients aligned and revalidate method calls, structures, subscriptions, and type loading on each bump |
+| asyncua | exact-pinned to released `2.2.0` in `pyproject.toml` / `uv.lock`, keeping Web/Test/Console/Performance aligned and revalidating method calls, structures, subscriptions, timing, and type loading on each bump |
 
 ---
 
@@ -663,6 +669,10 @@ Browser WebSocket disconnects mark existing endpoint tabs disconnected; when
 the WebSocket reconnects, active endpoint managers reissue their OPC UA connect
 request and drive the same attributes back to `connected` after the backend
 confirms connection, subscription, and IJT Tightening System discovery.
+Disconnect handling must not request namespaces again. `src/javascripts/ijt-support/node-id.mjs`
+is the shared formatter for browser NodeId strings, cache keys, method paths,
+and WebSocket reads. Numeric zero remains `i=0`, while explicit String, GUID,
+and ByteString types use `s=`, `g=`, and `b=` separators.
 End users should see the compact endpoint readiness pill near the endpoint URL:
 `Ready` means connected, subscribed, and IJT Tightening System discovered.
 Keep the detailed checks in the expandable diagnostics panel with a distinct

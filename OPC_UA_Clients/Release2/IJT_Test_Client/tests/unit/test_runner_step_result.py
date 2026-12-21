@@ -232,7 +232,7 @@ def test_sync_environment_runs_uv_sync(monkeypatch, tmp_path):
     assert "dev" in commands[0]
 
 
-def test_sync_environment_respects_skip_env(monkeypatch, tmp_path):
+def test_sync_environment_verifies_skip_env(monkeypatch, tmp_path):
     venv = tmp_path / ".venv_test"
     venv.mkdir()
     commands: list[list[str]] = []
@@ -241,12 +241,30 @@ def test_sync_environment_respects_skip_env(monkeypatch, tmp_path):
         commands.append(list(cmd))
 
     monkeypatch.setattr(_mod, "VENV", venv)
+    monkeypatch.setattr(_mod, "ensure_uv", lambda project: "managed-uv")
     monkeypatch.setattr(_mod.subprocess, "check_call", fake_check_call)
     monkeypatch.setenv("SKIP_VENV_INSTALL", "1")
 
     _mod._sync_environment(venv)
 
-    assert not commands
+    assert commands == [["managed-uv", "sync", "--check", "--locked", "--group", "dev"]]
+
+
+def test_sync_environment_rejects_stale_skip_env(monkeypatch, tmp_path):
+    venv = tmp_path / ".venv_test"
+    venv.mkdir()
+
+    monkeypatch.setattr(_mod, "VENV", venv)
+    monkeypatch.setattr(_mod, "ensure_uv", lambda project: "managed-uv")
+    monkeypatch.setattr(
+        _mod.subprocess,
+        "check_call",
+        lambda *args, **kwargs: (_ for _ in ()).throw(_mod.subprocess.CalledProcessError(1, args[0])),
+    )
+    monkeypatch.setenv("SKIP_VENV_INSTALL", "1")
+
+    with pytest.raises(RuntimeError, match="Unset SKIP_VENV_INSTALL"):
+        _mod._sync_environment(venv)
 
 
 def test_phase1_mypy_runs_ci_equivalent_command():

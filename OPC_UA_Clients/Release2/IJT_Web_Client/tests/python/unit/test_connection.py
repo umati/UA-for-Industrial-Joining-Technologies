@@ -12,6 +12,7 @@ Covers:
 import asyncio
 import json
 import sys
+import uuid
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -1592,6 +1593,102 @@ async def test_read_variable_node_fetches_value():
     assert result.get("command") == "readresult"
     assert result.get("nodeid") == "ns=1;s=Var1"
     mock_node.get_value.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_read_serializes_references_with_stable_browser_contract():
+    """Reference payloads do not expose arbitrary asyncua slots or class names."""
+    from asyncua import ua
+
+    conn = _make_connection()
+    reference = ua.ReferenceDescription(
+        ReferenceTypeId=ua.NodeId.from_string("ns=0;i=35"),
+        IsForward=True,
+        NodeId=ua.ExpandedNodeId.from_string("ns=1;i=1005"),
+        BrowseName=ua.QualifiedName("TighteningSystem", 1),
+        DisplayName=ua.LocalizedText("Tightening System"),
+        NodeClass=ua.NodeClass.Object,
+        TypeDefinition=ua.ExpandedNodeId.from_string("ns=1;i=1005"),
+    )
+    mock_node = _make_read_node(ua.NodeClass.Object)
+    mock_node.get_references = AsyncMock(return_value=[reference])
+    conn.client = MagicMock()
+    conn.client.get_node = MagicMock(return_value=mock_node)
+
+    result = await conn.read({"nodeid": "ns=0;i=85"})
+    relations = json.loads(result["relations"])
+
+    assert relations == [
+        {
+            "ReferenceTypeId": {
+                "Identifier": 35,
+                "NamespaceIndex": 0,
+                "NodeIdType": 2,
+            },
+            "IsForward": True,
+            "NodeId": {
+                "Identifier": 1005,
+                "NamespaceIndex": 1,
+                "NodeIdType": 2,
+            },
+            "BrowseName": {
+                "Name": "TighteningSystem",
+                "NamespaceIndex": 1,
+            },
+            "DisplayName": {
+                "Encoding": 0,
+                "Locale": None,
+                "Text": "Tightening System",
+            },
+            "NodeClass": 1,
+            "TypeDefinition": {
+                "Identifier": 1005,
+                "NamespaceIndex": 1,
+                "NodeIdType": 2,
+            },
+        }
+    ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("identifier", "node_id_type", "expected"),
+    [
+        (
+            uuid.UUID("12345678-1234-5678-1234-567812345678"),
+            ua.NodeIdType.Guid,
+            "12345678-1234-5678-1234-567812345678",
+        ),
+        (b"\x00\xff", ua.NodeIdType.ByteString, "AP8="),
+    ],
+)
+async def test_read_serializes_non_numeric_reference_node_ids(identifier, node_id_type, expected):
+    conn = _make_connection()
+    reference = ua.ReferenceDescription(
+        ReferenceTypeId=ua.NodeId.from_string("ns=0;i=35"),
+        IsForward=True,
+        NodeId=ua.ExpandedNodeId(
+            Identifier=identifier,
+            NamespaceIndex=1,
+            NodeIdType=node_id_type,
+        ),
+        BrowseName=ua.QualifiedName("TighteningSystem", 1),
+        DisplayName=ua.LocalizedText("Tightening System"),
+        NodeClass=ua.NodeClass.Object,
+    )
+    mock_node = _make_read_node(ua.NodeClass.Object)
+    mock_node.get_references = AsyncMock(return_value=[reference])
+    conn.client = MagicMock()
+    conn.client.get_node = MagicMock(return_value=mock_node)
+
+    result = await conn.read({"nodeid": "ns=0;i=85"})
+    relations = json.loads(result["relations"])
+
+    assert relations[0]["NodeId"] == {
+        "Identifier": expected,
+        "NamespaceIndex": 1,
+        "NodeIdType": node_id_type.value,
+    }
 
 
 @pytest.mark.asyncio

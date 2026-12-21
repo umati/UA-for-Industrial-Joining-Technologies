@@ -1320,7 +1320,7 @@ class TestInstallPythonPackages:
         monkeypatch.setattr(sc, "PROJECT_DIR", rundir)
         calls = []
         monkeypatch.setattr(subprocess, "check_call", lambda args, **kw: calls.append(list(args)))
-        monkeypatch.setattr(subprocess, "check_output", lambda args, **kw: "2.0.1\n")
+        monkeypatch.setattr(subprocess, "check_output", lambda args, **kw: "2.2.0\n")
         sc._install_python_packages()
         assert calls[0][0] == "managed-uv"
         assert "sync" in calls[0]
@@ -1336,7 +1336,7 @@ class TestInstallPythonPackages:
         monkeypatch.setattr(subprocess, "check_call", lambda args, **kw: None)
 
         def too_old_output(args, **kw):
-            raise subprocess.CalledProcessError(1, args, output="asyncua 1.1.0 is too old; need >= 2.0.1")
+            raise subprocess.CalledProcessError(1, args, output="asyncua 2.1.0 is too old; need >= 2.2.0")
 
         monkeypatch.setattr(subprocess, "check_output", too_old_output)
         with pytest.raises(SystemExit) as exc_info:
@@ -1397,7 +1397,7 @@ class TestRuntimeOnlyVersionCheckRegression:
 
         def fake_check_output(cmd, **kw):
             called_cmd.extend(cmd)
-            return "2.1.0\n"
+            return "2.2.0\n"
 
         monkeypatch.setattr(subprocess, "check_output", fake_check_output)
 

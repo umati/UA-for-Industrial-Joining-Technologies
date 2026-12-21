@@ -12,7 +12,7 @@ from .engine import (
     apply_session_policy,
     disconnect_client,
     load_ijt_type_definitions,
-    patch_asyncua_subtype_serializer,
+    verify_asyncua_version_compatibility,
 )
 from .reporters import (
     export_json_report,
@@ -34,7 +34,7 @@ __all__ = [
     "apply_session_policy",
     "disconnect_client",
     "load_ijt_type_definitions",
-    "patch_asyncua_subtype_serializer",
+    "verify_asyncua_version_compatibility",
     "print_console_report",
     "generate_markdown_report",
     "write_junit_xml",

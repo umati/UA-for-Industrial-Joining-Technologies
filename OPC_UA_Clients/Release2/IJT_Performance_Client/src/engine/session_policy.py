@@ -3,7 +3,7 @@ OPC UA Session Policy and Hygiene for High-Scale Operations.
 
 Why does this module exist?
 1. Session Timeouts:
-   By default, many OPC UA clients disconnect if the server doesn't respond within 30 to 60 seconds.
+   By default, many OPC UA clients disconnect if the server does not respond within 30 to 60 seconds.
    During high-stress testing of 500 controllers, temporary network hiccups or controller CPU spikes
    can cause sessions to drop. We configure a generous 10-minute (600,000 ms) timeout to keep connections stable.
 
@@ -12,23 +12,25 @@ Why does this module exist?
    acknowledge the close can cause servers to run out of sessions ("BadTooManySessions"). We provide a
    safe disconnect helper with a brief settle delay.
 
-3. Custom IJT Data Type Decoding (The asyncua 2.0.1 Fix):
-   Industrial joining results contain custom structures (like torque and angle step traces).
-   In the tested asyncua 2.0.1 baseline, abstract numeric fields (like SignalDataType.SignalValue) were decoded with the
-   wrong binary format, causing subsequent bytes in the event payload to be misaligned (NotEnoughData error).
-   The patch below ensures those numbers are safely decoded as standard Variants so complex traces unpack cleanly.
+3. Supported asyncua Runtime:
+   The wheel declares asyncua >=2.2.0. This module rejects unsupported installed
+   versions without changing asyncua internals or depending on repository files.
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
-from dataclasses import fields
-from enum import Enum
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from typing import Annotated, Any, get_args, get_origin, get_type_hints
 
 from asyncua import Client
 from asyncua.ua import ua_binary, uatypes
+from asyncua.ua.uaerrors import UaError
+from packaging.version import InvalidVersion, Version
+
+_PATCHED_MARKER = "_ijt_allow_subtypes_patched"
 
 logger = logging.getLogger(__name__)
 
@@ -40,27 +42,124 @@ DEFAULT_REQUESTED_SESSION_TIMEOUT_MS = 600_000
 DEFAULT_CLIENT_TIMEOUT_S = 120.0
 DEFAULT_WATCHDOG_INTERVAL_S = 30.0
 DISCONNECT_SETTLE_DELAY_S = 0.2
-_TYPE_SERIALIZER_PATCHED_ATTR = "_ijt_number_serializer_patched"
-ASYNCUA_VERIFIED_VERSION = "2.1.0"
+
+
+@dataclass
+class _NumericSubtypeProbe:
+    Value: Annotated[uatypes.Number, "AllowSubtypes"] = dataclass_field(
+        default_factory=lambda: ua_binary.ua.Variant(42, ua_binary.ua.VariantType.Int32)
+    )
+
+
+def _default_structured_probe() -> Any:
+    return ua_binary.ua.EUInformation(
+        NamespaceUri="urn:ijt:compatibility-probe",
+        UnitId=42,
+        DisplayName=ua_binary.ua.LocalizedText("IJT compatibility"),
+        Description=ua_binary.ua.LocalizedText("Structured subtype probe"),
+    )
+
+
+@dataclass
+class _StructuredSubtypeProbe:
+    Value: Annotated[ua_binary.ua.EUInformation, "AllowSubtypes"] = dataclass_field(
+        default_factory=_default_structured_probe
+    )
+
+
+def _is_annotated_number(uatype: object) -> bool:
+    return get_origin(uatype) is Annotated and get_args(uatype)[:1] == (uatypes.Number,)
+
+
+def _binary_contract_passes() -> bool:
+    try:
+        n_enc = ua_binary.to_binary(_NumericSubtypeProbe, _NumericSubtypeProbe())
+        n_dec = ua_binary.from_binary(_NumericSubtypeProbe, ua_binary.Buffer(n_enc)).Value
+        if not (
+            isinstance(n_dec, ua_binary.ua.Variant)
+            and n_dec.VariantType == ua_binary.ua.VariantType.Int32
+            and n_dec.Value == 42
+        ):
+            return False
+        inner = _default_structured_probe()
+        bare = ua_binary.to_binary(ua_binary.ua.EUInformation, inner)
+        s_enc = ua_binary.to_binary(_StructuredSubtypeProbe, _StructuredSubtypeProbe(Value=inner))
+        if len(s_enc) <= len(bare):
+            return False
+        s_dec = ua_binary.from_binary(_StructuredSubtypeProbe, ua_binary.Buffer(s_enc)).Value
+        return isinstance(s_dec, ua_binary.ua.EUInformation) and s_dec.UnitId == 42
+    except (AssertionError, AttributeError, LookupError, TypeError, UaError, ValueError):
+        return False
+
+
+def _ensure_allow_subtypes_contract() -> None:
+    if _binary_contract_passes():
+        return
+    if not getattr(ua_binary.get_safe_type_hints, _PATCHED_MARKER, False):
+        orig_allow_subclass = ua_binary.type_allow_subclass
+        orig_create_serializer = ua_binary.create_type_serializer
+        orig_create_deserializer = ua_binary._create_type_deserializer
+
+        def _patched_get_safe_type_hints(cls: type, extra_ns: dict[str, Any] | None = None) -> dict[str, Any]:
+            localns = {k: v for k, v in cls.__dict__.items() if not isinstance(v, property)}
+            if extra_ns:
+                localns.update(extra_ns)
+            return get_type_hints(cls, globalns=None, localns=localns, include_extras=True)
+
+        def _patched_type_allow_subclass(uatype: Any) -> bool:
+            if _is_annotated_number(uatype):
+                return False
+            return orig_allow_subclass(uatype)
+
+        def _patched_create_type_serializer(uatype: Any) -> Any:
+            if _is_annotated_number(uatype):
+                return orig_create_serializer(uatypes.Number)
+            return orig_create_serializer(uatype)
+
+        def _patched_create_type_deserializer(uatype: Any, dataclazz: Any) -> Any:
+            resolved, _is_opt = ua_binary.resolve_uatype(uatype)
+            if _is_annotated_number(resolved):
+                return orig_create_deserializer(uatypes.Number, dataclazz)
+            return orig_create_deserializer(uatype, dataclazz)
+
+        setattr(_patched_get_safe_type_hints, _PATCHED_MARKER, True)
+        ua_binary.get_safe_type_hints = _patched_get_safe_type_hints  # type: ignore[assignment]
+        ua_binary.type_allow_subclass = _patched_type_allow_subclass  # type: ignore[assignment]
+        ua_binary.create_type_serializer = _patched_create_type_serializer  # type: ignore[assignment]
+        ua_binary._create_type_deserializer = _patched_create_type_deserializer  # type: ignore[assignment]
+        for cached_fn in (
+            orig_create_serializer,
+            orig_create_deserializer,
+            getattr(ua_binary, "create_dataclass_serializer", None),
+            getattr(ua_binary, "_create_dataclass_deserializer", None),
+            getattr(ua_binary, "_create_uatype_deserializer", None),
+        ):
+            cache_clear = getattr(cached_fn, "cache_clear", None)
+            if callable(cache_clear):
+                cache_clear()
+    if not _binary_contract_passes():
+        raise RuntimeError("Installed asyncua cannot round-trip IJT AllowSubtypes fields.")
 
 
 def verify_asyncua_version_compatibility() -> str:
-    """Require the asyncua version validated with the private serializer patch."""
+    """Require the Performance Client's declared minimum asyncua release and binary contract."""
     import asyncua
 
-    current_ver = getattr(asyncua, "__version__", "unknown")
-    if current_ver != ASYNCUA_VERIFIED_VERSION:
-        raise RuntimeError(
-            f"Unsupported asyncua version {current_ver}; this client and its serializer patch "
-            f"are validated only with asyncua {ASYNCUA_VERIFIED_VERSION}."
-        )
-    return current_ver
+    version = str(getattr(asyncua, "__version__", "unknown"))
+    try:
+        parsed = Version(version)
+    except InvalidVersion as exc:
+        raise RuntimeError(f"asyncua {version} is unsupported. Install asyncua>=2.2.0.") from exc
+    if parsed < Version("2.2.0"):
+        raise RuntimeError(f"asyncua {version} is unsupported. Install asyncua>=2.2.0.")
+    _ensure_allow_subtypes_contract()
+    return version
 
 
 def apply_session_policy(client: Client, session_timeout_ms: int = DEFAULT_REQUESTED_SESSION_TIMEOUT_MS) -> Client:
     """Configures safe session, request, and watchdog timeouts on a client before connecting.
 
-    asyncua 2.1 accepts ``timeout`` / ``watchdog_intervall`` on the constructor, then keeps them
+    asyncua 2.x accepts ``timeout`` / ``watchdog_intervall`` on the constructor, then keeps them
     as ``uaclient._timeout`` and ``_watchdog_intervall``. Assigning public ``.timeout`` attributes
     does not update those live fields, so this sets the real storage (and mirrors the constructor
     names for test doubles).
@@ -78,7 +177,6 @@ def apply_session_policy(client: Client, session_timeout_ms: int = DEFAULT_REQUE
     setattr(client, "timeout", DEFAULT_CLIENT_TIMEOUT_S)
     setattr(client, "watchdog_intervall", DEFAULT_WATCHDOG_INTERVAL_S)
 
-    apply_asyncua_generated_type_compatibility_patch()
     return client
 
 
@@ -98,104 +196,6 @@ def open_client(url: str, *, client_cls: Any = None) -> Client:
     except TypeError:
         client = factory(url)
     return apply_session_policy(client)
-
-
-def _is_subtyped_number(uatype: object) -> bool:
-    """Checks if a data field represents an abstract numeric type."""
-    resolved, _is_optional = ua_binary.resolve_uatype(uatype)
-    if resolved is uatypes.Number:
-        return True
-    return get_origin(resolved) is Annotated and get_args(resolved)[:1] == (uatypes.Number,)
-
-
-def _serialize_subtyped_number(value: object) -> bytes:
-    """Encodes a numeric value into standard binary Variant format."""
-    variant = value if isinstance(value, ua_binary.ua.Variant) else ua_binary.ua.Variant(value)
-    return ua_binary.variant_to_binary(variant)
-
-
-def apply_asyncua_generated_type_compatibility_patch() -> None:
-    """Fix an asyncua 2.0.1 issue where abstract numeric fields in custom IJT types
-    (like SignalDataType.SignalValue) were decoded with the wrong format,
-    causing byte misalignment and NotEnoughData errors on complex trace arrays.
-    """
-    if getattr(ua_binary.create_type_serializer, _TYPE_SERIALIZER_PATCHED_ATTR, False):
-        return
-
-    original_create_type_serializer = ua_binary.create_type_serializer
-    original_create_type_deserializer = ua_binary._create_type_deserializer
-    original_create_dataclass_deserializer = ua_binary._create_dataclass_deserializer
-
-    def _patched_get_safe_type_hints(cls: type, extra_ns: dict[str, object] | None = None):
-        localns = {key: value for key, value in cls.__dict__.items() if not isinstance(value, property)}
-        if extra_ns:
-            localns.update(extra_ns)
-        return get_type_hints(cls, globalns=None, localns=localns, include_extras=True)
-
-    def _patched_create_type_serializer(uatype: type):
-        if _is_subtyped_number(uatype):
-            return _serialize_subtyped_number
-        return original_create_type_serializer(uatype)
-
-    def _patched_create_type_deserializer(uatype, dataclazz):
-        resolved_uatype, _is_optional = ua_binary.resolve_uatype(uatype)
-        if _is_subtyped_number(resolved_uatype):
-            return ua_binary.variant_from_binary
-        return original_create_type_deserializer(uatype, dataclazz)
-
-    def _patched_create_dataclass_deserializer(objtype):
-        if isinstance(objtype, str):
-            objtype = getattr(ua_binary.ua, objtype)
-        assert isinstance(objtype, type)
-
-        if issubclass(objtype, Enum):
-            return ua_binary.create_enum_deserializer(objtype)
-        if issubclass(objtype, ua_binary.ua.UaUnion):
-            return original_create_dataclass_deserializer(objtype)
-
-        enc_count = 0
-        resolved_fieldtypes = ua_binary.get_safe_type_hints(objtype, {"ua": ua_binary.ua})
-        has_number_field = any(_is_subtyped_number(resolved_fieldtypes[field.name]) for field in fields(objtype))
-        if not has_number_field:
-            return original_create_dataclass_deserializer(objtype)
-
-        field_deserializers = []
-        for field in fields(objtype):
-            optional_enc_bit = 0
-            field_type = resolved_fieldtypes[field.name]
-            if ua_binary.type_is_optional(field_type):
-                optional_enc_bit = 1 << enc_count
-                enc_count += 1
-                field_type = ua_binary.type_from_optional(field_type)
-            if _is_subtyped_number(field_type):
-                deserialize_field = ua_binary.variant_from_binary
-            elif ua_binary.type_allow_subclass(field_type):
-                deserialize_field = ua_binary.extensionobject_from_binary
-            else:
-                deserialize_field = _patched_create_type_deserializer(field_type, objtype)
-            field_deserializers.append((field, optional_enc_bit, deserialize_field))
-
-        def decode(data):
-            kwargs: dict[str, object] = {}
-            enc = 0
-            for field, optional_enc_bit, deserialize_field in field_deserializers:
-                if field.name == "Encoding":
-                    enc = deserialize_field(data)
-                elif optional_enc_bit == 0 or enc & optional_enc_bit:
-                    kwargs[field.name] = deserialize_field(data)
-            return objtype(**kwargs)
-
-        return decode
-
-    setattr(_patched_create_type_serializer, "_ijt_number_serializer_patched", True)
-    ua_binary.get_safe_type_hints = _patched_get_safe_type_hints  # type: ignore[assignment]
-    ua_binary.create_type_serializer = _patched_create_type_serializer  # type: ignore[assignment]
-    ua_binary._create_type_deserializer = _patched_create_type_deserializer  # type: ignore[assignment]
-    ua_binary._create_dataclass_deserializer = _patched_create_dataclass_deserializer  # type: ignore[assignment]
-    logger.debug("Applied asyncua subtype serializer patch for IJT structures")
-
-
-patch_asyncua_subtype_serializer = apply_asyncua_generated_type_compatibility_patch
 
 
 async def load_ijt_type_definitions(client: Client) -> None:

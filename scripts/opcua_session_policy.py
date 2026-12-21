@@ -1,35 +1,53 @@
-"""Shared OPC UA client session policy for IJT Python clients.
-
-This module centralizes the runtime rules we rely on across Test, Web, and
-Console clients when using asyncua:
-
-* use one explicit session timeout everywhere
-* connect/disconnect through one policy instead of ad hoc per-client code
-* interpret asyncua enum-backed client/session state consistently
-* give the server a short settle window after disconnect so released sessions do
-  not immediately trip BadTooManySessions on the next client
-"""
+"""Shared OPC UA client session policy for IJT Python clients."""
 
 from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
-from dataclasses import fields
-from enum import Enum
-from typing import Annotated, get_args, get_origin, get_type_hints
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
+from typing import Annotated, Any, get_args, get_origin, get_type_hints
 
 from asyncua import Client
 from asyncua.ua import ua_binary, uatypes
+from asyncua.ua.uaerrors import UaError
 
 OPCUA_SESSION_TIMEOUT_MS = 600_000
 OPCUA_SESSION_RELEASE_SETTLE_SECS = 0.2
-_TYPE_SERIALIZER_PATCHED_ATTR = "_ijt_number_serializer_patched"
+_PATCHED_MARKER = "_ijt_allow_subtypes_patched"
+
+
+@dataclass
+class _NumericSubtypeCompatibilityProbe:
+    Value: Annotated[uatypes.Number, "AllowSubtypes"] = dataclass_field(
+        default_factory=lambda: ua_binary.ua.Variant(42, ua_binary.ua.VariantType.Int32)
+    )
+
+
+def _default_structured_subtype() -> Any:
+    return ua_binary.ua.EUInformation(
+        NamespaceUri="urn:ijt:compatibility-probe",
+        UnitId=42,
+        DisplayName=ua_binary.ua.LocalizedText("IJT compatibility"),
+        Description=ua_binary.ua.LocalizedText("Structured subtype probe"),
+    )
+
+
+@dataclass
+class _StructuredSubtypeCompatibilityProbe:
+    Value: Annotated[ua_binary.ua.EUInformation, "AllowSubtypes"] = dataclass_field(
+        default_factory=_default_structured_subtype
+    )
+
+
+def _is_annotated_number(uatype: object) -> bool:
+    return get_origin(uatype) is Annotated and get_args(uatype)[:1] == (uatypes.Number,)
 
 
 def apply_session_policy(client: Client) -> Client:
     """Apply the shared IJT OPC UA session policy to *client*."""
     client.session_timeout = OPCUA_SESSION_TIMEOUT_MS
-    apply_asyncua_generated_type_compatibility_patch()
+    verify_asyncua_compatibility()
     return client
 
 
@@ -60,105 +78,122 @@ def is_client_connected(client: Client | None) -> bool:
     return str(state_value).strip().lower() == "open"
 
 
-def apply_asyncua_generated_type_compatibility_patch() -> None:
-    """Preserve subtype metadata and encode abstract numeric fields as Variants.
+def _numeric_subtype_round_trips() -> bool:
+    try:
+        source = _NumericSubtypeCompatibilityProbe()
+        encoded = ua_binary.to_binary(_NumericSubtypeCompatibilityProbe, source)
+        decoded = ua_binary.from_binary(
+            _NumericSubtypeCompatibilityProbe,
+            ua_binary.Buffer(encoded),
+        )
+        value = decoded.Value
+    except (AssertionError, AttributeError, LookupError, TypeError, UaError, ValueError):
+        return False
+    return (
+        isinstance(value, ua_binary.ua.Variant)
+        and value.VariantType == ua_binary.ua.VariantType.Int32
+        and value.Value == 42
+    )
 
-    asyncua 2.0.1 (and current upstream master) resolves generated annotations
-    without ``include_extras=True``, which removes ``AllowSubtypes`` metadata.
-    Once preserved, asyncua's generic subtype path uses ExtensionObject encoding;
-    that is correct for structured fields but abstract ``ua.Number`` fields such
-    as ``SignalDataType.SignalValue`` require Variant encoding. Reading either
-    category with the wrong codec shifts the remaining binary payload.
+
+def _structured_subtype_round_trips() -> bool:
+    """Verify concrete AllowSubtypes struct fields wrap/unwrap as ExtensionObject."""
+    try:
+        inner = _default_structured_subtype()
+        bare = ua_binary.to_binary(ua_binary.ua.EUInformation, inner)
+        source = _StructuredSubtypeCompatibilityProbe(Value=inner)
+        encoded = ua_binary.to_binary(_StructuredSubtypeCompatibilityProbe, source)
+        if len(encoded) <= len(bare):
+            return False
+        decoded = ua_binary.from_binary(
+            _StructuredSubtypeCompatibilityProbe,
+            ua_binary.Buffer(encoded),
+        )
+        value = decoded.Value
+    except (AssertionError, AttributeError, LookupError, TypeError, UaError, ValueError):
+        return False
+    return (
+        isinstance(value, ua_binary.ua.EUInformation)
+        and value.NamespaceUri == "urn:ijt:compatibility-probe"
+        and value.UnitId == 42
+        and value.DisplayName.Text == "IJT compatibility"
+        and value.Description.Text == "Structured subtype probe"
+    )
+
+
+def _apply_allow_subtypes_fix() -> None:
+    """Preserve Annotated[..., 'AllowSubtypes'] in asyncua's type-hint resolution.
+
+    asyncua 2.2.0 fixes bare ua.Number serialization (#2115), but its
+    ``get_safe_type_hints()`` still omits ``include_extras=True``, which strips
+    ``AllowSubtypes`` metadata from generated IJT fields such as
+    ``ResultDataType.ResultMetaData`` and causes ``NotEnoughData`` when the
+    server sends a concrete subtype (``JoiningResultMetaDataType``) wrapped in
+    an ExtensionObject. This minimal adapter preserves ``include_extras=True``
+    while keeping ``Annotated[ua.Number, 'AllowSubtypes']`` on asyncua 2.2.0's
+    native Variant path.
     """
-
-    if getattr(ua_binary.create_type_serializer, _TYPE_SERIALIZER_PATCHED_ATTR, False):
+    if getattr(ua_binary.get_safe_type_hints, _PATCHED_MARKER, False):
         return
 
-    original_create_type_serializer = ua_binary.create_type_serializer
-    original_create_type_deserializer = ua_binary._create_type_deserializer
-    original_create_dataclass_deserializer = ua_binary._create_dataclass_deserializer
+    orig_allow_subclass = ua_binary.type_allow_subclass
+    orig_create_serializer = ua_binary.create_type_serializer
+    orig_create_deserializer = ua_binary._create_type_deserializer
 
-    def _patched_get_safe_type_hints(cls: type, extra_ns: dict[str, object] | None = None):
-        localns = {
-            key: value for key, value in cls.__dict__.items() if not isinstance(value, property)
-        }
+    def _patched_get_safe_type_hints(
+        cls: type, extra_ns: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        localns = {k: v for k, v in cls.__dict__.items() if not isinstance(v, property)}
         if extra_ns:
             localns.update(extra_ns)
         return get_type_hints(cls, globalns=None, localns=localns, include_extras=True)
 
-    def _patched_create_type_serializer(uatype: type):
-        if _is_subtyped_number(uatype):
-            return _serialize_subtyped_number
-        return original_create_type_serializer(uatype)
+    def _patched_type_allow_subclass(uatype: Any) -> bool:
+        if _is_annotated_number(uatype):
+            return False
+        return orig_allow_subclass(uatype)
 
-    def _patched_create_type_deserializer(uatype, dataclazz):
-        resolved_uatype, _is_optional = ua_binary.resolve_uatype(uatype)
-        if _is_subtyped_number(resolved_uatype):
-            return ua_binary.variant_from_binary
-        return original_create_type_deserializer(uatype, dataclazz)
+    def _patched_create_type_serializer(uatype: Any) -> Any:
+        if _is_annotated_number(uatype):
+            return orig_create_serializer(uatypes.Number)
+        return orig_create_serializer(uatype)
 
-    def _patched_create_dataclass_deserializer(objtype):
-        if isinstance(objtype, str):
-            objtype = getattr(ua_binary.ua, objtype)
-        assert isinstance(objtype, type)
-        if issubclass(objtype, Enum):
-            return ua_binary.create_enum_deserializer(objtype)  # type: ignore[arg-type]
-        if issubclass(objtype, ua_binary.ua.UaUnion):
-            return original_create_dataclass_deserializer(objtype)
+    def _patched_create_type_deserializer(uatype: Any, dataclazz: Any) -> Any:
+        resolved, _is_opt = ua_binary.resolve_uatype(uatype)
+        if _is_annotated_number(resolved):
+            return orig_create_deserializer(uatypes.Number, dataclazz)
+        return orig_create_deserializer(uatype, dataclazz)
 
-        enc_count = 0
-        resolved_fieldtypes = ua_binary.get_safe_type_hints(objtype, {"ua": ua_binary.ua})
-        has_number_field = any(
-            _is_subtyped_number(resolved_fieldtypes[field.name]) for field in fields(objtype)
-        )
-        if not has_number_field:
-            return original_create_dataclass_deserializer(objtype)
-
-        field_deserializers = []
-        for field in fields(objtype):
-            optional_enc_bit = 0
-            field_type = resolved_fieldtypes[field.name]
-            if ua_binary.type_is_optional(field_type):
-                optional_enc_bit = 1 << enc_count
-                enc_count += 1
-                field_type = ua_binary.type_from_optional(field_type)
-            if _is_subtyped_number(field_type):
-                deserialize_field = ua_binary.variant_from_binary
-            elif ua_binary.type_allow_subclass(field_type):
-                deserialize_field = ua_binary.extensionobject_from_binary
-            else:
-                deserialize_field = _patched_create_type_deserializer(field_type, objtype)
-            field_deserializers.append((field, optional_enc_bit, deserialize_field))
-
-        def decode(data):
-            kwargs: dict[str, object] = {}
-            enc = 0
-            for field, optional_enc_bit, deserialize_field in field_deserializers:
-                if field.name == "Encoding":
-                    enc = deserialize_field(data)
-                elif optional_enc_bit == 0 or enc & optional_enc_bit:
-                    kwargs[field.name] = deserialize_field(data)
-            return objtype(**kwargs)
-
-        return decode
-
-    _patched_create_type_serializer._ijt_number_serializer_patched = True  # type: ignore[attr-defined]
+    setattr(_patched_get_safe_type_hints, _PATCHED_MARKER, True)
     ua_binary.get_safe_type_hints = _patched_get_safe_type_hints  # type: ignore[assignment]
+    ua_binary.type_allow_subclass = _patched_type_allow_subclass  # type: ignore[assignment]
     ua_binary.create_type_serializer = _patched_create_type_serializer  # type: ignore[assignment]
     ua_binary._create_type_deserializer = _patched_create_type_deserializer  # type: ignore[assignment]
-    ua_binary._create_dataclass_deserializer = _patched_create_dataclass_deserializer  # type: ignore[assignment]
+    for cached_fn in (
+        orig_create_serializer,
+        orig_create_deserializer,
+        getattr(ua_binary, "create_dataclass_serializer", None),
+        getattr(ua_binary, "_create_dataclass_deserializer", None),
+        getattr(ua_binary, "_create_uatype_deserializer", None),
+    ):
+        cache_clear = getattr(cached_fn, "cache_clear", None)
+        if callable(cache_clear):
+            cache_clear()
 
 
-def _is_subtyped_number(uatype: object) -> bool:
-    resolved, _is_optional = ua_binary.resolve_uatype(uatype)
-    if resolved is uatypes.Number:
-        return True
-    return get_origin(resolved) is Annotated and get_args(resolved)[:1] == (uatypes.Number,)
+def verify_asyncua_compatibility() -> str:
+    """Verify the installed asyncua satisfies the IJT binary contract."""
+    import asyncua
 
-
-def _serialize_subtyped_number(value: object) -> bytes:
-    variant = value if isinstance(value, ua_binary.ua.Variant) else ua_binary.ua.Variant(value)
-    return ua_binary.variant_to_binary(variant)
+    version = str(getattr(asyncua, "__version__", "unknown"))
+    if not (_numeric_subtype_round_trips() and _structured_subtype_round_trips()):
+        _apply_allow_subtypes_fix()
+        if not (_numeric_subtype_round_trips() and _structured_subtype_round_trips()):
+            raise RuntimeError(
+                f"asyncua {version} cannot round-trip IJT numeric and structured "
+                "subtype fields. Install asyncua>=2.2.0."
+            )
+    return version
 
 
 async def load_ijt_type_definitions(client: Client) -> None:

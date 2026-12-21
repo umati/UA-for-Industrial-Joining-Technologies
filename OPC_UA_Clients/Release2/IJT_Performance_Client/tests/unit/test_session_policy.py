@@ -1,23 +1,23 @@
 """
 Unit tests for session policy, timeout configuration,
-connection guards, and type serializer patches.
+connection guards, and native asyncua binary contract verification.
 """
 
+from dataclasses import dataclass, field
+from typing import Annotated
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from asyncua import ua
-from asyncua.ua import uatypes
+from asyncua.ua import ua_binary, uatypes
 
+from src.engine import session_policy
 from src.engine.session_policy import (
-    _is_subtyped_number,
-    _serialize_subtyped_number,
-    apply_asyncua_generated_type_compatibility_patch,
     apply_session_policy,
     disconnect_client,
     is_client_connected,
     load_ijt_type_definitions,
-    patch_asyncua_subtype_serializer,
+    verify_asyncua_version_compatibility,
 )
 
 
@@ -29,30 +29,6 @@ def test_apply_session_policy():
     assert result is mock_client
     assert mock_client.session_timeout == 120_000
     assert mock_client.aio_obj.session_timeout == 120_000
-
-
-def test_is_subtyped_number():
-    assert _is_subtyped_number(uatypes.Number) is True
-    assert _is_subtyped_number(uatypes.Double) is False
-    assert _is_subtyped_number(str) is False
-
-
-def test_serialize_subtyped_number():
-    raw_val = 42.5
-    b = _serialize_subtyped_number(raw_val)
-    assert isinstance(b, bytes)
-    assert len(b) > 0
-
-    var_val = ua.Variant(99.9, ua.VariantType.Double)
-    b_var = _serialize_subtyped_number(var_val)
-    assert isinstance(b_var, bytes)
-    assert len(b_var) > 0
-
-
-def test_patch_asyncua_subtype_serializer_idempotent():
-    # Calling it multiple times should safely return without re-patching
-    patch_asyncua_subtype_serializer()
-    patch_asyncua_subtype_serializer()
 
 
 @pytest.mark.asyncio
@@ -73,27 +49,22 @@ async def test_load_ijt_type_definitions_sync():
 
 @pytest.mark.asyncio
 async def test_is_client_connected_states():
-    # None client
     assert await is_client_connected(None) is False
 
-    # Client with no uaclient
     mock_client = MagicMock()
     mock_client.aio_obj = mock_client
     mock_client.uaclient = None
     assert await is_client_connected(mock_client) is False
 
-    # Client with state = connected and has_session = True
     mock_ua = MagicMock()
     mock_ua.has_session = True
     mock_ua.state = "connected"
     mock_client.uaclient = mock_ua
     assert await is_client_connected(mock_client) is True
 
-    # Client with state = disconnected
     mock_ua.state = "disconnected"
     assert await is_client_connected(mock_client) is False
 
-    # Client socket protocol fallback
     del mock_ua.has_session
     del mock_ua.state
     mock_protocol = MagicMock()
@@ -107,130 +78,71 @@ async def test_is_client_connected_states():
 
 @pytest.mark.asyncio
 async def test_disconnect_client_clean():
-    # None client
     await disconnect_client(None, settle_delay=0)
 
-    # Normal async disconnect
     mock_client = MagicMock()
     mock_client.disconnect = AsyncMock()
     await disconnect_client(mock_client, settle_delay=0.01)
     mock_client.disconnect.assert_awaited_once()
 
-    # Exception during disconnect is safely caught
     mock_client_err = MagicMock()
     mock_client_err.disconnect = AsyncMock(side_effect=RuntimeError("Socket already closed"))
     await disconnect_client(mock_client_err, settle_delay=0)
 
 
-def test_patched_dataclass_deserializer():
-    import io
-    from dataclasses import dataclass
-
-    from asyncua.ua import ua_binary
-
-    apply_asyncua_generated_type_compatibility_patch()
-
-    @dataclass
-    class DummyTrace:
-        Value: uatypes.Number
-
-    decoder = ua_binary._create_dataclass_deserializer(DummyTrace)
-    assert callable(decoder)
-
-    var = ua.Variant(12.34, ua.VariantType.Double)
-    raw_bytes = ua_binary.variant_to_binary(var)
-    stream = io.BytesIO(raw_bytes)
-    decoded = decoder(stream)
-    assert isinstance(decoded, DummyTrace)
-    assert decoded.Value.Value == 12.34
-
-
 @pytest.mark.asyncio
 async def test_is_client_connected_exception():
     mock_bad_client = MagicMock()
-    # Accessing aio_obj raises an unexpected exception
     type(mock_bad_client).aio_obj = property(fget=MagicMock(side_effect=RuntimeError("Corrupt state")))
     assert await is_client_connected(mock_bad_client) is False
 
 
-def test_patched_type_serializers_and_branches():
-    import io
-    import typing
-    from dataclasses import dataclass
-    from enum import Enum
-
-    from asyncua.ua import ua_binary
-
-    apply_asyncua_generated_type_compatibility_patch()
-
-    # 1. _patched_create_type_serializer for Number vs standard type
-    ser_num = ua_binary.create_type_serializer(uatypes.Number)
-    assert ser_num is not None
-    ser_std = ua_binary.create_type_serializer(uatypes.Int32)
-    assert ser_std is not None
-
-    # 2. _patched_create_type_deserializer for Number vs standard type
-    deser_num = ua_binary._create_type_deserializer(uatypes.Number, None)
-    assert deser_num is not None
-    deser_std = ua_binary._create_type_deserializer(uatypes.Int32, None)
-    assert deser_std is not None
-
-    # 3. _create_dataclass_deserializer with string name (e.g., "NodeId")
-    deser_str = ua_binary._create_dataclass_deserializer("NodeId")
-    assert callable(deser_str)
-
-    # 4. _create_dataclass_deserializer with Enum
-    class ColorEnum(Enum):
-        RED = 1
-        BLUE = 2
-
-    deser_enum = ua_binary._create_dataclass_deserializer(ColorEnum)
-    assert callable(deser_enum)
-
-    # 5. _create_dataclass_deserializer with UaUnion subclass
+def test_native_asyncua_number_field_round_trips_without_monkey_patch():
     @dataclass
-    class DummyUnion(ua.UaUnion):
-        Encoding: uatypes.Byte
-        _union_types = (uatypes.Int32,)
+    class DummyTrace:
+        Value: Annotated[uatypes.Number, "AllowSubtypes"] = field(
+            default_factory=lambda: ua.Variant(12.34, ua.VariantType.Double)
+        )
 
-    deser_union = ua_binary._create_dataclass_deserializer(DummyUnion)
-    assert callable(deser_union)
-
-    # 6. _create_dataclass_deserializer with class having no Number field
-    @dataclass
-    class PureStringClass:
-        name: uatypes.String
-
-    deser_pure = ua_binary._create_dataclass_deserializer(PureStringClass)
-    assert callable(deser_pure)
-
-    # 7. _create_dataclass_deserializer with mixed fields (Encoding, Number, Optional ExtensionObject, standard type)
-    @dataclass
-    class DummyMixedClass:
-        ValNum: uatypes.Number
-        Encoding: uatypes.Byte = 0
-        OptExt: typing.Optional[typing.Annotated[uatypes.Int32, "subclass"]] = None
-        StdVal: uatypes.Int32 = 0
-
-    deser_mixed = ua_binary._create_dataclass_deserializer(DummyMixedClass)
-    assert callable(deser_mixed)
-
-    # Stream bytes: ValNum (Variant Double 10.0), Encoding=0 (Byte), StdVal (Int32 42)
-    var = ua.Variant(10.0, ua.VariantType.Double)
-    var_bytes = ua_binary.variant_to_binary(var)
-    int_bytes = b"\x2a\x00\x00\x00"  # 42 in 32-bit LE
-    stream_bytes = var_bytes + b"\x00" + int_bytes
-    decoded = deser_mixed(io.BytesIO(stream_bytes))
-    assert isinstance(decoded, DummyMixedClass)
-    assert decoded.ValNum.Value == 10.0
-    assert decoded.StdVal == 42
+    encoded = ua_binary.to_binary(DummyTrace, DummyTrace())
+    decoded = ua_binary.from_binary(DummyTrace, ua_binary.Buffer(encoded))
+    assert isinstance(decoded, DummyTrace)
+    assert isinstance(decoded.Value, ua.Variant)
+    assert decoded.Value.Value == 12.34
 
 
-def test_verify_asyncua_version_compatibility_rejects_unknown_version(monkeypatch):
+def test_verify_asyncua_version_compatibility_accepts_newer_release(monkeypatch):
     import asyncua
 
-    from src.engine.session_policy import verify_asyncua_version_compatibility
-
     monkeypatch.setattr(asyncua, "__version__", "3.0.0")
-    with pytest.raises(RuntimeError, match="validated only with asyncua 2.1.0"):
+    assert verify_asyncua_version_compatibility() == "3.0.0"
+
+
+def test_standalone_verifier_rejects_unsupported_release(monkeypatch):
+    import asyncua
+
+    monkeypatch.setattr(asyncua, "__version__", "2.2.0")
+    assert verify_asyncua_version_compatibility() == "2.2.0"
+
+    monkeypatch.setattr(asyncua, "__version__", "2.1.0")
+    with pytest.raises(RuntimeError, match="Install asyncua>=2.2.0"):
         verify_asyncua_version_compatibility()
+
+
+@pytest.mark.parametrize("version", ["2.2.0.dev1", "2.2.0rc1"])
+def test_standalone_verifier_rejects_prerelease_below_floor(monkeypatch, version):
+    import asyncua
+
+    monkeypatch.setattr(asyncua, "__version__", version)
+
+    with pytest.raises(RuntimeError, match="Install asyncua>=2.2.0"):
+        verify_asyncua_version_compatibility()
+
+
+def test_apply_session_policy_verifies_native_contract(monkeypatch):
+    verify = MagicMock(return_value="2.2.0")
+    monkeypatch.setattr(session_policy, "verify_asyncua_version_compatibility", verify)
+
+    session_policy.apply_session_policy(MagicMock())
+
+    verify.assert_called_once_with()

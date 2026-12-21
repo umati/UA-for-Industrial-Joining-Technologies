@@ -1,5 +1,6 @@
 import { NodeFactory } from './node.mjs'
 import { ijtLog } from '../ijt-logger.mjs'
+import { nodeIdSeparator } from '../node-id.mjs'
 
 export class AddressSpace {
   constructor (connectionManager) {
@@ -10,14 +11,29 @@ export class AddressSpace {
     this.listOfTSPromises = []
     this.newNodeSubscription = []
     this.status = []
+    this.initiationGeneration = 0
 
     this.connectionManager.subscribe('connection', (setToTrue) => {
-      if (setToTrue) {
-        this.initiate()
+      this.initiationGeneration++
+      const generation = this.initiationGeneration
+      if (!setToTrue) {
+        this.rejectTighteningSystemWaiters(new Error('OPC UA connection lost'))
+        this.nodeMapping = {}
+        this.objectFolder = null
+        this.tighteningSystem = null
+        this.status = []
+        const tighteningState = this.connectionManager.CONNECTION_STATES?.TIGHTENING_SYSTEM
+        if (tighteningState) this.connectionManager.trigger(tighteningState, false)
+        return
       }
+      this.nodeMapping = {}
+      this.objectFolder = null
+      this.tighteningSystem = null
+      this.status = []
+      this.initiate(generation)
 
       this.socketHandler.namespacePromise().then((namespaces) => {
-        // console.log(namespaces)
+        if (generation !== this.initiationGeneration) return
         this.handleNamespaces(namespaces.message)
         this.addressSpaceSetup('namespaces')
       }).catch((err) => {
@@ -36,22 +52,38 @@ export class AddressSpace {
   /**
    * Sets up root and the Object folder and find a Tightening System
    */
-  async initiate () {
+  async initiate (generation = this.initiationGeneration) {
     try {
-      await this.findOrLoadNode('ns=0;i=84') // GRoot
-      const objectFolder = await this.findOrLoadNode('ns=0;i=85')
+      await this.findOrLoadNode('ns=0;i=84', generation) // GRoot
+      const objectFolder = await this.findOrLoadNode('ns=0;i=85', generation)
+      if (generation !== this.initiationGeneration) return
       this.objectFolder = objectFolder
-      const typerelations = objectFolder.getTypeDefinitionRelations('1005')
-      if (!typerelations || typerelations.length === 0) {
+      const typeRelations = objectFolder.getTypeDefinitionRelations('1005')
+      const namedRelation = objectFolder.getChildRelations()
+        .find((relation) => relation?.BrowseName?.Name === 'TighteningSystem')
+      const systemRelation = typeRelations.find((relation) => relation?.IsForward === true || relation?.IsForward === 'True') ||
+        namedRelation
+      if (!systemRelation) {
         throw new Error('Could not find Tightening System')
       }
-      const tgtSystem = await this.findOrLoadNode(typerelations[0].NodeId)
+      const tgtSystem = await this.findOrLoadNode(systemRelation.NodeId, generation)
+      if (generation !== this.initiationGeneration) return
       this.tighteningSystem = tgtSystem
       this.addressSpaceSetup('tighteningsystem')
       this.connectionManager.trigger(this.connectionManager.CONNECTION_STATES.TIGHTENING_SYSTEM, true)
     } catch (err) {
+      if (generation !== this.initiationGeneration) return
       ijtLog.error('initiate failed:', err)
+      const failure = err instanceof Error ? err : new Error(String(err))
+      this.rejectTighteningSystemWaiters(failure)
     }
+  }
+
+  rejectTighteningSystemWaiters (error) {
+    for (const promise of this.listOfTSPromises) {
+      promise.reject(error)
+    }
+    this.listOfTSPromises = []
   }
 
   /**
@@ -126,11 +158,8 @@ export class AddressSpace {
    * @param {} str the Identifier
    * @returns the right part of a nodestring
    */
-  getIS (str) {
-    if (Number(str)) {
-      return ';i='
-    }
-    return ';s='
+  getIS (str, nodeIdType) {
+    return nodeIdSeparator(str, nodeIdType)
   }
 
   /**
@@ -142,7 +171,7 @@ export class AddressSpace {
     if (typeof nodeId === 'string' || nodeId instanceof String) {
       this.nodeMapping[nodeId] = newNode
     } else {
-      this.nodeMapping[`ns=${nodeId.NamespaceIndex}${this.getIS(nodeId.Identifier)}${nodeId.Identifier}`] = newNode
+      this.nodeMapping[`ns=${nodeId.NamespaceIndex}${this.getIS(nodeId.Identifier, nodeId.NodeIdType)}${nodeId.Identifier}`] = newNode
     }
   }
 
@@ -155,7 +184,7 @@ export class AddressSpace {
     if (typeof nodeId === 'string' || nodeId instanceof String) {
       return this.nodeMapping[nodeId]
     } else {
-      return this.nodeMapping[`ns=${nodeId.NamespaceIndex}${this.getIS(nodeId.Identifier)}${nodeId.Identifier}`]
+      return this.nodeMapping[`ns=${nodeId.NamespaceIndex}${this.getIS(nodeId.Identifier, nodeId.NodeIdType)}${nodeId.Identifier}`]
     }
   }
 
@@ -164,7 +193,13 @@ export class AddressSpace {
   * @param {*} nodeId the node identity
   * @returns a Promise of a node
   */
-  findOrLoadNode (nodeId) {
+  findOrLoadNode (nodeId, generation = this.initiationGeneration) {
+    const isCurrentGeneration = () => generation === this.initiationGeneration
+    const rejectIfSuperseded = () => {
+      if (isCurrentGeneration()) return false
+      ijtLog.debug('Ignoring a response from a superseded address-space generation')
+      return true
+    }
     /**
      * Supportfunction that takes the data from browseAndRead and turn it into an actual node
      * @param {*} nodeData the data from browseAndRead
@@ -221,6 +256,10 @@ export class AddressSpace {
     } else {
       return new Promise((resolve, reject) => {
         readAndStructure(nodeId, true).then((m) => {
+          if (rejectIfSuperseded()) {
+            reject(new Error('Address-space discovery was superseded by a newer connection'))
+            return
+          }
           resolve(createNode(m), true)
         }).catch(reject)
       })
@@ -256,23 +295,11 @@ export class AddressSpace {
    * @returns the node at the paths end
    */
   findNodeFromPathPromise (path) {
-    return new Promise((resolve, reject) =>
-      this.addressSpacePromise().then((tgtSystem) => {
-        this.socketHandler.pathtoidPromise(tgtSystem.nodeId, path).then(
-          (msg) => { // Path node found
-            this.findOrLoadNode(this.parseMaybeJson(msg.message.nodeid)).then(
-              (node) => {
-                resolve(node)
-              },
-              (fail) => {
-                reject(fail)
-              })
-          },
-          (error) => { // Path node not found
-            reject(error)
-          })
+    return this.addressSpacePromise()
+      .then(async (tgtSystem) => {
+        const msg = await this.socketHandler.pathtoidPromise(tgtSystem.nodeId, path)
+        return this.findOrLoadNode(this.parseMaybeJson(msg.message.nodeid))
       })
-    )
   }
 
   subscribeToNewNode (callback) {

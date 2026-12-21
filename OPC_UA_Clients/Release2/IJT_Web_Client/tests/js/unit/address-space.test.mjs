@@ -44,6 +44,16 @@ function makeMockConnectionManager (socketHandler) {
   }
 }
 
+function deferred () {
+  let resolveFn
+  let rejectFn
+  const promise = new Promise((resolve, reject) => {
+    resolveFn = resolve
+    rejectFn = reject
+  })
+  return { promise, resolve: resolveFn, reject: rejectFn }
+}
+
 /** Minimal node data that satisfies NodeFactory and PartialNode constructor. */
 function makeNodeMessage (nsIndex, identifier) {
   return {
@@ -358,6 +368,11 @@ describe('AddressSpace — node mapping helpers', () => {
     expect(addressSpace.getIS('MyNode')).toBe(';s=')
   })
 
+  it('getIS respects Guid and ByteString identifier types', () => {
+    expect(addressSpace.getIS('guid-value', 4)).toBe(';g=')
+    expect(addressSpace.getIS('base64-value', 5)).toBe(';b=')
+  })
+
   it('setNodeMapping / getNodeMapping round-trip with string nodeId', () => {
     const node = { nodeId: 'ns=2;s=TestNode' }
     addressSpace.setNodeMapping('ns=2;s=TestNode', node)
@@ -402,6 +417,15 @@ describe('AddressSpace — findNodeFromPathPromise', () => {
     socketHandler.pathtoidPromise.mockRejectedValue(new Error('path not found'))
 
     await expect(addressSpace.findNodeFromPathPromise('"BadPath"')).rejects.toThrow('path not found')
+  })
+
+  it('rejects when tightening-system discovery rejects', async () => {
+    vi.spyOn(addressSpace, 'addressSpacePromise')
+      .mockRejectedValue(new Error('discovery failed'))
+
+    await expect(addressSpace.findNodeFromPathPromise('"SomePath"'))
+      .rejects.toThrow('discovery failed')
+    expect(socketHandler.pathtoidPromise).not.toHaveBeenCalled()
   })
 })
 
@@ -486,16 +510,131 @@ describe('AddressSpace — initiate', () => {
     // Should log error, not throw
   })
 
-  it('fires with false skips initiate but still handles namespaces', async () => {
+  it('finds tighteningSystem by browse name when TypeDefinition is absent', async () => {
+    const relation = {
+      ReferenceTypeId: { Identifier: 35 },
+      NodeId: 'ns=1;i=1005',
+      IsForward: true,
+      BrowseName: { Name: 'TighteningSystem', NamespaceIndex: 1 }
+    }
+
+    socketHandler.readPromise
+      .mockResolvedValueOnce({ message: makeNodeMessage(0, 84) })
+      .mockResolvedValueOnce({ message: makeNodeMessageWithRelations(0, 85, [relation]) })
+      .mockResolvedValueOnce({ message: makeNodeMessage(1, 1005) })
     socketHandler.namespacePromise.mockResolvedValue({
       message: { namespaces: JSON.stringify(['http://opcfoundation.org/UA/']) }
     })
 
+    connectionManager._fire('connection', true)
+    await vi.runAllTimersAsync()
+
+    expect(addressSpace.tighteningSystem).toBeDefined()
+  })
+
+  it('rejects queued tightening-system requests when discovery fails', async () => {
+    socketHandler.readPromise
+      .mockResolvedValueOnce({ message: makeNodeMessage(0, 84) })
+      .mockResolvedValueOnce({ message: makeNodeMessage(0, 85) })
+    socketHandler.namespacePromise.mockResolvedValue({
+      message: { namespaces: JSON.stringify([]) }
+    })
+    const pending = addressSpace.addressSpacePromise()
+
+    connectionManager._fire('connection', true)
+
+    await expect(pending).rejects.toThrow('Could not find Tightening System')
+    expect(addressSpace.listOfTSPromises).toHaveLength(0)
+  })
+
+  it('does not let a stale discovery failure reject a newer connection', async () => {
+    const firstRead = deferred()
+    const relation = {
+      ReferenceTypeId: { Identifier: 35 },
+      NodeId: 'ns=1;i=1005',
+      IsForward: true,
+      BrowseName: { Name: 'TighteningSystem', NamespaceIndex: 1 }
+    }
+
+    socketHandler.readPromise
+      .mockImplementationOnce(() => firstRead.promise)
+      .mockResolvedValueOnce({ message: makeNodeMessage(0, 84) })
+      .mockResolvedValueOnce({ message: makeNodeMessageWithRelations(0, 85, [relation]) })
+      .mockResolvedValueOnce({ message: makeNodeMessage(1, 1005) })
+    socketHandler.namespacePromise.mockResolvedValue({
+      message: { namespaces: JSON.stringify(['http://opcfoundation.org/UA/']) }
+    })
+    const pending = addressSpace.addressSpacePromise()
+
+    connectionManager._fire('connection', true)
+    await Promise.resolve()
+    connectionManager._fire('connection', true)
+    await vi.runAllTimersAsync()
+
+    await expect(pending).resolves.toBeDefined()
+    firstRead.reject(new Error('stale failure'))
+    await Promise.resolve()
+    expect(addressSpace.listOfTSPromises).toHaveLength(0)
+  })
+
+  it('does not cache a stale successful response from an older connection', async () => {
+    const firstRead = deferred()
+    const relation = {
+      ReferenceTypeId: { Identifier: 35 },
+      NodeId: 'ns=1;i=1005',
+      IsForward: true,
+      BrowseName: { Name: 'TighteningSystem', NamespaceIndex: 1 }
+    }
+
+    socketHandler.readPromise
+      .mockImplementationOnce(() => firstRead.promise)
+      .mockResolvedValueOnce({ message: makeNodeMessage(0, 84) })
+      .mockResolvedValueOnce({ message: makeNodeMessageWithRelations(0, 85, [relation]) })
+      .mockResolvedValueOnce({ message: makeNodeMessage(1, 1005) })
+    socketHandler.namespacePromise.mockResolvedValue({
+      message: { namespaces: JSON.stringify(['http://opcfoundation.org/UA/']) }
+    })
+
+    connectionManager._fire('connection', true)
+    await Promise.resolve()
+    connectionManager._fire('connection', true)
+    await vi.runAllTimersAsync()
+
+    firstRead.resolve({ message: makeNodeMessage(9, 999) })
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(addressSpace.getNodeMapping('ns=9;i=999')).toBeUndefined()
+    expect(addressSpace.tighteningSystem.nodeId.Identifier).toBe(1005)
+  })
+
+  it('fires with false skips initiate and does not request namespaces on disconnect', async () => {
+    addressSpace.tighteningSystem = { nodeId: 'old-system' }
+    addressSpace.objectFolder = { nodeId: 'old-folder' }
+    addressSpace.nodeMapping['ns=1;i=1005'] = addressSpace.tighteningSystem
+    addressSpace.status.push('tighteningsystem')
+
     connectionManager._fire('connection', false)
     await vi.runAllTimersAsync()
 
-    // initiate was not called (socketHandler.readPromise not invoked)
     expect(socketHandler.readPromise).not.toHaveBeenCalled()
-    expect(addressSpace.OPCUA).toBe(0)
+    expect(socketHandler.namespacePromise).not.toHaveBeenCalled()
+    expect(addressSpace.tighteningSystem).toBeNull()
+    expect(addressSpace.objectFolder).toBeNull()
+    expect(addressSpace.nodeMapping).toEqual({})
+    expect(addressSpace.addressSpaceCheck()).toBeUndefined()
+    const pending = addressSpace.addressSpacePromise()
+    expect(pending).toBeInstanceOf(Promise)
+    expect(addressSpace.listOfTSPromises).toHaveLength(1)
+  })
+
+  it('formats numeric zero and null NodeIdType separators safely in getIS', () => {
+    expect(addressSpace.getIS(0, 0)).toBe(';i=')
+    expect(addressSpace.getIS('0', 2)).toBe(';i=')
+    expect(addressSpace.getIS(0, null)).toBe(';i=')
+    expect(addressSpace.getIS('TighteningSystem', null)).toBe(';s=')
+    expect(addressSpace.getIS('TighteningSystem', undefined)).toBe(';s=')
+    expect(addressSpace.getIS('abc', 4)).toBe(';g=')
+    expect(addressSpace.getIS('AQID', 5)).toBe(';b=')
   })
 })

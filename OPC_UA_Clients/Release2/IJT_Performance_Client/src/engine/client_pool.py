@@ -61,7 +61,7 @@ from .session_policy import (
     is_client_connected,
     load_ijt_type_definitions,
     open_client,
-    patch_asyncua_subtype_serializer,
+    verify_asyncua_version_compatibility,
 )
 from .timing_hooks import LoopLagMonitor, current_publish_timing, install_timing_hooks
 
@@ -337,7 +337,7 @@ async def _worker_event_loop(
     connection_security: ConnectionSecurity | None = None,
 ) -> None:
     """The async task loop that runs inside each worker process."""
-    patch_asyncua_subtype_serializer()
+    verify_asyncua_version_compatibility()
     hook_status = install_timing_hooks()
     loop_lag = LoopLagMonitor()
     loop_lag.start()

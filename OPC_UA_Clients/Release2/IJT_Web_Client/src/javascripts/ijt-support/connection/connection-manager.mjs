@@ -64,6 +64,7 @@ export class ConnectionManager extends ObservableManagerBase {
     }
     this.unsubscribeWebSocketState = this.webSocketManager.subscribeConnectionState((connected) => {
       if (!connected) {
+        this.socketHandler.rejectPending?.(new Error('WebSocket connection lost'))
         this.trigger(CONNECTION_STATES.SUBSCRIPTION, false)
         this.trigger(CONNECTION_STATES.CONNECTION, false)
         return

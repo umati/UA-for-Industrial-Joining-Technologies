@@ -8,11 +8,13 @@ the front-end.
 """
 
 import asyncio
+import base64
 import datetime
 import json
 import os
 import socket
 import sys
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -170,6 +172,47 @@ def _serialize_structure_field_definition(field: Any) -> dict[str, Any]:
         "ArrayDimensions": getattr(field, "ArrayDimensions", None),
         "Description": serialize_full_event(getattr(field, "Description", None)),
         "IsOptional": getattr(field, "IsOptional", None),
+    }
+
+
+def _serialize_reference_description(reference: Any) -> dict[str, Any]:
+    """Create the stable reference shape consumed by the browser client."""
+
+    def node_id(value: Any) -> dict[str, Any] | None:
+        if value is None:
+            return None
+        node_id_type = getattr(value, "NodeIdType", None)
+        identifier = getattr(value, "Identifier", None)
+        if isinstance(identifier, uuid.UUID):
+            identifier = str(identifier)
+        elif isinstance(identifier, (bytes, bytearray, memoryview)):
+            identifier = base64.b64encode(bytes(identifier)).decode("ascii")
+        return {
+            "Identifier": identifier,
+            "NamespaceIndex": getattr(value, "NamespaceIndex", None),
+            "NodeIdType": getattr(node_id_type, "value", node_id_type),
+        }
+
+    browse_name = getattr(reference, "BrowseName", None)
+    display_name = getattr(reference, "DisplayName", None)
+    node_class = getattr(reference, "NodeClass", None)
+    return {
+        "ReferenceTypeId": node_id(getattr(reference, "ReferenceTypeId", None)),
+        "IsForward": bool(getattr(reference, "IsForward", False)),
+        "NodeId": node_id(getattr(reference, "NodeId", None)),
+        "BrowseName": {
+            "Name": getattr(browse_name, "Name", None),
+            "NamespaceIndex": getattr(browse_name, "NamespaceIndex", None),
+        },
+        "DisplayName": {
+            "Encoding": getattr(
+                getattr(display_name, "Encoding", None), "value", getattr(display_name, "Encoding", None)
+            ),
+            "Locale": getattr(display_name, "Locale", None),
+            "Text": getattr(display_name, "Text", None),
+        },
+        "NodeClass": getattr(node_class, "value", node_class),
+        "TypeDefinition": node_id(getattr(reference, "TypeDefinition", None)),
     }
 
 
@@ -694,7 +737,7 @@ class Connection:
             serialized_attributes = serialize_tuple(zipped)
 
             last_read_state = "READ_SERIALIZED"
-            relations = await node.get_references()
+            relations = [_serialize_reference_description(reference) for reference in await node.get_references()]
 
             value = {}
             node_class = await node.read_node_class()
@@ -706,7 +749,7 @@ class Connection:
                 "command": "readresult",
                 "endpoint": self.server_url,
                 "attributes": serialized_attributes,
-                "relations": serialize_value(relations),
+                "relations": json.dumps(relations, ensure_ascii=False),
                 "value": serialize_value(value),
                 "nodeid": node_id,
             }

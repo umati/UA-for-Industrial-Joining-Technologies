@@ -127,11 +127,28 @@ describe('PartialNode — nodeIdString getter', () => {
     expect(node.nodeIdString).toBe('ns=1;s=MyNode')
   })
 
-  it('returns ;s=0 when NodeId Identifier is 0 (falsy number)', () => {
+  it('returns ;i=0 when NodeId Identifier is numeric zero', () => {
     const data = { attributes: {}, relations: [] }
     const node = NodeFactory(data)
-    // Identifier is 0 (falsy) so Number(0) is 0 → uses ;s=
-    expect(node.nodeIdString).toBe('ns=0;s=0')
+    expect(node.nodeIdString).toBe('ns=0;i=0')
+  })
+
+  it.each([
+    [0, 0, 'ns=0;i=0'],
+    [2, 0, 'ns=0;i=0'],
+    [3, 'TighteningSystem', 'ns=0;s=TighteningSystem'],
+    [4, '12345678-1234-5678-1234-567812345678', 'ns=0;g=12345678-1234-5678-1234-567812345678'],
+    [5, 'AQID', 'ns=0;b=AQID']
+  ])('respects NodeIdType %s', (nodeIdType, identifier, expected) => {
+    const node = NodeFactory(makeData({
+      attributes: {
+        NodeId: { NamespaceIndex: 0, Identifier: identifier, NodeIdType: nodeIdType },
+        NodeClass: 1,
+        DisplayName: { Text: 'X' },
+        BrowseName: { Name: 'X' }
+      }
+    }))
+    expect(node.nodeIdString).toBe(expected)
   })
 })
 
@@ -195,7 +212,7 @@ describe('PartialNode — getRelations', () => {
   it('returns all relations matching the given referenceTypeName', () => {
     const comp1 = makeRelation(47, true, 'A') // component
     const comp2 = makeRelation(47, true, 'B') // component
-    const prop  = makeRelation(46, true, 'C') // hasProperty
+    const prop = makeRelation(46, true, 'C') // hasProperty
     const node = NodeFactory(makeData({ relations: [comp1, comp2, prop] }))
     const components = node.getRelations('component')
     expect(components).toHaveLength(2)
@@ -209,7 +226,7 @@ describe('PartialNode — getRelations', () => {
 
 describe('PartialNode — getChildRelations', () => {
   it('returns only forward relations', () => {
-    const forward  = makeRelation(47, true, 'Forward')
+    const forward = makeRelation(47, true, 'Forward')
     const backward = makeRelation(47, false, 'Backward')
     const node = NodeFactory(makeData({ relations: [forward, backward] }))
     const children = node.getChildRelations()
@@ -218,9 +235,9 @@ describe('PartialNode — getChildRelations', () => {
   })
 
   it('filters by type when type is given', () => {
-    const comp  = makeRelation(47, true, 'C')  // component
-    const prop  = makeRelation(46, true, 'P')  // hasProperty
-    const node  = NodeFactory(makeData({ relations: [comp, prop] }))
+    const comp = makeRelation(47, true, 'C')  // component
+    const prop = makeRelation(46, true, 'P')  // hasProperty
+    const node = NodeFactory(makeData({ relations: [comp, prop] }))
     expect(node.getChildRelations('component')).toHaveLength(1)
     expect(node.getChildRelations('hasProperty')).toHaveLength(1)
   })
@@ -234,7 +251,7 @@ describe('PartialNode — getChildRelations', () => {
 
 describe('PartialNode — getParentRelations', () => {
   it('returns only backward (non-forward) relations', () => {
-    const forward  = makeRelation(47, true,  'F')
+    const forward = makeRelation(47, true, 'F')
     const backward = makeRelation(47, false, 'B')
     const node = NodeFactory(makeData({ relations: [forward, backward] }))
     const parents = node.getParentRelations()
