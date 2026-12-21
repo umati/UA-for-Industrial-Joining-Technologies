@@ -1,0 +1,470 @@
+﻿2026-12-21T14:45:25.0663633Z Current runner version: '2.338.2'
+2026-12-21T14:45:25.0699987Z ##[group]Runner Image Provisioner
+2026-12-21T14:45:25.0701356Z Hosted Compute Agent
+2026-12-21T14:45:25.0702475Z Version: 20261207.648
+2026-12-21T14:45:25.0703568Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-21T14:45:25.0704962Z Build Date: 2026-12-07T12:11:09Z
+2026-12-21T14:45:25.0706162Z Worker ID: {fbb9d0bc-d39c-4165-b71c-0b9c0e812362}
+2026-12-21T14:45:25.0708276Z Region: eastus2
+2026-12-21T14:45:25.0709437Z Cloud: Azure
+2026-12-21T14:45:25.0710342Z ##[endgroup]
+2026-12-21T14:45:25.0712846Z ##[group]Operating System
+2026-12-21T14:45:25.0713962Z Ubuntu
+2026-12-21T14:45:25.0714980Z 26.04.1
+2026-12-21T14:45:25.0715835Z LTS
+2026-12-21T14:45:25.0716810Z ##[endgroup]
+2026-12-21T14:45:25.0717975Z ##[group]Runner Image
+2026-12-21T14:45:25.0719049Z Image: ubuntu-26.04
+2026-12-21T14:45:25.0720278Z Version: 20261214.36.1
+2026-12-21T14:45:25.0722586Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-21T14:45:25.0725311Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-21T14:45:25.0727306Z ##[endgroup]
+2026-12-21T14:45:25.0729490Z ##[group]GITHUB_TOKEN Permissions
+2026-12-21T14:45:25.0732756Z Contents: read
+2026-12-21T14:45:25.0733736Z Metadata: read
+2026-12-21T14:45:25.0734776Z ##[endgroup]
+2026-12-21T14:45:25.0738355Z Secret source: Actions
+2026-12-21T14:45:25.0740120Z Cache mode: write
+2026-12-21T14:45:25.0741628Z Prepare workflow directory
+2026-12-21T14:45:25.1266460Z Prepare all required actions
+2026-12-21T14:45:25.1340884Z Getting action download info
+2026-12-21T14:45:25.4691634Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-21T14:45:25.5885614Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-21T14:45:25.6545584Z Download action repository 'umati/UA-for-Industrial-Joining-Technologies@3aa489e656f2c40a49563eb4c727e38a4117c410' (SHA:3aa489e656f2c40a49563eb4c727e38a4117c410)
+2026-12-21T14:45:27.9486955Z Complete job name: Pre-commit hooks (all files)
+2026-12-21T14:45:28.0429295Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-21T14:45:28.0430318Z with:
+2026-12-21T14:45:28.0430841Z   persist-credentials: false
+2026-12-21T14:45:28.0431334Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-21T14:45:28.0434537Z   token: ***
+2026-12-21T14:45:28.0435031Z   ssh-strict: true
+2026-12-21T14:45:28.0435385Z   ssh-user: git
+2026-12-21T14:45:28.0435761Z   clean: true
+2026-12-21T14:45:28.0436179Z   sparse-checkout-cone-mode: true
+2026-12-21T14:45:28.0436570Z   fetch-depth: 1
+2026-12-21T14:45:28.0437019Z   fetch-tags: false
+2026-12-21T14:45:28.0437395Z   show-progress: true
+2026-12-21T14:45:28.0438214Z   lfs: false
+2026-12-21T14:45:28.0438612Z   submodules: false
+2026-12-21T14:45:28.0438984Z   set-safe-directory: true
+2026-12-21T14:45:28.0439523Z   allow-unsafe-pr-checkout: false
+2026-12-21T14:45:28.0440289Z env:
+2026-12-21T14:45:28.0440749Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-21T14:45:28.0441300Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-21T14:45:28.0442175Z   SKIP: eslint-node-client,css-node-client,eslint-web-client,stylelint-web-client,eslint-envelope,stylelint-envelope
+2026-12-21T14:45:28.0442983Z ##[endgroup]
+2026-12-21T14:45:28.1704484Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-21T14:45:28.1706875Z ##[group]Getting Git version info
+2026-12-21T14:45:28.1708815Z Working directory is '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-21T14:45:28.1710684Z [command]/usr/bin/git version
+2026-12-21T14:45:28.1711307Z git version 2.56.1
+2026-12-21T14:45:28.1713448Z ##[endgroup]
+2026-12-21T14:45:28.1730084Z Temporarily overriding HOME='/home/runner/work/_temp/6f33c05e-5ff7-474a-9b45-cf2241fe9d5f' before making global git config changes
+2026-12-21T14:45:28.1769083Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-21T14:45:28.1771080Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-21T14:45:28.1836159Z Deleting the contents of '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-21T14:45:28.1838545Z ##[group]Determining repository object format
+2026-12-21T14:45:28.1840648Z ##[endgroup]
+2026-12-21T14:45:28.1841691Z ##[group]Initializing the repository
+2026-12-21T14:45:28.1850819Z [command]/usr/bin/git init /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-21T14:45:28.2013372Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-21T14:45:28.2014886Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-21T14:45:28.2016176Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-21T14:45:28.2017027Z hint: call:
+2026-12-21T14:45:28.2017529Z hint:
+2026-12-21T14:45:28.2018461Z hint: 	git config --global init.defaultBranch <name>
+2026-12-21T14:45:28.2019292Z hint:
+2026-12-21T14:45:28.2020056Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-21T14:45:28.2021127Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-21T14:45:28.2021957Z hint:
+2026-12-21T14:45:28.2022483Z hint: 	git branch -m <name>
+2026-12-21T14:45:28.2023133Z hint:
+2026-12-21T14:45:28.2024000Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-21T14:45:28.2042592Z Initialized empty Git repository in /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-21T14:45:28.2058012Z [command]/usr/bin/git remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-21T14:45:28.2144155Z ##[endgroup]
+2026-12-21T14:45:28.2144749Z ##[group]Disabling automatic garbage collection
+2026-12-21T14:45:28.2152642Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-21T14:45:28.2229296Z ##[endgroup]
+2026-12-21T14:45:28.2230545Z ##[group]Setting up auth
+2026-12-21T14:45:28.2231439Z Removing SSH command configuration
+2026-12-21T14:45:28.2232684Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-21T14:45:28.2271950Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-21T14:45:28.2828146Z Removing HTTP extra header
+2026-12-21T14:45:28.2833770Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-21T14:45:28.2868398Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-21T14:45:28.3145286Z Removing includeIf entries pointing to credentials config files
+2026-12-21T14:45:28.3150865Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-21T14:45:28.3186882Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-21T14:45:28.3469486Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4f091e10-6c5f-4e5d-b584-af77720f37f7.config http.https://github.com/.extraheader AUTHORIZATION: basic [REDACTED_AUTH]
+2026-12-21T14:45:28.3513606Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path /home/runner/work/_temp/git-credentials-4f091e10-6c5f-4e5d-b584-af77720f37f7.config
+2026-12-21T14:45:28.3577015Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-4f091e10-6c5f-4e5d-b584-af77720f37f7.config
+2026-12-21T14:45:28.3625786Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4f091e10-6c5f-4e5d-b584-af77720f37f7.config
+2026-12-21T14:45:28.3660194Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4f091e10-6c5f-4e5d-b584-af77720f37f7.config
+2026-12-21T14:45:28.3691992Z ##[endgroup]
+2026-12-21T14:45:28.3692530Z ##[group]Fetching the repository
+2026-12-21T14:45:28.3699390Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +3aa489e656f2c40a49563eb4c727e38a4117c410:refs/remotes/origin/main
+2026-12-21T14:45:30.1270050Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-21T14:45:30.1270707Z  * [new ref]         3aa489e656f2c40a49563eb4c727e38a4117c410 -> origin/main
+2026-12-21T14:45:30.1282837Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-21T14:45:30.1317038Z   origin/main
+2026-12-21T14:45:30.1358261Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-21T14:45:30.1388998Z 3aa489e656f2c40a49563eb4c727e38a4117c410
+2026-12-21T14:45:30.1419279Z ##[endgroup]
+2026-12-21T14:45:30.1420479Z ##[group]Determining the checkout info
+2026-12-21T14:45:30.1424850Z ##[endgroup]
+2026-12-21T14:45:30.1425775Z [command]/usr/bin/git sparse-checkout disable
+2026-12-21T14:45:30.1467011Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-21T14:45:30.1504914Z ##[group]Checking out the ref
+2026-12-21T14:45:30.1510351Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-21T14:45:30.4004469Z Switched to a new branch 'main'
+2026-12-21T14:45:30.4010695Z branch 'main' set up to track 'origin/main'.
+2026-12-21T14:45:30.4033244Z ##[endgroup]
+2026-12-21T14:45:30.4099160Z [command]/usr/bin/git log -1 --format=%H
+2026-12-21T14:45:30.4134463Z 3aa489e656f2c40a49563eb4c727e38a4117c410
+2026-12-21T14:45:30.4145843Z ##[group]Removing auth
+2026-12-21T14:45:30.4146453Z Removing SSH command configuration
+2026-12-21T14:45:30.4150168Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-21T14:45:30.4190093Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-21T14:45:30.4505575Z Removing HTTP extra header
+2026-12-21T14:45:30.4510530Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-21T14:45:30.4547180Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-21T14:45:30.4835243Z Removing includeIf entries pointing to credentials config files
+2026-12-21T14:45:30.4840684Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-21T14:45:30.4874357Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-21T14:45:30.4876387Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-21T14:45:30.4878126Z includeif.gitdir:/github/workspace/.git.path
+2026-12-21T14:45:30.4879007Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-21T14:45:30.4886248Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-21T14:45:30.4914914Z /home/runner/work/_temp/git-credentials-4f091e10-6c5f-4e5d-b584-af77720f37f7.config
+2026-12-21T14:45:30.4926215Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-4f091e10\-6c5f\-4e5d\-b584\-af77720f37f7\.config
+2026-12-21T14:45:30.4965195Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-21T14:45:30.4992723Z /home/runner/work/_temp/git-credentials-4f091e10-6c5f-4e5d-b584-af77720f37f7.config
+2026-12-21T14:45:30.5003645Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-4f091e10\-6c5f\-4e5d\-b584\-af77720f37f7\.config
+2026-12-21T14:45:30.5039914Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-21T14:45:30.5066204Z /github/runner_temp/git-credentials-4f091e10-6c5f-4e5d-b584-af77720f37f7.config
+2026-12-21T14:45:30.5075377Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4f091e10\-6c5f\-4e5d\-b584\-af77720f37f7\.config
+2026-12-21T14:45:30.5112501Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-21T14:45:30.5138187Z /github/runner_temp/git-credentials-4f091e10-6c5f-4e5d-b584-af77720f37f7.config
+2026-12-21T14:45:30.5147512Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4f091e10\-6c5f\-4e5d\-b584\-af77720f37f7\.config
+2026-12-21T14:45:30.5184112Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-21T14:45:30.5473134Z Removing credentials config '/home/runner/work/_temp/git-credentials-4f091e10-6c5f-4e5d-b584-af77720f37f7.config'
+2026-12-21T14:45:30.5484219Z ##[endgroup]
+2026-12-21T14:45:30.5761599Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-21T14:45:30.5762060Z with:
+2026-12-21T14:45:30.5762290Z   python-version-file: .python-version
+2026-12-21T14:45:30.5762580Z   check-latest: false
+2026-12-21T14:45:30.5765438Z   token: ***
+2026-12-21T14:45:30.5765784Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-21T14:45:30.5766200Z   update-environment: true
+2026-12-21T14:45:30.5766451Z   allow-prereleases: false
+2026-12-21T14:45:30.5766685Z   freethreaded: false
+2026-12-21T14:45:30.5766897Z env:
+2026-12-21T14:45:30.5767106Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-21T14:45:30.5767404Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-21T14:45:30.5768206Z   SKIP: eslint-node-client,css-node-client,eslint-web-client,stylelint-web-client,eslint-envelope,stylelint-envelope
+2026-12-21T14:45:30.5768863Z ##[endgroup]
+2026-12-21T14:45:30.6980103Z Resolved .python-version as 3.14
+2026-12-21T14:45:30.6981802Z ##[group]Installed versions
+2026-12-21T14:45:30.7101015Z Successfully set up CPython (3.14.11)
+2026-12-21T14:45:30.7102177Z ##[endgroup]
+2026-12-21T14:45:30.7289246Z ##[group]Run umati/UA-for-Industrial-Joining-Technologies/.github/actions/setup-uv-pypi@3aa489e656f2c40a49563eb4c727e38a4117c410
+2026-12-21T14:45:30.7290367Z env:
+2026-12-21T14:45:30.7290733Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-21T14:45:30.7291241Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-21T14:45:30.7292379Z   SKIP: eslint-node-client,css-node-client,eslint-web-client,stylelint-web-client,eslint-envelope,stylelint-envelope
+2026-12-21T14:45:30.7293670Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:30.7294436Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-21T14:45:30.7295205Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:30.7296168Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:30.7296874Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:30.7297568Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-21T14:45:30.7298388Z ##[endgroup]
+2026-12-21T14:45:30.7376409Z ##[start-action display=Install pinned uv from PyPI;id=__self.__run]
+2026-12-21T14:45:30.7431273Z ##[group]Run set -euo pipefail
+2026-12-21T14:45:30.7431869Z set -euo pipefail
+2026-12-21T14:45:30.7432379Z pin_file="${GITHUB_WORKSPACE}/.uv-version"
+2026-12-21T14:45:30.7432953Z if [[ ! -f "${pin_file}" ]]; then
+2026-12-21T14:45:30.7433469Z   echo "Missing ${pin_file}" >&2
+2026-12-21T14:45:30.7433954Z   exit 1
+2026-12-21T14:45:30.7434302Z fi
+2026-12-21T14:45:30.7434744Z version="$(tr -d '[:space:]' < "${pin_file}")"
+2026-12-21T14:45:30.7435469Z if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([a-zA-Z0-9._+-]*)?$ ]]; then
+2026-12-21T14:45:30.7436257Z   echo "Invalid .uv-version contents: '${version}'" >&2
+2026-12-21T14:45:30.7436836Z   exit 1
+2026-12-21T14:45:30.7437178Z fi
+2026-12-21T14:45:30.7438018Z python -m pip install --disable-pip-version-check --no-input "uv==${version}"
+2026-12-21T14:45:30.7438645Z installed="$(uv --version | awk '{print $2}')"
+2026-12-21T14:45:30.7439025Z if [[ "${installed}" != "${version}" ]]; then
+2026-12-21T14:45:30.7439411Z   echo "Expected uv ${version}, got ${installed}" >&2
+2026-12-21T14:45:30.7439746Z   exit 1
+2026-12-21T14:45:30.7439943Z fi
+2026-12-21T14:45:30.7440186Z echo "Installed uv ${installed} from PyPI"
+2026-12-21T14:45:30.7685669Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-21T14:45:30.7686099Z env:
+2026-12-21T14:45:30.7686347Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-21T14:45:30.7686665Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-21T14:45:30.7687343Z   SKIP: eslint-node-client,css-node-client,eslint-web-client,stylelint-web-client,eslint-envelope,stylelint-envelope
+2026-12-21T14:45:30.7688427Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:30.7688901Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-21T14:45:30.7689347Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:30.7689764Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:30.7690169Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:30.7690575Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-21T14:45:30.7690918Z ##[endgroup]
+2026-12-21T14:45:34.2639717Z Collecting uv==0.13.15
+2026-12-21T14:45:34.3038145Z   Downloading uv-0.13.15-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (11 kB)
+2026-12-21T14:45:34.3167866Z Downloading uv-0.13.15-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (18.2 MB)
+2026-12-21T14:45:34.4330482Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 18.2/18.2 MB 202.7 MB/s  0:00:00
+2026-12-21T14:45:34.6891630Z Installing collected packages: uv
+2026-12-21T14:45:34.8741427Z Successfully installed uv-0.13.15
+2026-12-21T14:45:34.9537047Z Installed uv 0.13.15 from PyPI
+2026-12-21T14:45:34.9555637Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=4217]
+2026-12-21T14:45:34.9615450Z ##[group]Run python -m pip install --upgrade "pre-commit==4.5.1"
+2026-12-21T14:45:34.9615974Z python -m pip install --upgrade "pre-commit==4.5.1"
+2026-12-21T14:45:34.9616785Z python -m pip install -r "/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/tests/requirements.txt"
+2026-12-21T14:45:34.9655166Z shell: /usr/bin/bash -e {0}
+2026-12-21T14:45:34.9655422Z env:
+2026-12-21T14:45:34.9655648Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-21T14:45:34.9655956Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-21T14:45:34.9656795Z   SKIP: eslint-node-client,css-node-client,eslint-web-client,stylelint-web-client,eslint-envelope,stylelint-envelope
+2026-12-21T14:45:34.9657524Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:34.9658281Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-21T14:45:34.9658717Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:34.9659148Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:34.9659565Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:34.9659969Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-21T14:45:34.9660305Z ##[endgroup]
+2026-12-21T14:45:35.4432259Z Collecting pre-commit==4.5.1
+2026-12-21T14:45:35.4771221Z   Downloading pre_commit-4.5.1-py2.py3-none-any.whl.metadata (1.2 kB)
+2026-12-21T14:45:35.4948355Z Collecting cfgv>=2.0.0 (from pre-commit==4.5.1)
+2026-12-21T14:45:35.5017421Z   Downloading cfgv-3.5.0-py2.py3-none-any.whl.metadata (8.9 kB)
+2026-12-21T14:45:35.5379123Z Collecting identify>=1.0.0 (from pre-commit==4.5.1)
+2026-12-21T14:45:35.5454705Z   Downloading identify-2.6.20-py2.py3-none-any.whl.metadata (4.4 kB)
+2026-12-21T14:45:35.5672544Z Collecting nodeenv>=0.11.1 (from pre-commit==4.5.1)
+2026-12-21T14:45:35.5744650Z   Downloading nodeenv-1.12.0-py3-none-any.whl.metadata (49 kB)
+2026-12-21T14:45:35.6295762Z Collecting pyyaml>=5.1 (from pre-commit==4.5.1)
+2026-12-21T14:45:35.6379925Z   Downloading pyyaml-6.0.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-12-21T14:45:35.6858871Z Collecting virtualenv>=20.10.0 (from pre-commit==4.5.1)
+2026-12-21T14:45:35.6932850Z   Downloading virtualenv-21.19.0-py3-none-any.whl.metadata (3.9 kB)
+2026-12-21T14:45:35.7113331Z Collecting distlib<1,>=0.4.3 (from virtualenv>=20.10.0->pre-commit==4.5.1)
+2026-12-21T14:45:35.7186713Z   Downloading distlib-0.4.5-py2.py3-none-any.whl.metadata (5.3 kB)
+2026-12-21T14:45:35.7475983Z Collecting filelock<5,>=3.24.2 (from virtualenv>=20.10.0->pre-commit==4.5.1)
+2026-12-21T14:45:35.7550379Z   Downloading filelock-4.7.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-21T14:45:35.7744666Z Collecting packaging>=26.3 (from virtualenv>=20.10.0->pre-commit==4.5.1)
+2026-12-21T14:45:35.7820343Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-21T14:45:35.8069268Z Collecting platformdirs<5,>=4.4 (from virtualenv>=20.10.0->pre-commit==4.5.1)
+2026-12-21T14:45:35.8141099Z   Downloading platformdirs-4.16.0-py3-none-any.whl.metadata (5.7 kB)
+2026-12-21T14:45:35.8331688Z Collecting python-discovery>=1.9.2 (from virtualenv>=20.10.0->pre-commit==4.5.1)
+2026-12-21T14:45:35.8403973Z   Downloading python_discovery-1.9.15-py3-none-any.whl.metadata (4.2 kB)
+2026-12-21T14:45:35.8562382Z Downloading pre_commit-4.5.1-py2.py3-none-any.whl (226 kB)
+2026-12-21T14:45:35.8724687Z Downloading cfgv-3.5.0-py2.py3-none-any.whl (7.4 kB)
+2026-12-21T14:45:35.8818803Z Downloading identify-2.6.20-py2.py3-none-any.whl (99 kB)
+2026-12-21T14:45:35.8909584Z Downloading nodeenv-1.12.0-py3-none-any.whl (39 kB)
+2026-12-21T14:45:35.9003048Z Downloading pyyaml-6.0.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (820 kB)
+2026-12-21T14:45:35.9141689Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 820.5/820.5 kB 66.4 MB/s  0:00:00
+2026-12-21T14:45:35.9214083Z Downloading virtualenv-21.19.0-py3-none-any.whl (3.0 MB)
+2026-12-21T14:45:35.9350108Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 246.5 MB/s  0:00:00
+2026-12-21T14:45:35.9430214Z Downloading distlib-0.4.5-py2.py3-none-any.whl (474 kB)
+2026-12-21T14:45:35.9551548Z Downloading filelock-4.7.0-py3-none-any.whl (250 kB)
+2026-12-21T14:45:35.9664750Z Downloading platformdirs-4.16.0-py3-none-any.whl (95 kB)
+2026-12-21T14:45:35.9760110Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-21T14:45:35.9859869Z Downloading python_discovery-1.9.15-py3-none-any.whl (101 kB)
+2026-12-21T14:45:36.0615701Z Installing collected packages: distlib, pyyaml, platformdirs, packaging, nodeenv, identify, filelock, cfgv, python-discovery, virtualenv, pre-commit
+2026-12-21T14:45:36.9485757Z 
+2026-12-21T14:45:36.9530125Z Successfully installed cfgv-3.5.0 distlib-0.4.5 filelock-4.7.0 identify-2.6.20 nodeenv-1.12.0 packaging-26.4 platformdirs-4.16.0 pre-commit-4.5.1 python-discovery-1.9.15 pyyaml-6.0.5 virtualenv-21.19.0
+2026-12-21T14:45:37.4175963Z Collecting pytest~=9.0 (from -r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/tests/requirements.txt (line 17))
+2026-12-21T14:45:37.4511298Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-21T14:45:37.4576743Z Requirement already satisfied: pyyaml>=6.0 in /opt/hostedtoolcache/Python/3.14.11/x64/lib/python3.14/site-packages (from -r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/tests/requirements.txt (line 18)) (6.0.5)
+2026-12-21T14:45:37.4699644Z Collecting defusedxml>=0.7.1 (from -r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/reporting/requirements.txt (line 17))
+2026-12-21T14:45:37.4767985Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-21T14:45:37.5001120Z Collecting iniconfig>=2 (from pytest~=9.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/tests/requirements.txt (line 17))
+2026-12-21T14:45:37.5068493Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-21T14:45:37.5131810Z Requirement already satisfied: packaging>=24 in /opt/hostedtoolcache/Python/3.14.11/x64/lib/python3.14/site-packages (from pytest~=9.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/tests/requirements.txt (line 17)) (26.4)
+2026-12-21T14:45:37.5264532Z Collecting pluggy<2,>=1.6 (from pytest~=9.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/tests/requirements.txt (line 17))
+2026-12-21T14:45:37.5333876Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-21T14:45:37.5550404Z Collecting pygments>=2.15 (from pytest~=9.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/tests/requirements.txt (line 17))
+2026-12-21T14:45:37.5616222Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-21T14:45:37.5739430Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-21T14:45:37.5964327Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-21T14:45:37.6058457Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-21T14:45:37.6155089Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-21T14:45:37.6263431Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-21T14:45:37.6560603Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 40.4 MB/s  0:00:00
+2026-12-21T14:45:37.7078023Z Installing collected packages: pygments, pluggy, iniconfig, defusedxml, pytest
+2026-12-21T14:45:39.0446806Z 
+2026-12-21T14:45:39.0479117Z Successfully installed defusedxml-0.7.1 iniconfig-2.3.1 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0
+2026-12-21T14:45:39.1138738Z ##[group]Run python "$GITHUB_WORKSPACE/scripts/ensure_hadolint.py" --link /usr/local/bin/hadolint
+2026-12-21T14:45:39.1139506Z python "$GITHUB_WORKSPACE/scripts/ensure_hadolint.py" --link /usr/local/bin/hadolint
+2026-12-21T14:45:39.1176334Z shell: /usr/bin/bash -e {0}
+2026-12-21T14:45:39.1176594Z env:
+2026-12-21T14:45:39.1176816Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-21T14:45:39.1177124Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-21T14:45:39.1177952Z   SKIP: eslint-node-client,css-node-client,eslint-web-client,stylelint-web-client,eslint-envelope,stylelint-envelope
+2026-12-21T14:45:39.1178688Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:39.1179133Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-21T14:45:39.1179582Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:39.1180153Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:39.1180583Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:39.1180994Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-21T14:45:39.1181330Z ##[endgroup]
+2026-12-21T14:45:39.4465523Z /usr/local/bin/hadolint
+2026-12-21T14:45:39.4649806Z ##[group]Run pre-commit run --all-files --show-diff-on-failure --color=always
+2026-12-21T14:45:39.4650401Z pre-commit run --all-files --show-diff-on-failure --color=always
+2026-12-21T14:45:39.4687785Z shell: /usr/bin/bash -e {0}
+2026-12-21T14:45:39.4688066Z env:
+2026-12-21T14:45:39.4688285Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-21T14:45:39.4688597Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-21T14:45:39.4689240Z   SKIP: eslint-node-client,css-node-client,eslint-web-client,stylelint-web-client,eslint-envelope,stylelint-envelope
+2026-12-21T14:45:39.4689978Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:39.4690464Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-21T14:45:39.4690902Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:39.4691288Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:39.4691709Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:45:39.4692099Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-21T14:45:39.4692431Z ##[endgroup]
+2026-12-21T14:45:39.8915157Z [INFO] Initializing environment for https://github.com/pre-commit/pre-commit-hooks.
+2026-12-21T14:45:40.1075382Z [INFO] Initializing environment for https://github.com/astral-sh/ruff-pre-commit.
+2026-12-21T14:45:40.3087323Z [INFO] Initializing environment for https://github.com/adrienverge/yamllint.
+2026-12-21T14:45:40.5724028Z [INFO] Initializing environment for https://github.com/PyCQA/bandit.
+2026-12-21T14:45:40.8928491Z [INFO] Initializing environment for https://github.com/python-jsonschema/check-jsonschema.
+2026-12-21T14:45:41.2969895Z [INFO] Initializing environment for https://github.com/zizmorcore/zizmor-pre-commit.
+2026-12-21T14:45:41.6461138Z [INFO] Installing environment for https://github.com/pre-commit/pre-commit-hooks.
+2026-12-21T14:45:41.6461929Z [INFO] Once installed this environment will be reused.
+2026-12-21T14:45:41.6462426Z [INFO] This may take a few minutes...
+2026-12-21T14:45:45.6448738Z [INFO] Installing environment for https://github.com/astral-sh/ruff-pre-commit.
+2026-12-21T14:45:45.6449396Z [INFO] Once installed this environment will be reused.
+2026-12-21T14:45:45.6449798Z [INFO] This may take a few minutes...
+2026-12-21T14:45:49.5533954Z [INFO] Installing environment for https://github.com/adrienverge/yamllint.
+2026-12-21T14:45:49.5534916Z [INFO] Once installed this environment will be reused.
+2026-12-21T14:45:49.5535572Z [INFO] This may take a few minutes...
+2026-12-21T14:45:53.1006906Z [INFO] Installing environment for https://github.com/PyCQA/bandit.
+2026-12-21T14:45:53.1008064Z [INFO] Once installed this environment will be reused.
+2026-12-21T14:45:53.1008538Z [INFO] This may take a few minutes...
+2026-12-21T14:45:58.8761726Z [INFO] Installing environment for https://github.com/python-jsonschema/check-jsonschema.
+2026-12-21T14:45:58.8762411Z [INFO] Once installed this environment will be reused.
+2026-12-21T14:45:58.8762805Z [INFO] This may take a few minutes...
+2026-12-21T14:46:04.2912394Z [INFO] Installing environment for https://github.com/zizmorcore/zizmor-pre-commit.
+2026-12-21T14:46:04.2913043Z [INFO] Once installed this environment will be reused.
+2026-12-21T14:46:04.2913425Z [INFO] This may take a few minutes...
+2026-12-21T14:46:08.3986301Z fix end of files.........................................................Passed
+2026-12-21T14:46:08.7876720Z trim trailing whitespace.................................................Passed
+2026-12-21T14:46:09.1411715Z mixed line ending........................................................Passed
+2026-12-21T14:46:09.4450831Z check for merge conflicts................................................Passed
+2026-12-21T14:46:10.0688791Z check yaml...............................................................Passed
+2026-12-21T14:46:10.4393102Z check toml...............................................................Passed
+2026-12-21T14:46:10.7610960Z check json...............................................................Passed
+2026-12-21T14:46:12.4658152Z debug statements (python)................................................Passed
+2026-12-21T14:46:12.7819460Z check for case conflicts.................................................Passed
+2026-12-21T14:46:13.1620875Z ruff (legacy alias)......................................................Passed
+2026-12-21T14:46:13.5853455Z ruff format..............................................................Passed
+2026-12-21T14:46:13.9121696Z yamllint.................................................................Passed
+2026-12-21T14:46:32.5090337Z Bandit (Python SAST, Medium+)............................................Passed
+2026-12-21T14:46:33.6846042Z Check Python syntax......................................................Passed
+2026-12-21T14:46:34.1018523Z hadolint (Dockerfiles)...................................................Passed
+2026-12-21T14:46:35.9326686Z Docker context contract..................................................Passed
+2026-12-21T14:46:37.2890814Z SUT manifest generated contract..........................................Passed
+2026-12-21T14:46:37.2893595Z ESLint (Node Client)....................................................Skipped
+2026-12-21T14:46:37.2895966Z CSS Lint (Node Client)..................................................Skipped
+2026-12-21T14:46:37.2899328Z ESLint (Web Client).....................................................Skipped
+2026-12-21T14:46:37.2901550Z Stylelint (Web Client)..................................................Skipped
+2026-12-21T14:46:37.2903354Z ESLint (Envelope).......................................................Skipped
+2026-12-21T14:46:37.2904977Z Stylelint (Envelope)....................................................Skipped
+2026-12-21T14:46:37.7513264Z Python locks up to date..................................................Passed
+2026-12-21T14:46:46.3915447Z Workflow policy guard (root runner)......................................Passed
+2026-12-21T14:46:46.7843273Z Optional import typing guard.............................................Passed
+2026-12-21T14:46:47.6800491Z Validate GitHub Workflows................................................Passed
+2026-12-21T14:46:48.1711511Z zizmor...................................................................Passed
+2026-12-21T14:46:48.1974571Z ##[group]Run python -m pip install -r "/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt"
+2026-12-21T14:46:48.1975963Z python -m pip install -r "/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt"
+2026-12-21T14:46:48.1976780Z mkdir -p test-results/root-tests
+2026-12-21T14:46:48.1977118Z rm -f test-results/root-tests/pytest.xml
+2026-12-21T14:46:48.1977593Z python -m pytest tests/ -q --tb=short --junitxml=test-results/root-tests/pytest.xml
+2026-12-21T14:46:48.1978569Z python scripts/verify_junit_report.py test-results/root-tests/pytest.xml --label "root repository Python tests"
+2026-12-21T14:46:48.2015002Z shell: /usr/bin/bash -e {0}
+2026-12-21T14:46:48.2015261Z env:
+2026-12-21T14:46:48.2015483Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-21T14:46:48.2016007Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-21T14:46:48.2016651Z   SKIP: eslint-node-client,css-node-client,eslint-web-client,stylelint-web-client,eslint-envelope,stylelint-envelope
+2026-12-21T14:46:48.2017371Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:46:48.2017966Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-21T14:46:48.2018418Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:46:48.2018815Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:46:48.2019217Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T14:46:48.2019611Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-21T14:46:48.2019939Z ##[endgroup]
+2026-12-21T14:46:48.5815919Z Collecting asyncua==2.2.0 (from -r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-21T14:46:48.6162168Z   Downloading asyncua-2.2.0-py3-none-any.whl.metadata (9.5 kB)
+2026-12-21T14:46:48.8119710Z Collecting cryptography>=50.0.0 (from -r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 4))
+2026-12-21T14:46:48.8191755Z   Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.5 kB)
+2026-12-21T14:46:48.8375204Z Collecting pyOpenSSL>=26.4.0 (from -r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 5))
+2026-12-21T14:46:48.8443539Z   Downloading pyopenssl-26.5.1-py3-none-any.whl.metadata (23 kB)
+2026-12-21T14:46:48.8562143Z Collecting idna>=3.15 (from -r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 6))
+2026-12-21T14:46:48.8574137Z   Using cached idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+2026-12-21T14:46:48.8724326Z Collecting aiosqlite (from asyncua==2.2.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-21T14:46:48.8790029Z   Downloading aiosqlite-0.22.1-py3-none-any.whl.metadata (4.3 kB)
+2026-12-21T14:46:48.9090655Z Collecting anyio (from asyncua==2.2.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-21T14:46:48.9166157Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-21T14:46:48.9359672Z Collecting python-dateutil (from asyncua==2.2.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-21T14:46:48.9436515Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-12-21T14:46:48.9801775Z Collecting pytz (from asyncua==2.2.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-21T14:46:48.9871351Z   Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+2026-12-21T14:46:49.0055210Z Collecting sortedcontainers (from asyncua==2.2.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-21T14:46:49.0132543Z   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+2026-12-21T14:46:49.1199701Z Collecting cffi>=2.0.0 (from cryptography>=50.0.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 4))
+2026-12-21T14:46:49.1275300Z   Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-12-21T14:46:49.1463300Z Collecting pycparser (from cffi>=2.0.0->cryptography>=50.0.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 4))
+2026-12-21T14:46:49.1536648Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-21T14:46:49.1749855Z Collecting typing_extensions>=4.16.0 (from anyio->asyncua==2.2.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-21T14:46:49.1819714Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-21T14:46:49.2011894Z Collecting tzdata (from python-dateutil->asyncua==2.2.0->-r /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-21T14:46:49.2083898Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-21T14:46:49.2193841Z Downloading asyncua-2.2.0-py3-none-any.whl (994 kB)
+2026-12-21T14:46:49.2441776Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 994.7/994.7 kB 62.1 MB/s  0:00:00
+2026-12-21T14:46:49.2528819Z Downloading cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+2026-12-21T14:46:49.2758985Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 231.3 MB/s  0:00:00
+2026-12-21T14:46:49.2837219Z Downloading pyopenssl-26.5.1-py3-none-any.whl (56 kB)
+2026-12-21T14:46:49.2873773Z Using cached idna-3.22-py3-none-any.whl (70 kB)
+2026-12-21T14:46:49.2946571Z Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+2026-12-21T14:46:49.3038684Z Downloading aiosqlite-0.22.1-py3-none-any.whl (17 kB)
+2026-12-21T14:46:49.3131281Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-21T14:46:49.3236108Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-21T14:46:49.3327003Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-21T14:46:49.3414741Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-12-21T14:46:49.3539299Z Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+2026-12-21T14:46:49.3640708Z Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+2026-12-21T14:46:49.3727086Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-21T14:46:49.4649734Z Installing collected packages: sortedcontainers, pytz, tzdata, typing_extensions, pycparser, idna, aiosqlite, python-dateutil, cffi, anyio, cryptography, pyOpenSSL, asyncua
+2026-12-21T14:46:53.0889939Z 
+2026-12-21T14:46:53.0921390Z Successfully installed aiosqlite-0.22.1 anyio-4.16.0 asyncua-2.2.0 cffi-2.1.1 cryptography-51.0.1 idna-3.22 pyOpenSSL-26.5.1 pycparser-3.12 python-dateutil-4.0.0 pytz-2026.6 sortedcontainers-2.4.0 typing_extensions-4.16.0 tzdata-2026.6
+2026-12-21T14:46:56.1116558Z ........................................................................ [  8%]
+2026-12-21T14:46:56.2609243Z ........................................................................ [ 16%]
+2026-12-21T14:46:56.4977036Z ........................................................................ [ 25%]
+2026-12-21T14:46:57.6049522Z ........................................................................ [ 33%]
+2026-12-21T14:46:59.6190690Z ........................................................................ [ 42%]
+2026-12-21T14:47:00.9805782Z ........................................................................ [ 50%]
+2026-12-21T14:47:01.3547998Z ........................................................................ [ 59%]
+2026-12-21T14:47:01.9624570Z ........................................................................ [ 67%]
+2026-12-21T14:47:02.9667317Z ........................................................................ [ 76%]
+2026-12-21T14:47:04.6960481Z ........................................................................ [ 84%]
+2026-12-21T14:47:04.9428080Z ........................................................................ [ 93%]
+2026-12-21T14:47:06.2780741Z .........................................................                [100%]
+2026-12-21T14:47:06.2782277Z 849 passed in 12.40s
+2026-12-21T14:47:06.5951791Z [OK] root repository Python tests: 849 passed, 0 skipped (849 total)
+2026-12-21T14:47:06.6149494Z Post job cleanup.
+2026-12-21T14:47:06.7553310Z Post job cleanup.
+2026-12-21T14:47:06.8514494Z [command]/usr/bin/git version
+2026-12-21T14:47:06.8572379Z git version 2.56.1
+2026-12-21T14:47:06.8620582Z Temporarily overriding HOME='/home/runner/work/_temp/99a2b35e-acd3-4492-a49c-fa72738417df' before making global git config changes
+2026-12-21T14:47:06.8622477Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-21T14:47:06.8628419Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-21T14:47:06.8673096Z Removing SSH command configuration
+2026-12-21T14:47:06.8680775Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-21T14:47:06.8728281Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-21T14:47:06.9103640Z Removing HTTP extra header
+2026-12-21T14:47:06.9109671Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-21T14:47:06.9191500Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-21T14:47:06.9677101Z Removing includeIf entries pointing to credentials config files
+2026-12-21T14:47:06.9687232Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-21T14:47:06.9730360Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-21T14:47:07.0197358Z Cleaning up orphan processes

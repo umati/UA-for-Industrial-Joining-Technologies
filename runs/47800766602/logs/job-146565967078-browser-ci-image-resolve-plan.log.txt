@@ -1,0 +1,288 @@
+﻿2026-12-07T10:30:12.6810028Z Current runner version: '2.338.2'
+2026-12-07T10:30:12.6840485Z ##[group]Runner Image Provisioner
+2026-12-07T10:30:12.6841435Z Hosted Compute Agent
+2026-12-07T10:30:12.6842072Z Version: 20261111.635
+2026-12-07T10:30:12.6842733Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T10:30:12.6843544Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T10:30:12.6844270Z Worker ID: {ee37700e-f545-431d-ab8a-c77f3fdcf29a}
+2026-12-07T10:30:12.6845459Z Region: westcentralus
+2026-12-07T10:30:12.6846124Z Cloud: Azure
+2026-12-07T10:30:12.6846690Z ##[endgroup]
+2026-12-07T10:30:12.6848487Z ##[group]Operating System
+2026-12-07T10:30:12.6849468Z Ubuntu
+2026-12-07T10:30:12.6850041Z 26.04.1
+2026-12-07T10:30:12.6850658Z LTS
+2026-12-07T10:30:12.6851199Z ##[endgroup]
+2026-12-07T10:30:12.6851816Z ##[group]Runner Image
+2026-12-07T10:30:12.6852551Z Image: ubuntu-26.04
+2026-12-07T10:30:12.6853154Z Version: 20261129.15.1
+2026-12-07T10:30:12.6854446Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-07T10:30:12.6856031Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-07T10:30:12.6857106Z ##[endgroup]
+2026-12-07T10:30:12.6860028Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T10:30:12.6863081Z Contents: read
+2026-12-07T10:30:12.6864140Z Metadata: read
+2026-12-07T10:30:12.6865462Z Packages: read
+2026-12-07T10:30:12.6866569Z ##[endgroup]
+2026-12-07T10:30:12.6869818Z Secret source: Actions
+2026-12-07T10:30:12.6870949Z Cache mode: write
+2026-12-07T10:30:12.6871960Z Prepare workflow directory
+2026-12-07T10:30:12.7320533Z Prepare all required actions
+2026-12-07T10:30:12.7389944Z Getting action download info
+2026-12-07T10:30:13.0643006Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-07T10:30:13.2080882Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-07T10:30:13.2647899Z Download action repository 'docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550' (SHA:8aa5831fb8d48d8f76594c7ddde61ae58019f550)
+2026-12-07T10:30:14.0065912Z Complete job name: Browser CI image - resolve plan
+2026-12-07T10:30:14.0942704Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-07T10:30:14.0943805Z with:
+2026-12-07T10:30:14.0944258Z   persist-credentials: false
+2026-12-07T10:30:14.0944901Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-07T10:30:14.0948892Z   token: ***
+2026-12-07T10:30:14.0949500Z   ssh-strict: true
+2026-12-07T10:30:14.0949949Z   ssh-user: git
+2026-12-07T10:30:14.0950379Z   clean: true
+2026-12-07T10:30:14.0950835Z   sparse-checkout-cone-mode: true
+2026-12-07T10:30:14.0951371Z   fetch-depth: 1
+2026-12-07T10:30:14.0951815Z   fetch-tags: false
+2026-12-07T10:30:14.0952276Z   show-progress: true
+2026-12-07T10:30:14.0952736Z   lfs: false
+2026-12-07T10:30:14.0953151Z   submodules: false
+2026-12-07T10:30:14.0953631Z   set-safe-directory: true
+2026-12-07T10:30:14.0954145Z   allow-unsafe-pr-checkout: false
+2026-12-07T10:30:14.0954933Z env:
+2026-12-07T10:30:14.0955401Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T10:30:14.0956083Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T10:30:14.0956620Z ##[endgroup]
+2026-12-07T10:30:14.3281003Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-07T10:30:14.3284192Z ##[group]Getting Git version info
+2026-12-07T10:30:14.3286252Z Working directory is '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-07T10:30:14.3288985Z [command]/usr/bin/git version
+2026-12-07T10:30:14.3293191Z git version 2.56.1
+2026-12-07T10:30:14.3316108Z ##[endgroup]
+2026-12-07T10:30:14.3327743Z Temporarily overriding HOME='/home/runner/work/_temp/2b15cedd-6595-4d2d-962e-4447f1101de3' before making global git config changes
+2026-12-07T10:30:14.3329972Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T10:30:14.3333523Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-07T10:30:14.3396922Z Deleting the contents of '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-07T10:30:14.3399785Z ##[group]Determining repository object format
+2026-12-07T10:30:14.3406854Z ##[endgroup]
+2026-12-07T10:30:14.3419066Z ##[group]Initializing the repository
+2026-12-07T10:30:14.3421384Z [command]/usr/bin/git init /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-07T10:30:14.3523207Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T10:30:14.3525113Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T10:30:14.3527063Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T10:30:14.3528616Z hint: call:
+2026-12-07T10:30:14.3529797Z hint:
+2026-12-07T10:30:14.3530855Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T10:30:14.3531842Z hint:
+2026-12-07T10:30:14.3532939Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T10:30:14.3534586Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T10:30:14.3535866Z hint:
+2026-12-07T10:30:14.3536633Z hint: 	git branch -m <name>
+2026-12-07T10:30:14.3537528Z hint:
+2026-12-07T10:30:14.3538652Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T10:30:14.3540452Z Initialized empty Git repository in /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-07T10:30:14.3547458Z [command]/usr/bin/git remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-07T10:30:14.3600200Z ##[endgroup]
+2026-12-07T10:30:14.3601480Z ##[group]Disabling automatic garbage collection
+2026-12-07T10:30:14.3604367Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T10:30:14.3642449Z ##[endgroup]
+2026-12-07T10:30:14.3643562Z ##[group]Setting up auth
+2026-12-07T10:30:14.3644411Z Removing SSH command configuration
+2026-12-07T10:30:14.3648045Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T10:30:14.3694548Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T10:30:14.4130798Z Removing HTTP extra header
+2026-12-07T10:30:14.4137153Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T10:30:14.4177649Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T10:30:14.4473883Z Removing includeIf entries pointing to credentials config files
+2026-12-07T10:30:14.4486798Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T10:30:14.4521803Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T10:30:14.4793773Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-9423820b-7b31-49c1-bf82-6b38a4f0711b.config http.https://github.com/.extraheader AUTHORIZATION: basic [REDACTED_AUTH]
+2026-12-07T10:30:14.4832822Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path /home/runner/work/_temp/git-credentials-9423820b-7b31-49c1-bf82-6b38a4f0711b.config
+2026-12-07T10:30:14.4863809Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-9423820b-7b31-49c1-bf82-6b38a4f0711b.config
+2026-12-07T10:30:14.4900755Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9423820b-7b31-49c1-bf82-6b38a4f0711b.config
+2026-12-07T10:30:14.4932320Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9423820b-7b31-49c1-bf82-6b38a4f0711b.config
+2026-12-07T10:30:14.4962569Z ##[endgroup]
+2026-12-07T10:30:14.4963785Z ##[group]Fetching the repository
+2026-12-07T10:30:14.4968455Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +dc68ec13c0faf8d77d9612284fdc8fb828245c6a:refs/remotes/origin/main
+2026-12-07T10:30:16.9251278Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-07T10:30:16.9253396Z  * [new ref]         dc68ec13c0faf8d77d9612284fdc8fb828245c6a -> origin/main
+2026-12-07T10:30:16.9261846Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-07T10:30:16.9289520Z   origin/main
+2026-12-07T10:30:16.9297265Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-07T10:30:16.9322323Z dc68ec13c0faf8d77d9612284fdc8fb828245c6a
+2026-12-07T10:30:16.9326636Z ##[endgroup]
+2026-12-07T10:30:16.9327642Z ##[group]Determining the checkout info
+2026-12-07T10:30:16.9329043Z ##[endgroup]
+2026-12-07T10:30:16.9333234Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T10:30:16.9386007Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T10:30:16.9418248Z ##[group]Checking out the ref
+2026-12-07T10:30:16.9422355Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-07T10:30:17.1851987Z Switched to a new branch 'main'
+2026-12-07T10:30:17.1860224Z branch 'main' set up to track 'origin/main'.
+2026-12-07T10:30:17.1876559Z ##[endgroup]
+2026-12-07T10:30:17.1927113Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T10:30:17.1955073Z dc68ec13c0faf8d77d9612284fdc8fb828245c6a
+2026-12-07T10:30:17.1965073Z ##[group]Removing auth
+2026-12-07T10:30:17.1965598Z Removing SSH command configuration
+2026-12-07T10:30:17.1969874Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T10:30:17.2004244Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T10:30:17.2298662Z Removing HTTP extra header
+2026-12-07T10:30:17.2303467Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T10:30:17.2338864Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T10:30:17.2619629Z Removing includeIf entries pointing to credentials config files
+2026-12-07T10:30:17.2623543Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T10:30:17.2653920Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-07T10:30:17.2656086Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-07T10:30:17.2657482Z includeif.gitdir:/github/workspace/.git.path
+2026-12-07T10:30:17.2658239Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T10:30:17.2664921Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-07T10:30:17.2690440Z /home/runner/work/_temp/git-credentials-9423820b-7b31-49c1-bf82-6b38a4f0711b.config
+2026-12-07T10:30:17.2701088Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-9423820b\-7b31\-49c1\-bf82\-6b38a4f0711b\.config
+2026-12-07T10:30:17.2745838Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-07T10:30:17.2771508Z /home/runner/work/_temp/git-credentials-9423820b-7b31-49c1-bf82-6b38a4f0711b.config
+2026-12-07T10:30:17.2780750Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-9423820b\-7b31\-49c1\-bf82\-6b38a4f0711b\.config
+2026-12-07T10:30:17.2816826Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-07T10:30:17.2842580Z /github/runner_temp/git-credentials-9423820b-7b31-49c1-bf82-6b38a4f0711b.config
+2026-12-07T10:30:17.2851895Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9423820b\-7b31\-49c1\-bf82\-6b38a4f0711b\.config
+2026-12-07T10:30:17.2887275Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T10:30:17.2911470Z /github/runner_temp/git-credentials-9423820b-7b31-49c1-bf82-6b38a4f0711b.config
+2026-12-07T10:30:17.2921446Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9423820b\-7b31\-49c1\-bf82\-6b38a4f0711b\.config
+2026-12-07T10:30:17.2957324Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T10:30:17.3236798Z Removing credentials config '/home/runner/work/_temp/git-credentials-9423820b-7b31-49c1-bf82-6b38a4f0711b.config'
+2026-12-07T10:30:17.3248180Z ##[endgroup]
+2026-12-07T10:30:17.3606314Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-07T10:30:17.3606788Z with:
+2026-12-07T10:30:17.3607027Z   python-version-file: .python-version
+2026-12-07T10:30:17.3607326Z   check-latest: false
+2026-12-07T10:30:17.3610213Z   token: ***
+2026-12-07T10:30:17.3610615Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-07T10:30:17.3611048Z   update-environment: true
+2026-12-07T10:30:17.3611320Z   allow-prereleases: false
+2026-12-07T10:30:17.3611572Z   freethreaded: false
+2026-12-07T10:30:17.3611800Z env:
+2026-12-07T10:30:17.3612023Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T10:30:17.3612331Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T10:30:17.3612604Z ##[endgroup]
+2026-12-07T10:30:17.4838621Z Resolved .python-version as 3.14
+2026-12-07T10:30:17.4840414Z ##[group]Installed versions
+2026-12-07T10:30:17.4933088Z Successfully set up CPython (3.14.10)
+2026-12-07T10:30:17.4933946Z ##[endgroup]
+2026-12-07T10:30:17.5117557Z ##[group]Run docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+2026-12-07T10:30:17.5118021Z with:
+2026-12-07T10:30:17.5118232Z   registry: ghcr.io
+2026-12-07T10:30:17.5118472Z   username: mohitkumaragarwal
+2026-12-07T10:30:17.5121568Z   password: ***
+2026-12-07T10:30:17.5121820Z   logout: true
+2026-12-07T10:30:17.5122037Z env:
+2026-12-07T10:30:17.5122261Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T10:30:17.5122579Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T10:30:17.5122938Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T10:30:17.5123415Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-07T10:30:17.5123880Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T10:30:17.5124283Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T10:30:17.5124686Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T10:30:17.5125137Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-07T10:30:17.5125691Z ##[endgroup]
+2026-12-07T10:30:17.7376825Z Logging into ghcr.io...
+2026-12-07T10:30:18.2820457Z Login Succeeded!
+2026-12-07T10:30:18.2972681Z ##[group]Run set -euo pipefail
+2026-12-07T10:30:18.2973093Z set -euo pipefail
+2026-12-07T10:30:18.2973388Z IMG="$(jq -r .image "$PIN_PATH")"
+2026-12-07T10:30:18.2973741Z PIN_DIGEST="$(jq -r .digest "$PIN_PATH")"
+2026-12-07T10:30:18.2974172Z PIN_FP="$(jq -r '.inputs_fingerprint // empty' "$PIN_PATH")"
+2026-12-07T10:30:18.2974765Z CUR_FP="$(python .github/scripts/compute_browser_image_fingerprint.py --format value)"
+2026-12-07T10:30:18.2975245Z 
+2026-12-07T10:30:18.2975506Z if ! [[ "$PIN_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+2026-12-07T10:30:18.2976040Z   echo "::error file=${PIN_PATH}::digest must match ^sha256:[0-9a-f]{64}\$, got: ${PIN_DIGEST}" >&2
+2026-12-07T10:30:18.2976508Z   exit 1
+2026-12-07T10:30:18.2976726Z fi
+2026-12-07T10:30:18.2976951Z if ! [[ "$CUR_FP" =~ ^[0-9a-f]{64}$ ]]; then
+2026-12-07T10:30:18.2977485Z   echo "::error::computed inputs_fingerprint is not 64 lowercase hex chars: ${CUR_FP}" >&2
+2026-12-07T10:30:18.2977954Z   exit 1
+2026-12-07T10:30:18.2978153Z fi
+2026-12-07T10:30:18.2978343Z 
+2026-12-07T10:30:18.2978589Z echo "image_name=${IMG}" >> "$GITHUB_OUTPUT"
+2026-12-07T10:30:18.2978986Z echo "current_fingerprint=${CUR_FP}" >> "$GITHUB_OUTPUT"
+2026-12-07T10:30:18.2979647Z 
+2026-12-07T10:30:18.2979965Z # Plan 1: reviewed pin is current. Use it. This is the common path
+2026-12-07T10:30:18.2980421Z # for PRs that do NOT touch Browser CI image inputs.
+2026-12-07T10:30:18.2980785Z if [[ "$PIN_FP" == "$CUR_FP" ]]; then
+2026-12-07T10:30:18.2981100Z   echo "plan=pin" >> "$GITHUB_OUTPUT"
+2026-12-07T10:30:18.2981475Z   echo "candidate_digest=${PIN_DIGEST}" >> "$GITHUB_OUTPUT"
+2026-12-07T10:30:18.2981964Z   echo "Plan: pin (image-pin.json matches current inputs_fingerprint)"
+2026-12-07T10:30:18.2982360Z   exit 0
+2026-12-07T10:30:18.2982561Z fi
+2026-12-07T10:30:18.2982767Z 
+2026-12-07T10:30:18.2983065Z # Plan 2: GHCR has a fingerprint-keyed image from a prior build of
+2026-12-07T10:30:18.2983555Z # the same inputs. Reuse it. Cache identity is fingerprint, not SHA;
+2026-12-07T10:30:18.2984031Z # the digest emitted from this path may have been built from a
+2026-12-07T10:30:18.2984522Z # different GITHUB_SHA, which is fine - the runtime trust check in
+2026-12-07T10:30:18.2985005Z # resolve-browser-image verifies fingerprint equality.
+2026-12-07T10:30:18.2985397Z cache_tag="${IMG}:fingerprint-${CUR_FP}"
+2026-12-07T10:30:18.2986043Z if cached_digest="$(docker buildx imagetools inspect "$cache_tag" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"')" \
+2026-12-07T10:30:18.2986710Z    && [[ "$cached_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+2026-12-07T10:30:18.2987087Z   echo "plan=cached" >> "$GITHUB_OUTPUT"
+2026-12-07T10:30:18.2987475Z   echo "candidate_digest=${cached_digest}" >> "$GITHUB_OUTPUT"
+2026-12-07T10:30:18.2987937Z   echo "Plan: cached (resolved ${cache_tag} -> ${cached_digest})"
+2026-12-07T10:30:18.2988305Z   exit 0
+2026-12-07T10:30:18.2988506Z fi
+2026-12-07T10:30:18.2988694Z 
+2026-12-07T10:30:18.2988983Z # Plan 3: cold build. Fork PRs cannot publish to GHCR (no
+2026-12-07T10:30:18.2989886Z # packages: write on the calling job for forks), so fail fast here
+2026-12-07T10:30:18.2990468Z # with a maintainer-facing diagnostic instead of starting a build
+2026-12-07T10:30:18.2990891Z # job that would crash at the push step.
+2026-12-07T10:30:18.2991392Z if [[ "$EVENT_NAME" == "pull_request" && -n "$PR_HEAD_REPO" && "$PR_HEAD_REPO" != "$GH_REPO" ]]; then
+2026-12-07T10:30:18.2992541Z   echo "::error file=${PIN_PATH}::Untrusted fork PR changed Browser CI image inputs and no fingerprint cache match was found." >&2
+2026-12-07T10:30:18.2993240Z   echo "::error::  current inputs_fingerprint: ${CUR_FP}" >&2
+2026-12-07T10:30:18.2994008Z   echo "::error::  action: a maintainer must re-run the PR from a same-repo branch, or refresh image-pin.json on main to pre-build the matching image." >&2
+2026-12-07T10:30:18.2994680Z   exit 1
+2026-12-07T10:30:18.2994879Z fi
+2026-12-07T10:30:18.2995066Z 
+2026-12-07T10:30:18.2995287Z echo "plan=build" >> "$GITHUB_OUTPUT"
+2026-12-07T10:30:18.2995735Z echo "Plan: build (no pin match, no cache hit; reusable workflow will publish)"
+2026-12-07T10:30:18.3043291Z shell: /usr/bin/bash -e {0}
+2026-12-07T10:30:18.3043564Z env:
+2026-12-07T10:30:18.3043794Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-07T10:30:18.3044121Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-07T10:30:18.3044475Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T10:30:18.3044939Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-07T10:30:18.3045399Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T10:30:18.3045799Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T10:30:18.3046220Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-07T10:30:18.3046673Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-07T10:30:18.3047117Z   PIN_PATH: .github/docker/ijt-browser-ci/image-pin.json
+2026-12-07T10:30:18.3047444Z   EVENT_NAME: push
+2026-12-07T10:30:18.3047658Z   PR_HEAD_REPO: 
+2026-12-07T10:30:18.3047939Z   GH_REPO: umati/UA-for-Industrial-Joining-Technologies
+2026-12-07T10:30:18.3048272Z ##[endgroup]
+2026-12-07T10:30:19.8742437Z Plan: cached (resolved ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci:fingerprint-af1ea4e73ea6c0ca2e1f5b56a8f2e00e2eef365f3ea67b44bd9966ad3afb9a5c -> sha256:5cda63a37a4b034ca607a8673f1646e25c0b57c61e1a73b0337dede07a80ec9c)
+2026-12-07T10:30:19.8841260Z Post job cleanup.
+2026-12-07T10:30:20.0929547Z ##[group]Logout from ghcr.io
+2026-12-07T10:30:20.1006706Z [command]/usr/bin/docker logout ghcr.io
+2026-12-07T10:30:20.1165645Z Removing login credentials for ghcr.io
+2026-12-07T10:30:20.1213010Z ##[endgroup]
+2026-12-07T10:30:20.1214215Z ##[group]Post cache
+2026-12-07T10:30:20.1214933Z State not set
+2026-12-07T10:30:20.1215747Z ##[endgroup]
+2026-12-07T10:30:20.1445855Z Post job cleanup.
+2026-12-07T10:30:20.2816201Z Post job cleanup.
+2026-12-07T10:30:20.3870597Z [command]/usr/bin/git version
+2026-12-07T10:30:20.3924556Z git version 2.56.1
+2026-12-07T10:30:20.3971020Z Temporarily overriding HOME='/home/runner/work/_temp/f8850b48-7258-4678-a974-79aa0e709052' before making global git config changes
+2026-12-07T10:30:20.3976683Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T10:30:20.3990674Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-07T10:30:20.4040922Z Removing SSH command configuration
+2026-12-07T10:30:20.4042736Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T10:30:20.4131399Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T10:30:20.4498372Z Removing HTTP extra header
+2026-12-07T10:30:20.4512853Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T10:30:20.4556013Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T10:30:20.4932433Z Removing includeIf entries pointing to credentials config files
+2026-12-07T10:30:20.4960296Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T10:30:20.4971260Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T10:30:20.5453269Z Evaluate and set job outputs
+2026-12-07T10:30:20.5459301Z Set output 'plan'
+2026-12-07T10:30:20.5461565Z Set output 'image_name'
+2026-12-07T10:30:20.5462111Z Set output 'candidate_digest'
+2026-12-07T10:30:20.5462576Z Set output 'current_fingerprint'
+2026-12-07T10:30:20.5463220Z Cleaning up orphan processes

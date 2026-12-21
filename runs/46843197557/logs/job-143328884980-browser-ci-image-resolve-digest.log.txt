@@ -1,0 +1,157 @@
+﻿2026-12-02T08:39:06.6057807Z Current runner version: '2.338.2'
+2026-12-02T08:39:06.6084643Z ##[group]Runner Image Provisioner
+2026-12-02T08:39:06.6085542Z Hosted Compute Agent
+2026-12-02T08:39:06.6086115Z Version: 20261111.635
+2026-12-02T08:39:06.6086900Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T08:39:06.6087613Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T08:39:06.6088374Z Worker ID: {d2fdc679-2840-48de-961a-0cbeba7f97d4}
+2026-12-02T08:39:06.6089130Z Region: eastus
+2026-12-02T08:39:06.6090057Z Cloud: Azure
+2026-12-02T08:39:06.6090651Z ##[endgroup]
+2026-12-02T08:39:06.6092529Z ##[group]Operating System
+2026-12-02T08:39:06.6093316Z Ubuntu
+2026-12-02T08:39:06.6093885Z 26.04.1
+2026-12-02T08:39:06.6094398Z LTS
+2026-12-02T08:39:06.6095005Z ##[endgroup]
+2026-12-02T08:39:06.6095544Z ##[group]Runner Image
+2026-12-02T08:39:06.6096242Z Image: ubuntu-26.04
+2026-12-02T08:39:06.6096822Z Version: 20261122.9.1
+2026-12-02T08:39:06.6098126Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-02T08:39:06.6099720Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-02T08:39:06.6100790Z ##[endgroup]
+2026-12-02T08:39:06.6102317Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T08:39:06.6104616Z Contents: read
+2026-12-02T08:39:06.6105265Z Metadata: read
+2026-12-02T08:39:06.6105878Z Packages: read
+2026-12-02T08:39:06.6106541Z ##[endgroup]
+2026-12-02T08:39:06.6108695Z Secret source: Actions
+2026-12-02T08:39:06.6109783Z Cache mode: write
+2026-12-02T08:39:06.6110459Z Prepare workflow directory
+2026-12-02T08:39:06.6538087Z Prepare all required actions
+2026-12-02T08:39:06.6607467Z Getting action download info
+2026-12-02T08:39:06.9025825Z Download action repository 'docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550' (SHA:8aa5831fb8d48d8f76594c7ddde61ae58019f550)
+2026-12-02T08:39:07.1733345Z Complete job name: Browser CI image - resolve digest
+2026-12-02T08:39:07.2719791Z ##[group]Run docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+2026-12-02T08:39:07.2721286Z with:
+2026-12-02T08:39:07.2721805Z   registry: ghcr.io
+2026-12-02T08:39:07.2722341Z   username: mohitkumaragarwal
+2026-12-02T08:39:07.2726431Z   password: ***
+2026-12-02T08:39:07.2726945Z   logout: true
+2026-12-02T08:39:07.2727698Z env:
+2026-12-02T08:39:07.2728217Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T08:39:07.2728851Z ##[endgroup]
+2026-12-02T08:39:07.6684309Z Logging into ghcr.io...
+2026-12-02T08:39:08.0857264Z Login Succeeded!
+2026-12-02T08:39:08.1128192Z ##[group]Run set -euo pipefail
+2026-12-02T08:39:08.1129845Z set -euo pipefail
+2026-12-02T08:39:08.1131517Z case "$PLAN" in
+2026-12-02T08:39:08.1133034Z   pin|cached) DIGEST="$CANDIDATE_DIGEST" ;;
+2026-12-02T08:39:08.1134829Z   build)      DIGEST="$BUILD_DIGEST" ;;
+2026-12-02T08:39:08.1136817Z   *) echo "::error::invalid plan value: ${PLAN}" >&2; exit 1 ;;
+2026-12-02T08:39:08.1138712Z esac
+2026-12-02T08:39:08.1140044Z if ! [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+2026-12-02T08:39:08.1142567Z   echo "::error::resolved digest is not sha256:<64hex>: ${DIGEST} (plan=${PLAN})" >&2
+2026-12-02T08:39:08.1144749Z   exit 1
+2026-12-02T08:39:08.1145803Z fi
+2026-12-02T08:39:08.1146846Z REF="${IMG}@${DIGEST}"
+2026-12-02T08:39:08.1148088Z 
+2026-12-02T08:39:08.1149569Z # SINGLE runtime trust check. inputs_fingerprint baked into the
+2026-12-02T08:39:08.1152185Z # image at build time must equal the planner's fingerprint over the
+2026-12-02T08:39:08.1154520Z # current source tree. Same-fingerprint cache hits are accepted
+2026-12-02T08:39:08.1156813Z # regardless of which GITHUB_SHA produced the image; build_sha is
+2026-12-02T08:39:08.1158990Z # provenance only and intentionally NOT checked here.
+2026-12-02T08:39:08.1160670Z docker pull "$REF"
+2026-12-02T08:39:08.1162294Z actual_fp="$(docker run --rm --network=none "$REF" \
+2026-12-02T08:39:08.1165503Z   python -c "import json; print(json.load(open('/opt/ijt-browser-ci/metadata.json')).get('inputs_fingerprint',''))")"
+2026-12-02T08:39:08.1168351Z if [[ "$actual_fp" != "$CURRENT_FINGERPRINT" ]]; then
+2026-12-02T08:39:08.1170864Z   echo "::error::Image metadata inputs_fingerprint does not match the planner's fingerprint." >&2
+2026-12-02T08:39:08.1173838Z   echo "::error::  expected (planner): ${CURRENT_FINGERPRINT}" >&2
+2026-12-02T08:39:08.1175895Z   echo "::error::  actual   (image):   ${actual_fp}" >&2
+2026-12-02T08:39:08.1177681Z   echo "::error::  image:              ${REF}" >&2
+2026-12-02T08:39:08.1179400Z   echo "::error::  plan:               ${PLAN}" >&2
+2026-12-02T08:39:08.1180955Z   exit 1
+2026-12-02T08:39:08.1182090Z fi
+2026-12-02T08:39:08.1183229Z echo "image_ref=${REF}" >> "$GITHUB_OUTPUT"
+2026-12-02T08:39:08.1185233Z echo "inputs_fingerprint=${CURRENT_FINGERPRINT}" >> "$GITHUB_OUTPUT"
+2026-12-02T08:39:08.1187511Z echo "Resolved IJT_BROWSER_CI_IMAGE=${REF} (plan=${PLAN})"
+2026-12-02T08:39:08.1229510Z shell: /usr/bin/bash -e {0}
+2026-12-02T08:39:08.1230758Z env:
+2026-12-02T08:39:08.1232100Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T08:39:08.1233495Z   PLAN: cached
+2026-12-02T08:39:08.1235053Z   IMG: ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci
+2026-12-02T08:39:08.1237778Z   CANDIDATE_DIGEST: sha256:032b7ada285ec38c049a147d0bf2f5b381e145df02d58c13f1554f632b607455
+2026-12-02T08:39:08.1239981Z   BUILD_DIGEST: 
+2026-12-02T08:39:08.1241876Z   CURRENT_FINGERPRINT: fb1a18418edf3c9d232591f69c2d11d591d41d244e141c00601848c0a7ce850b
+2026-12-02T08:39:08.1243971Z ##[endgroup]
+2026-12-02T08:39:09.9933057Z ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci@sha256:032b7ada285ec38c049a147d0bf2f5b381e145df02d58c13f1554f632b607455: Pulling from umati/ua-for-industrial-joining-technologies/ijt-browser-ci
+2026-12-02T08:39:10.1722796Z 122851bdf1a6: Pulling fs layer
+2026-12-02T08:39:10.1723556Z 033d5a52d745: Pulling fs layer
+2026-12-02T08:39:10.1723995Z d3163abd7a9a: Pulling fs layer
+2026-12-02T08:39:10.1724327Z 22bfae705325: Pulling fs layer
+2026-12-02T08:39:10.1724645Z a816c0f2e6c6: Pulling fs layer
+2026-12-02T08:39:10.1724961Z 4f4fb700ef54: Pulling fs layer
+2026-12-02T08:39:10.1725260Z 9a1cc76cd619: Pulling fs layer
+2026-12-02T08:39:10.1725569Z ac642e06374a: Pulling fs layer
+2026-12-02T08:39:10.1728972Z 44772f5dd953: Pulling fs layer
+2026-12-02T08:39:10.1729697Z f8ee10a53a04: Pulling fs layer
+2026-12-02T08:39:10.1730360Z cd053497b5ca: Pulling fs layer
+2026-12-02T08:39:10.1730812Z aba40701b46b: Pulling fs layer
+2026-12-02T08:39:10.1731377Z 453d43c5640f: Pulling fs layer
+2026-12-02T08:39:10.1731884Z 90d8fb71a65e: Pulling fs layer
+2026-12-02T08:39:10.1732400Z 480afdbed402: Pulling fs layer
+2026-12-02T08:39:10.1732740Z e7d4b7fca4b3: Pulling fs layer
+2026-12-02T08:39:10.1733189Z 7abf82aca6d4: Pulling fs layer
+2026-12-02T08:39:10.2549018Z 4f4fb700ef54: Already exists
+2026-12-02T08:39:10.3552440Z f8ee10a53a04: Download complete
+2026-12-02T08:39:10.3564768Z 44772f5dd953: Download complete
+2026-12-02T08:39:10.3567713Z ac642e06374a: Download complete
+2026-12-02T08:39:10.3596438Z 9a1cc76cd619: Download complete
+2026-12-02T08:39:10.3597336Z 22bfae705325: Download complete
+2026-12-02T08:39:10.3611740Z 453d43c5640f: Download complete
+2026-12-02T08:39:10.4531408Z 122851bdf1a6: Download complete
+2026-12-02T08:39:10.4532176Z 033d5a52d745: Download complete
+2026-12-02T08:39:10.5524718Z 7abf82aca6d4: Download complete
+2026-12-02T08:39:10.9563539Z 90d8fb71a65e: Download complete
+2026-12-02T08:39:10.9571726Z e7d4b7fca4b3: Download complete
+2026-12-02T08:39:11.1526983Z 44136fa355b3: Already exists
+2026-12-02T08:39:11.1528347Z 324343ba0afd: Download complete
+2026-12-02T08:39:11.3530929Z 4048c8e189fc: Download complete
+2026-12-02T08:39:11.3532744Z 480afdbed402: Download complete
+2026-12-02T08:39:13.3538430Z a816c0f2e6c6: Download complete
+2026-12-02T08:39:13.7532536Z d3163abd7a9a: Download complete
+2026-12-02T08:39:17.5807023Z d3163abd7a9a: Pull complete
+2026-12-02T08:39:18.4533028Z aba40701b46b: Download complete
+2026-12-02T08:39:18.5529156Z cd053497b5ca: Download complete
+2026-12-02T08:39:18.6607755Z 122851bdf1a6: Pull complete
+2026-12-02T08:39:18.6676469Z 480afdbed402: Pull complete
+2026-12-02T08:39:19.2663666Z 90d8fb71a65e: Pull complete
+2026-12-02T08:39:19.6577182Z 9a1cc76cd619: Pull complete
+2026-12-02T08:39:19.6610394Z 22bfae705325: Pull complete
+2026-12-02T08:39:19.6648870Z 033d5a52d745: Pull complete
+2026-12-02T08:39:19.8582181Z 44772f5dd953: Pull complete
+2026-12-02T08:39:19.8621412Z 7abf82aca6d4: Pull complete
+2026-12-02T08:39:19.8636572Z e7d4b7fca4b3: Pull complete
+2026-12-02T08:39:23.7549918Z f8ee10a53a04: Pull complete
+2026-12-02T08:39:23.7579138Z 453d43c5640f: Pull complete
+2026-12-02T08:39:23.7605622Z a816c0f2e6c6: Pull complete
+2026-12-02T08:39:29.5564208Z aba40701b46b: Pull complete
+2026-12-02T08:39:33.8549201Z 4f4fb700ef54: Pull complete
+2026-12-02T08:39:33.8574072Z ac642e06374a: Pull complete
+2026-12-02T08:39:33.8586350Z cd053497b5ca: Pull complete
+2026-12-02T08:39:33.8587394Z Digest: sha256:032b7ada285ec38c049a147d0bf2f5b381e145df02d58c13f1554f632b607455
+2026-12-02T08:39:33.8589875Z Status: Downloaded newer image for ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci@sha256:032b7ada285ec38c049a147d0bf2f5b381e145df02d58c13f1554f632b607455
+2026-12-02T08:39:33.8603179Z ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci@sha256:032b7ada285ec38c049a147d0bf2f5b381e145df02d58c13f1554f632b607455
+2026-12-02T08:39:37.7376260Z Resolved IJT_BROWSER_CI_IMAGE=ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci@sha256:032b7ada285ec38c049a147d0bf2f5b381e145df02d58c13f1554f632b607455 (plan=cached)
+2026-12-02T08:39:37.7523407Z Post job cleanup.
+2026-12-02T08:39:38.0328796Z ##[group]Logout from ghcr.io
+2026-12-02T08:39:38.0382464Z [command]/usr/bin/docker logout ghcr.io
+2026-12-02T08:39:38.0647153Z Removing login credentials for ghcr.io
+2026-12-02T08:39:38.0681773Z ##[endgroup]
+2026-12-02T08:39:38.0682687Z ##[group]Post cache
+2026-12-02T08:39:38.0683145Z State not set
+2026-12-02T08:39:38.0683815Z ##[endgroup]
+2026-12-02T08:39:38.0884331Z Evaluate and set job outputs
+2026-12-02T08:39:38.0894593Z Set output 'image_ref'
+2026-12-02T08:39:38.0896810Z Set output 'plan'
+2026-12-02T08:39:38.0898034Z Set output 'inputs_fingerprint'
+2026-12-02T08:39:38.0899229Z Cleaning up orphan processes
