@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>CI #1474 | IJT</title>
+  <style>
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --panel-alt: #21262d;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #58a6ff;
+  --pass: #238636;
+  --fail: #da3633;
+  --warn: #9e6a03;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f8fa;
+    --panel: #ffffff;
+    --panel-alt: #f3f4f6;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --muted: #57606a;
+    --accent: #0969da;
+    --pass: #1a7f37;
+    --fail: #cf222e;
+    --warn: #9a6700;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container { max-width: 1380px; margin: 0 auto; padding: 20px 24px 48px; }
+.topbar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.topbar-title { font-weight: 600; font-size: 1.05rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); text-decoration: none; }
+.btn-primary { background: var(--pass); color: #fff; border-color: transparent; }
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.badge-pass {
+  background: rgba(35, 134, 54, 0.2);
+  color: #3fb950;
+  border: 1px solid var(--pass);
+}
+.badge-fail {
+  background: rgba(218, 54, 51, 0.2);
+  color: #f85149;
+  border: 1px solid var(--fail);
+}
+.badge-warn {
+  background: rgba(158, 106, 3, 0.2);
+  color: #d29922;
+  border: 1px solid var(--warn);
+}
+.badge-neutral {
+  background: var(--panel-alt);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 16px;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.tab-btn.active {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--border);
+}
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+.table-wrap { overflow-x: auto; margin: 12px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+th { background: var(--panel-alt); font-weight: 600; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background: var(--panel-alt);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+pre.code-block, pre.log-pre {
+  background: #010409;
+  color: #e6edf3;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin: 8px 0;
+}
+.logs-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .logs-layout { grid-template-columns: 1fr; }
+}
+.job-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+.job-item.active { border-color: var(--accent); font-weight: 600; }
+.step-details {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  background: var(--panel);
+}
+.step-details summary {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-weight: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.alert {
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent);
+  background: var(--panel-alt);
+  border-radius: 4px;
+  margin: 10px 0;
+}
+.meta-row {
+  color: var(--muted);
+  font-size: 0.88rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 6px;
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      🔬 OPC UA IJT Public CI/CD Observability Portal
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="../../index.html">Runs</a><a class="btn" href="../../latest/ci/index.html">CI</a><a class="btn" href="../../latest/integration/index.html">System Tests</a><a class="btn" href="https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions/runs/47780113417" target="_blank" rel="noopener">🔗 View on GitHub Actions</a>
+    </div>
+  </header>
+  <main class="container">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <h1 style="margin:0;font-size:1.35rem;">
+          CI #1474
+        </h1>
+        <span class="badge badge-warn">⚠️ Cancelled</span>
+      </div>
+      <div class="meta-row">
+        <span><strong>Run ID:</strong> <code>47780113417</code></span>
+        <span><strong>Branch:</strong> <code>main</code></span>
+        <span><strong>Commit:</strong> <code>fd02abb7</code></span>
+        <span><strong>Trigger:</strong> <code>push</code></span>
+        <span><strong>Published (UTC):</strong> <code>2026-12-07 08:34:12 UTC</code></span>
+        <span>
+          <strong>Jobs Harvested:</strong> 16 (15 failed)
+        </span>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button type="button" class="tab-btn active"
+              onclick="selectTab('summary')" id="tab-btn-summary">
+        Summary
+      </button>
+      <button type="button" class="tab-btn"
+              onclick="selectTab('logs')" id="tab-btn-logs">
+        Logs (16)
+      </button>
+      <button type="button" class="tab-btn"
+              onclick="selectTab('artifacts')" id="tab-btn-artifacts">
+        Files
+      </button>
+    </nav>
+
+    <section class="tab-pane active" id="tab-pane-summary">
+      <div class="card">
+        <h2 id="ijt-opc-ua-ci">IJT OPC UA — CI</h2>
+<blockquote>⚠️ <strong>No CI Jobs Passed · 13 Incomplete · 0 Skipped</strong><br/><strong>Branch:</strong> <code>main</code> &nbsp;·&nbsp; <strong>Commit:</strong> <code>fd02abb7</code> &nbsp;·&nbsp; <strong>Run:</strong> <a href="https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions/runs/47780113417">#1474</a></blockquote>
+<blockquote>Full report below: <a href="#ci-outcome-overview">Outcome</a> · <a href="#ci-validation-results">Validation</a> · <a href="#ci-code-quality-checks">Code Quality</a> · <a href="#ci-source-dependency-security">Security</a> · <a href="#ci-infrastructure">Infrastructure</a> · <a href="#ci-performance-timings">Timing</a> · <a href="#ci-skip-details">Skip Details</a></blockquote>
+<hr/>
+<a id="ci-outcome-overview"></a>
+<h3 id="test-outcome-overview">📊 Test Outcome Overview</h3>
+<blockquote>⚠️ <strong>Status:</strong> 0 Failed Jobs &nbsp;·&nbsp; 13 Incomplete Jobs &nbsp;·&nbsp; 0 Coverage Warnings &nbsp;·&nbsp; 0 Skip-Budget Warnings &nbsp;·&nbsp; 0 Artifact Warnings</blockquote>
+<div class="table-wrap"><table><thead><tr>
+<th>🚦</th>
+<th>Outcome</th>
+<th>Count</th>
+</tr></thead><tbody>
+<tr>
+<td>✅</td>
+<td>Passed</td>
+<td>0</td>
+</tr>
+<tr>
+<td>❌</td>
+<td>Failed</td>
+<td>0</td>
+</tr>
+<tr>
+<td>⏭️</td>
+<td>Skipped</td>
+<td>0</td>
+</tr>
+<tr>
+<td>🧮</td>
+<td>Total</td>
+<td>0</td>
+</tr>
+<tr>
+<td>🛠️</td>
+<td>Jobs</td>
+<td>0 / 13</td>
+</tr>
+</tbody></table></div>
+<hr/>
+<a id="ci-validation-results"></a>
+<h3 id="validation-results-8-checks">🧪 Validation Results — 8 checks</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Component</th>
+<th>Validation Scope</th>
+<th>Test Cases</th>
+<th>Skipped</th>
+<th>Coverage / Threshold</th>
+</tr></thead><tbody>
+<tr>
+<td>Web Client — Python</td>
+<td>Ubuntu Release 2 Python unit suite</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+</tr>
+<tr>
+<td>Web Client — JavaScript</td>
+<td>Ubuntu Release 2 JavaScript unit suite</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+</tr>
+<tr>
+<td>Console Client — Python</td>
+<td>Ubuntu Python unit suite</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+</tr>
+<tr>
+<td>Performance Client — Python</td>
+<td>Ubuntu Python unit suite</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+</tr>
+<tr>
+<td>Node Client — Legacy JavaScript</td>
+<td>Ubuntu Release 1 JavaScript unit suite</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+</tr>
+<tr>
+<td>C# Client — Unit (xUnit)</td>
+<td>Windows C# xUnit unit suite</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+</tr>
+<tr>
+<td>Test Client — Python (Unit)</td>
+<td>Ubuntu Python unit suite</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+</tr>
+<tr>
+<td>OPC UA Server — Smoke</td>
+<td>Windows native server smoke check</td>
+<td>Not Reported</td>
+<td>Not Reported</td>
+<td>➖ Not Applicable</td>
+</tr>
+</tbody></table></div>
+<hr/>
+<a id="ci-code-quality-checks"></a>
+<h3 id="code-quality-checks-6-components">🧹 Code Quality Checks — 6 components</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>🚦</th>
+<th>Component</th>
+<th>Validation Scope</th>
+<th>Lint / Format</th>
+<th>Type Check / Build</th>
+</tr></thead><tbody>
+<tr>
+<td>⏭️</td>
+<td>Web Client</td>
+<td>Python and JavaScript static quality</td>
+<td>⏭️ ruff (Not Reported)<br/>⏭️ eslint (Not Reported)</td>
+<td>⏭️ mypy (Not Reported)</td>
+</tr>
+<tr>
+<td>⏭️</td>
+<td>Console Client</td>
+<td>Python static quality</td>
+<td>⏭️ ruff (Not Reported)</td>
+<td>⏭️ mypy (Not Reported)</td>
+</tr>
+<tr>
+<td>⏭️</td>
+<td>Performance Client</td>
+<td>Python static quality</td>
+<td>⏭️ ruff (Not Reported)</td>
+<td>⏭️ mypy (Not Reported)</td>
+</tr>
+<tr>
+<td>⏭️</td>
+<td>Node Client — Legacy JavaScript</td>
+<td>JavaScript static quality</td>
+<td>⏭️ eslint (Not Reported)</td>
+<td>➖ Not Applicable</td>
+</tr>
+<tr>
+<td>⏭️</td>
+<td>C# Client</td>
+<td>Build and formatting quality</td>
+<td>⏭️ build (Not Reported)<br/>⏭️ format (Not Reported)</td>
+<td>➖ Not Applicable</td>
+</tr>
+<tr>
+<td>⏭️</td>
+<td>Test Client</td>
+<td>Python static quality</td>
+<td>⏭️ ruff (Not Reported)</td>
+<td>⏭️ mypy (Not Reported)</td>
+</tr>
+</tbody></table></div>
+<hr/>
+<a id="ci-source-dependency-security"></a>
+<h3 id="source-and-dependency-security-5-components">🔒 Source and Dependency Security — 5 components</h3>
+<ul>
+<li><strong>Audit and Code Scanning</strong></li>
+<li>Bandit scans Python source for security issues.</li>
+<li>pip-audit, npm audit, and NuGet audit scan package dependencies for known vulnerabilities.</li>
+<li><strong>Related Security Checks</strong></li>
+<li>CI Infrastructure runs zizmor for GitHub Actions workflow security.</li>
+<li>Pre-commit Hooks runs zizmor (High+) for workflow security on every PR.</li>
+<li>Security — CodeQL runs semantic code analysis.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr>
+<th>🚦</th>
+<th>Component</th>
+<th>Security Scan</th>
+<th>Dependency Audit</th>
+</tr></thead><tbody>
+<tr>
+<td>⏭️</td>
+<td>Web Client</td>
+<td>⏭️ bandit (Not Reported)</td>
+<td>⏭️ pip-audit (Not Reported)<br/>⏭️ npm-audit (Not Reported)</td>
+</tr>
+<tr>
+<td>⏭️</td>
+<td>Console Client</td>
+<td>⏭️ bandit (Not Reported)</td>
+<td>⏭️ pip-audit (Not Reported)</td>
+</tr>
+<tr>
+<td>⏭️</td>
+<td>Node Client — Legacy JavaScript</td>
+<td>➖ Out of scope — legacy check</td>
+<td>⏭️ npm-audit (Not Reported)</td>
+</tr>
+<tr>
+<td>🚫</td>
+<td>C# Client</td>
+<td>ℹ️ CodeQL source scan runs in Security workflow</td>
+<td>🚫 nuget</td>
+</tr>
+<tr>
+<td>⏭️</td>
+<td>Test Client</td>
+<td>⏭️ bandit (Not Reported)</td>
+<td>⏭️ pip-audit (Not Reported)</td>
+</tr>
+</tbody></table></div>
+<hr/>
+<a id="ci-infrastructure"></a>
+<h3 id="ci-infrastructure-4-checks">⚙️ CI Infrastructure — 4 checks</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Check</th>
+<th>Status</th>
+</tr></thead><tbody>
+<tr>
+<td>Web Client — Docker Smoke (HTTP + WebSocket)</td>
+<td>🚫</td>
+</tr>
+<tr>
+<td>GHA Workflow Lint (actionlint)</td>
+<td>🚫</td>
+</tr>
+<tr>
+<td>GHA Security Audit (zizmor)</td>
+<td>🚫</td>
+</tr>
+<tr>
+<td>Pre-commit Hooks</td>
+<td>🚫</td>
+</tr>
+</tbody></table></div>
+<hr/>
+<a id="ci-performance-timings"></a>
+<h3 id="timing">⏱️ Timing</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Job</th>
+<th>Duration</th>
+<th>Status</th>
+</tr></thead><tbody>
+<tr>
+<td>Enable full CI matrix</td>
+<td>14.0 s</td>
+<td>Unknown ⚠️</td>
+</tr>
+<tr>
+<td>C# Client - NuGet Vuln Scan</td>
+<td>0.0 s</td>
+<td>Unknown ⚠️</td>
+</tr>
+<tr>
+<td>C# Client - Unit Tests</td>
+<td>0.0 s</td>
+<td>Unknown ⚠️</td>
+</tr>
+<tr>
+<td>Console Client</td>
+<td>0.0 s</td>
+<td>Unknown ⚠️</td>
+</tr>
+<tr>
+<td>GHA Security Audit (zizmor)</td>
+<td>0.0 s</td>
+<td>Unknown ⚠️</td>
+</tr>
+<tr>
+<td>GHA Workflow Lint (actionlint)</td>
+<td>0.0 s</td>
+<td>Unknown ⚠️</td>
+</tr>
+<tr>
+<td>Node Client</td>
+<td>0.0 s</td>
+<td>Unknown ⚠️</td>
+</tr>
+<tr>
+<td>OPC UA Server - Windows Smoke</td>
+<td>0.0 s</td>
+<td>Unknown ⚠️</td>
+</tr>
+<tr>
+<td>Performance Client</td>
+<td>0.0 s</td>
+<td>Unknown ⚠️</td>
+</tr>
+<tr>
+<td>Pre-commit hooks (all files)</td>
+<td>0.0 s</td>
+<td>Unknown ⚠️</td>
+</tr>
+</tbody></table></div>
+<hr/>
+<a id="ci-raw-data"></a>
+<h3 id="where-to-find-raw-data">Where to find raw data</h3>
+<ul>
+<li>JUnit XML</li>
+<li>Coverage XML</li>
+<li>ESLint JSON</li>
+<li>Bandit JSON</li>
+<li>pip-audit / npm-audit JSON</li>
+<li>Failed-test detail: Failed Tests section of this summary</li>
+</ul>
+<a id="ci-coverage-legend"></a>
+<h3 id="coverage-legend">Coverage Legend</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Icon</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td>✅</td>
+<td>Meets the declared threshold</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td>Below threshold but at least 80%</td>
+</tr>
+<tr>
+<td>❌</td>
+<td>Below 80%</td>
+</tr>
+</tbody></table></div>
+<p>Thresholds come from <code>pyproject.toml</code>, <code>vitest.config.mjs</code>, and the C# coverage gate.</p>
+<hr/>
+<a id="ci-skip-details"></a>
+<h3 id="skip-details-0-suites-0-skips">⏭️ Skip Details — 0 suites, 0 skips</h3>
+<p>No skipped tests reported.</p>
+<hr/>
+<a id="ci-per-client-quick-index"></a>
+<h3 id="per-client-quick-index-6-entries">📚 Per-Client Quick Index — 6 entries</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Client / Component</th>
+<th>Appears In</th>
+</tr></thead><tbody>
+<tr>
+<td>Web Client</td>
+<td><a href="#ci-validation-results">Validation Results</a> · <a href="#ci-code-quality-checks">Code Quality Checks</a> · <a href="#ci-source-dependency-security">Source and Dependency Security</a> · <a href="#ci-performance-timings">Timing</a></td>
+</tr>
+<tr>
+<td>Console Client</td>
+<td><a href="#ci-validation-results">Validation Results</a> · <a href="#ci-code-quality-checks">Code Quality Checks</a> · <a href="#ci-source-dependency-security">Source and Dependency Security</a> · <a href="#ci-performance-timings">Timing</a></td>
+</tr>
+<tr>
+<td>Node Client — Legacy JavaScript</td>
+<td><a href="#ci-validation-results">Validation Results</a> · <a href="#ci-code-quality-checks">Code Quality Checks</a> · <a href="#ci-source-dependency-security">Source and Dependency Security</a> · <a href="#ci-performance-timings">Timing</a></td>
+</tr>
+<tr>
+<td>C# Client</td>
+<td><a href="#ci-validation-results">Validation Results</a> · <a href="#ci-code-quality-checks">Code Quality Checks</a> · <a href="#ci-source-dependency-security">Source and Dependency Security</a> · <a href="#ci-performance-timings">Timing</a></td>
+</tr>
+<tr>
+<td>Test Client</td>
+<td><a href="#ci-validation-results">Validation Results</a> · <a href="#ci-code-quality-checks">Code Quality Checks</a> · <a href="#ci-source-dependency-security">Source and Dependency Security</a> · <a href="#ci-performance-timings">Timing</a></td>
+</tr>
+<tr>
+<td>OPC UA Server</td>
+<td><a href="#ci-validation-results">Validation Results</a> · <a href="#ci-infrastructure">CI Infrastructure</a> · <a href="#ci-performance-timings">Timing</a></td>
+</tr>
+</tbody></table></div>
+<hr/>
+<p>Reports (no sign-in): <a href="https://umati.github.io/UA-for-Industrial-Joining-Technologies/">Runs</a> · <a href="https://umati.github.io/UA-for-Industrial-Joining-Technologies/runs/47780113417/">CI</a> · <a href="https://umati.github.io/UA-for-Industrial-Joining-Technologies/latest/integration/">System Tests</a></p>
+      </div>
+    </section>
+
+    <section class="tab-pane" id="tab-pane-logs">
+      <div class="logs-layout"><div><button type="button" class="job-item active" onclick="selectJob(0)" id="job-btn-0"><span>❌ All checks passed</span><span style="color:var(--muted);font-size:0.8rem;">5s</span></button><button type="button" class="job-item" onclick="selectJob(1)" id="job-btn-1"><span>⚠️ C# Client - NuGet Vuln Scan</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(2)" id="job-btn-2"><span>⚠️ C# Client - Unit Tests</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(3)" id="job-btn-3"><span>⚠️ Console Client</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(4)" id="job-btn-4"><span>⚠️ Enable full CI matrix</span><span style="color:var(--muted);font-size:0.8rem;">14s</span></button><button type="button" class="job-item" onclick="selectJob(5)" id="job-btn-5"><span>⚠️ GHA Security Audit (zizmor)</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(6)" id="job-btn-6"><span>⚠️ GHA Workflow Lint (actionlint)</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(7)" id="job-btn-7"><span>⚠️ Node Client</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(8)" id="job-btn-8"><span>⚠️ OPC UA Server - Windows Smoke</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(9)" id="job-btn-9"><span>⚠️ Performance Client</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(10)" id="job-btn-10"><span>⚠️ Pre-commit hooks (all files)</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(11)" id="job-btn-11"><span>⚠️ Test Client</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(12)" id="job-btn-12"><span>⚠️ Web Client - Docker Smoke</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(13)" id="job-btn-13"><span>⚠️ Web Client - JavaScript</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(14)" id="job-btn-14"><span>⚠️ Web Client - Python</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></button><button type="button" class="job-item" onclick="selectJob(15)" id="job-btn-15"><span>✅ 📋 CI Report</span><span style="color:var(--muted);font-size:0.8rem;">18s</span></button></div><div><div class="job-pane" id="job-pane-0" style="display:block;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>❌ All checks passed (47 lines)</strong><a class="btn" href="logs/job-146496875694-all-checks-passed.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details"><summary><span>✅ Step 1: Set up job</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">﻿2026-12-07T08:27:14.0479416Z Current runner version: &#x27;2.338.2&#x27;</pre></details><details class="step-details" open><summary><span>❌ Step 2: Check all jobs passed (skipped = success)</span><span style="color:var(--muted);font-size:0.8rem;">1s</span></summary><pre class="log-pre">##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {4107f5a2-a725-41b6-8ce9-2ddee9ba6016}
+Region: us-west-2
+Cloud: AWS
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261129.15.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Complete job name: All checks passed
+##[group]Run echo &quot;Job results: $RESULTS&quot;
+echo &quot;Job results: $RESULTS&quot;
+if echo &quot;$RESULTS&quot; | grep -qE &#x27;\b(failure|cancelled)\b&#x27;; then
+  echo &quot;One or more required jobs failed or were cancelled.&quot;
+  exit 1
+fi
+echo &quot;All required checks passed (skipped jobs count as success).&quot;</pre></details><details class="step-details"><summary><span>✅ Step 3: Complete job</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">shell: /usr/bin/bash -e {0}
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCKER_BUILD_RECORD_UPLOAD: false
+  RESULTS: cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled
+##[endgroup]
+Job results: cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled cancelled
+One or more required jobs failed or were cancelled.
+##[error]Process completed with exit code 1.
+Cleaning up orphan processes</pre></details></div><div class="job-pane" id="job-pane-1" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ C# Client - NuGet Vuln Scan (1 lines)</strong><a class="btn" href="logs/job-146496877526-c-client-nuget-vuln-scan.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;C# Client - NuGet Vuln Scan&#x27; (id=146496877526): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-2" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ C# Client - Unit Tests (1 lines)</strong><a class="btn" href="logs/job-146496878471-c-client-unit-tests.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;C# Client - Unit Tests&#x27; (id=146496878471): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-3" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ Console Client (1 lines)</strong><a class="btn" href="logs/job-146496877195-console-client.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;Console Client&#x27; (id=146496877195): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-4" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ Enable full CI matrix (1 lines)</strong><a class="btn" href="logs/job-146496752008-enable-full-ci-matrix.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;Enable full CI matrix&#x27; (id=146496752008): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-5" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ GHA Security Audit (zizmor) (1 lines)</strong><a class="btn" href="logs/job-146496877740-gha-security-audit-zizmor.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;GHA Security Audit (zizmor)&#x27; (id=146496877740): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-6" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ GHA Workflow Lint (actionlint) (1 lines)</strong><a class="btn" href="logs/job-146496877876-gha-workflow-lint-actionlint.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;GHA Workflow Lint (actionlint)&#x27; (id=146496877876): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-7" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ Node Client (1 lines)</strong><a class="btn" href="logs/job-146496878092-node-client.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;Node Client&#x27; (id=146496878092): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-8" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ OPC UA Server - Windows Smoke (1 lines)</strong><a class="btn" href="logs/job-146496877455-opc-ua-server-windows-smoke.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;OPC UA Server - Windows Smoke&#x27; (id=146496877455): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-9" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ Performance Client (1 lines)</strong><a class="btn" href="logs/job-146496876968-performance-client.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;Performance Client&#x27; (id=146496876968): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-10" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ Pre-commit hooks (all files) (1 lines)</strong><a class="btn" href="logs/job-146496878150-pre-commit-hooks-all-files.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;Pre-commit hooks (all files)&#x27; (id=146496878150): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-11" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ Test Client (1 lines)</strong><a class="btn" href="logs/job-146496877115-test-client.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;Test Client&#x27; (id=146496877115): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-12" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ Web Client - Docker Smoke (1 lines)</strong><a class="btn" href="logs/job-146496877290-web-client-docker-smoke.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;Web Client - Docker Smoke&#x27; (id=146496877290): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-13" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ Web Client - JavaScript (1 lines)</strong><a class="btn" href="logs/job-146496876810-web-client-javascript.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;Web Client - JavaScript&#x27; (id=146496876810): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-14" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>⚠️ Web Client - Python (1 lines)</strong><a class="btn" href="logs/job-146496877533-web-client-python.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details" open><summary><span>ℹ️ Step 1: Console Output</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[Console log unavailable for job &#x27;Web Client - Python&#x27; (id=146496877533): HTTP Error 404: The specified blob does not exist.]</pre></details></div><div class="job-pane" id="job-pane-15" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong>✅ 📋 CI Report (358 lines)</strong><a class="btn" href="logs/job-146496875568-ci-report.log.txt" download>📥 Download Raw Job Log (.log.txt)</a></div><details class="step-details"><summary><span>✅ Step 1: Set up job</span><span style="color:var(--muted);font-size:0.8rem;">1s</span></summary><pre class="log-pre">﻿2026-12-07T08:25:28.5905857Z Current runner version: &#x27;2.338.2&#x27;
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {2aef72ae-df9f-4591-a2a7-19548a1a881d}
+Region: westus2
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261129.15.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Actions: read
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository &#x27;actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1&#x27; (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)</pre></details><details class="step-details"><summary><span>✅ Step 2: Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1</span><span style="color:var(--muted);font-size:0.8rem;">4s</span></summary><pre class="log-pre">Download action repository &#x27;actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0&#x27; (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Download action repository &#x27;actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333&#x27; (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+Download action repository &#x27;actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9&#x27; (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+Complete job name: 📋 CI Report
+##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+with:
+  persist-credentials: false
+  repository: umati/UA-for-Industrial-Joining-Technologies
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCKER_BUILD_RECORD_UPLOAD: false
+##[endgroup]
+Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+##[group]Getting Git version info
+Working directory is &#x27;/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies&#x27;
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME=&#x27;/home/runner/work/_temp/b7272f17-2f1f-4cbe-8512-60adc2c32aca&#x27; before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+Deleting the contents of &#x27;/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies&#x27;
+##[group]Determining repository object format
+##[endgroup]
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+hint: Using &#x27;master&#x27; as the name for the initial branch. This default branch name
+hint: will change to &quot;main&quot; in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch &lt;name&gt;
+hint:
+hint: Names commonly chosen instead of &#x27;master&#x27; are &#x27;main&#x27;, &#x27;trunk&#x27; and
+hint: &#x27;development&#x27;. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m &lt;name&gt;
+hint:
+hint: Disable this message with &quot;git config set advice.defaultBranchName false&quot;
+Initialized empty Git repository in /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+[command]/usr/bin/git remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c &quot;git config --local --name-only --get-regexp &#x27;core\.sshCommand&#x27; &amp;&amp; git config --local --unset-all &#x27;core.sshCommand&#x27; || :&quot;
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c &quot;git config --local --name-only --get-regexp &#x27;http\.https\:\/\/github\.com\/\.extraheader&#x27; &amp;&amp; git config --local --unset-all &#x27;http.https://github.com/.extraheader&#x27; || :&quot;
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-cb835650-a57d-4aa0-8f53-b41d264a8d05.config http.https://github.com/.extraheader AUTHORIZATION: basic [REDACTED_AUTH]
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path /home/runner/work/_temp/git-credentials-cb835650-a57d-4aa0-8f53-b41d264a8d05.config
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-cb835650-a57d-4aa0-8f53-b41d264a8d05.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-cb835650-a57d-4aa0-8f53-b41d264a8d05.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-cb835650-a57d-4aa0-8f53-b41d264a8d05.config
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +fd02abb76c894a63123b2557d5c1bffd743eba3c:refs/remotes/origin/main
+From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+ * [new ref]         fd02abb76c894a63123b2557d5c1bffd743eba3c -&gt; origin/main
+[command]/usr/bin/git branch --list --remote origin/main
+  origin/main
+[command]/usr/bin/git rev-parse refs/remotes/origin/main
+fd02abb76c894a63123b2557d5c1bffd743eba3c
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main</pre></details><details class="step-details"><summary><span>✅ Step 3: Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre"></pre></details><details class="step-details"><summary><span>✅ Step 4: Install reporting dependencies</span><span style="color:var(--muted);font-size:0.8rem;">4s</span></summary><pre class="log-pre">Switched to a new branch &#x27;main&#x27;
+branch &#x27;main&#x27; set up to track &#x27;origin/main&#x27;.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+fd02abb76c894a63123b2557d5c1bffd743eba3c
+##[group]Removing auth
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c &quot;git config --local --name-only --get-regexp &#x27;core\.sshCommand&#x27; &amp;&amp; git config --local --unset-all &#x27;core.sshCommand&#x27; || :&quot;
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c &quot;git config --local --name-only --get-regexp &#x27;http\.https\:\/\/github\.com\/\.extraheader&#x27; &amp;&amp; git config --local --unset-all &#x27;http.https://github.com/.extraheader&#x27; || :&quot;
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+includeif.gitdir:/github/workspace/.git.path
+includeif.gitdir:/github/workspace/.git/worktrees/*.path
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+/home/runner/work/_temp/git-credentials-cb835650-a57d-4aa0-8f53-b41d264a8d05.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-cb835650\-a57d\-4aa0\-8f53\-b41d264a8d05\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+/home/runner/work/_temp/git-credentials-cb835650-a57d-4aa0-8f53-b41d264a8d05.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-cb835650\-a57d\-4aa0\-8f53\-b41d264a8d05\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+/github/runner_temp/git-credentials-cb835650-a57d-4aa0-8f53-b41d264a8d05.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-cb835650\-a57d\-4aa0\-8f53\-b41d264a8d05\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+/github/runner_temp/git-credentials-cb835650-a57d-4aa0-8f53-b41d264a8d05.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-cb835650\-a57d\-4aa0\-8f53\-b41d264a8d05\.config
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Removing credentials config &#x27;/home/runner/work/_temp/git-credentials-cb835650-a57d-4aa0-8f53-b41d264a8d05.config&#x27;
+##[endgroup]
+##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+with:
+  python-version-file: .python-version
+  check-latest: false
+  token: ***
+  mirror: https://raw.githubusercontent.com/actions/python-versions/main
+  update-environment: true
+  allow-prereleases: false
+  freethreaded: false
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCKER_BUILD_RECORD_UPLOAD: false
+##[endgroup]
+Resolved .python-version as 3.14
+##[group]Installed versions
+Successfully set up CPython (3.14.10)
+##[endgroup]
+##[group]Run python3 -m pip install --quiet --upgrade pip
+python3 -m pip install --quiet --upgrade pip
+python3 -m pip install --quiet -r reporting/requirements.txt
+shell: /usr/bin/bash -e {0}
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCKER_BUILD_RECORD_UPLOAD: false
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+##[endgroup]</pre></details><details class="step-details"><summary><span>✅ Step 5: Download All Test Artifacts</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre"></pre></details><details class="step-details"><summary><span>✅ Step 6: Generate Summary Table</span><span style="color:var(--muted);font-size:0.8rem;">2s</span></summary><pre class="log-pre">##[group]Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+with:
+  path: all-results/
+  merge-multiple: false
+  repository: umati/UA-for-Industrial-Joining-Technologies
+  run-id: 47780113417
+  skip-decompress: false
+  digest-mismatch: error
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCKER_BUILD_RECORD_UPLOAD: false
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+##[endgroup]
+Found 0 artifact(s)
+No input name, artifact-ids or pattern filtered specified, downloading all artifacts
+An extra directory with the artifact name will be created for each download
+Total of 0 artifact(s) downloaded
+Download artifact has finished successfully
+##[group]Run python3 reporting/ci_run_summary.py
+python3 reporting/ci_run_summary.py
+shell: /usr/bin/bash -e {0}
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCKER_BUILD_RECORD_UPLOAD: false
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+  WEB_PY_RESULT: cancelled
+  WEB_JS_RESULT: cancelled
+  CONSOLE_RESULT: cancelled
+  PERF_CLIENT_RESULT: cancelled
+  NODE_RESULT: cancelled
+  DOCKER_RESULT: cancelled
+  CS_UNIT_RESULT: cancelled
+  CS_VULN_RESULT: cancelled
+  TC_RESULT: cancelled
+  SS_WIN_RESULT: cancelled
+  AL_RESULT: cancelled
+  ZZ_RESULT: cancelled
+  PC_RESULT: cancelled
+  WEB_PY_RUFF: 
+  WEB_PY_MYPY: 
+  WEB_JS_ESLINT: 
+  CONSOLE_RUFF: 
+  CONSOLE_MYPY: 
+  PERF_CLIENT_RUFF: 
+  PERF_CLIENT_MYPY: 
+  NODE_ESLINT: 
+  CS_BUILD: 
+  CS_FORMAT: 
+  CS_VULN: cancelled
+  TC_RUFF: 
+  TC_MYPY: 
+  GH_SHA: fd02abb76c894a63123b2557d5c1bffd743eba3c
+  GH_BRANCH: main
+  GH_RUN_NUMBER: 1474
+  GH_RUN_URL: https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions/runs/47780113417
+  GH_REPOSITORY: umati/UA-for-Industrial-Joining-Technologies
+  GH_RUN_ID: 47780113417
+  GH_API_URL: https://api.github.com
+  GH_TOKEN: ***
+  REPORT_JOB_NAME: 📋 CI Report
+  SUMMARY_MARKDOWN_OUT: timing-results/summary.md
+##[endgroup]</pre></details><details class="step-details"><summary><span>✅ Step 7: Collect Timing JSON</span><span style="color:var(--muted);font-size:0.8rem;">2s</span></summary><pre class="log-pre">Summary written.
+##[group]Run python3 scripts/reporting/collect_timing.py
+python3 scripts/reporting/collect_timing.py
+shell: /usr/bin/bash -e {0}
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCKER_BUILD_RECORD_UPLOAD: false
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+  TIMING_WORKFLOW_NAME: CI — Unit, Static, and Smoke Gates
+  TIMING_OUTPUT_DIR: timing-results
+  GH_REPOSITORY: umati/UA-for-Industrial-Joining-Technologies
+  GH_RUN_ID: 47780113417
+  GH_RUN_NUMBER: 1474
+  GH_SHA: fd02abb76c894a63123b2557d5c1bffd743eba3c
+  GH_BRANCH: main
+  GH_RUN_URL: https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions/runs/47780113417
+  GH_API_URL: https://api.github.com
+  GH_TOKEN: ***
+  REPORT_JOB_NAME: 📋 CI Report
+##[endgroup]</pre></details><details class="step-details"><summary><span>✅ Step 8: Export Summary Markdown and Append Public Portal Links</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre"></pre></details><details class="step-details"><summary><span>✅ Step 9: Upload Timing Artifacts</span><span style="color:var(--muted);font-size:0.8rem;">1s</span></summary><pre class="log-pre">timing aggregate: timing-results/timing-aggregate.json
+timing per-job dir: timing-results/jobs
+##[group]Run if [ ! -s timing-results/summary.md ]; then
+if [ ! -s timing-results/summary.md ]; then
+  echo &quot;::error::timing-results/summary.md is missing. The summary step must set SUMMARY_MARKDOWN_OUT; GITHUB_STEP_SUMMARY is per-step and cannot be copied later.&quot;
+  exit 1
+fi
+if [ &quot;$GH_EVENT_NAME&quot; != &quot;pull_request&quot; ] &amp;&amp; [ &quot;$GH_BRANCH&quot; = &quot;main&quot; ]; then
+  {
+    echo &quot;&quot;
+    echo &quot;---&quot;
+    echo &quot;Reports (no sign-in): [Runs](https://umati.github.io/UA-for-Industrial-Joining-Technologies/) · [CI](https://umati.github.io/UA-for-Industrial-Joining-Technologies/runs/${GH_RUN_ID}/) · [System Tests](https://umati.github.io/UA-for-Industrial-Joining-Technologies/latest/integration/)&quot;
+  } | tee -a timing-results/summary.md &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+fi
+shell: /usr/bin/bash -e {0}
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCKER_BUILD_RECORD_UPLOAD: false
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+  GH_BRANCH: main
+  GH_EVENT_NAME: push
+  GH_RUN_ID: 47780113417
+##[endgroup]
+##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+with:
+  name: timing-ci
+  path: timing-results/
+  retention-days: 3
+  if-no-files-found: warn
+  compression-level: 6
+  overwrite: false
+  include-hidden-files: false
+  archive: true
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCKER_BUILD_RECORD_UPLOAD: false
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+##[endgroup]
+With the provided path, there will be 18 files uploaded
+Artifact name is valid!
+Root directory input is valid!
+Uploading artifact: timing-ci.zip
+Beginning upload of artifact content to blob storage</pre></details><details class="step-details"><summary><span>✅ Step 17: Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre"></pre></details><details class="step-details"><summary><span>✅ Step 18: Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1</span><span style="color:var(--muted);font-size:0.8rem;">1s</span></summary><pre class="log-pre">Uploaded bytes 14489
+Finished uploading artifact content to blob storage!
+SHA256 digest of uploaded artifact is a97ee5ffbb9046384f8a7069d093cf4df7196c1f621c067f06a351ac55650e38
+Finalizing artifact upload
+Artifact timing-ci successfully finalized. Artifact ID 16042360801
+Artifact timing-ci has been successfully uploaded! Final size is 14489 bytes. Artifact ID is 16042360801
+Artifact download URL: https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions/runs/47780113417/artifacts/16042360801
+Post job cleanup.
+Post job cleanup.</pre></details><details class="step-details"><summary><span>✅ Step 19: Complete job</span><span style="color:var(--muted);font-size:0.8rem;">0s</span></summary><pre class="log-pre">[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME=&#x27;/home/runner/work/_temp/110a3b79-49f0-4c8d-8ffb-7494a4be7051&#x27; before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c &quot;git config --local --name-only --get-regexp &#x27;core\.sshCommand&#x27; &amp;&amp; git config --local --unset-all &#x27;core.sshCommand&#x27; || :&quot;
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c &quot;git config --local --name-only --get-regexp &#x27;http\.https\:\/\/github\.com\/\.extraheader&#x27; &amp;&amp; git config --local --unset-all &#x27;http.https://github.com/.extraheader&#x27; || :&quot;
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes</pre></details></div></div></div>
+    </section>
+
+    <section class="tab-pane" id="tab-pane-artifacts">
+      <div class="card">
+        <h2 style="margin-top:0;">Files</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Description</th>
+                <th>Size</th>
+                <th>SHA-256 (12c)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><a href="summary.md" download><code>summary.md</code></a></td><td>Raw GitHub-Flavored Markdown Run Summary</td><td>7.4 KB</td><td><code>f307b5e6692b</code></td></tr><tr><td><a href="timing.json" download><code>timing.json</code></a></td><td>Schema-v1 Workflow &amp; Job Timing Artifact</td><td>7.5 KB</td><td><code>ec7e57c01696</code></td></tr><tr><td><a href="logs/job-146496875694-all-checks-passed.log.txt" download><code>logs/job-146496875694-all-checks-passed.log.txt</code></a></td><td>Sanitized Raw Console Log — All checks passed</td><td>3.0 KB</td><td><code>807fa9268b4d</code></td></tr><tr><td><a href="logs/job-146496877526-c-client-nuget-vuln-scan.log.txt" download><code>logs/job-146496877526-c-client-nuget-vuln-scan.log.txt</code></a></td><td>Sanitized Raw Console Log — C# Client - NuGet Vuln Scan</td><td>134 B</td><td><code>b96790822119</code></td></tr><tr><td><a href="logs/job-146496878471-c-client-unit-tests.log.txt" download><code>logs/job-146496878471-c-client-unit-tests.log.txt</code></a></td><td>Sanitized Raw Console Log — C# Client - Unit Tests</td><td>129 B</td><td><code>c15e04ea4190</code></td></tr><tr><td><a href="logs/job-146496877195-console-client.log.txt" download><code>logs/job-146496877195-console-client.log.txt</code></a></td><td>Sanitized Raw Console Log — Console Client</td><td>121 B</td><td><code>242d9aca7cc5</code></td></tr><tr><td><a href="logs/job-146496752008-enable-full-ci-matrix.log.txt" download><code>logs/job-146496752008-enable-full-ci-matrix.log.txt</code></a></td><td>Sanitized Raw Console Log — Enable full CI matrix</td><td>128 B</td><td><code>69469cbe9ce3</code></td></tr><tr><td><a href="logs/job-146496877740-gha-security-audit-zizmor.log.txt" download><code>logs/job-146496877740-gha-security-audit-zizmor.log.txt</code></a></td><td>Sanitized Raw Console Log — GHA Security Audit (zizmor)</td><td>134 B</td><td><code>97217a6f4444</code></td></tr><tr><td><a href="logs/job-146496877876-gha-workflow-lint-actionlint.log.txt" download><code>logs/job-146496877876-gha-workflow-lint-actionlint.log.txt</code></a></td><td>Sanitized Raw Console Log — GHA Workflow Lint (actionlint)</td><td>137 B</td><td><code>4b049b24c20d</code></td></tr><tr><td><a href="logs/job-146496878092-node-client.log.txt" download><code>logs/job-146496878092-node-client.log.txt</code></a></td><td>Sanitized Raw Console Log — Node Client</td><td>118 B</td><td><code>12bfd673c0e9</code></td></tr><tr><td><a href="logs/job-146496877455-opc-ua-server-windows-smoke.log.txt" download><code>logs/job-146496877455-opc-ua-server-windows-smoke.log.txt</code></a></td><td>Sanitized Raw Console Log — OPC UA Server - Windows Smoke</td><td>136 B</td><td><code>aa912613d3d9</code></td></tr><tr><td><a href="logs/job-146496876968-performance-client.log.txt" download><code>logs/job-146496876968-performance-client.log.txt</code></a></td><td>Sanitized Raw Console Log — Performance Client</td><td>125 B</td><td><code>ec1a0fcdb347</code></td></tr><tr><td><a href="logs/job-146496878150-pre-commit-hooks-all-files.log.txt" download><code>logs/job-146496878150-pre-commit-hooks-all-files.log.txt</code></a></td><td>Sanitized Raw Console Log — Pre-commit hooks (all files)</td><td>135 B</td><td><code>7558fb1af81b</code></td></tr><tr><td><a href="logs/job-146496877115-test-client.log.txt" download><code>logs/job-146496877115-test-client.log.txt</code></a></td><td>Sanitized Raw Console Log — Test Client</td><td>118 B</td><td><code>a3893d7dcc16</code></td></tr><tr><td><a href="logs/job-146496877290-web-client-docker-smoke.log.txt" download><code>logs/job-146496877290-web-client-docker-smoke.log.txt</code></a></td><td>Sanitized Raw Console Log — Web Client - Docker Smoke</td><td>132 B</td><td><code>6db487f3f5c0</code></td></tr><tr><td><a href="logs/job-146496876810-web-client-javascript.log.txt" download><code>logs/job-146496876810-web-client-javascript.log.txt</code></a></td><td>Sanitized Raw Console Log — Web Client - JavaScript</td><td>130 B</td><td><code>8b291bcaf28b</code></td></tr><tr><td><a href="logs/job-146496877533-web-client-python.log.txt" download><code>logs/job-146496877533-web-client-python.log.txt</code></a></td><td>Sanitized Raw Console Log — Web Client - Python</td><td>126 B</td><td><code>a8c77be29dca</code></td></tr><tr><td><a href="logs/job-146496875568-ci-report.log.txt" download><code>logs/job-146496875568-ci-report.log.txt</code></a></td><td>Sanitized Raw Console Log — 📋 CI Report</td><td>28.9 KB</td><td><code>e54dc42b133b</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    function selectTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      const btn = document.getElementById('tab-btn-' + name);
+      const pane = document.getElementById('tab-pane-' + name);
+      if (btn && pane) {
+        btn.classList.add('active');
+        pane.classList.add('active');
+      }
+    }
+    function selectJob(idx) {
+      document.querySelectorAll('.job-item').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.job-pane').forEach(p => p.style.display = 'none');
+      const btn = document.getElementById('job-btn-' + idx);
+      const pane = document.getElementById('job-pane-' + idx);
+      if (btn && pane) {
+        btn.classList.add('active');
+        pane.style.display = 'block';
+      }
+    }
+    if (window.location.hash === '#logs') selectTab('logs');
+    if (window.location.hash === '#artifacts') selectTab('artifacts');
+  </script>
+</body>
+</html>

@@ -1,0 +1,878 @@
+﻿2026-12-28T11:11:33.7574297Z Current runner version: '2.338.2'
+2026-12-28T11:11:33.7604648Z ##[group]Runner Image Provisioner
+2026-12-28T11:11:33.7605753Z Hosted Compute Agent
+2026-12-28T11:11:33.7606455Z Version: 20261207.648
+2026-12-28T11:11:33.7607380Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-28T11:11:33.7608264Z Build Date: 2026-12-07T12:11:09Z
+2026-12-28T11:11:33.7609078Z Worker ID: {9c2ec57d-5649-403e-899f-f16ad7a9d593}
+2026-12-28T11:11:33.7610080Z Region: eastus2
+2026-12-28T11:11:33.7610672Z Cloud: Azure
+2026-12-28T11:11:33.7611399Z ##[endgroup]
+2026-12-28T11:11:33.7613003Z ##[group]Operating System
+2026-12-28T11:11:33.7613865Z Ubuntu
+2026-12-28T11:11:33.7614708Z 26.04.1
+2026-12-28T11:11:33.7615369Z LTS
+2026-12-28T11:11:33.7616095Z ##[endgroup]
+2026-12-28T11:11:33.7616744Z ##[group]Runner Image
+2026-12-28T11:11:33.7617591Z Image: ubuntu-26.04
+2026-12-28T11:11:33.7618384Z Version: 20261214.36.1
+2026-12-28T11:11:33.7620140Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-28T11:11:33.7622024Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-28T11:11:33.7623462Z ##[endgroup]
+2026-12-28T11:11:33.7624841Z ##[group]GITHUB_TOKEN Permissions
+2026-12-28T11:11:33.7627327Z Contents: read
+2026-12-28T11:11:33.7628028Z Metadata: read
+2026-12-28T11:11:33.7628772Z ##[endgroup]
+2026-12-28T11:11:33.7631557Z Secret source: Actions
+2026-12-28T11:11:33.7632804Z Cache mode: write
+2026-12-28T11:11:33.7634219Z Prepare workflow directory
+2026-12-28T11:11:33.8108443Z Prepare all required actions
+2026-12-28T11:11:33.8192939Z Getting action download info
+2026-12-28T11:11:34.1076399Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-28T11:11:34.3051570Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-28T11:11:34.3882215Z Download action repository 'umati/UA-for-Industrial-Joining-Technologies@ada28f432388ee9153097fba41c84cbac8d58164' (SHA:ada28f432388ee9153097fba41c84cbac8d58164)
+2026-12-28T11:11:36.9371826Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-28T11:11:37.1130608Z Complete job name: Performance Client
+2026-12-28T11:11:37.2045715Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-28T11:11:37.2046292Z with:
+2026-12-28T11:11:37.2046484Z   persist-credentials: false
+2026-12-28T11:11:37.2046762Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-28T11:11:37.2049026Z   token: ***
+2026-12-28T11:11:37.2049218Z   ssh-strict: true
+2026-12-28T11:11:37.2049402Z   ssh-user: git
+2026-12-28T11:11:37.2049576Z   clean: true
+2026-12-28T11:11:37.2049771Z   sparse-checkout-cone-mode: true
+2026-12-28T11:11:37.2049995Z   fetch-depth: 1
+2026-12-28T11:11:37.2050181Z   fetch-tags: false
+2026-12-28T11:11:37.2050380Z   show-progress: true
+2026-12-28T11:11:37.2050557Z   lfs: false
+2026-12-28T11:11:37.2050716Z   submodules: false
+2026-12-28T11:11:37.2050887Z   set-safe-directory: true
+2026-12-28T11:11:37.2051099Z   allow-unsafe-pr-checkout: false
+2026-12-28T11:11:37.2051443Z env:
+2026-12-28T11:11:37.2051623Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:11:37.2051913Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:11:37.2052121Z ##[endgroup]
+2026-12-28T11:11:37.2950809Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-28T11:11:37.2952695Z ##[group]Getting Git version info
+2026-12-28T11:11:37.2953461Z Working directory is '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-28T11:11:37.2954481Z [command]/usr/bin/git version
+2026-12-28T11:11:37.2955999Z git version 2.56.1
+2026-12-28T11:11:37.2991038Z ##[endgroup]
+2026-12-28T11:11:37.2995485Z Temporarily overriding HOME='/home/runner/work/_temp/2d0c93a4-54e5-4abd-984b-ce2b2924c4b5' before making global git config changes
+2026-12-28T11:11:37.2996672Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-28T11:11:37.2997786Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-28T11:11:37.3058315Z Deleting the contents of '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-28T11:11:37.3060202Z ##[group]Determining repository object format
+2026-12-28T11:11:37.3061841Z ##[endgroup]
+2026-12-28T11:11:37.3062338Z ##[group]Initializing the repository
+2026-12-28T11:11:37.3067023Z [command]/usr/bin/git init /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-28T11:11:37.3212494Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-28T11:11:37.3213481Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-28T11:11:37.3214320Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-28T11:11:37.3214804Z hint: call:
+2026-12-28T11:11:37.3214969Z hint:
+2026-12-28T11:11:37.3215235Z hint: 	git config --global init.defaultBranch <name>
+2026-12-28T11:11:37.3215495Z hint:
+2026-12-28T11:11:37.3215754Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-28T11:11:37.3216146Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-28T11:11:37.3216449Z hint:
+2026-12-28T11:11:37.3216621Z hint: 	git branch -m <name>
+2026-12-28T11:11:37.3216816Z hint:
+2026-12-28T11:11:37.3217086Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-28T11:11:37.3221667Z Initialized empty Git repository in /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-28T11:11:37.3237538Z [command]/usr/bin/git remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-28T11:11:37.3311831Z ##[endgroup]
+2026-12-28T11:11:37.3312580Z ##[group]Disabling automatic garbage collection
+2026-12-28T11:11:37.3315805Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-28T11:11:37.3360247Z ##[endgroup]
+2026-12-28T11:11:37.3360928Z ##[group]Setting up auth
+2026-12-28T11:11:37.3361870Z Removing SSH command configuration
+2026-12-28T11:11:37.3366765Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-28T11:11:37.3401110Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-28T11:11:37.3841440Z Removing HTTP extra header
+2026-12-28T11:11:37.3846425Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-28T11:11:37.3877999Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-28T11:11:37.4129092Z Removing includeIf entries pointing to credentials config files
+2026-12-28T11:11:37.4134218Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-28T11:11:37.4166196Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-28T11:11:37.4417877Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-a7c2538b-aaac-45fc-855d-48e054ceff36.config http.https://github.com/.extraheader AUTHORIZATION: basic [REDACTED_AUTH]
+2026-12-28T11:11:37.4455669Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path /home/runner/work/_temp/git-credentials-a7c2538b-aaac-45fc-855d-48e054ceff36.config
+2026-12-28T11:11:37.4488149Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-a7c2538b-aaac-45fc-855d-48e054ceff36.config
+2026-12-28T11:11:37.4522588Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-a7c2538b-aaac-45fc-855d-48e054ceff36.config
+2026-12-28T11:11:37.4552961Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-a7c2538b-aaac-45fc-855d-48e054ceff36.config
+2026-12-28T11:11:37.4580857Z ##[endgroup]
+2026-12-28T11:11:37.4581269Z ##[group]Fetching the repository
+2026-12-28T11:11:37.4587163Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ada28f432388ee9153097fba41c84cbac8d58164:refs/remotes/origin/main
+2026-12-28T11:11:38.4394195Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-28T11:11:38.4395503Z  * [new ref]         ada28f432388ee9153097fba41c84cbac8d58164 -> origin/main
+2026-12-28T11:11:38.4403709Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-28T11:11:38.4431912Z   origin/main
+2026-12-28T11:11:38.4441174Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-28T11:11:38.4467730Z ada28f432388ee9153097fba41c84cbac8d58164
+2026-12-28T11:11:38.4472157Z ##[endgroup]
+2026-12-28T11:11:38.4472631Z ##[group]Determining the checkout info
+2026-12-28T11:11:38.4473273Z ##[endgroup]
+2026-12-28T11:11:38.4479133Z [command]/usr/bin/git sparse-checkout disable
+2026-12-28T11:11:38.4533655Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-28T11:11:38.4567848Z ##[group]Checking out the ref
+2026-12-28T11:11:38.4572761Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-28T11:11:38.6679636Z Switched to a new branch 'main'
+2026-12-28T11:11:38.6682468Z branch 'main' set up to track 'origin/main'.
+2026-12-28T11:11:38.6700205Z ##[endgroup]
+2026-12-28T11:11:38.6746697Z [command]/usr/bin/git log -1 --format=%H
+2026-12-28T11:11:38.6773733Z ada28f432388ee9153097fba41c84cbac8d58164
+2026-12-28T11:11:38.6785135Z ##[group]Removing auth
+2026-12-28T11:11:38.6785588Z Removing SSH command configuration
+2026-12-28T11:11:38.6786624Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-28T11:11:38.6820083Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-28T11:11:38.7084256Z Removing HTTP extra header
+2026-12-28T11:11:38.7090445Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-28T11:11:38.7124561Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-28T11:11:38.7447030Z Removing includeIf entries pointing to credentials config files
+2026-12-28T11:11:38.7448144Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-28T11:11:38.7476523Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-28T11:11:38.7485332Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-28T11:11:38.7486547Z includeif.gitdir:/github/workspace/.git.path
+2026-12-28T11:11:38.7487444Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-28T11:11:38.7489596Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-28T11:11:38.7514803Z /home/runner/work/_temp/git-credentials-a7c2538b-aaac-45fc-855d-48e054ceff36.config
+2026-12-28T11:11:38.7533498Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-a7c2538b\-aaac\-45fc\-855d\-48e054ceff36\.config
+2026-12-28T11:11:38.7575124Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-28T11:11:38.7601083Z /home/runner/work/_temp/git-credentials-a7c2538b-aaac-45fc-855d-48e054ceff36.config
+2026-12-28T11:11:38.7610528Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-a7c2538b\-aaac\-45fc\-855d\-48e054ceff36\.config
+2026-12-28T11:11:38.7658203Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-28T11:11:38.7687812Z /github/runner_temp/git-credentials-a7c2538b-aaac-45fc-855d-48e054ceff36.config
+2026-12-28T11:11:38.7697693Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a7c2538b\-aaac\-45fc\-855d\-48e054ceff36\.config
+2026-12-28T11:11:38.7736301Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-28T11:11:38.7762647Z /github/runner_temp/git-credentials-a7c2538b-aaac-45fc-855d-48e054ceff36.config
+2026-12-28T11:11:38.7773646Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a7c2538b\-aaac\-45fc\-855d\-48e054ceff36\.config
+2026-12-28T11:11:38.7812528Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-28T11:11:38.8107324Z Removing credentials config '/home/runner/work/_temp/git-credentials-a7c2538b-aaac-45fc-855d-48e054ceff36.config'
+2026-12-28T11:11:38.8113449Z ##[endgroup]
+2026-12-28T11:11:38.8367039Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-28T11:11:38.8367374Z with:
+2026-12-28T11:11:38.8367566Z   python-version-file: .python-version
+2026-12-28T11:11:38.8367790Z   check-latest: false
+2026-12-28T11:11:38.8369952Z   token: ***
+2026-12-28T11:11:38.8370233Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-28T11:11:38.8370661Z   update-environment: true
+2026-12-28T11:11:38.8370872Z   allow-prereleases: false
+2026-12-28T11:11:38.8371067Z   freethreaded: false
+2026-12-28T11:11:38.8371252Z env:
+2026-12-28T11:11:38.8371436Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:11:38.8371673Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:11:38.8371882Z ##[endgroup]
+2026-12-28T11:11:38.9476191Z Resolved .python-version as 3.14
+2026-12-28T11:11:38.9477082Z ##[group]Installed versions
+2026-12-28T11:11:38.9720407Z Successfully set up CPython (3.14.11)
+2026-12-28T11:11:38.9721025Z ##[endgroup]
+2026-12-28T11:11:38.9896291Z ##[group]Run umati/UA-for-Industrial-Joining-Technologies/.github/actions/setup-uv-pypi@ada28f432388ee9153097fba41c84cbac8d58164
+2026-12-28T11:11:38.9897098Z env:
+2026-12-28T11:11:38.9897384Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:11:38.9897919Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:11:38.9898347Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:38.9898914Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-28T11:11:38.9899462Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:38.9899951Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:38.9900587Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:38.9901086Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-28T11:11:38.9901724Z ##[endgroup]
+2026-12-28T11:11:38.9977537Z ##[start-action display=Install pinned uv from PyPI;id=__self.__run]
+2026-12-28T11:11:39.0034992Z ##[group]Run set -euo pipefail
+2026-12-28T11:11:39.0035429Z set -euo pipefail
+2026-12-28T11:11:39.0035795Z pin_file="${GITHUB_WORKSPACE}/.uv-version"
+2026-12-28T11:11:39.0036182Z if [[ ! -f "${pin_file}" ]]; then
+2026-12-28T11:11:39.0036522Z   echo "Missing ${pin_file}" >&2
+2026-12-28T11:11:39.0036797Z   exit 1
+2026-12-28T11:11:39.0036967Z fi
+2026-12-28T11:11:39.0037260Z version="$(tr -d '[:space:]' < "${pin_file}")"
+2026-12-28T11:11:39.0037620Z if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([a-zA-Z0-9._+-]*)?$ ]]; then
+2026-12-28T11:11:39.0037967Z   echo "Invalid .uv-version contents: '${version}'" >&2
+2026-12-28T11:11:39.0038223Z   exit 1
+2026-12-28T11:11:39.0038385Z fi
+2026-12-28T11:11:39.0038668Z python -m pip install --disable-pip-version-check --no-input "uv==${version}"
+2026-12-28T11:11:39.0039294Z installed="$(uv --version | awk '{print $2}')"
+2026-12-28T11:11:39.0039664Z if [[ "${installed}" != "${version}" ]]; then
+2026-12-28T11:11:39.0040041Z   echo "Expected uv ${version}, got ${installed}" >&2
+2026-12-28T11:11:39.0040376Z   exit 1
+2026-12-28T11:11:39.0040584Z fi
+2026-12-28T11:11:39.0040835Z echo "Installed uv ${installed} from PyPI"
+2026-12-28T11:11:39.0158850Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-28T11:11:39.0159180Z env:
+2026-12-28T11:11:39.0159384Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:11:39.0159624Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:11:39.0159894Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:39.0160250Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-28T11:11:39.0160758Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:39.0161243Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:39.0161566Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:39.0161871Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-28T11:11:39.0162141Z ##[endgroup]
+2026-12-28T11:11:41.9843672Z Collecting uv==0.14.0
+2026-12-28T11:11:42.0210000Z   Downloading uv-0.14.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (11 kB)
+2026-12-28T11:11:42.0630187Z Downloading uv-0.14.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (17.8 MB)
+2026-12-28T11:11:42.2043544Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.8/17.8 MB 157.4 MB/s  0:00:00
+2026-12-28T11:11:42.4016042Z Installing collected packages: uv
+2026-12-28T11:11:42.5550455Z Successfully installed uv-0.14.0
+2026-12-28T11:11:42.6420158Z Installed uv 0.14.0 from PyPI
+2026-12-28T11:11:42.6436108Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=3645]
+2026-12-28T11:11:42.6496715Z ##[group]Run uv sync --locked
+2026-12-28T11:11:42.6496985Z uv sync --locked
+2026-12-28T11:11:42.6497208Z echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+2026-12-28T11:11:42.6497490Z echo "VIRTUAL_ENV=$PWD/.venv" >> "$GITHUB_ENV"
+2026-12-28T11:11:42.6531222Z shell: /usr/bin/bash -e {0}
+2026-12-28T11:11:42.6531434Z env:
+2026-12-28T11:11:42.6531623Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:11:42.6531869Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:11:42.6532137Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:42.6532498Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-28T11:11:42.6532838Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:42.6533139Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:42.6533441Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:42.6533788Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-28T11:11:42.6534465Z ##[endgroup]
+2026-12-28T11:11:42.7336888Z Using CPython 3.14.11 interpreter at: /opt/hostedtoolcache/Python/3.14.11/x64/bin/python3
+2026-12-28T11:11:42.7337935Z Creating virtual environment at: .venv
+2026-12-28T11:11:42.7367828Z Resolved 56 packages in 0.92ms
+2026-12-28T11:11:42.7480344Z    Building ijt-performance-client @ file:///home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client
+2026-12-28T11:11:42.8059613Z Downloading pip (1.9MiB)
+2026-12-28T11:11:42.8206453Z Downloading cryptography (4.7MiB)
+2026-12-28T11:11:42.8212810Z Downloading ast-serialize (1.3MiB)
+2026-12-28T11:11:42.8221996Z Downloading pygments (1.2MiB)
+2026-12-28T11:11:42.8228673Z Downloading mypy (14.6MiB)
+2026-12-28T11:11:42.8230056Z Downloading ruff (10.2MiB)
+2026-12-28T11:11:43.0805438Z  Downloaded ast-serialize
+2026-12-28T11:11:43.0931297Z  Downloaded pygments
+2026-12-28T11:11:43.1030664Z  Downloaded pip
+2026-12-28T11:11:43.1462115Z  Downloaded cryptography
+2026-12-28T11:11:43.1818112Z  Downloaded ruff
+2026-12-28T11:11:43.2575539Z  Downloaded mypy
+2026-12-28T11:11:43.9557877Z       Built ijt-performance-client @ file:///home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client
+2026-12-28T11:11:43.9574687Z Prepared 55 packages in 1.21s
+2026-12-28T11:11:44.2086203Z Installed 55 packages in 250ms
+2026-12-28T11:11:44.2086602Z  + aiosqlite==0.22.1
+2026-12-28T11:11:44.2086874Z  + anyio==4.16.0
+2026-12-28T11:11:44.2087264Z  + ast-serialize==0.13.1
+2026-12-28T11:11:44.2087541Z  + asyncua==2.2.0
+2026-12-28T11:11:44.2087788Z  + bandit==1.9.4
+2026-12-28T11:11:44.2088035Z  + boolean-py==5.0
+2026-12-28T11:11:44.2088294Z  + cachecontrol==0.15.0
+2026-12-28T11:11:44.2088571Z  + certifi==2026.11.20
+2026-12-28T11:11:44.2088829Z  + cffi==2.1.1
+2026-12-28T11:11:44.2089096Z  + charset-normalizer==3.5.3
+2026-12-28T11:11:44.2089429Z  + coverage==7.18.0
+2026-12-28T11:11:44.2089698Z  + cryptography==51.0.1
+2026-12-28T11:11:44.2089989Z  + cyclonedx-python-lib==11.14.0
+2026-12-28T11:11:44.2090298Z  + defusedxml==0.7.1
+2026-12-28T11:11:44.2090548Z  + filelock==4.3.3
+2026-12-28T11:11:44.2090790Z  + idna==3.21
+2026-12-28T11:11:44.2091794Z  + ijt-performance-client==1.0.0 (from file:///home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client)
+2026-12-28T11:11:44.2092828Z  + iniconfig==2.3.1
+2026-12-28T11:11:44.2093079Z  + librt==0.17.0
+2026-12-28T11:11:44.2093343Z  + license-expression==30.4.4
+2026-12-28T11:11:44.2093649Z  + markdown-it-py==4.3.0
+2026-12-28T11:11:44.2093916Z  + mdurl==0.1.2
+2026-12-28T11:11:44.2094296Z  + msgpack==1.2.4
+2026-12-28T11:11:44.2094534Z  + mypy==2.5.0
+2026-12-28T11:11:44.2094780Z  + mypy-extensions==1.2.0
+2026-12-28T11:11:44.2095074Z  + packageurl-python==0.17.6
+2026-12-28T11:11:44.2095373Z  + packaging==26.4
+2026-12-28T11:11:44.2095878Z  + pathspec==1.1.1
+2026-12-28T11:11:44.2096141Z  + pip==26.3
+2026-12-28T11:11:44.2096377Z  + pip-api==0.0.35
+2026-12-28T11:11:44.2096622Z  + pip-audit==2.10.1
+2026-12-28T11:11:44.2096904Z  + pip-requirements-parser==32.0.1
+2026-12-28T11:11:44.2097234Z  + platformdirs==4.14.9
+2026-12-28T11:11:44.2097506Z  + pluggy==1.7.0
+2026-12-28T11:11:44.2097768Z  + py-serializable==2.2.0
+2026-12-28T11:11:44.2098052Z  + pycparser==3.12
+2026-12-28T11:11:44.2098301Z  + pygments==2.21.0
+2026-12-28T11:11:44.2098562Z  + pyparsing==3.3.3
+2026-12-28T11:11:44.2098803Z  + pytest==9.2.0
+2026-12-28T11:11:44.2099054Z  + pytest-asyncio==1.5.0
+2026-12-28T11:11:44.2099330Z  + pytest-cov==7.1.0
+2026-12-28T11:11:44.2099599Z  + pytest-timeout==2.4.0
+2026-12-28T11:11:44.2099877Z  + python-dateutil==4.0.0
+2026-12-28T11:11:44.2100144Z  + pytz==2026.6
+2026-12-28T11:11:44.2100450Z  + pyyaml==6.0.4
+2026-12-28T11:11:44.2100843Z  + requests==2.34.2
+2026-12-28T11:11:44.2101116Z  + rich==15.0.0
+2026-12-28T11:11:44.2101484Z  + ruff==0.17.6
+2026-12-28T11:11:44.2101922Z  + sortedcontainers==2.4.0
+2026-12-28T11:11:44.2102210Z  + stevedore==5.10.0
+2026-12-28T11:11:44.2102472Z  + tomli==2.5.0
+2026-12-28T11:11:44.2102825Z  + tomli-w==1.2.0
+2026-12-28T11:11:44.2103201Z  + typing-extensions==4.16.0
+2026-12-28T11:11:44.2103492Z  + tzdata==2026.6
+2026-12-28T11:11:44.2103783Z  + urllib3==2.8.0
+2026-12-28T11:11:44.2297835Z ##[group]Run mkdir -p test-results
+2026-12-28T11:11:44.2298240Z mkdir -p test-results
+2026-12-28T11:11:44.2332079Z shell: /usr/bin/bash -e {0}
+2026-12-28T11:11:44.2332286Z env:
+2026-12-28T11:11:44.2332474Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:11:44.2332728Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:11:44.2333008Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:44.2333362Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-28T11:11:44.2333702Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:44.2334244Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:44.2334584Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:44.2334890Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-28T11:11:44.2335549Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client/.venv
+2026-12-28T11:11:44.2336117Z ##[endgroup]
+2026-12-28T11:11:44.2443796Z ##[group]Run set -o pipefail
+2026-12-28T11:11:44.2444287Z set -o pipefail
+2026-12-28T11:11:44.2444506Z python -m pytest tests/unit/ -v \
+2026-12-28T11:11:44.2444767Z   --junitxml=test-results/pytest.xml \
+2026-12-28T11:11:44.2445011Z   --cov=src \
+2026-12-28T11:11:44.2445253Z   --cov-report=xml:test-results/coverage.xml \
+2026-12-28T11:11:44.2445517Z   --cov-fail-under=95 \
+2026-12-28T11:11:44.2445765Z   2>&1 | tee test-results/pytest-output.txt
+2026-12-28T11:11:44.2478610Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-28T11:11:44.2478880Z env:
+2026-12-28T11:11:44.2479081Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:11:44.2479318Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:11:44.2479591Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:44.2479929Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-28T11:11:44.2480305Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:44.2480611Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:44.2480905Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:44.2481202Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-28T11:11:44.2481829Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client/.venv
+2026-12-28T11:11:44.2482381Z ##[endgroup]
+2026-12-28T11:11:46.1389991Z ============================= test session starts ==============================
+2026-12-28T11:11:46.1390858Z platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client/.venv/bin/python
+2026-12-28T11:11:46.1391928Z rootdir: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client
+2026-12-28T11:11:46.1392481Z configfile: pyproject.toml
+2026-12-28T11:11:46.1392792Z plugins: anyio-4.16.0, cov-7.1.0, platformdirs-4.14.9, timeout-2.4.0, asyncio-1.5.0
+2026-12-28T11:11:46.1393317Z asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+2026-12-28T11:11:47.9125347Z collecting ... collected 400 items
+2026-12-28T11:11:47.9125653Z 
+2026-12-28T11:11:47.9197553Z tests/unit/test_attribution.py::test_attribution_healthy PASSED          [  0%]
+2026-12-28T11:11:47.9205961Z tests/unit/test_attribution.py::test_attribution_server_processing_bottleneck PASSED [  0%]
+2026-12-28T11:11:47.9212945Z tests/unit/test_attribution.py::test_attribution_network_bottleneck PASSED [  0%]
+2026-12-28T11:11:47.9218791Z tests/unit/test_attribution.py::test_attribution_no_samples PASSED       [  1%]
+2026-12-28T11:11:47.9225896Z tests/unit/test_attribution.py::test_attribution_clock_drift_and_high_thread_count PASSED [  1%]
+2026-12-28T11:11:47.9232409Z tests/unit/test_attribution.py::test_attribution_mixed_delay PASSED      [  1%]
+2026-12-28T11:11:47.9243850Z tests/unit/test_attribution.py::test_client_processing_rule_needs_wire_timing PASSED [  1%]
+2026-12-28T11:11:47.9252438Z tests/unit/test_attribution.py::test_busy_client_on_one_machine_is_not_blamed_on_the_network PASSED [  2%]
+2026-12-28T11:11:47.9263186Z tests/unit/test_attribution.py::test_loop_lag_alone_marks_the_client_as_busy PASSED [  2%]
+2026-12-28T11:11:47.9270176Z tests/unit/test_attribution.py::test_local_run_never_reports_network_delay PASSED [  2%]
+2026-12-28T11:11:47.9278200Z tests/unit/test_attribution.py::test_network_rule_uses_delivery_time_when_wire_timing_exists PASSED [  2%]
+2026-12-28T11:11:47.9310545Z tests/unit/test_claim.py::test_capacity_intended_always_profile_a PASSED [  3%]
+2026-12-28T11:11:47.9316842Z tests/unit/test_claim.py::test_split_path_unproven_without_topology PASSED [  3%]
+2026-12-28T11:11:47.9322774Z tests/unit/test_claim.py::test_split_path_profile_b_when_verified PASSED [  3%]
+2026-12-28T11:11:47.9328438Z tests/unit/test_claim.py::test_split_path_unproven_when_coverage_unknown PASSED [  3%]
+2026-12-28T11:11:47.9334189Z tests/unit/test_claim.py::test_split_path_unproven_when_coverage_below_threshold PASSED [  4%]
+2026-12-28T11:11:47.9339583Z tests/unit/test_claim.py::test_split_path_unproven_when_clock_quality_bad PASSED [  4%]
+2026-12-28T11:11:47.9345182Z tests/unit/test_claim.py::test_split_path_unproven_when_clock_not_probed PASSED [  4%]
+2026-12-28T11:11:47.9350626Z tests/unit/test_claim.py::test_split_path_unproven_on_loopback_even_with_ids PASSED [  4%]
+2026-12-28T11:11:47.9356473Z tests/unit/test_claim.py::test_auto_intended_promotes_to_b_when_fully_proven PASSED [  5%]
+2026-12-28T11:11:47.9361976Z tests/unit/test_claim.py::test_auto_intended_falls_back_to_a_on_loopback PASSED [  5%]
+2026-12-28T11:11:47.9367875Z tests/unit/test_claim.py::test_endpoint_hosts_extracts_normalized_hosts PASSED [  5%]
+2026-12-28T11:11:47.9373858Z tests/unit/test_claim.py::test_unknown_intended_normalizes_to_auto PASSED [  5%]
+2026-12-28T11:11:47.9388979Z tests/unit/test_cli.py::test_build_parser_defaults PASSED                [  6%]
+2026-12-28T11:11:47.9399879Z tests/unit/test_cli.py::test_build_parser_overrides PASSED               [  6%]
+2026-12-28T11:11:47.9513013Z tests/unit/test_cli.py::test_main_successful_execution PASSED            [  6%]
+2026-12-28T11:11:47.9552527Z tests/unit/test_cli.py::test_main_sla_breach_returns_nonzero PASSED      [  6%]
+2026-12-28T11:11:47.9567644Z tests/unit/test_cli.py::test_main_module_execution PASSED                [  7%]
+2026-12-28T11:11:47.9577164Z tests/unit/test_cli.py::test_package_dunder_main PASSED                  [  7%]
+2026-12-28T11:11:47.9624496Z tests/unit/test_cli.py::test_main_coverage_failure_and_config_loading PASSED [  7%]
+2026-12-28T11:11:47.9655838Z tests/unit/test_cli.py::test_main_default_endpoint_fallback PASSED       [  7%]
+2026-12-28T11:11:47.9738214Z tests/unit/test_cli.py::test_cli_module_entrypoint PASSED                [  8%]
+2026-12-28T11:11:47.9769735Z tests/unit/test_cli.py::test_main_skip_clock_skew_flag PASSED            [  8%]
+2026-12-28T11:11:47.9803267Z tests/unit/test_cli.py::test_main_allow_partial_coverage_flag PASSED     [  8%]
+2026-12-28T11:11:47.9816811Z tests/unit/test_cli.py::test_main_mutually_exclusive_coverage_flags PASSED [  8%]
+2026-12-28T11:11:47.9830553Z tests/unit/test_cli.py::test_cli_version_flag PASSED                     [  9%]
+2026-12-28T11:11:47.9861852Z tests/unit/test_cli.py::test_main_env_var_fallback PASSED                [  9%]
+2026-12-28T11:11:47.9896596Z tests/unit/test_cli.py::test_main_env_var_single_fallback PASSED         [  9%]
+2026-12-28T11:11:47.9926729Z tests/unit/test_cli.py::test_main_workers_flag PASSED                    [  9%]
+2026-12-28T11:11:47.9959667Z tests/unit/test_cli.py::test_main_env_var_workers_fallback PASSED        [ 10%]
+2026-12-28T11:11:47.9976885Z tests/unit/test_cli.py::test_main_env_var_workers_invalid_fails PASSED   [ 10%]
+2026-12-28T11:11:48.0006916Z tests/unit/test_cli.py::test_main_burst_delay_flag PASSED                [ 10%]
+2026-12-28T11:11:48.0040081Z tests/unit/test_cli.py::test_main_env_var_burst_delay PASSED             [ 10%]
+2026-12-28T11:11:48.0057399Z tests/unit/test_cli.py::test_main_env_var_burst_delay_invalid_fails PASSED [ 11%]
+2026-12-28T11:11:48.0093336Z tests/unit/test_cli.py::test_main_csv_report_export PASSED               [ 11%]
+2026-12-28T11:11:48.0124227Z tests/unit/test_cli.py::test_main_allow_partial_samples_flag PASSED      [ 11%]
+2026-12-28T11:11:48.0157714Z tests/unit/test_cli.py::test_main_samples_per_endpoint_and_verbose_flag PASSED [ 11%]
+2026-12-28T11:11:48.0200621Z tests/unit/test_cli.py::test_main_json_exports_fleet_integrity_summary PASSED [ 12%]
+2026-12-28T11:11:48.0207097Z tests/unit/test_cli.py::test_integrity_summary_json_has_no_optimistic_defaults PASSED [ 12%]
+2026-12-28T11:11:48.0263261Z tests/unit/test_cli.py::test_main_clock_tolerance_flag_and_default PASSED [ 12%]
+2026-12-28T11:11:48.0283312Z tests/unit/test_cli.py::test_main_rejects_negative_clock_tolerance PASSED [ 12%]
+2026-12-28T11:11:48.0356211Z tests/unit/test_cli.py::test_main_client_ready_sla_is_separate_from_delivery_sla PASSED [ 13%]
+2026-12-28T11:11:48.0387605Z tests/unit/test_cli.py::test_main_sla_ignores_invalid_results PASSED     [ 13%]
+2026-12-28T11:11:48.0423324Z tests/unit/test_cli.py::test_main_sla_breach_hints_at_single_machine_limit_only_for_local_runs[opc.tcp://localhost:40451-True] PASSED [ 13%]
+2026-12-28T11:11:48.0456651Z tests/unit/test_cli.py::test_main_sla_breach_hints_at_single_machine_limit_only_for_local_runs[opc.tcp://plc-7:4840-False] PASSED [ 13%]
+2026-12-28T11:11:48.0470207Z tests/unit/test_cli.py::test_main_rejects_invalid_client_ready_sla[0] PASSED [ 14%]
+2026-12-28T11:11:48.0483761Z tests/unit/test_cli.py::test_main_rejects_invalid_client_ready_sla[-5] PASSED [ 14%]
+2026-12-28T11:11:48.0496997Z tests/unit/test_cli.py::test_main_rejects_invalid_client_ready_sla[nan] PASSED [ 14%]
+2026-12-28T11:11:48.0538951Z tests/unit/test_cli.py::test_main_settle_timeout_flag PASSED             [ 14%]
+2026-12-28T11:11:48.0558481Z tests/unit/test_cli.py::test_main_serve_fleet_writes_inventory_and_exits PASSED [ 15%]
+2026-12-28T11:11:48.0571339Z tests/unit/test_cli.py::test_main_serve_fleet_without_inventory_write_fails PASSED [ 15%]
+2026-12-28T11:11:48.0608520Z tests/unit/test_cli.py::test_main_client_only_loads_inventory PASSED     [ 15%]
+2026-12-28T11:11:48.0645159Z tests/unit/test_cli.py::test_main_split_path_unproven_marks_junit_failure PASSED [ 15%]
+2026-12-28T11:11:48.0651154Z tests/unit/test_cli.py::test_valid_wire_timing_ratio_with_explicit_summary PASSED [ 16%]
+2026-12-28T11:11:48.0702141Z tests/unit/test_cli.py::test_cli_env_overrides_and_flags PASSED          [ 16%]
+2026-12-28T11:11:48.0760669Z tests/unit/test_cli.py::test_cli_client_only_error_branches PASSED       [ 16%]
+2026-12-28T11:11:48.0807923Z tests/unit/test_cli.py::test_cli_serve_fleet_http_and_interrupt PASSED   [ 16%]
+2026-12-28T11:11:48.0869316Z tests/unit/test_cli.py::test_cli_gate_failures PASSED                    [ 17%]
+2026-12-28T11:11:48.0891616Z tests/unit/test_config.py::test_load_single_server_profile PASSED        [ 17%]
+2026-12-28T11:11:48.0914306Z tests/unit/test_config.py::test_load_multi_server_fleet_profile PASSED   [ 17%]
+2026-12-28T11:11:48.0921112Z tests/unit/test_config.py::test_config_rejects_duplicate_endpoints PASSED [ 17%]
+2026-12-28T11:11:48.0927741Z tests/unit/test_config.py::test_config_rejects_invalid_mode PASSED       [ 18%]
+2026-12-28T11:11:48.0933884Z tests/unit/test_config.py::test_config_rejects_zero_duration PASSED      [ 18%]
+2026-12-28T11:11:48.0939977Z tests/unit/test_config.py::test_config_rejects_malformed_url PASSED      [ 18%]
+2026-12-28T11:11:48.0946198Z tests/unit/test_config.py::test_config_rejects_empty_endpoints PASSED    [ 18%]
+2026-12-28T11:11:48.0977220Z tests/unit/test_config.py::test_config_validation_edge_cases PASSED      [ 19%]
+2026-12-28T11:11:48.0984274Z tests/unit/test_config.py::test_config_name_and_lifecycle_validation PASSED [ 19%]
+2026-12-28T11:11:48.1000783Z tests/unit/test_config.py::test_load_config_port_range_and_thresholds PASSED [ 19%]
+2026-12-28T11:11:48.1026423Z tests/unit/test_config.py::test_load_config_port_range_errors PASSED     [ 19%]
+2026-12-28T11:11:48.1047245Z tests/unit/test_config.py::test_config_strict_validation_coverage PASSED [ 20%]
+2026-12-28T11:11:48.1072439Z tests/unit/test_config.py::test_load_config_package_bundled_fallback PASSED [ 20%]
+2026-12-28T11:11:48.1148859Z tests/unit/test_config.py::test_load_config_smart_resolution PASSED      [ 20%]
+2026-12-28T11:11:48.1163656Z tests/unit/test_config.py::test_load_config_skip_clock_skew_in_execution PASSED [ 20%]
+2026-12-28T11:11:48.1178610Z tests/unit/test_config.py::test_load_config_skip_clock_skew_in_engine PASSED [ 21%]
+2026-12-28T11:11:48.1192768Z tests/unit/test_config.py::test_load_config_require_full_coverage_in_execution PASSED [ 21%]
+2026-12-28T11:11:48.1213097Z tests/unit/test_config.py::test_load_config_from_packaged_resources PASSED [ 21%]
+2026-12-28T11:11:48.1220140Z tests/unit/test_config.py::test_config_rejects_negative_burst_delay PASSED [ 21%]
+2026-12-28T11:11:48.1239189Z tests/unit/test_config.py::test_load_config_burst_delay_seconds PASSED   [ 22%]
+2026-12-28T11:11:48.1253148Z tests/unit/test_config.py::test_load_config_packaged_resources_nested_fallback PASSED [ 22%]
+2026-12-28T11:11:48.1260711Z tests/unit/test_config.py::test_config_rejects_invalid_clock_tolerance[-1.0] PASSED [ 22%]
+2026-12-28T11:11:48.1267255Z tests/unit/test_config.py::test_config_rejects_invalid_clock_tolerance[nan] PASSED [ 22%]
+2026-12-28T11:11:48.1273356Z tests/unit/test_config.py::test_config_rejects_invalid_clock_tolerance[inf] PASSED [ 23%]
+2026-12-28T11:11:48.1287922Z tests/unit/test_config.py::test_load_config_clock_tolerance_from_engine_section PASSED [ 23%]
+2026-12-28T11:11:48.1295372Z tests/unit/test_config.py::test_config_rejects_invalid_fail_thresholds[0.0-fail_p90_ms] PASSED [ 23%]
+2026-12-28T11:11:48.1302935Z tests/unit/test_config.py::test_config_rejects_invalid_fail_thresholds[0.0-fail_p90_client_ready_ms] PASSED [ 23%]
+2026-12-28T11:11:48.1310487Z tests/unit/test_config.py::test_config_rejects_invalid_fail_thresholds[-1.0-fail_p90_ms] PASSED [ 24%]
+2026-12-28T11:11:48.1318266Z tests/unit/test_config.py::test_config_rejects_invalid_fail_thresholds[-1.0-fail_p90_client_ready_ms] PASSED [ 24%]
+2026-12-28T11:11:48.1325333Z tests/unit/test_config.py::test_config_rejects_invalid_fail_thresholds[nan-fail_p90_ms] PASSED [ 24%]
+2026-12-28T11:11:48.1331609Z tests/unit/test_config.py::test_config_rejects_invalid_fail_thresholds[nan-fail_p90_client_ready_ms] PASSED [ 24%]
+2026-12-28T11:11:48.1338116Z tests/unit/test_config.py::test_config_rejects_invalid_fail_thresholds[inf-fail_p90_ms] PASSED [ 25%]
+2026-12-28T11:11:48.1344454Z tests/unit/test_config.py::test_config_rejects_invalid_fail_thresholds[inf-fail_p90_client_ready_ms] PASSED [ 25%]
+2026-12-28T11:11:48.1362308Z tests/unit/test_config.py::test_config_loads_client_ready_threshold_from_yaml PASSED [ 25%]
+2026-12-28T11:11:48.1369741Z tests/unit/test_config.py::test_config_rejects_invalid_settle_timeout[-1.0] PASSED [ 25%]
+2026-12-28T11:11:48.1376075Z tests/unit/test_config.py::test_config_rejects_invalid_settle_timeout[nan] PASSED [ 26%]
+2026-12-28T11:11:48.1381887Z tests/unit/test_config.py::test_config_rejects_invalid_settle_timeout[inf] PASSED [ 26%]
+2026-12-28T11:11:48.1395786Z tests/unit/test_config.py::test_load_config_settle_timeout_seconds PASSED [ 26%]
+2026-12-28T11:11:48.1402640Z tests/unit/test_config.py::test_is_loopback_endpoint[opc.tcp://localhost:40001-True] PASSED [ 26%]
+2026-12-28T11:11:48.1409310Z tests/unit/test_config.py::test_is_loopback_endpoint[opc.tcp://LOCALHOST:40001-True] PASSED [ 27%]
+2026-12-28T11:11:48.1415840Z tests/unit/test_config.py::test_is_loopback_endpoint[opc.tcp://127.0.0.1:40001-True] PASSED [ 27%]
+2026-12-28T11:11:48.1421990Z tests/unit/test_config.py::test_is_loopback_endpoint[opc.tcp://127.10.0.5:40001-True] PASSED [ 27%]
+2026-12-28T11:11:48.1428793Z tests/unit/test_config.py::test_is_loopback_endpoint[opc.tcp://[::1]:40001-True] PASSED [ 27%]
+2026-12-28T11:11:48.1435144Z tests/unit/test_config.py::test_is_loopback_endpoint[opc.tcp://192.168.1.20:40001-False] PASSED [ 28%]
+2026-12-28T11:11:48.1441326Z tests/unit/test_config.py::test_is_loopback_endpoint[opc.tcp://controller-01:4840-False] PASSED [ 28%]
+2026-12-28T11:11:48.1462889Z tests/unit/test_config.py::test_load_schema_v2_work_pc_colocated_profile PASSED [ 28%]
+2026-12-28T11:11:48.1469282Z tests/unit/test_config.py::test_config_rejects_non_positive_inventory_ttl PASSED [ 28%]
+2026-12-28T11:11:48.1483204Z tests/unit/test_config.py::test_schema_v1_rejects_v2_only_keys PASSED    [ 29%]
+2026-12-28T11:11:48.1489869Z tests/unit/test_config.py::test_verify_packaged_profiles PASSED          [ 29%]
+2026-12-28T11:11:48.1499786Z tests/unit/test_config.py::test_config_validation_branches PASSED        [ 29%]
+2026-12-28T11:11:48.1506433Z tests/unit/test_config.py::test_reject_inline_secrets PASSED             [ 29%]
+2026-12-28T11:11:48.1541769Z tests/unit/test_config.py::test_load_config_schema_validation_and_sections PASSED [ 30%]
+2026-12-28T11:11:48.1553063Z tests/unit/test_console_reporter.py::test_print_console_report_empty PASSED [ 30%]
+2026-12-28T11:11:48.1564766Z tests/unit/test_console_reporter.py::test_print_console_report_with_samples PASSED [ 30%]
+2026-12-28T11:11:48.1577132Z tests/unit/test_console_reporter.py::test_print_console_report_per_server PASSED [ 30%]
+2026-12-28T11:11:48.1588189Z tests/unit/test_console_reporter.py::test_print_console_report_excludes_invalid_results_from_statistics PASSED [ 31%]
+2026-12-28T11:11:48.1606316Z tests/unit/test_console_reporter.py::test_enable_ansi_windows PASSED     [ 31%]
+2026-12-28T11:11:48.1621297Z tests/unit/test_console_reporter.py::test_safe_print_branches PASSED     [ 31%]
+2026-12-28T11:11:48.1629312Z tests/unit/test_console_reporter.py::test_safe_print_unicode_encode_error PASSED [ 31%]
+2026-12-28T11:11:48.1642586Z tests/unit/test_console_reporter.py::test_print_console_report_more_than_ten_problematic_endpoints PASSED [ 32%]
+2026-12-28T11:11:48.1658213Z tests/unit/test_console_reporter.py::test_console_columns_follow_the_longest_cell PASSED [ 32%]
+2026-12-28T11:11:48.1672118Z tests/unit/test_console_reporter.py::test_local_host_cpu_is_information_not_action PASSED [ 32%]
+2026-12-28T11:11:48.1677636Z tests/unit/test_effective_config.py::test_tracked_value_to_dict PASSED   [ 32%]
+2026-12-28T11:11:48.1683534Z tests/unit/test_effective_config.py::test_parse_env_int_success_and_error PASSED [ 33%]
+2026-12-28T11:11:48.1689500Z tests/unit/test_effective_config.py::test_parse_env_float_success_and_error PASSED [ 33%]
+2026-12-28T11:11:48.1695815Z tests/unit/test_effective_config.py::test_effective_config_tracker_mark_and_snapshot PASSED [ 33%]
+2026-12-28T11:11:48.1701246Z tests/unit/test_effective_config_env.py::test_parse_env_int_invalid PASSED [ 33%]
+2026-12-28T11:11:48.1706948Z tests/unit/test_effective_config_env.py::test_parse_env_float_invalid PASSED [ 34%]
+2026-12-28T11:11:48.1721233Z tests/unit/test_effective_config_env.py::test_cli_invalid_opcua_workers_exits PASSED [ 34%]
+2026-12-28T11:11:48.4822539Z tests/unit/test_example_report_preview.py::test_example_report_preview_execution PASSED [ 34%]
+2026-12-28T11:11:48.4828852Z tests/unit/test_host_fingerprint.py::test_fingerprint_no_username PASSED [ 34%]
+2026-12-28T11:11:48.4851036Z tests/unit/test_host_fingerprint.py::test_fingerprint_redact_hides_hostname PASSED [ 35%]
+2026-12-28T11:11:48.4857563Z tests/unit/test_host_fingerprint.py::test_fingerprint_no_redact_can_include_network PASSED [ 35%]
+2026-12-28T11:11:48.4863435Z tests/unit/test_host_fingerprint.py::test_generate_host_id_is_deterministic_and_bounded PASSED [ 35%]
+2026-12-28T11:11:48.4871339Z tests/unit/test_host_fingerprint.py::test_total_ram_bytes_posix_fallback PASSED [ 35%]
+2026-12-28T11:11:48.4878662Z tests/unit/test_host_fingerprint.py::test_total_ram_bytes_handles_os_error PASSED [ 36%]
+2026-12-28T11:11:48.4884654Z tests/unit/test_host_fingerprint.py::test_local_ips_filters_loopbacks_and_duplicates PASSED [ 36%]
+2026-12-28T11:11:48.4891961Z tests/unit/test_host_fingerprint.py::test_local_ips_handles_socket_error PASSED [ 36%]
+2026-12-28T11:11:48.4906168Z tests/unit/test_inventory.py::test_inventory_round_trip PASSED           [ 36%]
+2026-12-28T11:11:48.4922538Z tests/unit/test_inventory.py::test_inventory_hash_mismatch PASSED        [ 37%]
+2026-12-28T11:11:48.5078759Z tests/unit/test_inventory.py::test_inventory_expired PASSED              [ 37%]
+2026-12-28T11:11:48.5087548Z tests/unit/test_inventory.py::test_preflight_reserved_ports_overlap PASSED [ 37%]
+2026-12-28T11:11:48.5094151Z tests/unit/test_inventory.py::test_preflight_clean_high_port PASSED      [ 37%]
+2026-12-28T11:11:48.5150860Z tests/unit/test_inventory.py::test_inventory_missing_content_hash PASSED [ 38%]
+2026-12-28T11:11:48.5157705Z tests/unit/test_inventory.py::test_inventory_refuses_bearer_over_plaintext_http PASSED [ 38%]
+2026-12-28T11:11:48.5164399Z tests/unit/test_inventory.py::test_inventory_http_server_rejects_non_loopback_without_flag PASSED [ 38%]
+2026-12-28T11:11:49.0255347Z tests/unit/test_inventory.py::test_inventory_http_server_loopback_roundtrip PASSED [ 38%]
+2026-12-28T11:11:49.0260960Z tests/unit/test_inventory.py::test_effective_config_redacts_token PASSED [ 39%]
+2026-12-28T11:11:49.0267986Z tests/unit/test_inventory.py::test_remaining_ttl_seconds_positive PASSED [ 39%]
+2026-12-28T11:11:49.0274972Z tests/unit/test_inventory.py::test_preflight_http_port_clean PASSED      [ 39%]
+2026-12-28T11:11:49.0280878Z tests/unit/test_inventory.py::test_remaining_ttl_invalid_expires_returns_none PASSED [ 39%]
+2026-12-28T11:11:49.0289307Z tests/unit/test_inventory.py::test_fetch_inventory_url_rejects_redirect PASSED [ 40%]
+2026-12-28T11:11:49.0297187Z tests/unit/test_inventory.py::test_port_appears_busy_when_socket_active PASSED [ 40%]
+2026-12-28T11:11:49.0303075Z tests/unit/test_inventory.py::test_build_inventory_url_port_exception PASSED [ 40%]
+2026-12-28T11:11:49.0324316Z tests/unit/test_inventory.py::test_inventory_load_validation_and_errors PASSED [ 40%]
+2026-12-28T11:11:49.0349451Z tests/unit/test_inventory.py::test_reject_redirects_handler PASSED       [ 41%]
+2026-12-28T11:11:49.0357099Z tests/unit/test_inventory.py::test_preflight_port_range_busy_overflow PASSED [ 41%]
+2026-12-28T11:11:49.0363824Z tests/unit/test_inventory.py::test_inventory_http_server_remote_requires_token PASSED [ 41%]
+2026-12-28T11:11:49.0370071Z tests/unit/test_inventory.py::test_inventory_handler_status_codes PASSED [ 41%]
+2026-12-28T11:11:49.0532762Z tests/unit/test_load_behavior.py::test_measurement_window_grows_only_when_the_cap_splits_a_round PASSED [ 42%]
+2026-12-28T11:11:49.0583179Z tests/unit/test_load_behavior.py::test_measurement_window_uses_the_worker_count_the_pool_will_start PASSED [ 42%]
+2026-12-28T11:11:49.0632144Z tests/unit/test_load_behavior.py::test_default_fleet_mode_stays_both_and_a_passive_profile_is_honored PASSED [ 42%]
+2026-12-28T11:11:49.0650776Z tests/unit/test_load_behavior.py::test_controller_profile_is_listen_only_and_anonymous PASSED [ 42%]
+2026-12-28T11:11:49.0678393Z tests/unit/test_load_behavior.py::test_secure_profile_without_a_certificate_fails_before_connect PASSED [ 43%]
+2026-12-28T11:11:49.0686272Z tests/unit/test_load_behavior.py::test_failed_clock_probe_excludes_an_otherwise_valid_sample_from_statistics PASSED [ 43%]
+2026-12-28T11:11:49.0701292Z tests/unit/test_load_behavior.py::test_mistyped_security_key_does_not_load_as_anonymous PASSED [ 43%]
+2026-12-28T11:11:49.0716482Z tests/unit/test_load_behavior.py::test_inline_password_is_rejected PASSED [ 43%]
+2026-12-28T11:11:49.0723370Z tests/unit/test_load_behavior.py::test_certificates_or_user_identity_without_a_secure_channel_fail PASSED [ 44%]
+2026-12-28T11:11:49.0736407Z tests/unit/test_load_behavior.py::test_relative_certificate_path_without_a_profile_directory_is_refused PASSED [ 44%]
+2026-12-28T11:11:49.0789346Z tests/unit/test_load_behavior.py::test_session_policy_sets_the_request_timeout_and_watchdog PASSED [ 44%]
+2026-12-28T11:11:49.0813354Z tests/unit/test_load_behavior.py::test_apply_connection_security_is_a_noop_for_anonymous PASSED [ 44%]
+2026-12-28T11:11:49.0828547Z tests/unit/test_load_behavior.py::test_connection_security_rejects_unsupported_policy_and_auth PASSED [ 45%]
+2026-12-28T11:11:49.0835070Z tests/unit/test_load_behavior.py::test_environment_credentials_resolve_without_leaking_the_password PASSED [ 45%]
+2026-12-28T11:11:49.0889582Z tests/unit/test_load_behavior.py::test_apply_connection_security_sets_channel_and_user PASSED [ 45%]
+2026-12-28T11:11:49.0910491Z tests/unit/test_load_behavior.py::test_apply_trust_store_installs_a_certificate_validator PASSED [ 45%]
+2026-12-28T11:11:49.0917241Z tests/unit/test_load_behavior.py::test_effective_config_redacts_connection_security_and_tokens PASSED [ 46%]
+2026-12-28T11:11:49.0931785Z tests/unit/test_load_behavior.py::test_connection_security_validation_edge_cases PASSED [ 46%]
+2026-12-28T11:11:49.0937916Z tests/unit/test_namespaces.py::test_namespace_constants PASSED           [ 46%]
+2026-12-28T11:11:49.0949963Z tests/unit/test_namespaces.py::test_resolve_namespace_index_found PASSED [ 46%]
+2026-12-28T11:11:49.0961880Z tests/unit/test_namespaces.py::test_resolve_namespace_index_not_found PASSED [ 47%]
+2026-12-28T11:11:49.1349829Z tests/unit/test_namespaces.py::test_read_namespace_metadata_finds_matching_namespace PASSED [ 47%]
+2026-12-28T11:11:49.1373207Z tests/unit/test_namespaces.py::test_read_namespace_metadata_missing_values_are_none PASSED [ 47%]
+2026-12-28T11:11:49.1394375Z tests/unit/test_namespaces.py::test_read_namespace_metadata_child_uri_error PASSED [ 47%]
+2026-12-28T11:11:49.1417601Z tests/unit/test_opcua_client_pool.py::test_find_child PASSED             [ 48%]
+2026-12-28T11:11:49.1435343Z tests/unit/test_opcua_client_pool.py::test_locate_simulate_method PASSED [ 48%]
+2026-12-28T11:11:49.1445463Z tests/unit/test_opcua_client_pool.py::test_durable_worker_sub_handler PASSED [ 48%]
+2026-12-28T11:11:49.1454697Z tests/unit/test_opcua_client_pool.py::test_fleet_client_pool_init_and_sharding PASSED [ 48%]
+2026-12-28T11:11:49.1470777Z tests/unit/test_opcua_client_pool.py::test_fleet_client_pool_collect_samples_and_coverage PASSED [ 49%]
+2026-12-28T11:11:49.1480247Z tests/unit/test_opcua_client_pool.py::test_fleet_client_pool_coverage_failures PASSED [ 49%]
+2026-12-28T11:11:49.1496582Z tests/unit/test_opcua_client_pool.py::test_fleet_client_pool_stop PASSED [ 49%]
+2026-12-28T11:11:49.1649768Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_mocked PASSED [ 49%]
+2026-12-28T11:11:49.1812056Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_active_burst PASSED [ 50%]
+2026-12-28T11:11:49.3354320Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_connection_exhaustion PASSED [ 50%]
+2026-12-28T11:11:49.3370043Z tests/unit/test_opcua_client_pool.py::test_worker_process_entry_calls_event_loop PASSED [ 50%]
+2026-12-28T11:11:49.3386688Z tests/unit/test_opcua_client_pool.py::test_worker_process_entry_handles_exception PASSED [ 50%]
+2026-12-28T11:11:49.3403642Z tests/unit/test_opcua_client_pool.py::test_stop_preserves_final_batch_samples PASSED [ 51%]
+2026-12-28T11:11:49.3415256Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_detects_missing_done PASSED [ 51%]
+2026-12-28T11:11:49.3431432Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_detects_nonzero_exitcode PASSED [ 51%]
+2026-12-28T11:11:49.3548969Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_detects_forced_termination PASSED [ 51%]
+2026-12-28T11:11:49.5101471Z tests/unit/test_opcua_client_pool.py::test_partial_subscription_cleanup_on_connect_failure PASSED [ 52%]
+2026-12-28T11:11:49.5116952Z tests/unit/test_opcua_client_pool.py::test_fleet_client_pool_start PASSED [ 52%]
+2026-12-28T11:11:50.7907918Z tests/unit/test_opcua_client_pool.py::test_real_spawn_worker_emits_status_and_done_without_network PASSED [ 52%]
+2026-12-28T11:11:50.7930167Z tests/unit/test_opcua_client_pool.py::test_find_child_edge_cases PASSED  [ 52%]
+2026-12-28T11:11:50.7951202Z tests/unit/test_opcua_client_pool.py::test_locate_simulate_method_none_branches PASSED [ 53%]
+2026-12-28T11:11:50.8068990Z tests/unit/test_opcua_client_pool.py::test_fleet_client_pool_edge_cases PASSED [ 53%]
+2026-12-28T11:11:50.9332357Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_retries_and_burst PASSED [ 53%]
+2026-12-28T11:11:50.9367422Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_ns_missing_and_retry_backoff PASSED [ 53%]
+2026-12-28T11:11:51.0918703Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_stop_before_connect_and_sub_delete_error PASSED [ 54%]
+2026-12-28T11:11:51.0933500Z tests/unit/test_opcua_client_pool.py::test_worker_process_entry_crash_reporting PASSED [ 54%]
+2026-12-28T11:11:51.0949739Z tests/unit/test_opcua_client_pool.py::test_pool_stop_sets_stop_event PASSED [ 54%]
+2026-12-28T11:11:52.1216319Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_method_connect_fail_and_buffer_flush PASSED [ 54%]
+2026-12-28T11:11:52.1261446Z tests/unit/test_opcua_client_pool.py::test_fleet_client_pool_start_with_empty_shard PASSED [ 55%]
+2026-12-28T11:11:52.1459156Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_periodic_flush_triggered PASSED [ 55%]
+2026-12-28T11:11:52.1469703Z tests/unit/test_opcua_client_pool.py::test_durable_handler_buffer_overflow PASSED [ 55%]
+2026-12-28T11:11:52.1479162Z tests/unit/test_opcua_client_pool.py::test_pool_max_workers_validation PASSED [ 55%]
+2026-12-28T11:11:52.1490229Z tests/unit/test_opcua_client_pool.py::test_pool_max_workers_autoscaling PASSED [ 56%]
+2026-12-28T11:11:52.1504711Z tests/unit/test_opcua_client_pool.py::test_pool_stop_idempotent_and_queue_cleanup PASSED [ 56%]
+2026-12-28T11:11:52.1514586Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_dropped_samples_and_burst_failures PASSED [ 56%]
+2026-12-28T11:11:52.1522648Z tests/unit/test_opcua_client_pool.py::test_dropped_sample_totals_are_cumulative_not_additive PASSED [ 56%]
+2026-12-28T11:11:52.1530701Z tests/unit/test_opcua_client_pool.py::test_process_queue_msg_restores_audit_and_clamping_fields PASSED [ 57%]
+2026-12-28T11:11:52.1580000Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_teardown_and_burst_failure_coverage PASSED [ 57%]
+2026-12-28T11:11:52.1588474Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_warning_when_partial_coverage_allowed PASSED [ 57%]
+2026-12-28T11:11:52.1598748Z tests/unit/test_opcua_client_pool.py::test_collect_samples_queue_error_raises_runtime_error PASSED [ 57%]
+2026-12-28T11:11:52.1616118Z tests/unit/test_opcua_client_pool.py::test_stop_queue_error_handling PASSED [ 58%]
+2026-12-28T11:11:52.1624921Z tests/unit/test_opcua_client_pool.py::test_pool_burst_delay_validation PASSED [ 58%]
+2026-12-28T11:11:52.2832965Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_connection_exception_and_method_cache_hit PASSED [ 58%]
+2026-12-28T11:11:52.3891179Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_method_not_found_and_burst_task_error PASSED [ 58%]
+2026-12-28T11:11:52.5087756Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_burst_task_exception_and_teardown_timeout PASSED [ 59%]
+2026-12-28T11:11:52.5097187Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_target_sample_count_shortfall_strict PASSED [ 59%]
+2026-12-28T11:11:52.5105388Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_target_sample_count_shortfall_warning PASSED [ 59%]
+2026-12-28T11:11:52.5113251Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_target_sample_count_shortfall_single_server_fails_by_default PASSED [ 59%]
+2026-12-28T11:11:52.5121325Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_target_sample_count_satisfied PASSED [ 60%]
+2026-12-28T11:11:52.6323588Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_candidate_verification_failure_fallback PASSED [ 60%]
+2026-12-28T11:11:52.7585125Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_method_setup_ns_missing_error PASSED [ 60%]
+2026-12-28T11:11:52.7596527Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_per_endpoint_sample_shortfall PASSED [ 60%]
+2026-12-28T11:11:52.7605339Z tests/unit/test_opcua_client_pool.py::test_collect_samples_non_finite_timing_validation PASSED [ 61%]
+2026-12-28T11:11:52.9178053Z tests/unit/test_opcua_client_pool.py::test_worker_event_loop_mixed_namespace_collision PASSED [ 61%]
+2026-12-28T11:11:52.9186992Z tests/unit/test_opcua_client_pool.py::test_client_pool_connect_concurrency_partitioning PASSED [ 61%]
+2026-12-28T11:11:52.9196347Z tests/unit/test_opcua_client_pool.py::test_durable_worker_handler_deduplicates_result_ids PASSED [ 61%]
+2026-12-28T11:11:52.9205723Z tests/unit/test_opcua_client_pool.py::test_evaluate_fleet_integrity_and_verify_coverage_gate PASSED [ 62%]
+2026-12-28T11:11:52.9214394Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_allow_partial_relaxes_only_counts PASSED [ 62%]
+2026-12-28T11:11:52.9222867Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_records_run_failures_in_integrity_summary PASSED [ 62%]
+2026-12-28T11:11:52.9230518Z tests/unit/test_opcua_client_pool.py::test_process_queue_msg_merges_cumulative_endpoint_stats PASSED [ 62%]
+2026-12-28T11:11:52.9239424Z tests/unit/test_opcua_client_pool.py::test_pool_rejects_invalid_clock_tolerance[-1.0] PASSED [ 63%]
+2026-12-28T11:11:52.9247572Z tests/unit/test_opcua_client_pool.py::test_pool_rejects_invalid_clock_tolerance[nan] PASSED [ 63%]
+2026-12-28T11:11:52.9255855Z tests/unit/test_opcua_client_pool.py::test_pool_rejects_invalid_clock_tolerance[inf] PASSED [ 63%]
+2026-12-28T11:11:52.9263710Z tests/unit/test_opcua_client_pool.py::test_clock_warnings_are_counted_but_never_fail_the_gate PASSED [ 63%]
+2026-12-28T11:11:52.9271789Z tests/unit/test_opcua_client_pool.py::test_durable_worker_handler_forwards_clock_tolerance_and_rtt PASSED [ 64%]
+2026-12-28T11:11:52.9281496Z tests/unit/test_opcua_client_pool.py::test_durable_worker_handler_uses_wire_timing_from_publish_hooks PASSED [ 64%]
+2026-12-28T11:11:52.9289758Z tests/unit/test_opcua_client_pool.py::test_pool_timing_summary_and_missing_hook_warning PASSED [ 64%]
+2026-12-28T11:11:53.2563804Z tests/unit/test_opcua_client_pool.py::test_worker_settles_until_timeout_when_results_are_missing PASSED [ 64%]
+2026-12-28T11:11:53.2573590Z tests/unit/test_opcua_client_pool.py::test_active_burst_marks_results_before_first_successful_call_unmatched PASSED [ 65%]
+2026-12-28T11:11:53.2581916Z tests/unit/test_opcua_client_pool.py::test_active_burst_without_successful_call_marks_all_unmatched PASSED [ 65%]
+2026-12-28T11:11:53.2593318Z tests/unit/test_opcua_client_pool.py::test_call_result_correlation[active_burst-2-2-True-] PASSED [ 65%]
+2026-12-28T11:11:53.2643119Z tests/unit/test_opcua_client_pool.py::test_call_result_correlation[active_burst-1-2-False-fewer VALID results than successful trigger calls] PASSED [ 65%]
+2026-12-28T11:11:53.2654243Z tests/unit/test_opcua_client_pool.py::test_call_result_correlation[active_burst-3-2-False-more VALID results than successful trigger calls] PASSED [ 66%]
+2026-12-28T11:11:53.2664695Z tests/unit/test_opcua_client_pool.py::test_call_result_correlation[both-1-2-False-fewer VALID results than successful trigger calls] PASSED [ 66%]
+2026-12-28T11:11:53.2674924Z tests/unit/test_opcua_client_pool.py::test_call_result_correlation[both-3-2-True-1 external event(s)] PASSED [ 66%]
+2026-12-28T11:11:53.2684876Z tests/unit/test_opcua_client_pool.py::test_call_result_correlation[passive-0-5-True-] PASSED [ 66%]
+2026-12-28T11:11:53.2693553Z tests/unit/test_opcua_client_pool.py::test_pool_settle_timeout_validation_and_stop_drain_default PASSED [ 67%]
+2026-12-28T11:11:53.2702023Z tests/unit/test_opcua_client_pool.py::test_namespace_metadata_consistent_passes_and_is_reported PASSED [ 67%]
+2026-12-28T11:11:53.2710440Z tests/unit/test_opcua_client_pool.py::test_namespace_version_mismatch_fails_even_with_partial_samples PASSED [ 67%]
+2026-12-28T11:11:53.2718126Z tests/unit/test_opcua_client_pool.py::test_namespace_metadata_absent_is_unverified_warning_only PASSED [ 67%]
+2026-12-28T11:11:53.4900249Z tests/unit/test_opcua_client_pool.py::test_worker_rejects_second_endpoint_with_different_ijt_namespace_index PASSED [ 68%]
+2026-12-28T11:11:53.4910247Z tests/unit/test_opcua_client_pool.py::test_triggers_pending_until_every_live_worker_reports PASSED [ 68%]
+2026-12-28T11:11:53.4918970Z tests/unit/test_opcua_client_pool.py::test_triggers_not_pending_in_passive_mode_or_without_rounds PASSED [ 68%]
+2026-12-28T11:11:53.4926575Z tests/unit/test_opcua_client_pool.py::test_triggers_done_merges_call_stats PASSED [ 68%]
+2026-12-28T11:11:53.4934137Z tests/unit/test_opcua_client_pool.py::test_done_records_rounds_without_overriding_triggers_done PASSED [ 69%]
+2026-12-28T11:11:53.7951828Z tests/unit/test_opcua_client_pool.py::test_collect_samples_waits_past_duration_for_pending_triggers PASSED [ 69%]
+2026-12-28T11:11:53.7962293Z tests/unit/test_opcua_client_pool.py::test_collect_samples_target_reached_still_waits_for_triggers PASSED [ 69%]
+2026-12-28T11:11:54.0981073Z tests/unit/test_opcua_client_pool.py::test_collect_samples_extension_is_bounded PASSED [ 69%]
+2026-12-28T11:11:54.0991740Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_reports_incomplete_trigger_rounds_first PASSED [ 70%]
+2026-12-28T11:11:54.1000040Z tests/unit/test_opcua_client_pool.py::test_verify_coverage_passes_trigger_check_when_all_rounds_fired PASSED [ 70%]
+2026-12-28T11:11:54.2067732Z tests/unit/test_opcua_client_pool.py::test_worker_reports_triggers_done_and_skips_pause_after_last_round PASSED [ 70%]
+2026-12-28T11:11:54.2094237Z tests/unit/test_opcua_client_pool.py::test_worker_stopped_early_reports_fewer_rounds PASSED [ 70%]
+2026-12-28T11:11:54.2102489Z tests/unit/test_opcua_client_pool.py::test_process_queue_msg_invalid_endpoint_stats PASSED [ 71%]
+2026-12-28T11:11:54.2111390Z tests/unit/test_opcua_client_pool.py::test_mark_unmatched_before_first_call_ignores_non_valid PASSED [ 71%]
+2026-12-28T11:11:54.2196957Z tests/unit/test_project_runner.py::test_runner_sync_uses_managed_uv_and_selected_environment[True] PASSED [ 71%]
+2026-12-28T11:11:54.2276341Z tests/unit/test_project_runner.py::test_runner_sync_uses_managed_uv_and_selected_environment[False] PASSED [ 71%]
+2026-12-28T11:11:54.2360237Z tests/unit/test_project_runner.py::test_runner_phase2_preflight_validation PASSED [ 72%]
+2026-12-28T11:11:54.2419801Z tests/unit/test_project_runner.py::test_runner_invalid_port_range_exits_before_any_step PASSED [ 72%]
+2026-12-28T11:11:54.2491285Z tests/unit/test_project_runner.py::test_live_runner_requires_mandatory_benchmarks PASSED [ 72%]
+2026-12-28T11:11:54.2568217Z tests/unit/test_project_runner.py::test_live_runner_rejects_skipped_mandatory_benchmarks PASSED [ 72%]
+2026-12-28T11:11:54.2617806Z tests/unit/test_project_runner.py::test_mandatory_live_metrics_require_nonzero_samples PASSED [ 73%]
+2026-12-28T11:11:54.2683833Z tests/unit/test_project_runner.py::test_extract_pytest_summary PASSED    [ 73%]
+2026-12-28T11:11:54.2751370Z tests/unit/test_project_runner.py::test_project_runner_parser PASSED     [ 73%]
+2026-12-28T11:11:54.2808198Z tests/unit/test_project_runner.py::test_run_fleet_parser_and_worker_forwarding PASSED [ 73%]
+2026-12-28T11:11:54.2868649Z tests/unit/test_project_runner.py::test_run_fleet_uses_lock_pinned_runtime_venv PASSED [ 74%]
+2026-12-28T11:11:54.2922114Z tests/unit/test_project_runner.py::test_validate_fleet_args PASSED       [ 74%]
+2026-12-28T11:11:54.2972963Z tests/unit/test_project_runner.py::test_build_client_cli_args_shared_for_client_only_and_colocated PASSED [ 74%]
+2026-12-28T11:11:54.3048307Z tests/unit/test_project_runner.py::test_fleet_status_lines_carry_log_style_timestamps PASSED [ 74%]
+2026-12-28T11:11:54.3054787Z tests/unit/test_report_outcome.py::test_summarize_scale_uniform_product PASSED [ 75%]
+2026-12-28T11:11:54.3060765Z tests/unit/test_report_outcome.py::test_summarize_scale_uneven_with_target PASSED [ 75%]
+2026-12-28T11:11:54.3067433Z tests/unit/test_report_outcome.py::test_outcome_ok_when_healthy_under_comfort PASSED [ 75%]
+2026-12-28T11:11:54.3074166Z tests/unit/test_report_outcome.py::test_outcome_information_for_local_host_cpu_under_500 PASSED [ 75%]
+2026-12-28T11:11:54.3079938Z tests/unit/test_report_outcome.py::test_outcome_information_when_p90_above_comfort_without_sla PASSED [ 76%]
+2026-12-28T11:11:54.3089596Z tests/unit/test_report_outcome.py::test_outcome_action_needed_on_fail_p90 PASSED [ 76%]
+2026-12-28T11:11:54.3096243Z tests/unit/test_report_outcome.py::test_outcome_action_needed_on_integrity_shortfall PASSED [ 76%]
+2026-12-28T11:11:54.3111251Z tests/unit/test_reporters.py::test_junit_reporter_handles_empty_samples PASSED [ 76%]
+2026-12-28T11:11:54.3124727Z tests/unit/test_reporters.py::test_markdown_and_json_reporters_empty_samples PASSED [ 77%]
+2026-12-28T11:11:54.3132011Z tests/unit/test_reporters.py::test_markdown_report_with_warnings_and_samples PASSED [ 77%]
+2026-12-28T11:11:54.3143698Z tests/unit/test_reporters.py::test_junit_reporter_with_worker_errors PASSED [ 77%]
+2026-12-28T11:11:54.3164530Z tests/unit/test_reporters.py::test_markdown_and_json_per_server_reporting PASSED [ 77%]
+2026-12-28T11:11:54.3176539Z tests/unit/test_reporters.py::test_csv_reporter_exports_rows PASSED      [ 78%]
+2026-12-28T11:11:54.3191956Z tests/unit/test_reporters.py::test_reporters_render_integrity_breakdown_tables PASSED [ 78%]
+2026-12-28T11:11:54.3209466Z tests/unit/test_reporters.py::test_json_and_csv_include_wire_timing_and_valid_only_statistics PASSED [ 78%]
+2026-12-28T11:11:54.3217375Z tests/unit/test_reporters.py::test_format_clock_offset[None-not measured] PASSED [ 78%]
+2026-12-28T11:11:54.3223770Z tests/unit/test_reporters.py::test_format_clock_offset[0.0-0.0 ms (in sync)] PASSED [ 79%]
+2026-12-28T11:11:54.3231700Z tests/unit/test_reporters.py::test_format_clock_offset[12.04-+12.0 ms (server ahead)] PASSED [ 79%]
+2026-12-28T11:11:54.3247807Z tests/unit/test_reporters.py::test_format_clock_offset[-3.5--3.5 ms (server behind)] PASSED [ 79%]
+2026-12-28T11:11:54.3265178Z tests/unit/test_reporters.py::test_reports_hide_rows_that_only_repeat_total_and_show_loop_lag PASSED [ 79%]
+2026-12-28T11:11:54.3271027Z tests/unit/test_reporters.py::test_summary_line PASSED                   [ 80%]
+2026-12-28T11:11:54.3283442Z tests/unit/test_reporters.py::test_markdown_report_wire_timing_large_fleet_and_problematic_endpoints PASSED [ 80%]
+2026-12-28T11:11:54.3291117Z tests/unit/test_reporters.py::test_metric_guide_and_report_notes PASSED  [ 80%]
+2026-12-28T11:11:54.3297159Z tests/unit/test_result_transfer_latency.py::test_latency_sample_calculation PASSED [ 80%]
+2026-12-28T11:11:54.3303229Z tests/unit/test_result_transfer_latency.py::test_latency_sample_with_clock_skew PASSED [ 81%]
+2026-12-28T11:11:54.3308934Z tests/unit/test_result_transfer_latency.py::test_compute_statistics PASSED [ 81%]
+2026-12-28T11:11:54.3314202Z tests/unit/test_result_transfer_latency.py::test_compute_statistics_single_element PASSED [ 81%]
+2026-12-28T11:11:54.3319659Z tests/unit/test_result_transfer_latency.py::test_latency_sample_fallback_server_processing_without_event_time PASSED [ 81%]
+2026-12-28T11:11:54.3326408Z tests/unit/test_result_transfer_latency.py::test_latency_sample_clamping_to_zero PASSED [ 82%]
+2026-12-28T11:11:54.3332286Z tests/unit/test_result_transfer_latency.py::test_latency_sample_unfloatable_skew_keeps_raw_value PASSED [ 82%]
+2026-12-28T11:11:54.3337998Z tests/unit/test_result_transfer_latency.py::test_extract_valid_event_without_trace PASSED [ 82%]
+2026-12-28T11:11:54.3344939Z tests/unit/test_result_transfer_latency.py::test_extract_valid_event_with_complete_trace PASSED [ 82%]
+2026-12-28T11:11:54.3352640Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace0-does not match ResultId] PASSED [ 83%]
+2026-12-28T11:11:54.3360181Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace1-does not match ResultId] PASSED [ 83%]
+2026-12-28T11:11:54.3367754Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace2-has no StepTraces] PASSED [ 83%]
+2026-12-28T11:11:54.3375207Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace3-StepTraces[0] is empty] PASSED [ 83%]
+2026-12-28T11:11:54.3381910Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace4-NumberOfTracePoints is missing or zero] PASSED [ 84%]
+2026-12-28T11:11:54.3388802Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace5-NumberOfTracePoints is missing or zero] PASSED [ 84%]
+2026-12-28T11:11:54.3395346Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace6-has no StepTraceContent] PASSED [ 84%]
+2026-12-28T11:11:54.3402688Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace7-Values is missing] PASSED [ 84%]
+2026-12-28T11:11:54.3410895Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace8-has 2 values, NumberOfTracePoints declares 3] PASSED [ 85%]
+2026-12-28T11:11:54.3417811Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace9-has 3 values, NumberOfTracePoints declares 2] PASSED [ 85%]
+2026-12-28T11:11:54.3424129Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace10-non-finite or non-numeric] PASSED [ 85%]
+2026-12-28T11:11:54.3430371Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace11-non-finite or non-numeric] PASSED [ 85%]
+2026-12-28T11:11:54.3436948Z tests/unit/test_result_transfer_latency.py::test_extract_strict_trace_rules_mark_incomplete[trace12-non-finite or non-numeric] PASSED [ 86%]
+2026-12-28T11:11:54.3441968Z tests/unit/test_result_transfer_latency.py::test_extract_missing_trace_when_expected_is_incomplete PASSED [ 86%]
+2026-12-28T11:11:54.3448596Z tests/unit/test_result_transfer_latency.py::test_extract_missing_required_fields_are_incomplete[event0-ResultId] PASSED [ 86%]
+2026-12-28T11:11:54.3455144Z tests/unit/test_result_transfer_latency.py::test_extract_missing_required_fields_are_incomplete[event1-event Time] PASSED [ 86%]
+2026-12-28T11:11:54.3461516Z tests/unit/test_result_transfer_latency.py::test_extract_missing_required_fields_are_incomplete[event2-ProcessingTimes.EndTime] PASSED [ 87%]
+2026-12-28T11:11:54.3467980Z tests/unit/test_result_transfer_latency.py::test_extract_missing_required_fields_are_incomplete[event3-ResultId, ProcessingTimes.EndTime] PASSED [ 87%]
+2026-12-28T11:11:54.3473916Z tests/unit/test_result_transfer_latency.py::test_extract_missing_required_fields_are_incomplete[event4-ResultId] PASSED [ 87%]
+2026-12-28T11:11:54.3479146Z tests/unit/test_result_transfer_latency.py::test_extract_ignores_non_spec_flat_shape PASSED [ 87%]
+2026-12-28T11:11:54.3486053Z tests/unit/test_result_transfer_latency.py::test_extract_nested_batch_results_use_their_own_result_id PASSED [ 88%]
+2026-12-28T11:11:54.3537549Z tests/unit/test_result_transfer_latency.py::test_extract_walks_deep_nesting_lists_and_single_entries_without_cap PASSED [ 88%]
+2026-12-28T11:11:54.3542920Z tests/unit/test_result_transfer_latency.py::test_extract_cycle_guard_terminates PASSED [ 88%]
+2026-12-28T11:11:54.3549871Z tests/unit/test_result_transfer_latency.py::test_extract_result_evaluation_names[1-OK] PASSED [ 88%]
+2026-12-28T11:11:54.3556703Z tests/unit/test_result_transfer_latency.py::test_extract_result_evaluation_names[2-NOT_OK] PASSED [ 89%]
+2026-12-28T11:11:54.3563890Z tests/unit/test_result_transfer_latency.py::test_extract_result_evaluation_names[99-99] PASSED [ 89%]
+2026-12-28T11:11:54.3571777Z tests/unit/test_result_transfer_latency.py::test_extract_result_evaluation_names[raw3-CUSTOM] PASSED [ 89%]
+2026-12-28T11:11:54.3578382Z tests/unit/test_result_transfer_latency.py::test_extract_result_evaluation_names[None-None] PASSED [ 89%]
+2026-12-28T11:11:54.3585041Z tests/unit/test_result_transfer_latency.py::test_clock_warning_uses_skew_tolerance_and_rtt_without_changing_status PASSED [ 90%]
+2026-12-28T11:11:54.3590939Z tests/unit/test_result_transfer_latency.py::test_latency_sample_dict_round_trip PASSED [ 90%]
+2026-12-28T11:11:54.3596566Z tests/unit/test_result_transfer_latency.py::test_latency_sample_from_dict_missing_status_is_incomplete_and_ignores_unknown_keys PASSED [ 90%]
+2026-12-28T11:11:54.3602802Z tests/unit/test_result_transfer_latency.py::test_safe_getattr_none_and_unconfigured_mock PASSED [ 90%]
+2026-12-28T11:11:54.3618730Z tests/unit/test_result_transfer_latency.py::test_calibrate_clock_skew_success_returns_skew_and_rtt PASSED [ 91%]
+2026-12-28T11:11:54.3632908Z tests/unit/test_result_transfer_latency.py::test_calibrate_clock_skew_error_returns_default PASSED [ 91%]
+2026-12-28T11:11:54.3651146Z tests/unit/test_result_transfer_latency.py::test_calibrate_clock_skew_ignores_non_datetime_and_accepts_naive PASSED [ 91%]
+2026-12-28T11:11:54.4273156Z tests/unit/test_result_transfer_latency.py::test_calibrate_clock_skew_high_rtt_is_reported PASSED [ 91%]
+2026-12-28T11:11:54.4280674Z tests/unit/test_result_transfer_latency.py::test_wire_timing_metrics_split_delivery_decode_and_dispatch PASSED [ 92%]
+2026-12-28T11:11:54.4287241Z tests/unit/test_result_transfer_latency.py::test_handler_fallback_labels_source_and_reuses_handler_time PASSED [ 92%]
+2026-12-28T11:11:54.4292674Z tests/unit/test_result_transfer_latency.py::test_negative_skewed_delivery_is_clamped_with_raw_value_kept PASSED [ 92%]
+2026-12-28T11:11:54.4304740Z tests/unit/test_result_transfer_latency.py::test_wire_timing_fields_survive_dict_round_trip PASSED [ 92%]
+2026-12-28T11:11:54.4376213Z tests/unit/test_result_transfer_time_scenarios.py::test_scenario_single_server_several_results PASSED [ 93%]
+2026-12-28T11:11:54.4467940Z tests/unit/test_result_transfer_time_scenarios.py::test_scenario_multiple_servers_several_results_per_server PASSED [ 93%]
+2026-12-28T11:11:54.4475824Z tests/unit/test_result_transfer_time_scenarios.py::test_scenario_forensic_latency_aspects_decomposition PASSED [ 93%]
+2026-12-28T11:11:54.4520229Z tests/unit/test_session_policy.py::test_apply_session_policy PASSED      [ 93%]
+2026-12-28T11:11:54.4535940Z tests/unit/test_session_policy.py::test_load_ijt_type_definitions_coroutine PASSED [ 94%]
+2026-12-28T11:11:54.4547902Z tests/unit/test_session_policy.py::test_load_ijt_type_definitions_sync PASSED [ 94%]
+2026-12-28T11:11:54.4560050Z tests/unit/test_session_policy.py::test_is_client_connected_states PASSED [ 94%]
+2026-12-28T11:11:54.4677411Z tests/unit/test_session_policy.py::test_disconnect_client_clean PASSED   [ 94%]
+2026-12-28T11:11:54.4689216Z tests/unit/test_session_policy.py::test_is_client_connected_exception PASSED [ 95%]
+2026-12-28T11:11:54.4724873Z tests/unit/test_session_policy.py::test_native_asyncua_number_field_round_trips_without_monkey_patch PASSED [ 95%]
+2026-12-28T11:11:54.4732565Z tests/unit/test_session_policy.py::test_verify_asyncua_version_compatibility_accepts_newer_release PASSED [ 95%]
+2026-12-28T11:11:54.4740703Z tests/unit/test_session_policy.py::test_standalone_verifier_rejects_unsupported_release PASSED [ 95%]
+2026-12-28T11:11:54.4748218Z tests/unit/test_session_policy.py::test_standalone_verifier_rejects_prerelease_below_floor[2.2.0.dev1] PASSED [ 96%]
+2026-12-28T11:11:54.4754954Z tests/unit/test_session_policy.py::test_standalone_verifier_rejects_prerelease_below_floor[2.2.0rc1] PASSED [ 96%]
+2026-12-28T11:11:54.4767768Z tests/unit/test_session_policy.py::test_apply_session_policy_verifies_native_contract PASSED [ 96%]
+2026-12-28T11:11:54.4774414Z tests/unit/test_timing_hooks.py::test_self_test_passes_on_supported_asyncua PASSED [ 96%]
+2026-12-28T11:11:54.4779771Z tests/unit/test_timing_hooks.py::test_install_is_idempotent_and_marks_wrappers PASSED [ 97%]
+2026-12-28T11:11:54.4786594Z tests/unit/test_timing_hooks.py::test_install_falls_back_when_self_test_fails PASSED [ 97%]
+2026-12-28T11:11:54.4792503Z tests/unit/test_timing_hooks.py::test_self_test_detects_signature_change PASSED [ 97%]
+2026-12-28T11:11:54.4803358Z tests/unit/test_timing_hooks.py::test_call_callback_records_arrival_only_for_publish_responses PASSED [ 97%]
+2026-12-28T11:11:54.4857952Z tests/unit/test_timing_hooks.py::test_publish_hook_sets_timing_visible_to_dispatched_handler_tasks PASSED [ 98%]
+2026-12-28T11:11:54.6482426Z tests/unit/test_timing_hooks.py::test_loop_lag_monitor_measures_blocking PASSED [ 98%]
+2026-12-28T11:11:54.6487747Z tests/unit/test_timing_hooks.py::test_loop_lag_monitor_snapshot_without_ticks PASSED [ 98%]
+2026-12-28T11:11:54.6493829Z tests/unit/test_timing_hooks.py::test_self_test_import_error PASSED      [ 98%]
+2026-12-28T11:11:54.6499724Z tests/unit/test_timing_hooks.py::test_self_test_missing_targets PASSED   [ 99%]
+2026-12-28T11:11:54.6505570Z tests/unit/test_timing_hooks.py::test_self_test_publish_loop_missing PASSED [ 99%]
+2026-12-28T11:11:54.6511765Z tests/unit/test_timing_hooks.py::test_self_test_publish_signature_changed PASSED [ 99%]
+2026-12-28T11:11:54.6518034Z tests/unit/test_timing_hooks.py::test_self_test_missing_publish_encoding_id PASSED [ 99%]
+2026-12-28T11:11:55.2319178Z tests/unit/test_timing_hooks.py::test_install_timing_hooks_when_already_wrapped PASSED [100%]
+2026-12-28T11:11:55.2319732Z 
+2026-12-28T11:11:55.2320532Z - generated xml file: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client/test-results/pytest.xml -
+2026-12-28T11:11:55.2321619Z ================================ tests coverage ================================
+2026-12-28T11:11:55.2322122Z _______________ coverage: platform linux, python 3.14.11-final-0 _______________
+2026-12-28T11:11:55.2322445Z 
+2026-12-28T11:11:55.2322618Z Coverage XML written to file test-results/coverage.xml
+2026-12-28T11:11:55.2323075Z Required test coverage of 95% reached. Total coverage: 99.08%
+2026-12-28T11:11:55.2323502Z ============================= 400 passed in 9.00s ==============================
+2026-12-28T11:11:55.4624697Z ##[group]Run python -m bandit -r . -c "/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/pyproject.toml" --severity-level medium -f json -o test-results/bandit.json
+2026-12-28T11:11:55.4626211Z python -m bandit -r . -c "/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/pyproject.toml" --severity-level medium -f json -o test-results/bandit.json
+2026-12-28T11:11:55.4666336Z shell: /usr/bin/bash -e {0}
+2026-12-28T11:11:55.4666629Z env:
+2026-12-28T11:11:55.4666891Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:11:55.4667254Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:11:55.4667598Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:55.4667973Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-28T11:11:55.4668309Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:55.4668663Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:55.4668962Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:55.4669271Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-28T11:11:55.4669891Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client/.venv
+2026-12-28T11:11:55.4670445Z ##[endgroup]
+2026-12-28T11:11:55.8203026Z [main]	INFO	profile include tests: None
+2026-12-28T11:11:55.8203405Z [main]	INFO	profile exclude tests: B101
+2026-12-28T11:11:55.8203658Z [main]	INFO	cli include tests: None
+2026-12-28T11:11:55.8203880Z [main]	INFO	cli exclude tests: None
+2026-12-28T11:11:56.1850586Z [manager]	WARNING	Test in comment: operator is not a test name or id, ignoring
+2026-12-28T11:11:56.1851809Z [manager]	WARNING	Test in comment: supplied is not a test name or id, ignoring
+2026-12-28T11:11:56.1852485Z [manager]	WARNING	Test in comment: inventory is not a test name or id, ignoring
+2026-12-28T11:11:56.1853143Z [manager]	WARNING	Test in comment: URL is not a test name or id, ignoring
+2026-12-28T11:11:56.7744433Z Working... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+2026-12-28T11:11:56.7748515Z [json]	INFO	JSON output written to file: test-results/bandit.json
+2026-12-28T11:11:56.8457718Z ##[group]Run python -m pip_audit --format json -o test-results/pip-audit.json --progress-spinner off
+2026-12-28T11:11:56.8458321Z python -m pip_audit --format json -o test-results/pip-audit.json --progress-spinner off
+2026-12-28T11:11:56.8492122Z shell: /usr/bin/bash -e {0}
+2026-12-28T11:11:56.8492339Z env:
+2026-12-28T11:11:56.8492525Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:11:56.8492774Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:11:56.8493067Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:56.8493413Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-28T11:11:56.8493745Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:56.8494248Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:56.8494560Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:56.8494901Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-28T11:11:56.8495514Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client/.venv
+2026-12-28T11:11:56.8496065Z ##[endgroup]
+2026-12-28T11:11:58.7740693Z No known vulnerabilities found
+2026-12-28T11:11:58.8333737Z ##[group]Run python -m ruff check . --output-format=github
+2026-12-28T11:11:58.8334310Z python -m ruff check . --output-format=github
+2026-12-28T11:11:58.8367843Z shell: /usr/bin/bash -e {0}
+2026-12-28T11:11:58.8368053Z env:
+2026-12-28T11:11:58.8368242Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:11:58.8368486Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:11:58.8368758Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:58.8369090Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-28T11:11:58.8369416Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:58.8369711Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:58.8369997Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:58.8370293Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-28T11:11:58.8370948Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client/.venv
+2026-12-28T11:11:58.8371521Z ##[endgroup]
+2026-12-28T11:11:58.8909095Z ##[group]Run python -m mypy src --ignore-missing-imports --no-error-summary
+2026-12-28T11:11:58.8909667Z python -m mypy src --ignore-missing-imports --no-error-summary
+2026-12-28T11:11:58.8944295Z shell: /usr/bin/bash -e {0}
+2026-12-28T11:11:58.8944505Z env:
+2026-12-28T11:11:58.8944702Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:11:58.8944952Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:11:58.8945229Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:58.8945578Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-28T11:11:58.8945914Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:58.8946222Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:58.8946520Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:11:58.8946821Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-28T11:11:58.8947495Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client/.venv
+2026-12-28T11:11:58.8948229Z ##[endgroup]
+2026-12-28T11:12:01.9773647Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-28T11:12:01.9774199Z with:
+2026-12-28T11:12:01.9774435Z   name: results-performance-client
+2026-12-28T11:12:01.9774721Z   path: OPC_UA_Clients/Release2/IJT_Performance_Client/test-results/
+2026-12-28T11:12:01.9775003Z   retention-days: 3
+2026-12-28T11:12:01.9775184Z   if-no-files-found: warn
+2026-12-28T11:12:01.9775379Z   compression-level: 6
+2026-12-28T11:12:01.9775563Z   overwrite: false
+2026-12-28T11:12:01.9775743Z   include-hidden-files: false
+2026-12-28T11:12:01.9775938Z   archive: true
+2026-12-28T11:12:01.9776097Z env:
+2026-12-28T11:12:01.9776278Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-28T11:12:01.9776513Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-28T11:12:01.9776774Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:12:01.9777124Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-28T11:12:01.9777488Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:12:01.9777789Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:12:01.9778086Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-28T11:12:01.9778376Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-28T11:12:01.9778997Z   VIRTUAL_ENV: /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Performance_Client/.venv
+2026-12-28T11:12:01.9779588Z ##[endgroup]
+2026-12-28T11:12:02.0988042Z With the provided path, there will be 6 files uploaded
+2026-12-28T11:12:02.0994562Z Artifact name is valid!
+2026-12-28T11:12:02.0995088Z Root directory input is valid!
+2026-12-28T11:12:02.2986011Z Uploading artifact: results-performance-client.zip
+2026-12-28T11:12:02.3017450Z Beginning upload of artifact content to blob storage
+2026-12-28T11:12:02.4089007Z Uploaded bytes 24746
+2026-12-28T11:12:02.4261409Z Finished uploading artifact content to blob storage!
+2026-12-28T11:12:02.4262193Z SHA256 digest of uploaded artifact is b8cd811772d3e8a27c3c0d52b55336d02eb258c35de4585bd05b83430b88b097
+2026-12-28T11:12:02.4262610Z Finalizing artifact upload
+2026-12-28T11:12:02.7482309Z Artifact results-performance-client successfully finalized. Artifact ID 18045415782
+2026-12-28T11:12:02.7483138Z Artifact results-performance-client has been successfully uploaded! Final size is 24746 bytes. Artifact ID is 18045415782
+2026-12-28T11:12:02.7486416Z Artifact download URL: https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions/runs/52282690126/artifacts/18045415782
+2026-12-28T11:12:02.7652009Z Post job cleanup.
+2026-12-28T11:12:02.8758936Z Post job cleanup.
+2026-12-28T11:12:02.9479374Z [command]/usr/bin/git version
+2026-12-28T11:12:02.9552574Z git version 2.56.1
+2026-12-28T11:12:02.9582911Z Temporarily overriding HOME='/home/runner/work/_temp/ab3fcc1e-3389-4aa0-9d2f-9a18bd55dd21' before making global git config changes
+2026-12-28T11:12:02.9583541Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-28T11:12:02.9588277Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-28T11:12:02.9625873Z Removing SSH command configuration
+2026-12-28T11:12:02.9631384Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-28T11:12:02.9668571Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-28T11:12:03.0053752Z Removing HTTP extra header
+2026-12-28T11:12:03.0054972Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-28T11:12:03.0089411Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-28T11:12:03.0365580Z Removing includeIf entries pointing to credentials config files
+2026-12-28T11:12:03.0371705Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-28T11:12:03.0401284Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-28T11:12:03.0759923Z Evaluate and set job outputs
+2026-12-28T11:12:03.0765074Z Set output 'mypy_result'
+2026-12-28T11:12:03.0766689Z Set output 'ruff_result'
+2026-12-28T11:12:03.0767198Z Cleaning up orphan processes

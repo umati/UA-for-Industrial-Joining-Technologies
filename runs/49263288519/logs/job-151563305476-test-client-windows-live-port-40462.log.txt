@@ -1,0 +1,936 @@
+﻿2026-12-14T10:18:37.9510023Z Current runner version: '2.338.2'
+2026-12-14T10:18:37.9531318Z ##[group]Runner Image Provisioner
+2026-12-14T10:18:37.9531965Z Hosted Compute Agent
+2026-12-14T10:18:37.9532424Z Version: 20261207.648
+2026-12-14T10:18:37.9532919Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-14T10:18:37.9533454Z Build Date: 2026-12-07T12:11:09Z
+2026-12-14T10:18:37.9533980Z Worker ID: {4ca54ce3-7135-436a-83f4-d6fa7ec29c09}
+2026-12-14T10:18:37.9534514Z Region: southcentralus
+2026-12-14T10:18:37.9534948Z Cloud: Azure
+2026-12-14T10:18:37.9535349Z ##[endgroup]
+2026-12-14T10:18:37.9536283Z ##[group]Operating System
+2026-12-14T10:18:37.9536771Z Microsoft Windows Server 2025
+2026-12-14T10:18:37.9537230Z 10.0.26100
+2026-12-14T10:18:37.9537604Z Datacenter
+2026-12-14T10:18:37.9538033Z ##[endgroup]
+2026-12-14T10:18:37.9538421Z ##[group]Runner Image
+2026-12-14T10:18:37.9539129Z Image: windows-2025-vs2026
+2026-12-14T10:18:37.9539575Z Version: 20261207.335.1
+2026-12-14T10:18:37.9540903Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+2026-12-14T10:18:37.9542308Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+2026-12-14T10:18:37.9543070Z ##[endgroup]
+2026-12-14T10:18:37.9544028Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T10:18:37.9545539Z Contents: read
+2026-12-14T10:18:37.9545978Z Metadata: read
+2026-12-14T10:18:37.9546392Z ##[endgroup]
+2026-12-14T10:18:37.9548030Z Secret source: Actions
+2026-12-14T10:18:37.9548738Z Cache mode: write
+2026-12-14T10:18:37.9549278Z Prepare workflow directory
+2026-12-14T10:18:37.9898495Z Prepare all required actions
+2026-12-14T10:18:37.9959530Z Getting action download info
+2026-12-14T10:18:38.3653044Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-14T10:18:38.4670939Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-14T10:18:38.5859581Z Download action repository 'umati/UA-for-Industrial-Joining-Technologies@a2ae6085e05393dd26924be57da7382f0cedabfc' (SHA:a2ae6085e05393dd26924be57da7382f0cedabfc)
+2026-12-14T10:18:41.6208193Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-14T10:18:41.8270215Z Complete job name: Test Client - Windows Live (port 40462)
+2026-12-14T10:18:41.9869301Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-14T10:18:41.9870771Z with:
+2026-12-14T10:18:41.9871748Z   persist-credentials: false
+2026-12-14T10:18:41.9872556Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:41.9878017Z   token: ***
+2026-12-14T10:18:41.9878552Z   ssh-strict: true
+2026-12-14T10:18:41.9879099Z   ssh-user: git
+2026-12-14T10:18:41.9879619Z   clean: true
+2026-12-14T10:18:41.9880179Z   sparse-checkout-cone-mode: true
+2026-12-14T10:18:41.9880885Z   fetch-depth: 1
+2026-12-14T10:18:41.9881423Z   fetch-tags: false
+2026-12-14T10:18:41.9881976Z   show-progress: true
+2026-12-14T10:18:41.9882556Z   lfs: false
+2026-12-14T10:18:41.9883095Z   submodules: false
+2026-12-14T10:18:41.9883667Z   set-safe-directory: true
+2026-12-14T10:18:41.9884305Z   allow-unsafe-pr-checkout: false
+2026-12-14T10:18:41.9885182Z env:
+2026-12-14T10:18:41.9885720Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:18:41.9886515Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:18:41.9887170Z ##[endgroup]
+2026-12-14T10:18:42.1256302Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:42.1259211Z ##[group]Getting Git version info
+2026-12-14T10:18:42.1260916Z Working directory is 'D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies'
+2026-12-14T10:18:42.2038114Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-14T10:18:42.6294700Z git version 2.56.1.windows.2
+2026-12-14T10:18:42.6382755Z ##[endgroup]
+2026-12-14T10:18:42.6392553Z Temporarily overriding HOME='D:\a\_temp\a908b6eb-56fd-4c52-8745-1fefb704b269' before making global git config changes
+2026-12-14T10:18:42.6393949Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T10:18:42.6403677Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:42.7015700Z Deleting the contents of 'D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies'
+2026-12-14T10:18:42.7020323Z ##[group]Determining repository object format
+2026-12-14T10:18:42.7021993Z ##[endgroup]
+2026-12-14T10:18:42.7022619Z ##[group]Initializing the repository
+2026-12-14T10:18:42.7030892Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:42.7882249Z Initialized empty Git repository in D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-14T10:18:42.7930013Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:42.8565969Z ##[endgroup]
+2026-12-14T10:18:42.8566651Z ##[group]Disabling automatic garbage collection
+2026-12-14T10:18:42.8575128Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-14T10:18:42.8876476Z ##[endgroup]
+2026-12-14T10:18:42.8877295Z ##[group]Setting up auth
+2026-12-14T10:18:42.8877804Z Removing SSH command configuration
+2026-12-14T10:18:42.8887255Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:18:42.9247223Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-14T10:18:44.3724241Z Removing HTTP extra header
+2026-12-14T10:18:44.3733896Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:18:44.4059668Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-14T10:18:44.9220810Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:18:44.9230733Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:18:44.9540156Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-14T10:18:45.4104185Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-f87ada80-f2b8-4da0-9d07-88e2c100a064.config http.https://github.com/.extraheader "AUTHORIZATION: basic [REDACTED_AUTH]"
+2026-12-14T10:18:45.4405642Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path D:\a\_temp\git-credentials-f87ada80-f2b8-4da0-9d07-88e2c100a064.config
+2026-12-14T10:18:45.4750129Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path D:\a\_temp\git-credentials-f87ada80-f2b8-4da0-9d07-88e2c100a064.config
+2026-12-14T10:18:45.5103033Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-f87ada80-f2b8-4da0-9d07-88e2c100a064.config
+2026-12-14T10:18:45.5423526Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-f87ada80-f2b8-4da0-9d07-88e2c100a064.config
+2026-12-14T10:18:45.5735258Z ##[endgroup]
+2026-12-14T10:18:45.5735645Z ##[group]Fetching the repository
+2026-12-14T10:18:45.5745605Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a2ae6085e05393dd26924be57da7382f0cedabfc:refs/remotes/origin/main
+2026-12-14T10:18:47.2914422Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:47.2915164Z  * [new ref]         a2ae6085e05393dd26924be57da7382f0cedabfc -> origin/main
+2026-12-14T10:18:47.2965693Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
+2026-12-14T10:18:47.3338646Z   origin/main
+2026-12-14T10:18:47.3380021Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/main
+2026-12-14T10:18:47.3749349Z a2ae6085e05393dd26924be57da7382f0cedabfc
+2026-12-14T10:18:47.3781882Z ##[endgroup]
+2026-12-14T10:18:47.3782310Z ##[group]Determining the checkout info
+2026-12-14T10:18:47.3782920Z ##[endgroup]
+2026-12-14T10:18:47.3791192Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-14T10:18:47.4186882Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-14T10:18:47.4509270Z ##[group]Checking out the ref
+2026-12-14T10:18:47.4517885Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-12-14T10:18:47.9723282Z Switched to a new branch 'main'
+2026-12-14T10:18:47.9819467Z branch 'main' set up to track 'origin/main'.
+2026-12-14T10:18:47.9909805Z ##[endgroup]
+2026-12-14T10:18:48.0340001Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-14T10:18:48.0608051Z a2ae6085e05393dd26924be57da7382f0cedabfc
+2026-12-14T10:18:48.0643140Z ##[group]Removing auth
+2026-12-14T10:18:48.0643476Z Removing SSH command configuration
+2026-12-14T10:18:48.0650736Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:18:48.0951192Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-14T10:18:48.5760571Z Removing HTTP extra header
+2026-12-14T10:18:48.5769206Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:18:48.6070638Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-14T10:18:49.0778245Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:18:49.0785172Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:18:49.1051649Z includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-14T10:18:49.1053050Z includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-14T10:18:49.1053531Z includeif.gitdir:/github/workspace/.git.path
+2026-12-14T10:18:49.1053801Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T10:18:49.1089869Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-14T10:18:49.1356106Z D:\a\_temp\git-credentials-f87ada80-f2b8-4da0-9d07-88e2c100a064.config
+2026-12-14T10:18:49.1395748Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path D\:\\a\\_temp\\git\-credentials\-f87ada80\-f2b8\-4da0\-9d07\-88e2c100a064\.config
+2026-12-14T10:18:49.1869871Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-14T10:18:49.2138442Z D:\a\_temp\git-credentials-f87ada80-f2b8-4da0-9d07-88e2c100a064.config
+2026-12-14T10:18:49.2181993Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-f87ada80\-f2b8\-4da0\-9d07\-88e2c100a064\.config
+2026-12-14T10:18:49.2497991Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-14T10:18:49.2777973Z /github/runner_temp/git-credentials-f87ada80-f2b8-4da0-9d07-88e2c100a064.config
+2026-12-14T10:18:49.2818994Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-f87ada80\-f2b8\-4da0\-9d07\-88e2c100a064\.config
+2026-12-14T10:18:49.3125994Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T10:18:49.3380527Z /github/runner_temp/git-credentials-f87ada80-f2b8-4da0-9d07-88e2c100a064.config
+2026-12-14T10:18:49.3414631Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-f87ada80\-f2b8\-4da0\-9d07\-88e2c100a064\.config
+2026-12-14T10:18:49.3701327Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-14T10:18:49.8733407Z Removing credentials config 'D:\a\_temp\git-credentials-f87ada80-f2b8-4da0-9d07-88e2c100a064.config'
+2026-12-14T10:18:49.8743241Z ##[endgroup]
+2026-12-14T10:18:49.9088587Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-14T10:18:49.9088940Z with:
+2026-12-14T10:18:49.9089120Z   python-version-file: .python-version
+2026-12-14T10:18:49.9089330Z   check-latest: false
+2026-12-14T10:18:49.9091148Z   token: ***
+2026-12-14T10:18:49.9091394Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-14T10:18:49.9091685Z   update-environment: true
+2026-12-14T10:18:49.9091862Z   allow-prereleases: false
+2026-12-14T10:18:49.9092041Z   freethreaded: false
+2026-12-14T10:18:49.9092200Z env:
+2026-12-14T10:18:49.9092353Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:18:49.9092572Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:18:49.9092756Z ##[endgroup]
+2026-12-14T10:18:50.0290256Z Resolved .python-version as 3.14
+2026-12-14T10:18:50.0291462Z ##[group]Installed versions
+2026-12-14T10:18:50.1603981Z Successfully set up CPython (3.14.10)
+2026-12-14T10:18:50.1604584Z ##[endgroup]
+2026-12-14T10:18:50.1861369Z ##[group]Run umati/UA-for-Industrial-Joining-Technologies/.github/actions/setup-uv-pypi@a2ae6085e05393dd26924be57da7382f0cedabfc
+2026-12-14T10:18:50.1861876Z env:
+2026-12-14T10:18:50.1862039Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:18:50.1862247Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:18:50.1862501Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:50.1862861Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-14T10:18:50.1863206Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:50.1863512Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:50.1863799Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:50.1864036Z ##[endgroup]
+2026-12-14T10:18:50.1910168Z ##[start-action display=Install pinned uv from PyPI;id=__self.__run]
+2026-12-14T10:18:50.2031138Z ##[group]Run set -euo pipefail
+2026-12-14T10:18:50.2031661Z set -euo pipefail
+2026-12-14T10:18:50.2031901Z pin_file="${GITHUB_WORKSPACE}/.uv-version"
+2026-12-14T10:18:50.2032156Z if [[ ! -f "${pin_file}" ]]; then
+2026-12-14T10:18:50.2032375Z   echo "Missing ${pin_file}" >&2
+2026-12-14T10:18:50.2032575Z   exit 1
+2026-12-14T10:18:50.2032732Z fi
+2026-12-14T10:18:50.2032923Z version="$(tr -d '[:space:]' < "${pin_file}")"
+2026-12-14T10:18:50.2033229Z if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([a-zA-Z0-9._+-]*)?$ ]]; then
+2026-12-14T10:18:50.2033566Z   echo "Invalid .uv-version contents: '${version}'" >&2
+2026-12-14T10:18:50.2033807Z   exit 1
+2026-12-14T10:18:50.2033949Z fi
+2026-12-14T10:18:50.2034212Z python -m pip install --disable-pip-version-check --no-input "uv==${version}"
+2026-12-14T10:18:50.2034564Z installed="$(uv --version | awk '{print $2}')"
+2026-12-14T10:18:50.2034823Z if [[ "${installed}" != "${version}" ]]; then
+2026-12-14T10:18:50.2035081Z   echo "Expected uv ${version}, got ${installed}" >&2
+2026-12-14T10:18:50.2035315Z   exit 1
+2026-12-14T10:18:50.2035452Z fi
+2026-12-14T10:18:50.2035619Z echo "Installed uv ${installed} from PyPI"
+2026-12-14T10:18:50.2146352Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-14T10:18:50.2146722Z env:
+2026-12-14T10:18:50.2146922Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:18:50.2147154Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:18:50.2147420Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:50.2147778Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-14T10:18:50.2148120Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:50.2148422Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:50.2148729Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:50.2148974Z ##[endgroup]
+2026-12-14T10:18:55.7806247Z Collecting uv==0.13.12
+2026-12-14T10:18:55.8644528Z   Downloading uv-0.13.12-py3-none-win_amd64.whl.metadata (11 kB)
+2026-12-14T10:18:55.9137926Z Downloading uv-0.13.12-py3-none-win_amd64.whl (15.8 MB)
+2026-12-14T10:18:56.0973448Z    ---------------------------------------- 15.8/15.8 MB 108.6 MB/s  0:00:00
+2026-12-14T10:18:56.3861796Z Installing collected packages: uv
+2026-12-14T10:18:56.5258661Z Successfully installed uv-0.13.12
+2026-12-14T10:18:57.3169623Z Installed uv 0.13.12 from PyPI
+2026-12-14T10:18:57.3223887Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=7131]
+2026-12-14T10:18:57.3360637Z ##[group]Run uv sync --locked
+2026-12-14T10:18:57.3360974Z uv sync --locked
+2026-12-14T10:18:57.3361259Z "$pwd\.venv\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Append
+2026-12-14T10:18:57.3361639Z "VIRTUAL_ENV=$pwd\.venv" | Out-File -FilePath $env:GITHUB_ENV -Append
+2026-12-14T10:18:57.3362024Z pip install -r ../../../OPC_UA_Servers/Release2/tests/requirements.txt
+2026-12-14T10:18:58.1369601Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T10:18:58.1369924Z env:
+2026-12-14T10:18:58.1370103Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:18:58.1370324Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:18:58.1370709Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:58.1371294Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-14T10:18:58.1371871Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:58.1372461Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:58.1372958Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:18:58.1373319Z ##[endgroup]
+2026-12-14T10:18:58.5522740Z Using CPython 3.14.10 interpreter at: C:\hostedtoolcache\windows\Python\3.14.10\x64\python3.exe
+2026-12-14T10:18:58.5524238Z Creating virtual environment at: .venv
+2026-12-14T10:18:58.5762384Z Resolved 73 packages in 1ms
+2026-12-14T10:18:58.7279528Z Downloading pip (1.9MiB)
+2026-12-14T10:18:58.7526084Z Downloading virtualenv (2.9MiB)
+2026-12-14T10:18:58.7531698Z Downloading pygments (1.2MiB)
+2026-12-14T10:18:58.7539615Z Downloading pyright (5.9MiB)
+2026-12-14T10:18:58.7560024Z Downloading mypy (11.0MiB)
+2026-12-14T10:18:58.7572838Z Downloading cryptography (3.8MiB)
+2026-12-14T10:18:58.7625422Z Downloading ruff (9.9MiB)
+2026-12-14T10:18:58.7978305Z Downloading ast-serialize (1.1MiB)
+2026-12-14T10:19:02.9003687Z  Downloaded ast-serialize
+2026-12-14T10:19:03.0253597Z  Downloaded virtualenv
+2026-12-14T10:19:03.0778049Z  Downloaded ruff
+2026-12-14T10:19:03.2302326Z  Downloaded cryptography
+2026-12-14T10:19:03.4695092Z  Downloaded pygments
+2026-12-14T10:19:03.5567481Z  Downloaded pip
+2026-12-14T10:19:05.5039098Z  Downloaded mypy
+2026-12-14T10:19:07.6632791Z  Downloaded pyright
+2026-12-14T10:19:07.6668910Z Prepared 72 packages in 9.08s
+2026-12-14T10:19:07.6700929Z warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+2026-12-14T10:19:07.6702010Z          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+2026-12-14T10:19:07.6708056Z          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+2026-12-14T10:19:12.4777837Z Installed 72 packages in 4.81s
+2026-12-14T10:19:12.4779197Z  + aiosqlite==0.22.1
+2026-12-14T10:19:12.4780274Z  + anyio==4.16.0
+2026-12-14T10:19:12.4781369Z  + ast-serialize==0.13.1
+2026-12-14T10:19:12.4782351Z  + asyncua==2.1.0
+2026-12-14T10:19:12.4783370Z  + bandit==1.9.4
+2026-12-14T10:19:12.4784262Z  + boolean-py==5.0
+2026-12-14T10:19:12.4785424Z  + cachecontrol==0.15.0
+2026-12-14T10:19:12.4786477Z  + certifi==2026.11.20
+2026-12-14T10:19:12.4787769Z  + cffi==2.1.1
+2026-12-14T10:19:12.4788774Z  + cfgv==3.5.0
+2026-12-14T10:19:12.4789788Z  + charset-normalizer==3.5.3
+2026-12-14T10:19:12.4790852Z  + colorama==0.4.6
+2026-12-14T10:19:12.4791825Z  + coverage==7.18.0
+2026-12-14T10:19:12.4792800Z  + cryptography==51.0.1
+2026-12-14T10:19:12.4793704Z  + cyclonedx-python-lib==11.14.0
+2026-12-14T10:19:12.4794795Z  + defusedxml==0.7.1
+2026-12-14T10:19:12.4795769Z  + detect-secrets==1.5.0
+2026-12-14T10:19:12.4796742Z  + distlib==0.4.4
+2026-12-14T10:19:12.4797769Z  + et-xmlfile==2.0.0
+2026-12-14T10:19:12.4798747Z  + execnet==2.1.2
+2026-12-14T10:19:12.4799713Z  + filelock==4.3.3
+2026-12-14T10:19:12.4800694Z  + identify==2.6.20
+2026-12-14T10:19:12.4801546Z  + idna==3.21
+2026-12-14T10:19:12.4804974Z  + iniconfig==2.3.1
+2026-12-14T10:19:12.4805429Z  + jinja2==3.1.6
+2026-12-14T10:19:12.4805679Z  + librt==0.17.0
+2026-12-14T10:19:12.4806188Z  + license-expression==30.4.4
+2026-12-14T10:19:12.4806554Z  + markdown-it-py==4.3.0
+2026-12-14T10:19:12.4807820Z  + markupsafe==3.0.4
+2026-12-14T10:19:12.4808848Z  + mdurl==0.1.2
+2026-12-14T10:19:12.4809843Z  + msgpack==1.2.4
+2026-12-14T10:19:12.4810815Z  + mypy==2.4.1
+2026-12-14T10:19:12.4811825Z  + mypy-extensions==1.2.0
+2026-12-14T10:19:12.4812803Z  + nodeenv==1.12.0
+2026-12-14T10:19:12.4813722Z  + openpyxl==3.1.5
+2026-12-14T10:19:12.4814849Z  + packageurl-python==0.17.6
+2026-12-14T10:19:12.4815688Z  + packaging==26.4
+2026-12-14T10:19:12.4816657Z  + pathspec==1.1.1
+2026-12-14T10:19:12.4817637Z  + pip==26.3
+2026-12-14T10:19:12.4818667Z  + pip-api==0.0.35
+2026-12-14T10:19:12.4819686Z  + pip-audit==2.10.1
+2026-12-14T10:19:12.4820589Z  + pip-requirements-parser==32.0.1
+2026-12-14T10:19:12.4821683Z  + platformdirs==4.14.9
+2026-12-14T10:19:12.4822633Z  + pluggy==1.7.0
+2026-12-14T10:19:12.4823598Z  + pre-commit==4.7.0
+2026-12-14T10:19:12.4824628Z  + py-serializable==2.2.0
+2026-12-14T10:19:12.4825468Z  + pycparser==3.12
+2026-12-14T10:19:12.4826471Z  + pygments==2.21.0
+2026-12-14T10:19:12.4827438Z  + pyparsing==3.3.3
+2026-12-14T10:19:12.4828518Z  + pyright==1.1.414
+2026-12-14T10:19:12.4829511Z  + pytest==9.2.0
+2026-12-14T10:19:12.4830631Z  + pytest-asyncio==1.5.0
+2026-12-14T10:19:12.4831579Z  + pytest-cov==7.1.0
+2026-12-14T10:19:12.4832574Z  + pytest-html==4.2.0
+2026-12-14T10:19:12.4833509Z  + pytest-metadata==3.1.1
+2026-12-14T10:19:12.4834318Z  + pytest-timeout==2.4.0
+2026-12-14T10:19:12.4835515Z  + pytest-xdist==3.8.0
+2026-12-14T10:19:12.4836579Z  + python-dateutil==4.0.0
+2026-12-14T10:19:12.4837699Z  + python-discovery==1.9.10
+2026-12-14T10:19:12.4838489Z  + pytz==2026.6
+2026-12-14T10:19:12.4839450Z  + pyyaml==6.0.4
+2026-12-14T10:19:12.4840414Z  + requests==2.34.2
+2026-12-14T10:19:12.4841382Z  + rich==15.0.0
+2026-12-14T10:19:12.4842364Z  + ruff==0.17.6
+2026-12-14T10:19:12.4843373Z  + sortedcontainers==2.4.0
+2026-12-14T10:19:12.4844366Z  + stevedore==5.10.0
+2026-12-14T10:19:12.4845313Z  + tomli==2.5.0
+2026-12-14T10:19:12.4846295Z  + tomli-w==1.2.0
+2026-12-14T10:19:12.4847268Z  + typing-extensions==4.16.0
+2026-12-14T10:19:12.4848168Z  + tzdata==2026.6
+2026-12-14T10:19:12.4849144Z  + urllib3==2.8.0
+2026-12-14T10:19:12.4850134Z  + virtualenv==21.16.0
+2026-12-14T10:19:13.8140876Z Collecting asyncua==2.1.0 (from -r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-14T10:19:13.8788166Z   Downloading asyncua-2.1.0-py3-none-any.whl.metadata (9.5 kB)
+2026-12-14T10:19:14.0921796Z Collecting cryptography>=50.0.0 (from -r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 4))
+2026-12-14T10:19:14.1077323Z   Downloading cryptography-51.0.1-cp311-abi3-win_amd64.whl.metadata (4.5 kB)
+2026-12-14T10:19:14.1560949Z Collecting pyOpenSSL>=26.4.0 (from -r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 5))
+2026-12-14T10:19:14.1715014Z   Downloading pyopenssl-26.5.1-py3-none-any.whl.metadata (23 kB)
+2026-12-14T10:19:14.2284502Z Collecting idna>=3.15 (from -r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 6))
+2026-12-14T10:19:14.2461647Z   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+2026-12-14T10:19:14.2960481Z Collecting aiosqlite (from asyncua==2.1.0->-r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-14T10:19:14.3114303Z   Downloading aiosqlite-0.22.1-py3-none-any.whl.metadata (4.3 kB)
+2026-12-14T10:19:14.3609629Z Collecting anyio (from asyncua==2.1.0->-r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-14T10:19:14.3768324Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-14T10:19:14.4249939Z Collecting python-dateutil (from asyncua==2.1.0->-r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-14T10:19:14.4406450Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-12-14T10:19:14.5112934Z Collecting pytz (from asyncua==2.1.0->-r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-14T10:19:14.5270178Z   Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+2026-12-14T10:19:14.5855429Z Collecting sortedcontainers (from asyncua==2.1.0->-r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-14T10:19:14.6032132Z   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+2026-12-14T10:19:14.6577991Z Collecting typing-extensions (from asyncua==2.1.0->-r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-14T10:19:14.6733486Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-14T10:19:14.7866951Z Collecting cffi>=2.0.0 (from cryptography>=50.0.0->-r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 4))
+2026-12-14T10:19:14.8023774Z   Downloading cffi-2.1.1-cp314-cp314-win_amd64.whl.metadata (2.6 kB)
+2026-12-14T10:19:14.9010822Z Collecting pycparser (from cffi>=2.0.0->cryptography>=50.0.0->-r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 4))
+2026-12-14T10:19:14.9167934Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-14T10:19:14.9697293Z Collecting tzdata (from python-dateutil->asyncua==2.1.0->-r ../../../OPC_UA_Servers/Release2/tests/requirements.txt (line 3))
+2026-12-14T10:19:14.9854427Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-14T10:19:15.0212103Z Downloading asyncua-2.1.0-py3-none-any.whl (890 kB)
+2026-12-14T10:19:15.0981851Z    ---------------------------------------- 890.6/890.6 kB 16.9 MB/s  0:00:00
+2026-12-14T10:19:15.1164944Z Downloading cryptography-51.0.1-cp311-abi3-win_amd64.whl (4.0 MB)
+2026-12-14T10:19:15.1703342Z    ---------------------------------------- 4.0/4.0 MB 73.3 MB/s  0:00:00
+2026-12-14T10:19:15.1876265Z Downloading pyopenssl-26.5.1-py3-none-any.whl (56 kB)
+2026-12-14T10:19:15.2189175Z Downloading idna-3.22-py3-none-any.whl (70 kB)
+2026-12-14T10:19:15.2531709Z Downloading cffi-2.1.1-cp314-cp314-win_amd64.whl (187 kB)
+2026-12-14T10:19:15.2957031Z Downloading aiosqlite-0.22.1-py3-none-any.whl (17 kB)
+2026-12-14T10:19:15.3249666Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-14T10:19:15.3576724Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-14T10:19:15.3883247Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-14T10:19:15.4248100Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-12-14T10:19:15.4548642Z Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+2026-12-14T10:19:15.4898561Z Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+2026-12-14T10:19:15.5213463Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-14T10:19:15.6426836Z Installing collected packages: sortedcontainers, pytz, tzdata, typing-extensions, pycparser, idna, aiosqlite, python-dateutil, cffi, anyio, cryptography, pyOpenSSL, asyncua
+2026-12-14T10:19:20.0825943Z 
+2026-12-14T10:19:20.0845113Z Successfully installed aiosqlite-0.22.1 anyio-4.16.0 asyncua-2.1.0 cffi-2.1.1 cryptography-51.0.1 idna-3.22 pyOpenSSL-26.5.1 pycparser-3.12 python-dateutil-4.0.0 pytz-2026.6 sortedcontainers-2.4.0 typing-extensions-4.16.0 tzdata-2026.6
+2026-12-14T10:19:20.0857892Z 
+2026-12-14T10:19:20.0859593Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2026-12-14T10:19:20.0860391Z [notice] To update, run: python.exe -m pip install --upgrade pip
+2026-12-14T10:19:20.2356908Z ##[group]Run Expand-Archive `
+2026-12-14T10:19:20.2357207Z Expand-Archive `
+2026-12-14T10:19:20.2357491Z   -Path "OPC_UA_Servers\Release2\OPC_UA_IJT_Server_Simulator.zip" `
+2026-12-14T10:19:20.2357823Z   -DestinationPath "OPC_UA_Servers\Release2\" `
+2026-12-14T10:19:20.2358054Z   -Force
+2026-12-14T10:19:20.2423544Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T10:19:20.2423830Z env:
+2026-12-14T10:19:20.2424001Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:19:20.2424221Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:19:20.2424480Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:20.2424829Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-14T10:19:20.2425180Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:20.2425540Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:20.2425849Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:20.2426378Z   VIRTUAL_ENV: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client\.venv
+2026-12-14T10:19:20.2426859Z ##[endgroup]
+2026-12-14T10:19:20.9730485Z ##[group]Run python scripts/start_server_on_port.py `
+2026-12-14T10:19:20.9741478Z python scripts/start_server_on_port.py `
+2026-12-14T10:19:20.9741743Z   --port 40462 `
+2026-12-14T10:19:20.9741967Z   --diagnostics-dir test-results/readiness
+2026-12-14T10:19:20.9801744Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T10:19:20.9802025Z env:
+2026-12-14T10:19:20.9802215Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:19:20.9802657Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:19:20.9802937Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:20.9803299Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-14T10:19:20.9803662Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:20.9803991Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:20.9804711Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:20.9805257Z   VIRTUAL_ENV: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client\.venv
+2026-12-14T10:19:20.9805737Z ##[endgroup]
+2026-12-14T10:19:23.4389556Z ==> Starting OPC UA server on port 40462
+2026-12-14T10:19:23.4390100Z     Source : OPC_UA_Servers\Release2\OPC_UA_IJT_Server_Simulator
+2026-12-14T10:19:23.4390694Z     Copy   : D:\a\_temp\ijt-sim\server_40462
+2026-12-14T10:19:23.4390961Z     Server directory copied.
+2026-12-14T10:19:23.4391190Z     Patched serverEndpointTCPPort: 40451 -> 40462
+2026-12-14T10:19:23.4391437Z     EXE: opcua_ijt_demo_application.exe
+2026-12-14T10:19:23.4391651Z     Server started (PID 4716)
+2026-12-14T10:19:23.4392106Z     Port 40462 ready after 2.1s � server ready.
+2026-12-14T10:19:23.4392416Z     Exported SERVER_PID, OPCUA_SERVER_PORT, OPCUA_SERVER_URL to GITHUB_ENV.
+2026-12-14T10:19:23.5493036Z ##[group]Run New-Item -ItemType Directory -Force -Path test-results | Out-Null
+2026-12-14T10:19:23.5493625Z New-Item -ItemType Directory -Force -Path test-results | Out-Null
+2026-12-14T10:19:23.5494054Z python OPC_UA_Servers/Release2/tests/smoke_test.py `
+2026-12-14T10:19:23.5494368Z   --tcp-timeout 30 `
+2026-12-14T10:19:23.5494617Z   --junitxml test-results/smoke-sanity.xml
+2026-12-14T10:19:23.5551205Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T10:19:23.5551622Z env:
+2026-12-14T10:19:23.5551807Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:19:23.5552064Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:19:23.5552374Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:23.5552808Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-14T10:19:23.5553226Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:23.5553627Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:23.5554001Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:23.5554676Z   VIRTUAL_ENV: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client\.venv
+2026-12-14T10:19:23.5555268Z   SERVER_PID: 4716
+2026-12-14T10:19:23.5555440Z   OPCUA_SERVER_PORT: 40462
+2026-12-14T10:19:23.5555675Z   OPCUA_SERVER_URL: opc.tcp://localhost:40462
+2026-12-14T10:19:23.5555934Z ##[endgroup]
+2026-12-14T10:19:28.2872090Z 
+2026-12-14T10:19:28.2873351Z OPC UA IJT Server � Smoke Tests
+2026-12-14T10:19:28.2873784Z   Endpoint : opc.tcp://localhost:40462
+2026-12-14T10:19:28.2874070Z   Timeout  : 30s
+2026-12-14T10:19:28.2874337Z ------------------------------------------------------------
+2026-12-14T10:19:28.2874918Z   [OK]  TCP port reachable  (port 40462 is open)
+2026-12-14T10:19:28.2875471Z   [OK]  OPC UA session  (OPC UA session established)
+2026-12-14T10:19:28.2875990Z   [OK]  Server CurrentTime  (CurrentTime = 2026-12-14 10:19:28.269177+00:00)
+2026-12-14T10:19:28.2876560Z   [OK]  Namespace array  (9 namespaces, all IJT URIs present)
+2026-12-14T10:19:28.2877335Z   [OK]  TighteningSystem node  (TighteningSystem found (QualifiedName(NamespaceIndex=1, Name='TighteningSystem')))
+2026-12-14T10:19:28.2878113Z   [OK]  Simulations node  (Simulations node has 2 method(s))
+2026-12-14T10:19:28.2878616Z   [OK]  ResultManagement node  (ResultManagement node present)
+2026-12-14T10:19:28.2880154Z   [OK]  AssetManagement node  (AssetManagement node present)
+2026-12-14T10:19:28.2880751Z   [OK]  JoiningProcessManagement node  (JoiningProcessManagement node present)
+2026-12-14T10:19:28.2881360Z   [OK]  JointManagement node  (JointManagement node present)
+2026-12-14T10:19:28.2881819Z ------------------------------------------------------------
+2026-12-14T10:19:28.2882190Z   10/10 passed
+2026-12-14T10:19:28.2882343Z 
+2026-12-14T10:19:28.4245990Z ##[group]Run python -m pytest `
+2026-12-14T10:19:28.4246316Z python -m pytest `
+2026-12-14T10:19:28.4246639Z   specification_tests/ assets/ joining_process/ results/ joint/ events/ common/ `
+2026-12-14T10:19:28.4246999Z   -v --tb=short -rs --timeout=120 `
+2026-12-14T10:19:28.4247229Z   --durations=30 `
+2026-12-14T10:19:28.4247449Z   --junitxml=test-results/pytest.xml `
+2026-12-14T10:19:28.4247752Z   --html=test-results/report.html --self-contained-html
+2026-12-14T10:19:28.4311408Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T10:19:28.4311677Z env:
+2026-12-14T10:19:28.4311847Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:19:28.4312068Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:19:28.4312327Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:28.4312715Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-14T10:19:28.4313051Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:28.4313353Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:28.4313646Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:19:28.4314220Z   VIRTUAL_ENV: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client\.venv
+2026-12-14T10:19:28.4314687Z   SERVER_PID: 4716
+2026-12-14T10:19:28.4314853Z   OPCUA_SERVER_PORT: 40462
+2026-12-14T10:19:28.4315078Z   OPCUA_SERVER_URL: opc.tcp://localhost:40462
+2026-12-14T10:19:28.4315721Z   OPCUA_CAPABILITIES_FILE: target_server_cu_profiles/simulator.sut.yaml
+2026-12-14T10:19:28.4316008Z ##[endgroup]
+2026-12-14T10:19:32.6932465Z ============================= test session starts =============================
+2026-12-14T10:19:32.6933286Z platform win32 -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client\.venv\Scripts\python.exe
+2026-12-14T10:19:32.6934696Z metadata: {'Python': '3.14.10', 'Platform': 'Windows-2025Server-10.0.26100-SP0', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'anyio': '4.16.0', 'platformdirs': '4.14.9', 'asyncio': '1.5.0', 'cov': '7.1.0', 'html': '4.2.0', 'metadata': '3.1.1', 'timeout': '2.4.0', 'xdist': '3.8.0'}, 'CI': 'true', 'JAVA_HOME': 'C:\\hostedtoolcache\\windows\\Java_Temurin-Hotspot_jdk\\17.0.21-100000002\\x64'}
+2026-12-14T10:19:32.6935890Z rootdir: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client
+2026-12-14T10:19:32.6936344Z configfile: pyproject.toml
+2026-12-14T10:19:32.6936714Z plugins: anyio-4.16.0, platformdirs-4.14.9, asyncio-1.5.0, cov-7.1.0, html-4.2.0, metadata-3.1.1, timeout-2.4.0, xdist-3.8.0
+2026-12-14T10:19:32.6937293Z asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=session
+2026-12-14T10:19:32.6937673Z timeout: 120.0s
+2026-12-14T10:19:32.6937833Z timeout method: thread
+2026-12-14T10:19:32.6938001Z timeout func_only: False
+2026-12-14T10:19:33.8273596Z collecting ... collected 1075 items
+2026-12-14T10:19:33.8273918Z 
+2026-12-14T10:19:39.1001207Z specification_tests/test_asset_identifier_methods.py::test_send_identifier_methods_present_in_method_set[SendIdentifiers] PASSED [  0%]
+2026-12-14T10:19:39.1061557Z specification_tests/test_asset_identifier_methods.py::test_send_identifier_methods_present_in_method_set[SendTextIdentifiers] PASSED [  0%]
+2026-12-14T10:19:39.1118903Z specification_tests/test_asset_identifier_methods.py::test_get_identifiers_method_present_in_method_set PASSED [  0%]
+2026-12-14T10:19:39.1175618Z specification_tests/test_asset_identifier_methods.py::test_reset_identifiers_method_present_in_method_set PASSED [  0%]
+2026-12-14T10:19:41.1985808Z specification_tests/test_asset_identifier_methods.py::test_get_identifiers_callable PASSED [  0%]
+2026-12-14T10:19:41.2249850Z specification_tests/test_asset_identifier_methods.py::test_get_identifiers_returns_list_or_none PASSED [  0%]
+2026-12-14T10:19:43.2987985Z specification_tests/test_asset_identifier_methods.py::test_reset_identifiers_callable PASSED [  0%]
+2026-12-14T10:19:43.3265151Z specification_tests/test_asset_identifier_methods.py::test_reset_identifiers_returns_status_output PASSED [  0%]
+2026-12-14T10:19:43.3546709Z specification_tests/test_asset_identifier_methods.py::test_send_text_identifiers_callable PASSED [  0%]
+2026-12-14T10:19:43.8021104Z specification_tests/test_asset_identifier_methods.py::test_send_text_then_get_then_reset_round_trip PASSED [  0%]
+2026-12-14T10:19:43.8100517Z specification_tests/test_asset_joining_variable_nodes.py::test_cable_length_physical_quantity_via_has_component PASSED [  1%]
+2026-12-14T10:19:43.8156080Z specification_tests/test_asset_joining_variable_nodes.py::test_cable_length_enum_strings_accessible PASSED [  1%]
+2026-12-14T10:19:43.8216553Z specification_tests/test_asset_joining_variable_nodes.py::test_feeder_feeding_speed_physical_quantity_via_has_component PASSED [  1%]
+2026-12-14T10:19:43.8272113Z specification_tests/test_asset_joining_variable_nodes.py::test_feeder_feeding_speed_enum_strings_accessible PASSED [  1%]
+2026-12-14T10:19:43.8332586Z specification_tests/test_asset_joining_variable_nodes.py::test_battery_nominal_voltage_physical_quantity_via_has_component PASSED [  1%]
+2026-12-14T10:19:43.8389281Z specification_tests/test_asset_joining_variable_nodes.py::test_battery_nominal_voltage_enum_strings_accessible PASSED [  1%]
+2026-12-14T10:19:43.8454147Z specification_tests/test_asset_joining_variable_nodes.py::test_battery_nominal_voltage_engineering_unit_is_volt PASSED [  1%]
+2026-12-14T10:19:43.8503935Z specification_tests/test_asset_joining_variable_nodes.py::test_battery_capacity_physical_quantity_via_has_component PASSED [  1%]
+2026-12-14T10:19:43.8564999Z specification_tests/test_asset_joining_variable_nodes.py::test_battery_capacity_enum_strings_accessible PASSED [  1%]
+2026-12-14T10:19:43.8634676Z specification_tests/test_asset_joining_variable_nodes.py::test_battery_capacity_physical_quantity_is_other PASSED [  1%]
+2026-12-14T10:19:43.8698867Z specification_tests/test_asset_joining_variable_nodes.py::test_battery_capacity_engineering_unit_is_ampere_hour PASSED [  1%]
+2026-12-14T10:19:43.8760042Z specification_tests/test_asset_joining_variable_nodes.py::test_power_supply_nominal_power_physical_quantity_via_has_component PASSED [  2%]
+2026-12-14T10:19:43.8817033Z specification_tests/test_asset_joining_variable_nodes.py::test_power_supply_nominal_power_enum_strings_accessible PASSED [  2%]
+2026-12-14T10:19:43.8866901Z specification_tests/test_asset_joining_variable_nodes.py::test_power_supply_actual_power_physical_quantity_via_has_component PASSED [  2%]
+2026-12-14T10:19:43.8922560Z specification_tests/test_asset_joining_variable_nodes.py::test_power_supply_actual_power_enum_strings_accessible PASSED [  2%]
+2026-12-14T10:19:43.8984456Z specification_tests/test_asset_joining_variable_nodes.py::test_sensor_measured_value_physical_quantity_via_has_component PASSED [  2%]
+2026-12-14T10:19:43.9040420Z specification_tests/test_asset_joining_variable_nodes.py::test_sensor_measured_value_enum_strings_accessible PASSED [  2%]
+2026-12-14T10:19:43.9088999Z specification_tests/test_asset_joining_variable_nodes.py::test_sensor_measured_value_is_navigable PASSED [  2%]
+2026-12-14T10:19:43.9151680Z specification_tests/test_asset_joining_variable_nodes.py::test_tool_max_torque_physical_quantity_via_has_component PASSED [  2%]
+2026-12-14T10:19:43.9202798Z specification_tests/test_asset_joining_variable_nodes.py::test_tool_min_torque_physical_quantity_via_has_component PASSED [  2%]
+2026-12-14T10:19:43.9253355Z specification_tests/test_asset_joining_variable_nodes.py::test_tool_max_speed_physical_quantity_via_has_component PASSED [  2%]
+2026-12-14T10:19:43.9312421Z specification_tests/test_asset_joining_variable_nodes.py::test_tool_max_torque_enum_strings_accessible PASSED [  2%]
+2026-12-14T10:19:43.9330294Z specification_tests/test_asset_management.py::test_asset_management_addin_present PASSED [  3%]
+2026-12-14T10:19:43.9356874Z specification_tests/test_asset_management.py::test_asset_management_assets_folder_present PASSED [  3%]
+2026-12-14T10:19:43.9386428Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[Controllers] PASSED [  3%]
+2026-12-14T10:19:43.9416074Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[Tools] PASSED [  3%]
+2026-12-14T10:19:43.9445810Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[Batteries] PASSED [  3%]
+2026-12-14T10:19:43.9475439Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[Servos] PASSED [  3%]
+2026-12-14T10:19:43.9504184Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[Cables] PASSED [  3%]
+2026-12-14T10:19:43.9533852Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[Feeders] PASSED [  3%]
+2026-12-14T10:19:43.9562737Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[PowerSupplies] PASSED [  3%]
+2026-12-14T10:19:43.9592465Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[Sensors] PASSED [  3%]
+2026-12-14T10:19:43.9621906Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[MemoryDevices] PASSED [  4%]
+2026-12-14T10:19:43.9652568Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[Accessories] PASSED [  4%]
+2026-12-14T10:19:43.9681718Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[SubComponents] PASSED [  4%]
+2026-12-14T10:19:43.9711081Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[SoftwareComponents] PASSED [  4%]
+2026-12-14T10:19:43.9739996Z specification_tests/test_asset_management.py::test_all_asset_category_folders_present[VirtualStations] PASSED [  4%]
+2026-12-14T10:19:43.9766456Z specification_tests/test_asset_management.py::test_assets_folder_not_typed_as_joining_system PASSED [  4%]
+2026-12-14T10:19:43.9821904Z specification_tests/test_asset_management.py::test_browsing_absent_folder_returns_none PASSED [  4%]
+2026-12-14T10:19:43.9864854Z specification_tests/test_asset_management.py::test_controllers_folder_has_at_least_one_instance PASSED [  4%]
+2026-12-14T10:19:43.9896834Z specification_tests/test_asset_management.py::test_controller_implements_icontroller_type_interface PASSED [  4%]
+2026-12-14T10:19:43.9926428Z specification_tests/test_asset_management.py::test_all_controller_instances_have_identification PASSED [  4%]
+2026-12-14T10:19:43.9967344Z specification_tests/test_asset_management.py::test_controller_identification_has_manufacturer PASSED [  4%]
+2026-12-14T10:19:44.0006958Z specification_tests/test_asset_management.py::test_controller_identification_has_manufacturer_uri PASSED [  5%]
+2026-12-14T10:19:44.0046683Z specification_tests/test_asset_management.py::test_controller_identification_has_model PASSED [  5%]
+2026-12-14T10:19:44.0086027Z specification_tests/test_asset_management.py::test_controller_identification_has_device_class PASSED [  5%]
+2026-12-14T10:19:44.0126147Z specification_tests/test_asset_management.py::test_controller_identification_has_serial_number PASSED [  5%]
+2026-12-14T10:19:44.0165927Z specification_tests/test_asset_management.py::test_controller_identification_has_product_code PASSED [  5%]
+2026-12-14T10:19:44.0206214Z specification_tests/test_asset_management.py::test_controller_identification_has_product_instance_uri PASSED [  5%]
+2026-12-14T10:19:44.0247326Z specification_tests/test_asset_management.py::test_controller_identification_has_hardware_or_software_revision PASSED [  5%]
+2026-12-14T10:19:44.0276588Z specification_tests/test_asset_management.py::test_controller_has_parameters_node PASSED [  5%]
+2026-12-14T10:19:44.0313094Z specification_tests/test_asset_management.py::test_controller_parameters_has_type_property PASSED [  5%]
+2026-12-14T10:19:44.0340526Z specification_tests/test_asset_management.py::test_tools_folder_has_at_least_one_instance PASSED [  5%]
+2026-12-14T10:19:44.0367704Z specification_tests/test_asset_management.py::test_tool_implements_itool_type_interface PASSED [  5%]
+2026-12-14T10:19:44.0395312Z specification_tests/test_asset_management.py::test_all_tool_instances_have_identification PASSED [  6%]
+2026-12-14T10:19:44.0434279Z specification_tests/test_asset_management.py::test_tool_identification_has_serial_number PASSED [  6%]
+2026-12-14T10:19:44.0474264Z specification_tests/test_asset_management.py::test_tool_identification_has_manufacturer PASSED [  6%]
+2026-12-14T10:19:44.0513581Z specification_tests/test_asset_management.py::test_tool_identification_has_product_instance_uri PASSED [  6%]
+2026-12-14T10:19:44.0541931Z specification_tests/test_asset_management.py::test_tool_has_parameters_node PASSED [  6%]
+2026-12-14T10:19:44.0579835Z specification_tests/test_asset_management.py::test_tool_parameters_has_type_property PASSED [  6%]
+2026-12-14T10:19:44.0617858Z specification_tests/test_asset_management.py::test_servos_folder_has_at_least_one_instance PASSED [  6%]
+2026-12-14T10:19:44.0651532Z specification_tests/test_asset_management.py::test_servo_implements_iservo_type_interface PASSED [  6%]
+2026-12-14T10:19:44.0697548Z specification_tests/test_asset_management.py::test_servo_parameters_has_node_number PASSED [  6%]
+2026-12-14T10:19:44.0747230Z specification_tests/test_asset_management.py::test_memory_devices_folder_has_at_least_one_instance PASSED [  6%]
+2026-12-14T10:19:44.0786800Z specification_tests/test_asset_management.py::test_memory_device_implements_imemory_device_type_interface PASSED [  6%]
+2026-12-14T10:19:44.0818932Z specification_tests/test_asset_management.py::test_cables_folder_has_at_least_one_instance PASSED [  7%]
+2026-12-14T10:19:44.0853570Z specification_tests/test_asset_management.py::test_cable_implements_icable_type_interface PASSED [  7%]
+2026-12-14T10:19:44.0880911Z specification_tests/test_asset_management.py::test_power_supplies_folder_has_at_least_one_instance PASSED [  7%]
+2026-12-14T10:19:44.0917987Z specification_tests/test_asset_management.py::test_power_supply_implements_ipower_supply_type_interface PASSED [  7%]
+2026-12-14T10:19:44.0959965Z specification_tests/test_asset_management.py::test_power_supply_parameters_has_input_specification PASSED [  7%]
+2026-12-14T10:19:44.0986099Z specification_tests/test_asset_management.py::test_feeders_folder_has_at_least_one_instance PASSED [  7%]
+2026-12-14T10:19:44.1018846Z specification_tests/test_asset_management.py::test_feeder_implements_ifeeder_type_interface PASSED [  7%]
+2026-12-14T10:19:44.1062722Z specification_tests/test_asset_management.py::test_feeder_parameters_has_material PASSED [  7%]
+2026-12-14T10:19:44.1088600Z specification_tests/test_asset_management.py::test_batteries_folder_has_at_least_one_instance PASSED [  7%]
+2026-12-14T10:19:44.1139871Z specification_tests/test_asset_management.py::test_battery_parameters_has_nominal_voltage_and_capacity PASSED [  7%]
+2026-12-14T10:19:44.1165942Z specification_tests/test_asset_management.py::test_sensors_folder_has_at_least_one_instance PASSED [  8%]
+2026-12-14T10:19:44.1199616Z specification_tests/test_asset_management.py::test_sensor_implements_isensor_type_interface PASSED [  8%]
+2026-12-14T10:19:44.1237203Z specification_tests/test_asset_management.py::test_accessories_folder_has_at_least_one_instance PASSED [  8%]
+2026-12-14T10:19:44.1271023Z specification_tests/test_asset_management.py::test_accessory_implements_iaccessory_type_interface PASSED [  8%]
+2026-12-14T10:19:44.1309057Z specification_tests/test_asset_management.py::test_software_components_folder_has_at_least_one_instance PASSED [  8%]
+2026-12-14T10:19:44.1341542Z specification_tests/test_asset_management.py::test_software_implements_isoftware_type_interface PASSED [  8%]
+2026-12-14T10:19:44.1379455Z specification_tests/test_asset_management.py::test_sub_components_folder_has_at_least_one_instance PASSED [  8%]
+2026-12-14T10:19:44.1412492Z specification_tests/test_asset_management.py::test_sub_component_implements_isub_component_type_interface PASSED [  8%]
+2026-12-14T10:19:44.1449691Z specification_tests/test_asset_management.py::test_virtual_stations_folder_has_at_least_one_instance PASSED [  8%]
+2026-12-14T10:19:44.1482319Z specification_tests/test_asset_management.py::test_virtual_station_implements_ivirtual_station_type_interface PASSED [  8%]
+2026-12-14T10:19:44.1510456Z specification_tests/test_asset_management.py::test_asset_has_operation_counters_object[controllers_instances] PASSED [  8%]
+2026-12-14T10:19:44.1539066Z specification_tests/test_asset_management.py::test_asset_has_operation_counters_object[tools_instances] PASSED [  9%]
+2026-12-14T10:19:44.1574395Z specification_tests/test_asset_management.py::test_tool_operation_counters_has_operation_cycle_counter PASSED [  9%]
+2026-12-14T10:19:44.1616182Z specification_tests/test_asset_management.py::test_battery_operation_counters_has_operation_cycle_counter PASSED [  9%]
+2026-12-14T10:19:44.1668113Z specification_tests/test_asset_management.py::test_asset_health_has_device_health_property[controllers_instances] PASSED [  9%]
+2026-12-14T10:19:44.1719984Z specification_tests/test_asset_management.py::test_asset_health_has_device_health_property[tools_instances] PASSED [  9%]
+2026-12-14T10:19:44.1763137Z specification_tests/test_asset_management.py::test_asset_monitoring_health_has_device_health_property[controllers_instances] PASSED [  9%]
+2026-12-14T10:19:44.1808886Z specification_tests/test_asset_management.py::test_asset_monitoring_health_has_device_health_property[tools_instances] PASSED [  9%]
+2026-12-14T10:19:44.1863170Z specification_tests/test_asset_management.py::test_asset_maintenance_service_has_required_properties[controllers_instances] PASSED [  9%]
+2026-12-14T10:19:44.1916778Z specification_tests/test_asset_management.py::test_asset_maintenance_service_has_required_properties[tools_instances] PASSED [  9%]
+2026-12-14T10:19:44.1969155Z specification_tests/test_asset_management.py::test_asset_maintenance_calibration_has_required_properties[controllers_instances] PASSED [  9%]
+2026-12-14T10:19:44.2025489Z specification_tests/test_asset_management.py::test_asset_maintenance_calibration_has_required_properties[tools_instances] PASSED [  9%]
+2026-12-14T10:19:44.2065496Z specification_tests/test_asset_management.py::test_asset_identification_has_joining_technology_property[controllers_instances] PASSED [ 10%]
+2026-12-14T10:19:44.2105372Z specification_tests/test_asset_management.py::test_asset_identification_has_joining_technology_property[tools_instances] PASSED [ 10%]
+2026-12-14T10:19:44.2135187Z specification_tests/test_asset_management.py::test_asset_has_machinery_building_blocks[controllers_instances] PASSED [ 10%]
+2026-12-14T10:19:44.2163676Z specification_tests/test_asset_management.py::test_asset_has_machinery_building_blocks[tools_instances] PASSED [ 10%]
+2026-12-14T10:19:44.2191989Z specification_tests/test_asset_management.py::test_asset_has_monitoring_node[controllers_instances] PASSED [ 10%]
+2026-12-14T10:19:44.2220079Z specification_tests/test_asset_management.py::test_asset_has_monitoring_node[tools_instances] PASSED [ 10%]
+2026-12-14T10:19:44.2246732Z specification_tests/test_asset_management.py::test_controller_asset_associated_with_references PASSED [ 10%]
+2026-12-14T10:19:44.2292758Z specification_tests/test_asset_management.py::test_controller_product_instance_uri_unique_across_instances PASSED [ 10%]
+2026-12-14T10:19:46.2762437Z specification_tests/test_asset_management.py::test_controller_serial_number_write_rejected PASSED [ 10%]
+2026-12-14T10:19:46.2806858Z specification_tests/test_asset_management.py::test_tool_identification_has_device_class PASSED [ 10%]
+2026-12-14T10:19:46.2864704Z specification_tests/test_asset_management.py::test_tool_has_connected_property PASSED [ 10%]
+2026-12-14T10:19:46.2918686Z specification_tests/test_asset_management.py::test_tool_has_enabled_property PASSED [ 11%]
+2026-12-14T10:19:46.2966248Z specification_tests/test_asset_management.py::test_servo_identification_has_manufacturer PASSED [ 11%]
+2026-12-14T10:19:46.3018817Z specification_tests/test_asset_management.py::test_servo_identification_has_serial_number PASSED [ 11%]
+2026-12-14T10:19:46.3064877Z specification_tests/test_asset_management.py::test_memory_device_identification_has_manufacturer PASSED [ 11%]
+2026-12-14T10:19:46.3110649Z specification_tests/test_asset_management.py::test_memory_device_identification_has_serial_number PASSED [ 11%]
+2026-12-14T10:19:46.3157312Z specification_tests/test_asset_management.py::test_cable_identification_has_manufacturer PASSED [ 11%]
+2026-12-14T10:19:46.3210785Z specification_tests/test_asset_management.py::test_cable_identification_serial_number_is_non_empty PASSED [ 11%]
+2026-12-14T10:19:46.3257056Z specification_tests/test_asset_management.py::test_power_supply_identification_has_manufacturer PASSED [ 11%]
+2026-12-14T10:19:46.3303183Z specification_tests/test_asset_management.py::test_power_supply_identification_has_serial_number PASSED [ 11%]
+2026-12-14T10:19:46.3352508Z specification_tests/test_asset_management.py::test_feeder_identification_has_manufacturer PASSED [ 11%]
+2026-12-14T10:19:46.3396907Z specification_tests/test_asset_management.py::test_feeder_identification_has_serial_number PASSED [ 12%]
+2026-12-14T10:19:46.3440601Z specification_tests/test_asset_management.py::test_feeder_parameters_has_type_property PASSED [ 12%]
+2026-12-14T10:19:46.3476120Z specification_tests/test_asset_management.py::test_battery_implements_ibattery_type_interface PASSED [ 12%]
+2026-12-14T10:19:46.3524307Z specification_tests/test_asset_management.py::test_battery_identification_has_manufacturer PASSED [ 12%]
+2026-12-14T10:19:46.3569440Z specification_tests/test_asset_management.py::test_battery_identification_has_serial_number PASSED [ 12%]
+2026-12-14T10:19:46.3615248Z specification_tests/test_asset_management.py::test_sensor_identification_has_manufacturer PASSED [ 12%]
+2026-12-14T10:19:46.3662346Z specification_tests/test_asset_management.py::test_sensor_identification_has_serial_number PASSED [ 12%]
+2026-12-14T10:19:46.3705588Z specification_tests/test_asset_management.py::test_sensor_parameters_has_type_property PASSED [ 12%]
+2026-12-14T10:19:46.3751812Z specification_tests/test_asset_management.py::test_accessory_identification_has_manufacturer PASSED [ 12%]
+2026-12-14T10:19:46.3799586Z specification_tests/test_asset_management.py::test_accessory_identification_has_serial_number PASSED [ 12%]
+2026-12-14T10:19:46.3842928Z specification_tests/test_asset_management.py::test_accessory_parameters_has_type_property PASSED [ 12%]
+2026-12-14T10:19:46.3888868Z specification_tests/test_asset_management.py::test_software_identification_has_manufacturer PASSED [ 13%]
+2026-12-14T10:19:46.3941017Z specification_tests/test_asset_management.py::test_software_identification_has_software_revision PASSED [ 13%]
+2026-12-14T10:19:46.3988005Z specification_tests/test_asset_management.py::test_sub_component_identification_has_manufacturer PASSED [ 13%]
+2026-12-14T10:19:46.4034449Z specification_tests/test_asset_management.py::test_sub_component_identification_has_serial_number PASSED [ 13%]
+2026-12-14T10:19:46.4078072Z specification_tests/test_asset_management.py::test_sub_component_parameters_has_type_property PASSED [ 13%]
+2026-12-14T10:19:46.4116851Z specification_tests/test_asset_management.py::test_operation_counters_has_machinery_counter_type_definition[controllers_instances] PASSED [ 13%]
+2026-12-14T10:19:46.4153109Z specification_tests/test_asset_management.py::test_operation_counters_has_machinery_counter_type_definition[tools_instances] PASSED [ 13%]
+2026-12-14T10:19:46.4224836Z specification_tests/test_asset_management.py::test_operation_counters_values_are_non_negative[controllers_instances] PASSED [ 13%]
+2026-12-14T10:19:46.4297490Z specification_tests/test_asset_management.py::test_operation_counters_values_are_non_negative[tools_instances] PASSED [ 13%]
+2026-12-14T10:19:46.4339833Z specification_tests/test_asset_management.py::test_tool_operation_cycle_counter_value_is_non_negative PASSED [ 13%]
+2026-12-14T10:19:46.4381970Z specification_tests/test_asset_management.py::test_controller_operation_cycle_counter_is_valid_when_present PASSED [ 13%]
+2026-12-14T10:19:46.4431108Z specification_tests/test_asset_management.py::test_battery_operation_cycle_counter_value_is_non_negative PASSED [ 14%]
+2026-12-14T10:19:46.4472984Z specification_tests/test_asset_management.py::test_tool_operation_cycle_counter_is_valid_under_common_operation_counters PASSED [ 14%]
+2026-12-14T10:19:46.4532819Z specification_tests/test_asset_management.py::test_asset_health_device_health_value_is_valid_enumeration[controllers_instances] PASSED [ 14%]
+2026-12-14T10:19:46.4592344Z specification_tests/test_asset_management.py::test_asset_health_device_health_value_is_valid_enumeration[tools_instances] PASSED [ 14%]
+2026-12-14T10:19:46.4653014Z specification_tests/test_asset_management.py::test_asset_health_device_health_is_normal_when_no_faults[controllers_instances] PASSED [ 14%]
+2026-12-14T10:19:46.4713959Z specification_tests/test_asset_management.py::test_asset_health_device_health_is_normal_when_no_faults[tools_instances] PASSED [ 14%]
+2026-12-14T10:19:46.4770227Z specification_tests/test_asset_management.py::test_asset_monitoring_health_device_health_is_readable[controllers_instances] PASSED [ 14%]
+2026-12-14T10:19:46.4821735Z specification_tests/test_asset_management.py::test_asset_monitoring_health_device_health_is_readable[tools_instances] PASSED [ 14%]
+2026-12-14T10:19:46.4866421Z specification_tests/test_asset_management.py::test_asset_maintenance_service_next_service_date_is_in_future[controllers_instances] PASSED [ 14%]
+2026-12-14T10:19:46.4911052Z specification_tests/test_asset_management.py::test_asset_maintenance_service_next_service_date_is_in_future[tools_instances] PASSED [ 14%]
+2026-12-14T10:19:46.4955433Z specification_tests/test_asset_management.py::test_asset_maintenance_calibration_value_is_present[controllers_instances] PASSED [ 14%]
+2026-12-14T10:19:46.4998440Z specification_tests/test_asset_management.py::test_asset_maintenance_calibration_value_is_present[tools_instances] PASSED [ 15%]
+2026-12-14T10:19:46.5044197Z specification_tests/test_asset_management.py::test_asset_maintenance_calibration_next_calibration_date_in_future[controllers_instances] PASSED [ 15%]
+2026-12-14T10:19:46.5093970Z specification_tests/test_asset_management.py::test_asset_maintenance_calibration_next_calibration_date_in_future[tools_instances] PASSED [ 15%]
+2026-12-14T10:19:46.5149985Z specification_tests/test_asset_management.py::test_asset_has_connected_property[controllers_instances] PASSED [ 15%]
+2026-12-14T10:19:46.5210229Z specification_tests/test_asset_management.py::test_asset_has_connected_property[tools_instances] PASSED [ 15%]
+2026-12-14T10:19:46.5265826Z specification_tests/test_asset_management.py::test_asset_has_enabled_property[controllers_instances] PASSED [ 15%]
+2026-12-14T10:19:46.5322929Z specification_tests/test_asset_management.py::test_asset_has_enabled_property[tools_instances] PASSED [ 15%]
+2026-12-14T10:19:46.5396602Z specification_tests/test_asset_management.py::test_tool_and_controller_joining_technology_is_non_zero PASSED [ 15%]
+2026-12-14T10:19:46.5449156Z specification_tests/test_asset_management.py::test_joining_technology_invalid_integer_write_rejected PASSED [ 15%]
+2026-12-14T10:19:46.5485248Z specification_tests/test_asset_management.py::test_machinery_building_blocks_has_correct_type_definition[controllers_instances] PASSED [ 15%]
+2026-12-14T10:19:46.5521968Z specification_tests/test_asset_management.py::test_machinery_building_blocks_has_correct_type_definition[tools_instances] PASSED [ 16%]
+2026-12-14T10:19:46.5565393Z specification_tests/test_asset_management.py::test_machinery_building_blocks_identification_type_is_machine_or_component[controllers_instances] PASSED [ 16%]
+2026-12-14T10:19:46.5608912Z specification_tests/test_asset_management.py::test_machinery_building_blocks_identification_type_is_machine_or_component[tools_instances] PASSED [ 16%]
+2026-12-14T10:19:46.5638037Z specification_tests/test_asset_management.py::test_all_assets_in_fixture_have_machinery_building_blocks[controllers_instances] PASSED [ 16%]
+2026-12-14T10:19:46.7742046Z specification_tests/test_asset_management.py::test_all_assets_in_fixture_have_machinery_building_blocks[tools_instances] PASSED [ 16%]
+2026-12-14T10:19:46.7783759Z specification_tests/test_asset_operations.py::test_asset_management_method_set_present PASSED [ 16%]
+2026-12-14T10:19:46.7832866Z specification_tests/test_asset_operations.py::test_asset_operation_method_input_arguments_match_nodeset[DisconnectAsset-expected_args0] SKIPPED [ 16%]
+2026-12-14T10:19:46.7891095Z specification_tests/test_asset_operations.py::test_asset_operation_method_input_arguments_match_nodeset[EnableAsset-expected_args1] PASSED [ 16%]
+2026-12-14T10:19:46.7937442Z specification_tests/test_asset_operations.py::test_asset_operation_method_input_arguments_match_nodeset[ExecuteOperation-expected_args2] SKIPPED [ 16%]
+2026-12-14T10:19:46.7981654Z specification_tests/test_asset_operations.py::test_asset_operation_method_input_arguments_match_nodeset[GetErrorInformation-expected_args3] SKIPPED [ 16%]
+2026-12-14T10:19:46.8030926Z specification_tests/test_asset_operations.py::test_asset_operation_method_input_arguments_match_nodeset[RebootAsset-expected_args4] SKIPPED [ 16%]
+2026-12-14T10:19:46.8076875Z specification_tests/test_asset_operations.py::test_asset_operation_method_input_arguments_match_nodeset[SetCalibration-expected_args5] SKIPPED [ 17%]
+2026-12-14T10:19:46.8118564Z specification_tests/test_asset_operations.py::test_enable_asset_method_present_in_method_set PASSED [ 17%]
+2026-12-14T10:19:46.8132821Z specification_tests/test_asset_operations.py::test_disconnect_asset_method_present_in_method_set SKIPPED [ 17%]
+2026-12-14T10:19:46.8146908Z specification_tests/test_asset_operations.py::test_disable_asset_then_enable_asset_restores_state SKIPPED [ 17%]
+2026-12-14T10:19:48.8754123Z specification_tests/test_asset_operations.py::test_enable_asset_callable_with_tool_product_instance_uri PASSED [ 17%]
+2026-12-14T10:19:48.8892718Z specification_tests/test_asset_operations.py::test_enable_asset_callable_with_empty_product_instance_uri PASSED [ 17%]
+2026-12-14T10:19:48.9058729Z specification_tests/test_asset_operations.py::test_enable_asset_callable_with_valid_product_instance_uri PASSED [ 17%]
+2026-12-14T10:19:48.9075754Z specification_tests/test_asset_operations.py::test_set_calibration_method_present_in_method_set SKIPPED [ 17%]
+2026-12-14T10:19:48.9091080Z specification_tests/test_asset_operations.py::test_set_calibration_callable SKIPPED [ 17%]
+2026-12-14T10:19:48.9106015Z specification_tests/test_asset_operations.py::test_reboot_asset_method_present_in_method_set SKIPPED [ 17%]
+2026-12-14T10:19:48.9119849Z specification_tests/test_asset_operations.py::test_reboot_asset_callable_with_tool_product_instance_uri SKIPPED [ 17%]
+2026-12-14T10:19:48.9134245Z specification_tests/test_asset_operations.py::test_get_error_information_method_present_in_method_set SKIPPED [ 18%]
+2026-12-14T10:19:48.9148090Z specification_tests/test_asset_operations.py::test_get_error_information_callable_with_tool_product_instance_uri SKIPPED [ 18%]
+2026-12-14T10:19:48.9166005Z specification_tests/test_asset_operations.py::test_execute_operation_method_present_in_method_set SKIPPED [ 18%]
+2026-12-14T10:19:48.9179607Z specification_tests/test_asset_operations.py::test_execute_operation_callable_with_tool_product_instance_uri SKIPPED [ 18%]
+2026-12-14T10:19:48.9324297Z specification_tests/test_asset_operations.py::test_method_input_argument_null_piu_policy_for_tool_scoped_method PASSED [ 18%]
+2026-12-14T10:19:48.9499511Z specification_tests/test_asset_operations.py::test_method_input_argument_valid_applicable_asset_piu_accepted PASSED [ 18%]
+2026-12-14T10:19:48.9777554Z specification_tests/test_asset_operations.py::test_method_input_argument_controller_piu_not_applicable_to_enable_asset PASSED [ 18%]
+2026-12-14T10:19:49.0012751Z specification_tests/test_asset_operations.py::test_method_input_argument_consistent_piu_semantics_across_methods PASSED [ 18%]
+2026-12-14T10:19:49.0156436Z specification_tests/test_asset_operations.py::test_method_input_argument_unknown_piu_returns_bad_status PASSED [ 18%]
+2026-12-14T10:19:49.0172494Z specification_tests/test_asset_operations.py::test_disconnect_asset_callable_with_valid_piu SKIPPED [ 18%]
+2026-12-14T10:19:49.0187717Z specification_tests/test_asset_operations.py::test_disconnect_asset_invalid_piu_returns_bad_status SKIPPED [ 18%]
+2026-12-14T10:19:49.0389240Z specification_tests/test_asset_operations.py::test_enable_asset_with_false_disables_tool PASSED [ 19%]
+2026-12-14T10:19:49.0532199Z specification_tests/test_asset_operations.py::test_enable_asset_invalid_piu_returns_bad_node_id_unknown PASSED [ 19%]
+2026-12-14T10:19:49.0547531Z specification_tests/test_asset_operations.py::test_set_calibration_unknown_piu_returns_bad_status SKIPPED [ 19%]
+2026-12-14T10:19:49.0561652Z specification_tests/test_asset_operations.py::test_set_calibration_invalid_calibration_data_type_returns_bad_status SKIPPED [ 19%]
+2026-12-14T10:19:49.0575235Z specification_tests/test_asset_operations.py::test_reboot_asset_empty_piu_uses_server_default_asset SKIPPED [ 19%]
+2026-12-14T10:19:49.0588992Z specification_tests/test_asset_operations.py::test_reboot_asset_unknown_piu_returns_bad_status SKIPPED [ 19%]
+2026-12-14T10:19:49.0602804Z specification_tests/test_asset_operations.py::test_get_error_information_returns_empty_array_when_no_active_errors SKIPPED [ 19%]
+2026-12-14T10:19:49.0617805Z specification_tests/test_asset_operations.py::test_get_error_information_unknown_piu_returns_bad_status SKIPPED [ 19%]
+2026-12-14T10:19:49.0631111Z specification_tests/test_asset_operations.py::test_execute_operation_empty_piu_uses_server_default_asset SKIPPED [ 19%]
+2026-12-14T10:19:49.2683610Z specification_tests/test_asset_operations.py::test_execute_operation_invalid_operation_id_returns_bad_invalid_argument SKIPPED [ 19%]
+2026-12-14T10:19:53.6869796Z specification_tests/test_consolidated_results.py::test_sync_result_has_sync_classification PASSED [ 20%]
+2026-12-14T10:19:54.0187255Z specification_tests/test_consolidated_results.py::test_sync_result_classification_is_not_single_result PASSED [ 20%]
+2026-12-14T10:19:54.3512556Z specification_tests/test_consolidated_results.py::test_sync_result_counters_contains_channel_or_spindle_counter PASSED [ 20%]
+2026-12-14T10:19:54.6697014Z specification_tests/test_consolidated_results.py::test_batch_result_has_batch_classification PASSED [ 20%]
+2026-12-14T10:19:54.9997768Z specification_tests/test_consolidated_results.py::test_batch_result_classification_is_not_single_result PASSED [ 20%]
+2026-12-14T10:19:55.3324242Z specification_tests/test_consolidated_results.py::test_batch_result_overall_evaluation_reflects_sub_results PASSED [ 20%]
+2026-12-14T10:19:55.6631809Z specification_tests/test_consolidated_results.py::test_batch_result_counters_contains_batch_size_or_count PASSED [ 20%]
+2026-12-14T10:19:55.9276099Z specification_tests/test_consolidated_results.py::test_intervention_result_has_intervention_classification PASSED [ 20%]
+2026-12-14T10:19:56.2645343Z specification_tests/test_consolidated_results.py::test_intervention_result_meta_data_has_non_zero_intervention_type PASSED [ 20%]
+2026-12-14T10:19:57.1019959Z specification_tests/test_consolidated_results.py::test_job_result_has_job_classification PASSED [ 20%]
+2026-12-14T10:19:57.9385075Z specification_tests/test_consolidated_results.py::test_job_result_contains_multiple_sub_results PASSED [ 20%]
+2026-12-14T10:19:58.0627387Z specification_tests/test_consolidated_results.py::test_batch_result_sub_results_contain_final_tagged_values PASSED [ 21%]
+2026-12-14T10:19:58.1914114Z specification_tests/test_consolidated_results.py::test_self_contained_batch_result_sub_results_pass_validator PASSED [ 21%]
+2026-12-14T10:19:58.5230903Z specification_tests/test_consolidated_results.py::test_combined_result_number_of_result_content_matches_actual_count PASSED [ 21%]
+2026-12-14T10:19:58.6498150Z specification_tests/test_consolidated_results.py::test_combined_result_sub_result_count_matches_requested PASSED [ 21%]
+2026-12-14T10:19:58.7763567Z specification_tests/test_consolidated_results.py::test_simulator_combined_child_packaging[one-child-inline-3] PASSED [ 21%]
+2026-12-14T10:19:58.9010871Z specification_tests/test_consolidated_results.py::test_simulator_combined_child_packaging[one-child-inline-2] PASSED [ 21%]
+2026-12-14T10:19:59.0301433Z specification_tests/test_consolidated_results.py::test_simulator_combined_child_packaging[one-child-references-3] PASSED [ 21%]
+2026-12-14T10:19:59.1564157Z specification_tests/test_consolidated_results.py::test_simulator_combined_child_packaging[one-child-references-2] PASSED [ 21%]
+2026-12-14T10:19:59.2830345Z specification_tests/test_consolidated_results.py::test_simulator_combined_child_packaging[three-children-inline-3] PASSED [ 21%]
+2026-12-14T10:19:59.4083039Z specification_tests/test_consolidated_results.py::test_simulator_combined_child_packaging[three-children-inline-2] PASSED [ 21%]
+2026-12-14T10:19:59.7402872Z specification_tests/test_consolidated_results.py::test_simulator_combined_child_packaging[three-children-references-3] PASSED [ 21%]
+2026-12-14T10:20:00.0731010Z specification_tests/test_consolidated_results.py::test_simulator_combined_child_packaging[three-children-references-2] PASSED [ 22%]
+2026-12-14T10:20:00.4054046Z specification_tests/test_consolidated_results.py::test_references_mode_produces_non_empty_reference_list PASSED [ 22%]
+2026-12-14T10:20:00.5313823Z specification_tests/test_consolidated_results.py::test_simulator_batch_reference_progression[one-child] PASSED [ 22%]
+2026-12-14T10:20:00.8638702Z specification_tests/test_consolidated_results.py::test_simulator_batch_reference_progression[three-children] PASSED [ 22%]
+2026-12-14T10:20:01.1885910Z specification_tests/test_consolidated_results.py::test_partial_combined_result_is_marked_as_partial_with_combined_classification PASSED [ 22%]
+2026-12-14T10:20:01.5122370Z specification_tests/test_consolidated_results.py::test_batch_result_content_contains_at_least_one_sub_result PASSED [ 22%]
+2026-12-14T10:20:01.8448634Z specification_tests/test_consolidated_results.py::test_combined_result_carries_correct_classification_value[2-sync] PASSED [ 22%]
+2026-12-14T10:20:02.1754810Z specification_tests/test_consolidated_results.py::test_combined_result_carries_correct_classification_value[3-batch] PASSED [ 22%]
+2026-12-14T10:20:02.4938951Z specification_tests/test_consolidated_results.py::test_sync_result_content_is_non_empty PASSED [ 22%]
+2026-12-14T10:20:02.8241650Z specification_tests/test_consolidated_results.py::test_sync_result_sub_results_each_have_result_id PASSED [ 22%]
+2026-12-14T10:20:03.1556671Z specification_tests/test_consolidated_results.py::test_sync_result_is_partial_false_for_completed PASSED [ 22%]
+2026-12-14T10:20:03.4880304Z specification_tests/test_consolidated_results.py::test_sync_result_evaluation_is_valid_value PASSED [ 23%]
+2026-12-14T10:20:03.8164605Z specification_tests/test_consolidated_results.py::test_sync_result_get_result_by_id_returns_parent PASSED [ 23%]
+2026-12-14T10:20:04.1523445Z specification_tests/test_consolidated_results.py::test_sync_result_counters_list_is_non_empty PASSED [ 23%]
+2026-12-14T10:20:04.4848288Z specification_tests/test_consolidated_results.py::test_sync_result_counter_types_within_defined_range PASSED [ 23%]
+2026-12-14T10:20:04.8168969Z specification_tests/test_consolidated_results.py::test_sync_result_channel_spindle_counter_value_is_positive PASSED [ 23%]
+2026-12-14T10:20:05.1493552Z specification_tests/test_consolidated_results.py::test_batch_result_content_is_non_empty_list PASSED [ 23%]
+2026-12-14T10:20:05.4805055Z specification_tests/test_consolidated_results.py::test_batch_result_sub_results_each_have_result_id PASSED [ 23%]
+2026-12-14T10:20:05.4993157Z specification_tests/test_consolidated_results.py::test_batch_result_variable_is_not_writable PASSED [ 23%]
+2026-12-14T10:20:05.7653638Z specification_tests/test_consolidated_results.py::test_intervention_result_content_is_none_or_joining_result PASSED [ 23%]
+2026-12-14T10:20:06.0724234Z specification_tests/test_consolidated_results.py::test_intervention_result_get_result_by_id_returns_intervention_result PASSED [ 23%]
+2026-12-14T10:20:06.4107532Z specification_tests/test_consolidated_results.py::test_intervention_type_absent_for_single_results PASSED [ 24%]
+2026-12-14T10:20:06.7429646Z specification_tests/test_consolidated_results.py::test_batch_result_counters_list_is_non_empty PASSED [ 24%]
+2026-12-14T10:20:07.0750101Z specification_tests/test_consolidated_results.py::test_batch_count_not_greater_than_batch_size PASSED [ 24%]
+2026-12-14T10:20:07.4067714Z specification_tests/test_consolidated_results.py::test_batch_size_counter_value_is_positive PASSED [ 24%]
+2026-12-14T10:20:08.2452504Z specification_tests/test_consolidated_results.py::test_job_result_content_is_non_empty PASSED [ 24%]
+2026-12-14T10:20:09.0936312Z specification_tests/test_consolidated_results.py::test_job_result_get_result_by_id_returns_job_result PASSED [ 24%]
+2026-12-14T10:20:09.2250012Z specification_tests/test_consolidated_results.py::test_single_result_has_final_tagged_torque_or_angle_value PASSED [ 24%]
+2026-12-14T10:20:09.3517186Z specification_tests/test_consolidated_results.py::test_each_step_has_at_most_one_final_per_physical_quantity PASSED [ 24%]
+2026-12-14T10:20:09.4788093Z specification_tests/test_consolidated_results.py::test_final_tag_present_in_consecutive_results PASSED [ 24%]
+2026-12-14T10:20:09.6200745Z specification_tests/test_consolidated_results.py::test_self_contained_consolidated_classification_is_combined_type PASSED [ 24%]
+2026-12-14T10:20:09.7469201Z specification_tests/test_consolidated_results.py::test_self_contained_sub_result_ids_are_all_unique PASSED [ 24%]
+2026-12-14T10:20:09.8731877Z specification_tests/test_consolidated_results.py::test_self_contained_parent_evaluation_consistent_with_sub_results PASSED [ 25%]
+2026-12-14T10:20:10.0003334Z specification_tests/test_consolidated_results.py::test_self_contained_sub_results_have_non_empty_result_content[3] PASSED [ 25%]
+2026-12-14T10:20:10.1256367Z specification_tests/test_consolidated_results.py::test_self_contained_sub_results_have_non_empty_result_content[2] PASSED [ 25%]
+2026-12-14T10:20:10.4452797Z specification_tests/test_consolidated_results.py::test_references_mode_classification_is_combined_type PASSED [ 25%]
+2026-12-14T10:20:10.7754067Z specification_tests/test_consolidated_results.py::test_references_mode_child_stubs_have_required_metadata_and_empty_content[3] PASSED [ 25%]
+2026-12-14T10:20:11.1076657Z specification_tests/test_consolidated_results.py::test_references_mode_child_stubs_have_required_metadata_and_empty_content[2] PASSED [ 25%]
+2026-12-14T10:20:11.4395568Z specification_tests/test_consolidated_results.py::test_references_mode_is_partial_false_for_completed PASSED [ 25%]
+2026-12-14T10:20:11.4544699Z specification_tests/test_consolidated_results.py::test_references_mode_get_result_by_id_invalid_id_returns_error PASSED [ 25%]
+2026-12-14T10:20:11.7880754Z specification_tests/test_consolidated_results.py::test_partial_result_state_is_processing PASSED [ 25%]
+2026-12-14T10:20:11.8089180Z specification_tests/test_consolidated_results.py::test_no_single_result_has_is_partial_true PASSED [ 25%]
+2026-12-14T10:20:11.9459437Z specification_tests/test_consolidated_results.py::test_consolidated_sub_result_type_matches_its_classification[3] PASSED [ 25%]
+2026-12-14T10:20:12.0719887Z specification_tests/test_consolidated_results.py::test_consolidated_sub_result_type_matches_its_classification[2] PASSED [ 26%]
+2026-12-14T10:20:12.6078628Z specification_tests/test_consolidated_results.py::test_result_content_type_consistent_with_classification PASSED [ 26%]
+2026-12-14T10:20:17.4405819Z specification_tests/test_engineering_units.py::test_result_values_engineering_units_use_eu_information_type 
+2026-12-14T10:20:17.4406378Z 
+2026-12-14T10:20:17.4407080Z - generated xml file: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client\test-results\pytest.xml -
+2026-12-14T10:20:17.4408055Z ============================ slowest 30 durations =============================
+2026-12-14T10:20:17.4408850Z 5.26s setup    specification_tests/test_asset_identifier_methods.py::test_send_identifier_methods_present_in_method_set[SendIdentifiers]
+2026-12-14T10:20:17.4409754Z 4.09s setup    specification_tests/test_consolidated_results.py::test_sync_result_has_sync_classification
+2026-12-14T10:20:17.4410518Z 2.05s setup    specification_tests/test_asset_identifier_methods.py::test_get_identifiers_callable
+2026-12-14T10:20:17.4411260Z 2.05s setup    specification_tests/test_asset_identifier_methods.py::test_reset_identifiers_callable
+2026-12-14T10:20:17.4412058Z 2.04s setup    specification_tests/test_asset_operations.py::test_enable_asset_callable_with_tool_product_instance_uri
+2026-12-14T10:20:17.4412865Z 2.04s setup    specification_tests/test_asset_management.py::test_controller_serial_number_write_rejected
+2026-12-14T10:20:17.4413737Z 0.84s call     specification_tests/test_consolidated_results.py::test_job_result_get_result_by_id_returns_job_result
+2026-12-14T10:20:17.4414535Z 0.83s call     specification_tests/test_consolidated_results.py::test_job_result_content_is_non_empty
+2026-12-14T10:20:17.4415305Z 0.83s call     specification_tests/test_consolidated_results.py::test_job_result_has_job_classification
+2026-12-14T10:20:17.4416077Z 0.83s call     specification_tests/test_consolidated_results.py::test_job_result_contains_multiple_sub_results
+2026-12-14T10:20:17.4416903Z 0.41s teardown specification_tests/test_asset_identifier_methods.py::test_send_text_then_get_then_reset_round_trip
+2026-12-14T10:20:17.4417809Z 0.41s teardown specification_tests/test_consolidated_results.py::test_result_content_type_consistent_with_classification
+2026-12-14T10:20:17.4418696Z 0.33s call     specification_tests/test_consolidated_results.py::test_intervention_type_absent_for_single_results
+2026-12-14T10:20:17.4419608Z 0.33s call     specification_tests/test_consolidated_results.py::test_intervention_result_meta_data_has_non_zero_intervention_type
+2026-12-14T10:20:17.4420475Z 0.33s call     specification_tests/test_consolidated_results.py::test_sync_result_counters_list_is_non_empty
+2026-12-14T10:20:17.4421250Z 0.33s call     specification_tests/test_consolidated_results.py::test_partial_result_state_is_processing
+2026-12-14T10:20:17.4422343Z 0.33s call     specification_tests/test_consolidated_results.py::test_simulator_combined_child_packaging[three-children-references-2]
+2026-12-14T10:20:17.4423287Z 0.33s call     specification_tests/test_consolidated_results.py::test_sync_result_counter_types_within_defined_range
+2026-12-14T10:20:17.4424196Z 0.33s call     specification_tests/test_consolidated_results.py::test_sync_result_counters_contains_channel_or_spindle_counter
+2026-12-14T10:20:17.4425079Z 0.33s call     specification_tests/test_consolidated_results.py::test_batch_result_sub_results_each_have_result_id
+2026-12-14T10:20:17.4425925Z 0.33s call     specification_tests/test_consolidated_results.py::test_batch_result_overall_evaluation_reflects_sub_results
+2026-12-14T10:20:17.4426830Z 0.33s call     specification_tests/test_consolidated_results.py::test_simulator_batch_reference_progression[three-children]
+2026-12-14T10:20:17.4428316Z 0.33s call     specification_tests/test_consolidated_results.py::test_combined_result_carries_correct_classification_value[2-sync]
+2026-12-14T10:20:17.4429242Z 0.33s call     specification_tests/test_consolidated_results.py::test_references_mode_produces_non_empty_reference_list
+2026-12-14T10:20:17.4430258Z 0.33s call     specification_tests/test_consolidated_results.py::test_sync_result_has_sync_classification
+2026-12-14T10:20:17.4431052Z 0.33s call     specification_tests/test_consolidated_results.py::test_sync_result_evaluation_is_valid_value
+2026-12-14T10:20:17.4431826Z 0.33s call     specification_tests/test_consolidated_results.py::test_batch_result_counters_list_is_non_empty
+2026-12-14T10:20:17.4432755Z 0.33s call     specification_tests/test_consolidated_results.py::test_references_mode_child_stubs_have_required_metadata_and_empty_content[2]
+2026-12-14T10:20:17.4433725Z 0.33s call     specification_tests/test_consolidated_results.py::test_sync_result_channel_spindle_counter_value_is_positive
+2026-12-14T10:20:17.4434709Z 0.33s call     specification_tests/test_consolidated_results.py::test_simulator_combined_child_packaging[three-children-references-3]
+2026-12-14T10:20:17.4435972Z - Generated html report: file:///D:/a/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/OPC_UA_Clients/Release2/IJT_Test_Client/test-results/report.html -
+2026-12-14T10:20:17.4436942Z =========================== short test summary info ===========================
+2026-12-14T10:20:17.4437901Z SKIPPED [1] helpers\skip_reasons.py:108: COMPANION SPEC PROFILE NOTE - Optional AssetManagement method 'DisconnectAsset' is absent; dedicated method CU tracks server support
+2026-12-14T10:20:17.4439213Z SKIPPED [1] helpers\skip_reasons.py:108: COMPANION SPEC PROFILE NOTE - Optional AssetManagement method 'ExecuteOperation' is absent; dedicated method CU tracks server support
+2026-12-14T10:20:17.4440546Z SKIPPED [1] helpers\skip_reasons.py:108: COMPANION SPEC PROFILE NOTE - Optional AssetManagement method 'GetErrorInformation' is absent; dedicated method CU tracks server support
+2026-12-14T10:20:17.4441946Z SKIPPED [1] helpers\skip_reasons.py:108: COMPANION SPEC PROFILE NOTE - Optional AssetManagement method 'RebootAsset' is absent; dedicated method CU tracks server support
+2026-12-14T10:20:17.4443443Z SKIPPED [1] helpers\skip_reasons.py:108: COMPANION SPEC PROFILE NOTE - Optional AssetManagement method 'SetCalibration' is absent; dedicated method CU tracks server support
+2026-12-14T10:20:17.4444406Z SKIPPED [4] conftest.py:278: Method 'DisconnectAsset' is not supported NOT SUPPORTED
+2026-12-14T10:20:17.4444977Z SKIPPED [4] conftest.py:278: Method 'SetCalibration' is not supported NOT SUPPORTED
+2026-12-14T10:20:17.4445540Z SKIPPED [4] conftest.py:278: Method 'RebootAsset' is not supported NOT SUPPORTED
+2026-12-14T10:20:17.4446119Z SKIPPED [4] conftest.py:278: Method 'GetErrorInformation' is not supported NOT SUPPORTED
+2026-12-14T10:20:17.4446749Z SKIPPED [4] conftest.py:278: Method 'ExecuteOperation' is not supported NOT SUPPORTED
+2026-12-14T10:20:17.4447258Z !!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+2026-12-14T10:20:17.4447811Z C:\hostedtoolcache\windows\Python\3.14.10\x64\Lib\asyncio\runners.py:133: KeyboardInterrupt
+2026-12-14T10:20:17.4448389Z (to show a full traceback on KeyboardInterrupt use --full-trace)
+2026-12-14T10:20:17.4448822Z ====================== 256 passed, 25 skipped in 44.60s =======================
+2026-12-14T10:20:17.8568702Z ##[error]The operation was canceled.
+2026-12-14T10:20:17.9956796Z ##[group]Run python scripts/make_excel_report.py
+2026-12-14T10:20:17.9957193Z python scripts/make_excel_report.py
+2026-12-14T10:20:17.9957593Z # Visible GitHub run-page summary is owned by the 📋 System Tests Report job below.
+2026-12-14T10:20:17.9958059Z python scripts/make_specification_test_summary.py --github-summary=never
+2026-12-14T10:20:18.0040310Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T10:20:18.0040793Z env:
+2026-12-14T10:20:18.0041062Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:20:18.0041432Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:20:18.0041867Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:18.0042468Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-14T10:20:18.0043316Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:18.0043911Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:18.0044439Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:18.0045358Z   VIRTUAL_ENV: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client\.venv
+2026-12-14T10:20:18.0046167Z   SERVER_PID: 4716
+2026-12-14T10:20:18.0046442Z   OPCUA_SERVER_PORT: 40462
+2026-12-14T10:20:18.0046814Z   OPCUA_SERVER_URL: opc.tcp://localhost:40462
+2026-12-14T10:20:18.0047342Z   OPCUA_CAPABILITIES_FILE: target_server_cu_profiles/simulator.sut.yaml
+2026-12-14T10:20:18.0047807Z ##[endgroup]
+2026-12-14T10:20:19.3068191Z Reading: test-results\pytest.xml
+2026-12-14T10:20:19.3068750Z   281 test cases found
+2026-12-14T10:20:19.3068896Z 
+2026-12-14T10:20:19.3069023Z Report written: test-results\report.xlsx
+2026-12-14T10:20:19.3069323Z   Passed:   256
+2026-12-14T10:20:19.3069517Z   Failed:   0
+2026-12-14T10:20:19.3069710Z   Skipped:  25
+2026-12-14T10:20:19.3069938Z   Xfailed:  0
+2026-12-14T10:20:19.3070130Z   Total:    281
+2026-12-14T10:20:19.3070525Z   CU sheets: IJT Facet Breakdown, Conformance Unit Details, Profile Coverage Comparison
+2026-12-14T10:20:19.6043719Z Summary written: test-results\summary.md
+2026-12-14T10:20:19.6044736Z Baseline written: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client\test-results\report-baseline.json
+2026-12-14T10:20:19.8753155Z ##[group]Run Copy-Item OPC_UA_Clients/Release2/IJT_Test_Client/test-results/pytest.xml `
+2026-12-14T10:20:19.8754040Z Copy-Item OPC_UA_Clients/Release2/IJT_Test_Client/test-results/pytest.xml `
+2026-12-14T10:20:19.8754691Z   test-results/pytest.xml -ErrorAction SilentlyContinue
+2026-12-14T10:20:19.8755314Z Copy-Item OPC_UA_Clients/Release2/IJT_Test_Client/test-results/report.html `
+2026-12-14T10:20:19.8755942Z   test-results/report.html -ErrorAction SilentlyContinue
+2026-12-14T10:20:19.8756559Z Copy-Item OPC_UA_Clients/Release2/IJT_Test_Client/test-results/report.xlsx `
+2026-12-14T10:20:19.8757241Z   test-results/report.xlsx -ErrorAction SilentlyContinue
+2026-12-14T10:20:19.8757839Z Copy-Item OPC_UA_Clients/Release2/IJT_Test_Client/test-results/summary.md `
+2026-12-14T10:20:19.8758453Z   test-results/summary.md -ErrorAction SilentlyContinue
+2026-12-14T10:20:19.8828939Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T10:20:19.8829235Z env:
+2026-12-14T10:20:19.8829419Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:20:19.8829647Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:20:19.8830115Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:19.8830470Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-14T10:20:19.8830808Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:19.8831122Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:19.8831427Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:19.8831965Z   VIRTUAL_ENV: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client\.venv
+2026-12-14T10:20:19.8832438Z   SERVER_PID: 4716
+2026-12-14T10:20:19.8832819Z   OPCUA_SERVER_PORT: 40462
+2026-12-14T10:20:19.8833041Z   OPCUA_SERVER_URL: opc.tcp://localhost:40462
+2026-12-14T10:20:19.8833276Z ##[endgroup]
+2026-12-14T10:20:20.5692935Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-14T10:20:20.5693331Z with:
+2026-12-14T10:20:20.5693499Z   name: results-testclient
+2026-12-14T10:20:20.5694045Z   path: test-results/pytest.xml
+test-results/smoke-sanity.xml
+test-results/report.html
+test-results/report.xlsx
+test-results/summary.md
+test-results/readiness/**
+
+2026-12-14T10:20:20.5694574Z   retention-days: 3
+2026-12-14T10:20:20.5694739Z   if-no-files-found: warn
+2026-12-14T10:20:20.5694911Z   compression-level: 6
+2026-12-14T10:20:20.5695074Z   overwrite: false
+2026-12-14T10:20:20.5695229Z   include-hidden-files: false
+2026-12-14T10:20:20.5695405Z   archive: true
+2026-12-14T10:20:20.5695551Z env:
+2026-12-14T10:20:20.5695707Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:20:20.5695924Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:20:20.5696198Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:20.5696582Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-14T10:20:20.5696917Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:20.5697221Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:20.5697515Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:20.5698049Z   VIRTUAL_ENV: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client\.venv
+2026-12-14T10:20:20.5698545Z   SERVER_PID: 4716
+2026-12-14T10:20:20.5698699Z   OPCUA_SERVER_PORT: 40462
+2026-12-14T10:20:20.5698905Z   OPCUA_SERVER_URL: opc.tcp://localhost:40462
+2026-12-14T10:20:20.5699129Z ##[endgroup]
+2026-12-14T10:20:20.9171690Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-14T10:20:20.9175791Z The least common ancestor is D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\test-results. This will be the root directory of the artifact
+2026-12-14T10:20:20.9176451Z With the provided path, there will be 6 files uploaded
+2026-12-14T10:20:20.9179909Z Artifact name is valid!
+2026-12-14T10:20:20.9181284Z Root directory input is valid!
+2026-12-14T10:20:21.2331441Z Uploading artifact: results-testclient.zip
+2026-12-14T10:20:21.2362201Z Beginning upload of artifact content to blob storage
+2026-12-14T10:20:21.4974761Z Uploaded bytes 67604
+2026-12-14T10:20:21.5443436Z Finished uploading artifact content to blob storage!
+2026-12-14T10:20:21.5444157Z SHA256 digest of uploaded artifact is a3ea3cf95236bfc7e86c725643d231f5492a7929cd9349a469a7d11154b8c380
+2026-12-14T10:20:21.5444754Z Finalizing artifact upload
+2026-12-14T10:20:21.9792401Z Artifact results-testclient successfully finalized. Artifact ID 16739901419
+2026-12-14T10:20:21.9793226Z Artifact results-testclient has been successfully uploaded! Final size is 67604 bytes. Artifact ID is 16739901419
+2026-12-14T10:20:21.9801217Z Artifact download URL: https://github.com/umati/UA-for-Industrial-Joining-Technologies/actions/runs/49263288519/artifacts/16739901419
+2026-12-14T10:20:22.1360445Z ##[group]Run python scripts/start_server_on_port.py --port 40462 --stop
+2026-12-14T10:20:22.1360961Z python scripts/start_server_on_port.py --port 40462 --stop
+2026-12-14T10:20:22.1436982Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-14T10:20:22.1437436Z env:
+2026-12-14T10:20:22.1437709Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:20:22.1438077Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:20:22.1438516Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:22.1439177Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.14.10\x64/lib/pkgconfig
+2026-12-14T10:20:22.1439767Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:22.1440560Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:22.1441090Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.14.10\x64
+2026-12-14T10:20:22.1442121Z   VIRTUAL_ENV: D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies\OPC_UA_Clients\Release2\IJT_Test_Client\.venv
+2026-12-14T10:20:22.1442981Z   SERVER_PID: 4716
+2026-12-14T10:20:22.1443265Z   OPCUA_SERVER_PORT: 40462
+2026-12-14T10:20:22.1443651Z   OPCUA_SERVER_URL: opc.tcp://localhost:40462
+2026-12-14T10:20:22.1444037Z ##[endgroup]
+2026-12-14T10:20:22.6956077Z     Stopped server PID 4716
+2026-12-14T10:20:22.6956371Z     Removed D:\a\_temp\ijt-sim\server_40462
+2026-12-14T10:20:22.9374020Z Post job cleanup.
+2026-12-14T10:20:23.2851443Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-14T10:20:23.3130212Z git version 2.56.1.windows.2
+2026-12-14T10:20:23.3193858Z Temporarily overriding HOME='D:\a\_temp\f79db4aa-eac3-4ca2-b8f8-c853f4dff9e2' before making global git config changes
+2026-12-14T10:20:23.3194808Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T10:20:23.3203030Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\UA-for-Industrial-Joining-Technologies\UA-for-Industrial-Joining-Technologies
+2026-12-14T10:20:23.3499007Z Removing SSH command configuration
+2026-12-14T10:20:23.3508971Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:20:23.3816010Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-14T10:20:23.8594763Z Removing HTTP extra header
+2026-12-14T10:20:23.8603970Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:20:23.8913231Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-14T10:20:24.3694888Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:20:24.3695651Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:20:24.3999004Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-14T10:20:24.8745444Z Cleaning up orphan processes

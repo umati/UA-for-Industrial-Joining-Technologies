@@ -1,0 +1,1746 @@
+﻿2026-12-14T10:18:16.1682032Z Current runner version: '2.338.2'
+2026-12-14T10:18:16.1706978Z ##[group]Runner Image Provisioner
+2026-12-14T10:18:16.1707834Z Hosted Compute Agent
+2026-12-14T10:18:16.1708317Z Version: 20261111.635
+2026-12-14T10:18:16.1709232Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-14T10:18:16.1709831Z Build Date: 2026-11-11T01:49:01Z
+2026-12-14T10:18:16.1710416Z Worker ID: {8b5a80da-cbaa-4507-b2d3-906f72bb9a67}
+2026-12-14T10:18:16.1711049Z Region: eastus2
+2026-12-14T10:18:16.1711504Z Cloud: Azure
+2026-12-14T10:18:16.1711968Z ##[endgroup]
+2026-12-14T10:18:16.1713429Z ##[group]Operating System
+2026-12-14T10:18:16.1714007Z Ubuntu
+2026-12-14T10:18:16.1714551Z 26.04.1
+2026-12-14T10:18:16.1714980Z LTS
+2026-12-14T10:18:16.1715458Z ##[endgroup]
+2026-12-14T10:18:16.1715948Z ##[group]Runner Image
+2026-12-14T10:18:16.1716485Z Image: ubuntu-26.04
+2026-12-14T10:18:16.1716995Z Version: 20261129.15.1
+2026-12-14T10:18:16.1718039Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-14T10:18:16.1719284Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-14T10:18:16.1720097Z ##[endgroup]
+2026-12-14T10:18:16.1721081Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T10:18:16.1723222Z Contents: read
+2026-12-14T10:18:16.1723802Z Metadata: read
+2026-12-14T10:18:16.1724309Z ##[endgroup]
+2026-12-14T10:18:16.1726385Z Secret source: Actions
+2026-12-14T10:18:16.1727241Z Cache mode: write
+2026-12-14T10:18:16.1727833Z Prepare workflow directory
+2026-12-14T10:18:16.2071130Z Prepare all required actions
+2026-12-14T10:18:16.2127458Z Getting action download info
+2026-12-14T10:18:16.4784228Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-14T10:18:17.0675892Z Download action repository 'docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069' (SHA:f87e5991a6d7451dcb8d9637bfbc97413f497069)
+2026-12-14T10:18:17.4477763Z Download action repository 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc' (SHA:c3c9e263c25d99ce0380d002d59b67737d91b0dc)
+2026-12-14T10:18:17.7685840Z Complete job name: Web Client - Docker Smoke
+2026-12-14T10:18:17.8364854Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-14T10:18:17.8365437Z with:
+2026-12-14T10:18:17.8365678Z   persist-credentials: false
+2026-12-14T10:18:17.8366038Z   repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:17.8368370Z   token: ***
+2026-12-14T10:18:17.8368597Z   ssh-strict: true
+2026-12-14T10:18:17.8368821Z   ssh-user: git
+2026-12-14T10:18:17.8369032Z   clean: true
+2026-12-14T10:18:17.8369260Z   sparse-checkout-cone-mode: true
+2026-12-14T10:18:17.8369532Z   fetch-depth: 1
+2026-12-14T10:18:17.8369743Z   fetch-tags: false
+2026-12-14T10:18:17.8369982Z   show-progress: true
+2026-12-14T10:18:17.8370217Z   lfs: false
+2026-12-14T10:18:17.8370426Z   submodules: false
+2026-12-14T10:18:17.8370645Z   set-safe-directory: true
+2026-12-14T10:18:17.8370921Z   allow-unsafe-pr-checkout: false
+2026-12-14T10:18:17.8371416Z env:
+2026-12-14T10:18:17.8371642Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:18:17.8371964Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:18:17.8372224Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:18:17.8372465Z ##[endgroup]
+2026-12-14T10:18:18.7217135Z Syncing repository: umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:18.7218417Z ##[group]Getting Git version info
+2026-12-14T10:18:18.7218979Z Working directory is '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-14T10:18:18.7219720Z [command]/usr/bin/git version
+2026-12-14T10:18:18.7242129Z git version 2.56.1
+2026-12-14T10:18:18.7261491Z ##[endgroup]
+2026-12-14T10:18:18.7270845Z Temporarily overriding HOME='/home/runner/work/_temp/921dac7d-6dcd-4374-9e1f-e500c08a4a7d' before making global git config changes
+2026-12-14T10:18:18.7272073Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T10:18:18.7275613Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:18.7340549Z Deleting the contents of '/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies'
+2026-12-14T10:18:18.7342830Z ##[group]Determining repository object format
+2026-12-14T10:18:18.7344313Z ##[endgroup]
+2026-12-14T10:18:18.7344705Z ##[group]Initializing the repository
+2026-12-14T10:18:18.7348555Z [command]/usr/bin/git init /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:18.9366392Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-14T10:18:18.9367052Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-14T10:18:18.9367523Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-14T10:18:18.9367918Z hint: call:
+2026-12-14T10:18:18.9368119Z hint:
+2026-12-14T10:18:18.9368415Z hint: 	git config --global init.defaultBranch <name>
+2026-12-14T10:18:18.9368718Z hint:
+2026-12-14T10:18:18.9369025Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-14T10:18:18.9369463Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-14T10:18:18.9369804Z hint:
+2026-12-14T10:18:18.9370008Z hint: 	git branch -m <name>
+2026-12-14T10:18:18.9370248Z hint:
+2026-12-14T10:18:18.9370550Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-14T10:18:18.9377668Z Initialized empty Git repository in /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/
+2026-12-14T10:18:18.9387633Z [command]/usr/bin/git remote add origin https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:18.9441203Z ##[endgroup]
+2026-12-14T10:18:18.9441640Z ##[group]Disabling automatic garbage collection
+2026-12-14T10:18:18.9444149Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-14T10:18:18.9473832Z ##[endgroup]
+2026-12-14T10:18:18.9474680Z ##[group]Setting up auth
+2026-12-14T10:18:18.9475093Z Removing SSH command configuration
+2026-12-14T10:18:18.9479215Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:18:18.9507702Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T10:18:19.1850887Z Removing HTTP extra header
+2026-12-14T10:18:19.1857298Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:18:19.1891079Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T10:18:19.2140769Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:18:19.2147260Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:18:19.2190242Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T10:18:19.2439884Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-168a8aa0-d212-4187-92a0-5f72872d2f28.config http.https://github.com/.extraheader AUTHORIZATION: basic [REDACTED_AUTH]
+2026-12-14T10:18:19.2477386Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path /home/runner/work/_temp/git-credentials-168a8aa0-d212-4187-92a0-5f72872d2f28.config
+2026-12-14T10:18:19.2507878Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-168a8aa0-d212-4187-92a0-5f72872d2f28.config
+2026-12-14T10:18:19.2541879Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-168a8aa0-d212-4187-92a0-5f72872d2f28.config
+2026-12-14T10:18:19.2572091Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-168a8aa0-d212-4187-92a0-5f72872d2f28.config
+2026-12-14T10:18:19.2598812Z ##[endgroup]
+2026-12-14T10:18:19.2599316Z ##[group]Fetching the repository
+2026-12-14T10:18:19.2604511Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a2ae6085e05393dd26924be57da7382f0cedabfc:refs/remotes/origin/main
+2026-12-14T10:18:20.2849019Z From https://github.com/umati/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:18:20.2849789Z  * [new ref]         a2ae6085e05393dd26924be57da7382f0cedabfc -> origin/main
+2026-12-14T10:18:20.2857193Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-14T10:18:20.2883210Z   origin/main
+2026-12-14T10:18:20.2890245Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-14T10:18:20.2912036Z a2ae6085e05393dd26924be57da7382f0cedabfc
+2026-12-14T10:18:20.2917171Z ##[endgroup]
+2026-12-14T10:18:20.2917840Z ##[group]Determining the checkout info
+2026-12-14T10:18:20.2918461Z ##[endgroup]
+2026-12-14T10:18:20.2921567Z [command]/usr/bin/git sparse-checkout disable
+2026-12-14T10:18:20.2970388Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-14T10:18:20.2997437Z ##[group]Checking out the ref
+2026-12-14T10:18:20.3064688Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-14T10:18:20.5064390Z Switched to a new branch 'main'
+2026-12-14T10:18:20.5068221Z branch 'main' set up to track 'origin/main'.
+2026-12-14T10:18:20.5084931Z ##[endgroup]
+2026-12-14T10:18:20.5145948Z [command]/usr/bin/git log -1 --format=%H
+2026-12-14T10:18:20.5171825Z a2ae6085e05393dd26924be57da7382f0cedabfc
+2026-12-14T10:18:20.5181788Z ##[group]Removing auth
+2026-12-14T10:18:20.5182129Z Removing SSH command configuration
+2026-12-14T10:18:20.5186636Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:18:20.5216692Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T10:18:20.5468585Z Removing HTTP extra header
+2026-12-14T10:18:20.5472205Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:18:20.5500757Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T10:18:20.5734090Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:18:20.5751109Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:18:20.5764432Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-14T10:18:20.5765699Z includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-14T10:18:20.5766676Z includeif.gitdir:/github/workspace/.git.path
+2026-12-14T10:18:20.5767504Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T10:18:20.5773292Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path
+2026-12-14T10:18:20.5795376Z /home/runner/work/_temp/git-credentials-168a8aa0-d212-4187-92a0-5f72872d2f28.config
+2026-12-14T10:18:20.5811408Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-168a8aa0\-d212\-4187\-92a0\-5f72872d2f28\.config
+2026-12-14T10:18:20.5843851Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path
+2026-12-14T10:18:20.5865435Z /home/runner/work/_temp/git-credentials-168a8aa0-d212-4187-92a0-5f72872d2f28.config
+2026-12-14T10:18:20.5875133Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-168a8aa0\-d212\-4187\-92a0\-5f72872d2f28\.config
+2026-12-14T10:18:20.5905745Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-14T10:18:20.5926375Z /github/runner_temp/git-credentials-168a8aa0-d212-4187-92a0-5f72872d2f28.config
+2026-12-14T10:18:20.5933183Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-168a8aa0\-d212\-4187\-92a0\-5f72872d2f28\.config
+2026-12-14T10:18:20.5983780Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T10:18:20.5984640Z /github/runner_temp/git-credentials-168a8aa0-d212-4187-92a0-5f72872d2f28.config
+2026-12-14T10:18:20.5994733Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-168a8aa0\-d212\-4187\-92a0\-5f72872d2f28\.config
+2026-12-14T10:18:20.6021116Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T10:18:20.6251851Z Removing credentials config '/home/runner/work/_temp/git-credentials-168a8aa0-d212-4187-92a0-5f72872d2f28.config'
+2026-12-14T10:18:20.6265266Z ##[endgroup]
+2026-12-14T10:18:20.6465074Z ##[group]Run docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+2026-12-14T10:18:20.6465443Z with:
+2026-12-14T10:18:20.6465614Z   driver: docker-container
+2026-12-14T10:18:20.6465803Z   use: true
+2026-12-14T10:18:20.6465965Z   keep-state: false
+2026-12-14T10:18:20.6466139Z   cache-binary: true
+2026-12-14T10:18:20.6466319Z   cleanup: true
+2026-12-14T10:18:20.6466480Z env:
+2026-12-14T10:18:20.6466657Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:18:20.6466884Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:18:20.6467105Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:18:20.6467298Z ##[endgroup]
+2026-12-14T10:18:20.8034350Z ##[group]Docker info
+2026-12-14T10:18:20.8053436Z [command]/usr/bin/docker version
+2026-12-14T10:18:22.3541589Z Client: Docker Engine - Community
+2026-12-14T10:18:22.3542007Z  Version:           29.4.2
+2026-12-14T10:18:22.3542299Z  API version:       1.54
+2026-12-14T10:18:22.3542587Z  Go version:        go1.26.2
+2026-12-14T10:18:22.3543146Z  Git commit:        055a478
+2026-12-14T10:18:22.3543943Z  Built:             Fri May  1 10:24:04 2026
+2026-12-14T10:18:22.3544286Z  OS/Arch:           linux/amd64
+2026-12-14T10:18:22.3544529Z  Context:           default
+2026-12-14T10:18:22.3544651Z 
+2026-12-14T10:18:22.3544737Z Server: Docker Engine - Community
+2026-12-14T10:18:22.3544940Z  Engine:
+2026-12-14T10:18:22.3545106Z   Version:          29.4.2
+2026-12-14T10:18:22.3545315Z   API version:      1.54 (minimum version 1.40)
+2026-12-14T10:18:22.3545548Z   Go version:       go1.26.2
+2026-12-14T10:18:22.3545735Z   Git commit:       d329809
+2026-12-14T10:18:22.3545933Z   Built:            Fri May  1 10:24:04 2026
+2026-12-14T10:18:22.3546149Z   OS/Arch:          linux/amd64
+2026-12-14T10:18:22.3546335Z   Experimental:     false
+2026-12-14T10:18:22.3546512Z  containerd:
+2026-12-14T10:18:22.3546670Z   Version:          v2.4.2
+2026-12-14T10:18:22.3546896Z   GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-14T10:18:22.3547494Z  runc:
+2026-12-14T10:18:22.3547666Z   Version:          1.5.3
+2026-12-14T10:18:22.3547855Z   GitCommit:        v1.5.3-0-g46365c62
+2026-12-14T10:18:22.3548082Z  docker-init:
+2026-12-14T10:18:22.3548250Z   Version:          0.19.0
+2026-12-14T10:18:22.3548444Z   GitCommit:        de40ad0
+2026-12-14T10:18:22.3580195Z [command]/usr/bin/docker info
+2026-12-14T10:18:25.6334039Z Client: Docker Engine - Community
+2026-12-14T10:18:25.6334329Z  Version:    29.4.2
+2026-12-14T10:18:25.6334556Z  Context:    default
+2026-12-14T10:18:25.6334840Z  Debug Mode: false
+2026-12-14T10:18:25.6335090Z  Plugins:
+2026-12-14T10:18:25.6335330Z   buildx: Docker Buildx (Docker Inc.)
+2026-12-14T10:18:25.6335669Z     Version:  v0.39.1
+2026-12-14T10:18:25.6336017Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+2026-12-14T10:18:25.6336443Z   compose: Docker Compose (Docker Inc.)
+2026-12-14T10:18:25.6336769Z     Version:  v5.1.3
+2026-12-14T10:18:25.6337115Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+2026-12-14T10:18:25.6337462Z 
+2026-12-14T10:18:25.6337557Z Server:
+2026-12-14T10:18:25.6337772Z  Containers: 0
+2026-12-14T10:18:25.6338011Z   Running: 0
+2026-12-14T10:18:25.6338245Z   Paused: 0
+2026-12-14T10:18:25.6338464Z   Stopped: 0
+2026-12-14T10:18:25.6338688Z  Images: 6
+2026-12-14T10:18:25.6338922Z  Server Version: 29.4.2
+2026-12-14T10:18:25.6339189Z  Storage Driver: overlayfs
+2026-12-14T10:18:25.6339504Z   driver-type: io.containerd.snapshotter.v1
+2026-12-14T10:18:25.6339853Z  Logging Driver: json-file
+2026-12-14T10:18:25.6340140Z  Cgroup Driver: systemd
+2026-12-14T10:18:25.6340413Z  Cgroup Version: 2
+2026-12-14T10:18:25.6340656Z  Plugins:
+2026-12-14T10:18:25.6340874Z   Volume: local
+2026-12-14T10:18:25.6341155Z   Network: bridge host ipvlan macvlan null overlay
+2026-12-14T10:18:25.6341652Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+2026-12-14T10:18:25.6342117Z  CDI spec directories:
+2026-12-14T10:18:25.6342377Z   /etc/cdi
+2026-12-14T10:18:25.6342591Z   /var/run/cdi
+2026-12-14T10:18:25.6343332Z  Swarm: inactive
+2026-12-14T10:18:25.6343607Z  Runtimes: io.containerd.runc.v2 runc
+2026-12-14T10:18:25.6343931Z  Default Runtime: runc
+2026-12-14T10:18:25.6344206Z  Init Binary: docker-init
+2026-12-14T10:18:25.6344573Z  containerd version: b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-12-14T10:18:25.6344991Z  runc version: v1.5.3-0-g46365c62
+2026-12-14T10:18:25.6345298Z  init version: de40ad0
+2026-12-14T10:18:25.6345557Z  Security Options:
+2026-12-14T10:18:25.6345748Z   apparmor
+2026-12-14T10:18:25.6345904Z   seccomp
+2026-12-14T10:18:25.6346058Z    Profile: builtin
+2026-12-14T10:18:25.6346304Z   cgroupns
+2026-12-14T10:18:25.6346462Z  Kernel Version: 7.0.0-1020-azure
+2026-12-14T10:18:25.6346674Z  Operating System: Ubuntu 26.04.1 LTS
+2026-12-14T10:18:25.6346894Z  OSType: linux
+2026-12-14T10:18:25.6347067Z  Architecture: x86_64
+2026-12-14T10:18:25.6347248Z  CPUs: 4
+2026-12-14T10:18:25.6347408Z  Total Memory: 15.61GiB
+2026-12-14T10:18:25.6347594Z  Name: runnervm5g69j
+2026-12-14T10:18:25.6347803Z  ID: 5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe
+2026-12-14T10:18:25.6348039Z  Docker Root Dir: /var/lib/docker
+2026-12-14T10:18:25.6348240Z  Debug Mode: false
+2026-12-14T10:18:25.6348461Z  Username: githubactions
+2026-12-14T10:18:25.6348736Z  Experimental: false
+2026-12-14T10:18:25.6348965Z  Insecure Registries:
+2026-12-14T10:18:25.6352297Z   ::1/128
+2026-12-14T10:18:25.6352471Z   127.0.0.0/8
+2026-12-14T10:18:25.6352671Z  Live Restore Enabled: false
+2026-12-14T10:18:25.6353068Z  Firewall Backend: iptables
+2026-12-14T10:18:25.6353275Z 
+2026-12-14T10:18:25.6353867Z ##[endgroup]
+2026-12-14T10:18:25.9224584Z ##[group]Buildx version
+2026-12-14T10:18:25.9244566Z [command]/usr/bin/docker buildx version
+2026-12-14T10:18:26.0029194Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+2026-12-14T10:18:26.0067212Z ##[endgroup]
+2026-12-14T10:18:26.0289397Z ##[group]Inspecting default docker context
+2026-12-14T10:18:26.0430402Z [
+2026-12-14T10:18:26.0430690Z   {
+2026-12-14T10:18:26.0430955Z     "Name": "default",
+2026-12-14T10:18:26.0431728Z     "Metadata": {},
+2026-12-14T10:18:26.0432007Z     "Endpoints": {
+2026-12-14T10:18:26.0432250Z       "docker": {
+2026-12-14T10:18:26.0432514Z         "Host": "unix:///var/run/docker.sock",
+2026-12-14T10:18:26.0433060Z         "SkipTLSVerify": false
+2026-12-14T10:18:26.0433391Z       }
+2026-12-14T10:18:26.0433624Z     },
+2026-12-14T10:18:26.0433856Z     "TLSMaterial": {},
+2026-12-14T10:18:26.0434154Z     "Storage": {
+2026-12-14T10:18:26.0434421Z       "MetadataPath": "<IN MEMORY>",
+2026-12-14T10:18:26.0434796Z       "TLSPath": "<IN MEMORY>"
+2026-12-14T10:18:26.0435118Z     }
+2026-12-14T10:18:26.0435373Z   }
+2026-12-14T10:18:26.0435597Z ]
+2026-12-14T10:18:26.0436097Z ##[endgroup]
+2026-12-14T10:18:26.1297201Z ##[group]Pulling BuildKit image(s)
+2026-12-14T10:18:26.1323113Z [command]/usr/bin/docker pull moby/buildkit:buildx-stable-1
+2026-12-14T10:18:26.5375552Z buildx-stable-1: Pulling from moby/buildkit
+2026-12-14T10:18:26.9650768Z f543bfdc1d1b: Pulling fs layer
+2026-12-14T10:18:26.9651236Z b54a0436d46f: Pulling fs layer
+2026-12-14T10:18:26.9651572Z a3f5474d1bb7: Pulling fs layer
+2026-12-14T10:18:26.9651874Z 881fc932939e: Pulling fs layer
+2026-12-14T10:18:26.9652159Z 76e8d5d386d8: Pulling fs layer
+2026-12-14T10:18:26.9652426Z 82f2ee086c90: Pulling fs layer
+2026-12-14T10:18:26.9652623Z 7c0e5f1c34f8: Pulling fs layer
+2026-12-14T10:18:27.0495049Z 82f2ee086c90: Download complete
+2026-12-14T10:18:27.0495445Z a3f5474d1bb7: Download complete
+2026-12-14T10:18:27.0509386Z 44136fa355b3: Already exists
+2026-12-14T10:18:27.0515909Z f543bfdc1d1b: Download complete
+2026-12-14T10:18:27.0532780Z 76e8d5d386d8: Download complete
+2026-12-14T10:18:27.6492787Z 881fc932939e: Download complete
+2026-12-14T10:18:27.8492185Z 889356b1f99c: Download complete
+2026-12-14T10:18:27.8493091Z c43a12aa689e: Download complete
+2026-12-14T10:18:27.8493411Z 02d366c1d97e: Download complete
+2026-12-14T10:18:27.9494010Z 44136fa355b3: Already exists
+2026-12-14T10:18:27.9495465Z 7c0e5f1c34f8: Download complete
+2026-12-14T10:18:27.9496319Z b54a0436d46f: Download complete
+2026-12-14T10:18:27.9496846Z edb6908cb443: Download complete
+2026-12-14T10:18:28.0525199Z 881fc932939e: Pull complete
+2026-12-14T10:18:28.1487626Z 82f2ee086c90: Pull complete
+2026-12-14T10:18:28.1520327Z 7c0e5f1c34f8: Pull complete
+2026-12-14T10:18:28.2503281Z a3f5474d1bb7: Pull complete
+2026-12-14T10:18:28.8495958Z f543bfdc1d1b: Pull complete
+2026-12-14T10:18:28.8509151Z 76e8d5d386d8: Pull complete
+2026-12-14T10:18:28.8519576Z b54a0436d46f: Pull complete
+2026-12-14T10:18:28.8529486Z Digest: sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+2026-12-14T10:18:28.8531584Z Status: Downloaded newer image for moby/buildkit:buildx-stable-1
+2026-12-14T10:18:28.8534797Z docker.io/moby/buildkit:buildx-stable-1
+2026-12-14T10:18:28.8560283Z ##[endgroup]
+2026-12-14T10:18:28.8560708Z ##[group]Creating a new builder instance
+2026-12-14T10:18:28.9713996Z [command]/usr/bin/docker buildx create --name builder-b4c10a41-7484-49a0-8984-a20b92e0092a --driver docker-container --buildkitd-flags --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host --use
+2026-12-14T10:18:29.0515194Z builder-b4c10a41-7484-49a0-8984-a20b92e0092a
+2026-12-14T10:18:29.0552820Z ##[endgroup]
+2026-12-14T10:18:29.0553448Z ##[group]Booting builder
+2026-12-14T10:18:29.0592012Z [command]/usr/bin/docker buildx inspect --bootstrap --builder builder-b4c10a41-7484-49a0-8984-a20b92e0092a
+2026-12-14T10:18:29.1115219Z #1 [internal] booting buildkit
+2026-12-14T10:18:29.2621419Z #1 pulling image moby/buildkit:buildx-stable-1
+2026-12-14T10:18:29.4048500Z #1 pulling image moby/buildkit:buildx-stable-1 0.3s done
+2026-12-14T10:18:29.5933915Z #1 creating container buildx_buildkit_builder-b4c10a41-7484-49a0-8984-a20b92e0092a0
+2026-12-14T10:18:32.1611485Z #1 creating container buildx_buildkit_builder-b4c10a41-7484-49a0-8984-a20b92e0092a0 2.7s done
+2026-12-14T10:18:32.2195357Z #1 DONE 3.0s
+2026-12-14T10:18:32.2553167Z Name:          builder-b4c10a41-7484-49a0-8984-a20b92e0092a
+2026-12-14T10:18:32.2554008Z Driver:        docker-container
+2026-12-14T10:18:32.2554255Z Last Activity: 2026-12-14 10:18:29 +0000 UTC
+2026-12-14T10:18:32.2554517Z 
+2026-12-14T10:18:32.2554906Z Nodes:
+2026-12-14T10:18:32.2556053Z Name:                  builder-b4c10a41-7484-49a0-8984-a20b92e0092a0
+2026-12-14T10:18:32.2563611Z Endpoint:              unix:///var/run/docker.sock
+2026-12-14T10:18:32.2564013Z Status:                running
+2026-12-14T10:18:32.2564642Z BuildKit daemon flags: --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host
+2026-12-14T10:18:32.2565068Z BuildKit version:      v0.35.2
+2026-12-14T10:18:32.2565383Z Platforms:             linux/amd64, linux/amd64/v2, linux/amd64/v3, linux/amd64/v4, linux/386
+2026-12-14T10:18:32.2565706Z Labels:
+2026-12-14T10:18:32.2565919Z  org.mobyproject.buildkit.worker.executor:         oci
+2026-12-14T10:18:32.2566246Z  org.mobyproject.buildkit.worker.hostname:         4f77839206ae
+2026-12-14T10:18:32.2566592Z  org.mobyproject.buildkit.worker.network:          host
+2026-12-14T10:18:32.2566919Z  org.mobyproject.buildkit.worker.oci.process-mode: sandbox
+2026-12-14T10:18:32.2567245Z  org.mobyproject.buildkit.worker.selinux.enabled:  false
+2026-12-14T10:18:32.2567566Z  org.mobyproject.buildkit.worker.snapshotter:      overlayfs
+2026-12-14T10:18:32.2567835Z GC Policy rule#0:
+2026-12-14T10:18:32.2568009Z  All:            false
+2026-12-14T10:18:32.2568285Z  Filters:        type==source.local type==exec.cachemount type==source.git.checkout
+2026-12-14T10:18:32.2568593Z  Keep Duration:  48h0m0s
+2026-12-14T10:18:32.2568779Z  Max Used Space: 488.3MiB
+2026-12-14T10:18:32.2568958Z GC Policy rule#1:
+2026-12-14T10:18:32.2569121Z  All:            false
+2026-12-14T10:18:32.2569304Z  Keep Duration:  1440h0m0s
+2026-12-14T10:18:32.2569488Z  Reserved Space: 9.313GiB
+2026-12-14T10:18:32.2569698Z  Max Used Space: 93.13GiB
+2026-12-14T10:18:32.2569878Z  Min Free Space: 27.01GiB
+2026-12-14T10:18:32.2570053Z GC Policy rule#2:
+2026-12-14T10:18:32.2570217Z  All:            false
+2026-12-14T10:18:32.2570624Z  Reserved Space: 9.313GiB
+2026-12-14T10:18:32.2570812Z  Max Used Space: 93.13GiB
+2026-12-14T10:18:32.2570992Z  Min Free Space: 27.01GiB
+2026-12-14T10:18:32.2571177Z GC Policy rule#3:
+2026-12-14T10:18:32.2571336Z  All:            true
+2026-12-14T10:18:32.2571504Z  Reserved Space: 9.313GiB
+2026-12-14T10:18:32.2571677Z  Max Used Space: 93.13GiB
+2026-12-14T10:18:32.2571854Z  Min Free Space: 27.01GiB
+2026-12-14T10:18:32.2607736Z ##[endgroup]
+2026-12-14T10:18:32.3477651Z ##[group]Inspect builder
+2026-12-14T10:18:32.3525537Z {
+2026-12-14T10:18:32.3525807Z   "nodes": [
+2026-12-14T10:18:32.3525980Z     {
+2026-12-14T10:18:32.3526215Z       "name": "builder-b4c10a41-7484-49a0-8984-a20b92e0092a0",
+2026-12-14T10:18:32.3526535Z       "endpoint": "unix:///var/run/docker.sock",
+2026-12-14T10:18:32.3526774Z       "status": "running",
+2026-12-14T10:18:32.3527441Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+2026-12-14T10:18:32.3528147Z       "buildkit": "v0.35.2",
+2026-12-14T10:18:32.3528525Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+2026-12-14T10:18:32.3528854Z       "features": {
+2026-12-14T10:18:32.3529108Z         "Automatically load images to the Docker Engine image store": true,
+2026-12-14T10:18:32.3529589Z         "Cache export": true,
+2026-12-14T10:18:32.3529787Z         "Direct push": true,
+2026-12-14T10:18:32.3529983Z         "Docker exporter": true,
+2026-12-14T10:18:32.3530200Z         "Multi-platform build": true,
+2026-12-14T10:18:32.3530418Z         "OCI exporter": true
+2026-12-14T10:18:32.3530609Z       },
+2026-12-14T10:18:32.3530762Z       "labels": {
+2026-12-14T10:18:32.3530985Z         "org.mobyproject.buildkit.worker.executor": "oci",
+2026-12-14T10:18:32.3531303Z         "org.mobyproject.buildkit.worker.hostname": "4f77839206ae",
+2026-12-14T10:18:32.3531627Z         "org.mobyproject.buildkit.worker.network": "host",
+2026-12-14T10:18:32.3532233Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+2026-12-14T10:18:32.3532591Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+2026-12-14T10:18:32.3533151Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+2026-12-14T10:18:32.3533572Z       },
+2026-12-14T10:18:32.3533738Z       "gcPolicy": [
+2026-12-14T10:18:32.3533902Z         {
+2026-12-14T10:18:32.3534078Z           "all": false,
+2026-12-14T10:18:32.3534272Z           "filter": [
+2026-12-14T10:18:32.3534530Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+2026-12-14T10:18:32.3534816Z           ],
+2026-12-14T10:18:32.3534990Z           "keepDuration": "48h0m0s",
+2026-12-14T10:18:32.3535210Z           "maxUsedSpace": "488.3MiB"
+2026-12-14T10:18:32.3535402Z         },
+2026-12-14T10:18:32.3535567Z         {
+2026-12-14T10:18:32.3535713Z           "all": false,
+2026-12-14T10:18:32.3535913Z           "keepDuration": "1440h0m0s",
+2026-12-14T10:18:32.3536143Z           "reservedSpace": "9.313GiB",
+2026-12-14T10:18:32.3536369Z           "maxUsedSpace": "93.13GiB",
+2026-12-14T10:18:32.3536571Z           "minFreeSpace": "27.01GiB"
+2026-12-14T10:18:32.3536763Z         },
+2026-12-14T10:18:32.3536906Z         {
+2026-12-14T10:18:32.3537059Z           "all": false,
+2026-12-14T10:18:32.3537239Z           "reservedSpace": "9.313GiB",
+2026-12-14T10:18:32.3537437Z           "maxUsedSpace": "93.13GiB",
+2026-12-14T10:18:32.3537654Z           "minFreeSpace": "27.01GiB"
+2026-12-14T10:18:32.3537842Z         },
+2026-12-14T10:18:32.3538018Z         {
+2026-12-14T10:18:32.3538168Z           "all": true,
+2026-12-14T10:18:32.3538362Z           "reservedSpace": "9.313GiB",
+2026-12-14T10:18:32.3538587Z           "maxUsedSpace": "93.13GiB",
+2026-12-14T10:18:32.3538818Z           "minFreeSpace": "27.01GiB"
+2026-12-14T10:18:32.3539035Z         }
+2026-12-14T10:18:32.3539204Z       ]
+2026-12-14T10:18:32.3539370Z     }
+2026-12-14T10:18:32.3539537Z   ],
+2026-12-14T10:18:32.3539940Z   "name": "builder-b4c10a41-7484-49a0-8984-a20b92e0092a",
+2026-12-14T10:18:32.3540233Z   "driver": "docker-container",
+2026-12-14T10:18:32.3540457Z   "lastActivity": "2026-12-14T10:18:29.000Z"
+2026-12-14T10:18:32.3540684Z }
+2026-12-14T10:18:32.3541081Z ##[endgroup]
+2026-12-14T10:18:32.3541392Z ##[group]BuildKit version
+2026-12-14T10:18:32.3541637Z builder-b4c10a41-7484-49a0-8984-a20b92e0092a0: v0.35.2
+2026-12-14T10:18:32.3541992Z ##[endgroup]
+2026-12-14T10:18:32.3660841Z ##[group]Run docker buildx build --target test --load \
+2026-12-14T10:18:32.3661228Z docker buildx build --target test --load \
+2026-12-14T10:18:32.3661577Z   --file Dockerfile --tag ijt_web_client:test "$GITHUB_WORKSPACE"
+2026-12-14T10:18:32.3693228Z shell: /usr/bin/bash -e {0}
+2026-12-14T10:18:32.3693447Z env:
+2026-12-14T10:18:32.3693633Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:18:32.3693878Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:18:32.3694110Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:18:32.3694300Z ##[endgroup]
+2026-12-14T10:18:32.6417177Z #0 building with "builder-b4c10a41-7484-49a0-8984-a20b92e0092a" instance using docker-container driver
+2026-12-14T10:18:32.6417892Z 
+2026-12-14T10:18:32.6418997Z #1 [internal] load build definition from Dockerfile
+2026-12-14T10:18:32.6424005Z #1 transferring dockerfile: 3.60kB 0.0s done
+2026-12-14T10:18:32.6424459Z #1 DONE 0.0s
+2026-12-14T10:18:32.6424674Z 
+2026-12-14T10:18:32.6425152Z #2 [auth] nikolaik/python-nodejs:pull token for registry-1.docker.io
+2026-12-14T10:18:32.7919547Z #2 DONE 0.0s
+2026-12-14T10:18:32.7919706Z 
+2026-12-14T10:18:32.7920138Z #3 [internal] load metadata for docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:18:32.9838645Z #3 DONE 0.4s
+2026-12-14T10:18:32.9838893Z 
+2026-12-14T10:18:32.9839455Z #4 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb
+2026-12-14T10:18:34.1276510Z #4 DONE 1.6s
+2026-12-14T10:18:34.3487659Z 
+2026-12-14T10:18:34.3489603Z #5 [internal] load .dockerignore
+2026-12-14T10:18:34.3490037Z #5 transferring context: 2.08kB done
+2026-12-14T10:18:34.3490507Z #5 DONE 0.0s
+2026-12-14T10:18:34.3490643Z 
+2026-12-14T10:18:34.3490767Z #6 [internal] load build context
+2026-12-14T10:18:34.3491183Z #6 transferring context: 3.30MB 0.1s done
+2026-12-14T10:18:34.3491519Z #6 DONE 0.1s
+2026-12-14T10:18:34.3491694Z 
+2026-12-14T10:18:34.3492090Z #7 FROM ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb
+2026-12-14T10:18:34.3493094Z #7 resolve ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb done
+2026-12-14T10:18:34.3493905Z #7 sha256:f65cd05d0a35ee554ec518eba9054587690e4e5820891f702e184e599e8ae3fd 0B / 98B 0.2s
+2026-12-14T10:18:34.4885215Z #7 sha256:1787dcbf7cdfdb7cc27a3f5bc6d26f5c52f1785388b9f721aaba4d596e011fb3 16.78MB / 19.88MB 0.2s
+2026-12-14T10:18:34.6521183Z #7 sha256:f65cd05d0a35ee554ec518eba9054587690e4e5820891f702e184e599e8ae3fd 98B / 98B 0.3s done
+2026-12-14T10:18:34.6522446Z #7 sha256:1787dcbf7cdfdb7cc27a3f5bc6d26f5c52f1785388b9f721aaba4d596e011fb3 19.88MB / 19.88MB 0.3s done
+2026-12-14T10:18:34.6527075Z #7 extracting sha256:1787dcbf7cdfdb7cc27a3f5bc6d26f5c52f1785388b9f721aaba4d596e011fb3
+2026-12-14T10:18:35.5521588Z #7 extracting sha256:1787dcbf7cdfdb7cc27a3f5bc6d26f5c52f1785388b9f721aaba4d596e011fb3 0.9s done
+2026-12-14T10:18:35.5522443Z #7 extracting sha256:f65cd05d0a35ee554ec518eba9054587690e4e5820891f702e184e599e8ae3fd
+2026-12-14T10:18:35.7490051Z #7 extracting sha256:f65cd05d0a35ee554ec518eba9054587690e4e5820891f702e184e599e8ae3fd 0.2s done
+2026-12-14T10:18:35.7491780Z #7 DONE 1.5s
+2026-12-14T10:18:35.7492752Z 
+2026-12-14T10:18:35.7493789Z #8 [base 1/9] FROM docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:18:35.7495247Z #8 resolve docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3 done
+2026-12-14T10:18:35.7496516Z #8 sha256:8a2af12f8dbb1022773fb1b5699556fa3703f5249291fa4ed61ed6015dcd6f70 3.33kB / 3.33kB 0.1s done
+2026-12-14T10:18:35.7497660Z #8 sha256:0d266882e2e67823f198496792ea3c612f8fe46498b84d2058025ebd850b6de3 865.73kB / 865.73kB 0.1s done
+2026-12-14T10:18:35.7499105Z #8 sha256:65de76be5fab1796369badcb699d2b472bc18fc5bbe12573130b7dc7026292ab 91.34MB / 91.34MB 1.2s done
+2026-12-14T10:18:35.7499993Z #8 sha256:615c77d5988394ecd2b115c806f44798f165c3749f0f29c600b58df55c46091c 59.85MB / 59.85MB 1.0s done
+2026-12-14T10:18:35.7500822Z #8 sha256:58c447da347e74de7fa9644d20b4fc8baf6f922a3d52cf472d1b0530ab4c39ff 250B / 250B 0.0s done
+2026-12-14T10:18:35.7501670Z #8 sha256:24829062e8266295e4aa73fbc216cb7523bb755e7f4e917d23a614d2f13aa2fb 16.43MB / 16.43MB 1.1s done
+2026-12-14T10:18:35.7502545Z #8 sha256:e636a39670e049b2ae85a878003f8403dda94cf0e8803ad2ce55d1513ebef1c0 29.80MB / 29.80MB 1.1s done
+2026-12-14T10:18:35.7503526Z #8 sha256:7654fbfc185d733c507c36a4310e8729883d55eb6678cdbd1bd3427e87e613cd 6.10MB / 6.10MB 0.2s
+2026-12-14T10:18:35.8991245Z #8 sha256:e7272a918094ebc3b66e08b23223afd37614df4ba4518b2dfd9da5ee9247fce6 60.82MB / 236.40MB 0.2s
+2026-12-14T10:18:35.8992147Z #8 sha256:38985a14f2b1b8215895ecb448f3dfc4067cb494aa00b547c78c9a012e9b2460 38.80MB / 67.81MB 0.2s
+2026-12-14T10:18:35.8993114Z #8 sha256:42f0cc32f2e355552fbfad163210ddc51f7b8bc7cfaddb2a41bd9c4a7c5e3c49 25.64MB / 25.64MB 0.2s
+2026-12-14T10:18:36.0493326Z #8 sha256:e7272a918094ebc3b66e08b23223afd37614df4ba4518b2dfd9da5ee9247fce6 134.22MB / 236.40MB 0.3s
+2026-12-14T10:18:36.0494201Z #8 sha256:38985a14f2b1b8215895ecb448f3dfc4067cb494aa00b547c78c9a012e9b2460 67.81MB / 67.81MB 0.3s
+2026-12-14T10:18:36.3163841Z #8 sha256:e7272a918094ebc3b66e08b23223afd37614df4ba4518b2dfd9da5ee9247fce6 181.40MB / 236.40MB 0.6s
+2026-12-14T10:18:36.3165237Z #8 sha256:42f0cc32f2e355552fbfad163210ddc51f7b8bc7cfaddb2a41bd9c4a7c5e3c49 25.64MB / 25.64MB 0.5s done
+2026-12-14T10:18:36.5019292Z #8 sha256:e7272a918094ebc3b66e08b23223afd37614df4ba4518b2dfd9da5ee9247fce6 236.40MB / 236.40MB 0.9s
+2026-12-14T10:18:36.9515113Z #8 sha256:7654fbfc185d733c507c36a4310e8729883d55eb6678cdbd1bd3427e87e613cd 6.10MB / 6.10MB 0.9s done
+2026-12-14T10:18:37.5511042Z #8 sha256:6eefb2f5d3e91a6cfc577476bbec26bb63f0d0fc31f904493f400833783aa2c2 0B / 49.38MB 0.2s
+2026-12-14T10:18:37.7741786Z #8 sha256:e7272a918094ebc3b66e08b23223afd37614df4ba4518b2dfd9da5ee9247fce6 236.40MB / 236.40MB 2.0s done
+2026-12-14T10:18:37.7742562Z #8 sha256:38985a14f2b1b8215895ecb448f3dfc4067cb494aa00b547c78c9a012e9b2460 67.81MB / 67.81MB 1.9s done
+2026-12-14T10:18:37.7743564Z #8 sha256:6eefb2f5d3e91a6cfc577476bbec26bb63f0d0fc31f904493f400833783aa2c2 36.70MB / 49.38MB 0.3s
+2026-12-14T10:18:37.7744384Z #8 sha256:6eefb2f5d3e91a6cfc577476bbec26bb63f0d0fc31f904493f400833783aa2c2 49.38MB / 49.38MB 0.5s
+2026-12-14T10:18:38.0286319Z #8 sha256:6eefb2f5d3e91a6cfc577476bbec26bb63f0d0fc31f904493f400833783aa2c2 49.38MB / 49.38MB 0.7s done
+2026-12-14T10:18:38.1805012Z #8 extracting sha256:6eefb2f5d3e91a6cfc577476bbec26bb63f0d0fc31f904493f400833783aa2c2
+2026-12-14T10:18:38.8720730Z #8 extracting sha256:6eefb2f5d3e91a6cfc577476bbec26bb63f0d0fc31f904493f400833783aa2c2 0.8s done
+2026-12-14T10:18:38.8721544Z #8 DONE 4.7s
+2026-12-14T10:18:39.0233880Z 
+2026-12-14T10:18:39.0234970Z #8 [base 1/9] FROM docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:18:39.0235903Z #8 extracting sha256:42f0cc32f2e355552fbfad163210ddc51f7b8bc7cfaddb2a41bd9c4a7c5e3c49
+2026-12-14T10:18:39.2408371Z #8 extracting sha256:42f0cc32f2e355552fbfad163210ddc51f7b8bc7cfaddb2a41bd9c4a7c5e3c49 0.4s done
+2026-12-14T10:18:39.2409438Z #8 DONE 5.1s
+2026-12-14T10:18:39.3911805Z 
+2026-12-14T10:18:39.3913128Z #8 [base 1/9] FROM docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:18:39.3914831Z #8 extracting sha256:38985a14f2b1b8215895ecb448f3dfc4067cb494aa00b547c78c9a012e9b2460
+2026-12-14T10:18:40.4206071Z #8 extracting sha256:38985a14f2b1b8215895ecb448f3dfc4067cb494aa00b547c78c9a012e9b2460 1.2s done
+2026-12-14T10:18:40.4206719Z #8 DONE 6.3s
+2026-12-14T10:18:40.5711249Z 
+2026-12-14T10:18:40.5712262Z #8 [base 1/9] FROM docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:18:40.5713607Z #8 extracting sha256:e7272a918094ebc3b66e08b23223afd37614df4ba4518b2dfd9da5ee9247fce6
+2026-12-14T10:18:43.8372855Z #8 extracting sha256:e7272a918094ebc3b66e08b23223afd37614df4ba4518b2dfd9da5ee9247fce6 3.4s done
+2026-12-14T10:18:43.8373639Z #8 DONE 9.7s
+2026-12-14T10:18:43.9570220Z 
+2026-12-14T10:18:43.9571202Z #8 [base 1/9] FROM docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:18:43.9572259Z #8 extracting sha256:7654fbfc185d733c507c36a4310e8729883d55eb6678cdbd1bd3427e87e613cd 0.1s done
+2026-12-14T10:18:43.9572647Z #8 DONE 9.8s
+2026-12-14T10:18:44.1075284Z 
+2026-12-14T10:18:44.1076296Z #8 [base 1/9] FROM docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:18:44.1077154Z #8 extracting sha256:e636a39670e049b2ae85a878003f8403dda94cf0e8803ad2ce55d1513ebef1c0
+2026-12-14T10:18:44.3902611Z #8 extracting sha256:e636a39670e049b2ae85a878003f8403dda94cf0e8803ad2ce55d1513ebef1c0 0.4s done
+2026-12-14T10:18:44.3903370Z #8 DONE 10.2s
+2026-12-14T10:18:44.5486427Z 
+2026-12-14T10:18:44.5488781Z #8 [base 1/9] FROM docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:18:44.5489462Z #8 extracting sha256:58c447da347e74de7fa9644d20b4fc8baf6f922a3d52cf472d1b0530ab4c39ff done
+2026-12-14T10:18:44.5489949Z #8 extracting sha256:8a2af12f8dbb1022773fb1b5699556fa3703f5249291fa4ed61ed6015dcd6f70 done
+2026-12-14T10:18:44.5490398Z #8 extracting sha256:24829062e8266295e4aa73fbc216cb7523bb755e7f4e917d23a614d2f13aa2fb
+2026-12-14T10:18:44.7988860Z #8 extracting sha256:24829062e8266295e4aa73fbc216cb7523bb755e7f4e917d23a614d2f13aa2fb 0.4s done
+2026-12-14T10:18:44.7989363Z #8 DONE 10.7s
+2026-12-14T10:18:44.9494546Z 
+2026-12-14T10:18:44.9495546Z #8 [base 1/9] FROM docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:18:44.9496585Z #8 extracting sha256:615c77d5988394ecd2b115c806f44798f165c3749f0f29c600b58df55c46091c
+2026-12-14T10:18:46.0627405Z #8 extracting sha256:615c77d5988394ecd2b115c806f44798f165c3749f0f29c600b58df55c46091c 1.3s done
+2026-12-14T10:18:46.0628431Z #8 DONE 11.9s
+2026-12-14T10:18:46.2796699Z 
+2026-12-14T10:18:46.2801615Z #8 [base 1/9] FROM docker.io/nikolaik/python-nodejs:python3.14-nodejs24@sha256:78c060cbf2e787be0c2e9086568206d62a90d43463a4ab24407a3ec735d0faa3
+2026-12-14T10:18:46.2802594Z #8 extracting sha256:0d266882e2e67823f198496792ea3c612f8fe46498b84d2058025ebd850b6de3 0.1s done
+2026-12-14T10:18:46.2803694Z #8 extracting sha256:65de76be5fab1796369badcb699d2b472bc18fc5bbe12573130b7dc7026292ab
+2026-12-14T10:18:47.8004704Z #8 extracting sha256:65de76be5fab1796369badcb699d2b472bc18fc5bbe12573130b7dc7026292ab 1.7s done
+2026-12-14T10:18:47.8005314Z #8 DONE 13.7s
+2026-12-14T10:18:47.9516904Z 
+2026-12-14T10:18:47.9517739Z #9 [base 2/9] COPY --from=ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb /uv /uvx /bin/
+2026-12-14T10:18:56.9778170Z #9 DONE 9.2s
+2026-12-14T10:18:57.0989446Z 
+2026-12-14T10:18:57.0991127Z #10 [base 3/9] WORKDIR /app
+2026-12-14T10:18:57.0991560Z #10 DONE 0.0s
+2026-12-14T10:18:57.0991703Z 
+2026-12-14T10:18:57.0994309Z #11 [base 4/9] RUN apt-get update && apt-get install -y --no-install-recommends     build-essential git curl ca-certificates &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+2026-12-14T10:18:57.0995345Z #11 0.114 Get:1 http://deb.debian.org/debian trixie InRelease [140 kB]
+2026-12-14T10:18:57.3392083Z #11 0.131 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+2026-12-14T10:18:57.3392875Z #11 0.136 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+2026-12-14T10:18:57.3393738Z #11 0.148 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
+2026-12-14T10:18:57.3394755Z #11 0.203 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+2026-12-14T10:18:57.3395586Z #11 0.204 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [329 kB]
+2026-12-14T10:18:57.7392314Z #11 0.754 Fetched 10.2 MB in 1s (15.4 MB/s)
+2026-12-14T10:18:58.1626133Z #11 0.754 Reading package lists...
+2026-12-14T10:18:58.5836996Z #11 1.194 Reading package lists...
+2026-12-14T10:18:58.7075889Z #11 1.609 Building dependency tree...
+2026-12-14T10:18:58.8249285Z #11 1.722 Reading state information...
+2026-12-14T10:18:58.8249852Z #11 1.840 git is already the newest version (1:2.47.3-0+deb13u1).
+2026-12-14T10:18:58.8250461Z #11 1.840 The following additional packages will be installed:
+2026-12-14T10:18:59.0494741Z #11 1.841   libcurl3t64-gnutls libcurl4-openssl-dev libcurl4t64
+2026-12-14T10:18:59.0495372Z #11 1.859 The following NEW packages will be installed:
+2026-12-14T10:18:59.0495828Z #11 1.860   build-essential
+2026-12-14T10:18:59.0496238Z #11 1.860 The following packages will be upgraded:
+2026-12-14T10:18:59.0496874Z #11 1.861   ca-certificates curl libcurl3t64-gnutls libcurl4-openssl-dev libcurl4t64
+2026-12-14T10:18:59.0497405Z #11 1.901 5 upgraded, 1 newly installed, 0 to remove and 73 not upgraded.
+2026-12-14T10:18:59.0497842Z #11 1.901 Need to get 1723 kB of archives.
+2026-12-14T10:18:59.0498360Z #11 1.901 After this operation, 14.3 kB of additional disk space will be used.
+2026-12-14T10:18:59.0499106Z #11 1.901 Get:1 http://deb.debian.org/debian trixie/main amd64 ca-certificates all 20250419+deb13u1 [161 kB]
+2026-12-14T10:18:59.0499905Z #11 1.916 Get:2 http://deb.debian.org/debian trixie/main amd64 build-essential amd64 12.12 [4624 B]
+2026-12-14T10:18:59.0500736Z #11 1.922 Get:3 http://deb.debian.org/debian trixie/main amd64 libcurl4-openssl-dev amd64 8.14.1-2+deb13u7 [511 kB]
+2026-12-14T10:18:59.0501235Z #11 1.930 Get:4 http://deb.debian.org/debian trixie/main amd64 curl amd64 8.14.1-2+deb13u7 [270 kB]
+2026-12-14T10:18:59.0501702Z #11 1.934 Get:5 http://deb.debian.org/debian trixie/main amd64 libcurl4t64 amd64 8.14.1-2+deb13u7 [392 kB]
+2026-12-14T10:18:59.0502212Z #11 1.936 Get:6 http://deb.debian.org/debian trixie/main amd64 libcurl3t64-gnutls amd64 8.14.1-2+deb13u7 [385 kB]
+2026-12-14T10:18:59.0502638Z #11 2.065 debconf: unable to initialize frontend: Dialog
+2026-12-14T10:18:59.0503165Z #11 2.065 debconf: (TERM is not set, so the dialog frontend is not usable.)
+2026-12-14T10:18:59.0503630Z #11 2.065 debconf: falling back to frontend: Readline
+2026-12-14T10:18:59.2093121Z #11 2.070 debconf: unable to initialize frontend: Readline
+2026-12-14T10:18:59.2093501Z #11 2.070 debconf: (This frontend requires a controlling tty.)
+2026-12-14T10:18:59.2093844Z #11 2.070 debconf: falling back to frontend: Teletype
+2026-12-14T10:18:59.2094133Z #11 2.074 debconf: unable to initialize frontend: Teletype
+2026-12-14T10:18:59.2094421Z #11 2.074 debconf: (This frontend requires a controlling tty.)
+2026-12-14T10:18:59.2094711Z #11 2.074 debconf: falling back to frontend: Noninteractive
+2026-12-14T10:18:59.4673621Z #11 2.482 Preconfiguring packages ...
+2026-12-14T10:18:59.8241716Z #11 2.839 Fetched 1723 kB in 0s (24.0 MB/s)
+2026-12-14T10:19:00.0653512Z #11 2.871 (Reading database ... 
+2026-12-14T10:19:00.0653912Z (Reading database ... 5%
+2026-12-14T10:19:00.0654215Z (Reading database ... 10%
+2026-12-14T10:19:00.0654489Z (Reading database ... 15%
+2026-12-14T10:19:00.0654753Z (Reading database ... 20%
+2026-12-14T10:19:00.0655022Z (Reading database ... 25%
+2026-12-14T10:19:00.0655286Z (Reading database ... 30%
+2026-12-14T10:19:00.0655554Z (Reading database ... 35%
+2026-12-14T10:19:00.0655819Z (Reading database ... 40%
+2026-12-14T10:19:00.0656092Z (Reading database ... 45%
+2026-12-14T10:19:00.0656367Z (Reading database ... 50%
+2026-12-14T10:19:00.0656544Z (Reading database ... 55%
+2026-12-14T10:19:00.0656724Z (Reading database ... 60%
+2026-12-14T10:19:00.0656904Z (Reading database ... 65%
+2026-12-14T10:19:00.0657089Z (Reading database ... 70%
+2026-12-14T10:19:00.0657265Z (Reading database ... 75%
+2026-12-14T10:19:00.0657436Z (Reading database ... 80%
+2026-12-14T10:19:00.0657909Z (Reading database ... 85%
+2026-12-14T10:19:00.0658104Z (Reading database ... 90%
+2026-12-14T10:19:00.0658286Z (Reading database ... 95%
+2026-12-14T10:19:00.0658469Z (Reading database ... 100%
+2026-12-14T10:19:00.0658738Z (Reading database ... 26760 files and directories currently installed.)
+2026-12-14T10:19:00.0659142Z #11 2.891 Preparing to unpack .../0-ca-certificates_20250419+deb13u1_all.deb ...
+2026-12-14T10:19:00.0659512Z #11 2.930 Unpacking ca-certificates (20250419+deb13u1) over (20250419) ...
+2026-12-14T10:19:00.0799357Z #11 3.095 Selecting previously unselected package build-essential.
+2026-12-14T10:19:00.2084843Z #11 3.098 Preparing to unpack .../1-build-essential_12.12_amd64.deb ...
+2026-12-14T10:19:00.2085612Z #11 3.110 Unpacking build-essential (12.12) ...
+2026-12-14T10:19:00.2086888Z #11 3.135 Preparing to unpack .../2-libcurl4-openssl-dev_8.14.1-2+deb13u7_amd64.deb ...
+2026-12-14T10:19:00.2087411Z #11 3.173 Unpacking libcurl4-openssl-dev:amd64 (8.14.1-2+deb13u7) over (8.14.1-2+deb13u5) ...
+2026-12-14T10:19:00.2087941Z #11 3.224 Preparing to unpack .../3-curl_8.14.1-2+deb13u7_amd64.deb ...
+2026-12-14T10:19:00.3768897Z #11 3.226 Unpacking curl (8.14.1-2+deb13u7) over (8.14.1-2+deb13u5) ...
+2026-12-14T10:19:00.3769653Z #11 3.253 Preparing to unpack .../4-libcurl4t64_8.14.1-2+deb13u7_amd64.deb ...
+2026-12-14T10:19:00.3770223Z #11 3.276 Unpacking libcurl4t64:amd64 (8.14.1-2+deb13u7) over (8.14.1-2+deb13u5) ...
+2026-12-14T10:19:00.3770740Z #11 3.314 Preparing to unpack .../5-libcurl3t64-gnutls_8.14.1-2+deb13u7_amd64.deb ...
+2026-12-14T10:19:00.3771210Z #11 3.320 Unpacking libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) over (8.14.1-2+deb13u5) ...
+2026-12-14T10:19:00.3772180Z #11 3.392 Setting up libcurl4t64:amd64 (8.14.1-2+deb13u7) ...
+2026-12-14T10:19:00.5944346Z #11 3.394 Setting up libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+2026-12-14T10:19:00.5944886Z #11 3.395 Setting up ca-certificates (20250419+deb13u1) ...
+2026-12-14T10:19:00.5945365Z #11 3.450 debconf: unable to initialize frontend: Dialog
+2026-12-14T10:19:00.5945882Z #11 3.450 debconf: (TERM is not set, so the dialog frontend is not usable.)
+2026-12-14T10:19:00.5946333Z #11 3.450 debconf: falling back to frontend: Readline
+2026-12-14T10:19:00.5946617Z #11 3.455 debconf: unable to initialize frontend: Readline
+2026-12-14T10:19:00.5946909Z #11 3.455 debconf: (This frontend requires a controlling tty.)
+2026-12-14T10:19:00.5947214Z #11 3.455 debconf: falling back to frontend: Teletype
+2026-12-14T10:19:00.5947507Z #11 3.459 debconf: unable to initialize frontend: Teletype
+2026-12-14T10:19:00.5947806Z #11 3.459 debconf: (This frontend requires a controlling tty.)
+2026-12-14T10:19:00.5948208Z #11 3.459 debconf: falling back to frontend: Noninteractive
+2026-12-14T10:19:01.4653673Z #11 4.480 Updating certificates in /etc/ssl/certs...
+2026-12-14T10:19:02.0363176Z #11 5.051 rehash: warning: skipping ca-certificates.crt, it does not contain exactly one certificate or CRL
+2026-12-14T10:19:02.2374171Z #11 5.055 0 added, 2 removed; done.
+2026-12-14T10:19:02.2374751Z #11 5.067 Setting up libcurl4-openssl-dev:amd64 (8.14.1-2+deb13u7) ...
+2026-12-14T10:19:02.2375248Z #11 5.069 Setting up build-essential (12.12) ...
+2026-12-14T10:19:02.2375503Z #11 5.070 Setting up curl (8.14.1-2+deb13u7) ...
+2026-12-14T10:19:02.2375839Z #11 5.072 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+2026-12-14T10:19:02.2376209Z #11 5.096 Processing triggers for ca-certificates (20250419+deb13u1) ...
+2026-12-14T10:19:02.2376553Z #11 5.102 Updating certificates in /etc/ssl/certs...
+2026-12-14T10:19:02.4683088Z #11 5.483 0 added, 0 removed; done.
+2026-12-14T10:19:02.4683730Z #11 5.483 Running hooks in /etc/ca-certificates/update.d...
+2026-12-14T10:19:02.6327112Z #11 5.484 done.
+2026-12-14T10:19:02.6328780Z #11 DONE 5.5s
+2026-12-14T10:19:02.6329206Z 
+2026-12-14T10:19:02.6329705Z #12 [base 5/9] COPY .uv-version /app/.uv-version
+2026-12-14T10:19:02.6330234Z #12 DONE 0.1s
+2026-12-14T10:19:02.7506953Z 
+2026-12-14T10:19:02.7508420Z #13 [base 6/9] COPY scripts/opcua_session_policy.py      scripts/opcua_session_policy_loader.py      scripts/tool_bootstrap.py      scripts/simulator_extract.py /app/scripts/
+2026-12-14T10:19:02.7509342Z #13 DONE 0.0s
+2026-12-14T10:19:02.7509492Z 
+2026-12-14T10:19:02.7509966Z #14 [base 7/9] COPY OPC_UA_Clients/Release2/IJT_Web_Client/pyproject.toml      OPC_UA_Clients/Release2/IJT_Web_Client/uv.lock ./
+2026-12-14T10:19:02.7510624Z #14 DONE 0.0s
+2026-12-14T10:19:02.7510755Z 
+2026-12-14T10:19:02.7510899Z #15 [base 8/9] RUN uv sync --locked --no-dev
+2026-12-14T10:19:02.7511342Z #15 0.100 Using CPython 3.14.8 interpreter at: /usr/local/bin/python3
+2026-12-14T10:19:02.7511840Z #15 0.100 Creating virtual environment at: /opt/ijt_venv
+2026-12-14T10:19:02.9783346Z #15 0.104 Resolved 76 packages in 1ms
+2026-12-14T10:19:02.9783662Z #15 0.177 Downloading cryptography (4.7MiB)
+2026-12-14T10:19:03.0035125Z #15 0.353  Downloaded cryptography
+2026-12-14T10:19:03.1776642Z #15 0.353 Prepared 16 packages in 248ms
+2026-12-14T10:19:03.1777076Z #15 0.376 Installed 16 packages in 22ms
+2026-12-14T10:19:03.1777399Z #15 0.376  + aiofiles==25.1.0
+2026-12-14T10:19:03.1777642Z #15 0.376  + aiosqlite==0.22.1
+2026-12-14T10:19:03.1777838Z #15 0.376  + anyio==4.16.0
+2026-12-14T10:19:03.1778027Z #15 0.376  + asyncua==2.1.0
+2026-12-14T10:19:03.1778210Z #15 0.376  + cffi==2.1.1
+2026-12-14T10:19:03.1778399Z #15 0.376  + cryptography==51.0.1
+2026-12-14T10:19:03.1778603Z #15 0.376  + idna==3.21
+2026-12-14T10:19:03.1778791Z #15 0.376  + packaging==26.4
+2026-12-14T10:19:03.1778986Z #15 0.376  + pycparser==3.12
+2026-12-14T10:19:03.1779178Z #15 0.376  + python-dateutil==4.0.0
+2026-12-14T10:19:03.1779736Z #15 0.377  + python-dotenv==1.2.4
+2026-12-14T10:19:03.1779933Z #15 0.377  + pytz==2026.6
+2026-12-14T10:19:03.1780121Z #15 0.377  + sortedcontainers==2.4.0
+2026-12-14T10:19:03.1780600Z #15 0.377  + typing-extensions==4.16.0
+2026-12-14T10:19:03.1780925Z #15 0.377  + tzdata==2026.6
+2026-12-14T10:19:03.1781198Z #15 0.377  + websockets==17.4
+2026-12-14T10:19:03.3175185Z #15 DONE 0.7s
+2026-12-14T10:19:03.5071573Z 
+2026-12-14T10:19:03.5073238Z #16 [base 9/9] COPY OPC_UA_Clients/Release2/IJT_Web_Client/package.json      OPC_UA_Clients/Release2/IJT_Web_Client/package-lock.json* ./
+2026-12-14T10:19:03.5074019Z #16 DONE 0.1s
+2026-12-14T10:19:03.5074168Z 
+2026-12-14T10:19:03.5074757Z #17 [test 1/4] RUN uv sync --locked &&     (npm ci --ignore-scripts --no-audit --no-fund || npm install --legacy-peer-deps --ignore-scripts --no-audit --no-fund)
+2026-12-14T10:19:03.5075570Z #17 0.103 Resolved 76 packages in 1ms
+2026-12-14T10:19:03.6072560Z #17 0.202 Downloading virtualenv (2.9MiB)
+2026-12-14T10:19:03.6073340Z #17 0.202 Downloading pygments (1.2MiB)
+2026-12-14T10:19:03.6073737Z #17 0.203 Downloading ast-serialize (1.3MiB)
+2026-12-14T10:19:03.6074138Z #17 0.203 Downloading pyright (5.9MiB)
+2026-12-14T10:19:03.7615897Z #17 0.204 Downloading pillow (6.8MiB)
+2026-12-14T10:19:03.7616207Z #17 0.205 Downloading pip (1.9MiB)
+2026-12-14T10:19:03.7616441Z #17 0.206 Downloading ruff (10.2MiB)
+2026-12-14T10:19:03.7616691Z #17 0.206 Downloading mypy (14.7MiB)
+2026-12-14T10:19:03.7616915Z #17 0.207 Downloading lxml (5.0MiB)
+2026-12-14T10:19:03.8402157Z #17 0.435  Downloaded pygments
+2026-12-14T10:19:03.9404646Z #17 0.436  Downloaded ast-serialize
+2026-12-14T10:19:03.9405326Z #17 0.457  Downloaded pip
+2026-12-14T10:19:03.9406050Z #17 0.484  Downloaded virtualenv
+2026-12-14T10:19:04.1246463Z #17 0.535  Downloaded lxml
+2026-12-14T10:19:04.1247161Z #17 0.545  Downloaded pillow
+2026-12-14T10:19:04.1247476Z #17 0.575  Downloaded ruff
+2026-12-14T10:19:04.1247753Z #17 0.720  Downloaded mypy
+2026-12-14T10:19:04.3451092Z #17 0.790  Downloaded pyright
+2026-12-14T10:19:04.3451747Z #17 0.790 Prepared 58 packages in 684ms
+2026-12-14T10:19:04.3934753Z #17 0.989 Installed 58 packages in 198ms
+2026-12-14T10:19:04.5454647Z #17 0.989  + ast-serialize==0.13.1
+2026-12-14T10:19:04.5455267Z #17 0.989  + bandit==1.9.4
+2026-12-14T10:19:04.5455909Z #17 0.989  + boolean-py==5.0
+2026-12-14T10:19:04.5456292Z #17 0.989  + cachecontrol==0.15.0
+2026-12-14T10:19:04.5457023Z #17 0.989  + certifi==2026.11.20
+2026-12-14T10:19:04.5457349Z #17 0.989  + cfgv==3.5.0
+2026-12-14T10:19:04.5457672Z #17 0.989  + charset-normalizer==3.5.3
+2026-12-14T10:19:04.5458010Z #17 0.989  + coverage==7.18.0
+2026-12-14T10:19:04.5458325Z #17 0.989  + cyclonedx-python-lib==11.14.0
+2026-12-14T10:19:04.5458693Z #17 0.989  + defusedxml==0.7.1
+2026-12-14T10:19:04.5459001Z #17 0.989  + detect-secrets==1.5.0
+2026-12-14T10:19:04.5459313Z #17 0.989  + distlib==0.4.4
+2026-12-14T10:19:04.5459594Z #17 0.989  + filelock==4.3.3
+2026-12-14T10:19:04.5459881Z #17 0.989  + identify==2.6.20
+2026-12-14T10:19:04.5460197Z #17 0.989  + iniconfig==2.3.1
+2026-12-14T10:19:04.5460484Z #17 0.989  + librt==0.17.0
+2026-12-14T10:19:04.5460790Z #17 0.989  + license-expression==30.4.4
+2026-12-14T10:19:04.5461133Z #17 0.989  + lxml==6.2.1
+2026-12-14T10:19:04.5461419Z #17 0.989  + markdown-it-py==4.3.0
+2026-12-14T10:19:04.5461736Z #17 0.989  + mdurl==0.1.2
+2026-12-14T10:19:04.5462006Z #17 0.989  + msgpack==1.2.4
+2026-12-14T10:19:04.5462299Z #17 0.989  + mypy==2.4.1
+2026-12-14T10:19:04.5462584Z #17 0.989  + mypy-extensions==1.2.0
+2026-12-14T10:19:04.5463103Z #17 0.989  + nodeenv==1.12.0
+2026-12-14T10:19:04.5463417Z #17 0.989  + packageurl-python==0.17.6
+2026-12-14T10:19:04.5463740Z #17 0.990  + pathspec==1.1.1
+2026-12-14T10:19:04.5464031Z #17 0.990  + pillow==13.0.0
+2026-12-14T10:19:04.5464307Z #17 0.990  + pip==26.3
+2026-12-14T10:19:04.5464575Z #17 0.990  + pip-api==0.0.35
+2026-12-14T10:19:04.5464868Z #17 0.990  + pip-audit==2.10.1
+2026-12-14T10:19:04.5465206Z #17 0.990  + pip-requirements-parser==32.0.1
+2026-12-14T10:19:04.5465894Z #17 0.990  + platformdirs==4.14.9
+2026-12-14T10:19:04.5466208Z #17 0.990  + pluggy==1.7.0
+2026-12-14T10:19:04.5466493Z #17 0.990  + pre-commit==4.7.0
+2026-12-14T10:19:04.5466788Z #17 0.990  + py-serializable==2.2.0
+2026-12-14T10:19:04.5467108Z #17 0.990  + pyfakefs==6.3.2
+2026-12-14T10:19:04.5467390Z #17 0.990  + pygments==2.21.0
+2026-12-14T10:19:04.5467681Z #17 0.990  + pyparsing==3.3.3
+2026-12-14T10:19:04.5467981Z #17 0.990  + pypdf==7.3.1
+2026-12-14T10:19:04.5468269Z #17 0.990  + pyright==1.1.414
+2026-12-14T10:19:04.5468551Z #17 0.990  + pytest==9.2.0
+2026-12-14T10:19:04.5468846Z #17 0.990  + pytest-asyncio==1.5.0
+2026-12-14T10:19:04.5469131Z #17 0.990  + pytest-cov==7.1.0
+2026-12-14T10:19:04.5469415Z #17 0.990  + pytest-timeout==2.4.0
+2026-12-14T10:19:04.5469719Z #17 0.990  + python-discovery==1.9.10
+2026-12-14T10:19:04.5470039Z #17 0.990  + python-multipart==0.0.34
+2026-12-14T10:19:04.5470339Z #17 0.990  + pyyaml==6.0.4
+2026-12-14T10:19:04.5470624Z #17 0.990  + requests==2.34.2
+2026-12-14T10:19:04.5470923Z #17 0.990  + rich==15.0.0
+2026-12-14T10:19:04.5471184Z #17 0.990  + ruff==0.17.6
+2026-12-14T10:19:04.5471453Z #17 0.990  + stevedore==5.10.0
+2026-12-14T10:19:04.5471728Z #17 0.990  + tomli==2.5.0
+2026-12-14T10:19:04.5471985Z #17 0.990  + tomli-w==1.2.0
+2026-12-14T10:19:04.5472290Z #17 0.990  + types-pytz==2026.6.0.20261206
+2026-12-14T10:19:04.5472639Z #17 0.991  + types-pyyaml==6.0.12.20261206
+2026-12-14T10:19:04.5473116Z #17 0.991  + urllib3==2.8.0
+2026-12-14T10:19:04.5473385Z #17 0.991  + virtualenv==21.16.0
+2026-12-14T10:19:04.5473675Z #17 0.991  + yamllint==1.38.0
+2026-12-14T10:19:08.0879350Z #17 4.683 
+2026-12-14T10:19:08.0879684Z #17 4.683 added 283 packages in 4s
+2026-12-14T10:19:11.8672110Z #17 DONE 8.5s
+2026-12-14T10:19:12.0195019Z 
+2026-12-14T10:19:12.0195740Z #18 [test 2/4] COPY scripts/ijt_live_readiness.py /app/scripts/ijt_live_readiness.py
+2026-12-14T10:19:12.0973469Z #18 DONE 0.2s
+2026-12-14T10:19:12.2466529Z 
+2026-12-14T10:19:12.2467355Z #19 [test 3/4] COPY .dockerignore /tmp/ijt-build-contract/.dockerignore
+2026-12-14T10:19:12.2468137Z #19 DONE 0.0s
+2026-12-14T10:19:12.2468281Z 
+2026-12-14T10:19:12.2468464Z #20 [test 4/4] COPY OPC_UA_Clients/Release2/IJT_Web_Client/. .
+2026-12-14T10:19:12.2468997Z #20 DONE 0.1s
+2026-12-14T10:19:12.3982279Z 
+2026-12-14T10:19:12.3982862Z #21 exporting to oci image format
+2026-12-14T10:19:12.3983447Z #21 exporting layers
+2026-12-14T10:19:25.5604074Z #21 exporting layers 13.3s done
+2026-12-14T10:19:25.7167617Z #21 exporting manifest sha256:c225522e81b157984a28661404865c371557e9d7465afa444cf59caa9d5021e2 done
+2026-12-14T10:19:25.7168880Z #21 exporting config sha256:7789d959b359354a5835614c9999f93779fce92925b413137b77b2458e7643f2 done
+2026-12-14T10:19:25.7171995Z #21 sending tarball
+2026-12-14T10:19:48.3094503Z #21 ...
+2026-12-14T10:19:48.3094723Z 
+2026-12-14T10:19:48.3094825Z #22 importing to docker
+2026-12-14T10:19:48.3306980Z #22 DONE 0.0s
+2026-12-14T10:19:48.3307202Z 
+2026-12-14T10:19:48.3308098Z #21 exporting to oci image format
+2026-12-14T10:19:48.3308638Z #21 sending tarball 22.7s done
+2026-12-14T10:19:48.3308963Z #21 DONE 36.1s
+2026-12-14T10:19:48.3774039Z ##[group]Run mkdir -p test-results/docker-unit
+2026-12-14T10:19:48.3774426Z mkdir -p test-results/docker-unit
+2026-12-14T10:19:48.3774713Z rm -f test-results/docker-unit/pytest-unit.xml
+2026-12-14T10:19:48.3774994Z docker run --rm -e IS_DOCKER=true \
+2026-12-14T10:19:48.3775388Z   -v "$GITHUB_WORKSPACE/OPC_UA_Clients/Release2/IJT_Web_Client/test-results/docker-unit:/out" \
+2026-12-14T10:19:48.3775779Z   ijt_web_client:test \
+2026-12-14T10:19:48.3776016Z   python -m pytest tests/python/unit/ \
+2026-12-14T10:19:48.3776269Z     -m "not checkout_hygiene" \
+2026-12-14T10:19:48.3776499Z     -v --tb=short --no-header \
+2026-12-14T10:19:48.3776733Z     --junitxml=/out/pytest-unit.xml
+2026-12-14T10:19:48.3777040Z python3 "$GITHUB_WORKSPACE/scripts/verify_junit_report.py" \
+2026-12-14T10:19:48.3777579Z   test-results/docker-unit/pytest-unit.xml \
+2026-12-14T10:19:48.3777883Z   --label "in-image Python unit tests"
+2026-12-14T10:19:48.3807810Z shell: /usr/bin/bash -e {0}
+2026-12-14T10:19:48.3808027Z env:
+2026-12-14T10:19:48.3808214Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:19:48.3808465Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:19:48.3808681Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:19:48.3808874Z ##[endgroup]
+2026-12-14T10:19:54.3146881Z ============================= test session starts ==============================
+2026-12-14T10:19:56.3678549Z collecting ... collected 932 items / 17 deselected / 915 selected
+2026-12-14T10:19:56.3699240Z 
+2026-12-14T10:19:56.3765389Z tests/python/unit/test_backend_manager.py::test_seed_runtime_resources_overwrites_stale_worker_profile PASSED [  0%]
+2026-12-14T10:19:56.3779888Z tests/python/unit/test_backend_manager.py::test_health_probe_runs_full_connect_namespaces_terminate_contract PASSED [  0%]
+2026-12-14T10:19:56.3791494Z tests/python/unit/test_backend_manager.py::test_health_probe_rejects_wrong_namespace_envelope PASSED [  0%]
+2026-12-14T10:19:56.3803794Z tests/python/unit/test_backend_manager.py::test_assert_healthy_reports_crashed_backend_with_typed_error PASSED [  0%]
+2026-12-14T10:19:56.3822788Z tests/python/unit/test_backend_manager.py::test_start_is_idempotent_after_services_are_started PASSED [  0%]
+2026-12-14T10:19:56.3834508Z tests/python/unit/test_backend_manager.py::test_start_requires_opcua_launcher_when_port_is_closed PASSED [  0%]
+2026-12-14T10:19:56.3846235Z tests/python/unit/test_backend_manager.py::test_start_fails_loudly_when_managed_port_is_already_in_use PASSED [  0%]
+2026-12-14T10:19:56.3858717Z tests/python/unit/test_backend_manager.py::test_stop_releases_ports_or_fails_loudly PASSED [  0%]
+2026-12-14T10:19:56.3871317Z tests/python/unit/test_backend_manager.py::test_stop_fails_when_port_remains_open PASSED [  0%]
+2026-12-14T10:19:56.3878052Z tests/python/unit/test_call_structure.py::test_named_constants_have_correct_values PASSED [  1%]
+2026-12-14T10:19:56.3886046Z tests/python/unit/test_call_structure.py::test_structured_call_types_are_centralized[3029] PASSED [  1%]
+2026-12-14T10:19:56.3893152Z tests/python/unit/test_call_structure.py::test_structured_call_types_are_centralized[3010] PASSED [  1%]
+2026-12-14T10:19:56.3899560Z tests/python/unit/test_call_structure.py::test_builtin_call_type_does_not_require_custom_builder PASSED [  1%]
+2026-12-14T10:19:56.3907898Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[1-1] PASSED [  1%]
+2026-12-14T10:19:56.3916176Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[2-2] PASSED [  1%]
+2026-12-14T10:19:56.3924401Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[3-3] PASSED [  1%]
+2026-12-14T10:19:56.3931627Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[4-4] PASSED [  1%]
+2026-12-14T10:19:56.3939184Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[5-5] PASSED [  1%]
+2026-12-14T10:19:56.3947916Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[6-6] PASSED [  2%]
+2026-12-14T10:19:56.3955772Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[7-7] PASSED [  2%]
+2026-12-14T10:19:56.3963537Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[8-8] PASSED [  2%]
+2026-12-14T10:19:56.3971288Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[9-9] PASSED [  2%]
+2026-12-14T10:19:56.3978922Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[10-10] PASSED [  2%]
+2026-12-14T10:19:56.3986387Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[11-11] PASSED [  2%]
+2026-12-14T10:19:56.3993848Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[12-12] PASSED [  2%]
+2026-12-14T10:19:56.4001937Z tests/python/unit/test_call_structure.py::test_builtin_type_map_matches_opcua_spec[13-13] PASSED [  2%]
+2026-12-14T10:19:56.4008427Z tests/python/unit/test_call_structure.py::test_trimmed_string_maps_to_string PASSED [  2%]
+2026-12-14T10:19:56.4015433Z tests/python/unit/test_call_structure.py::test_builtin_type_map_has_no_extra_numeric_ids PASSED [  3%]
+2026-12-14T10:19:56.4021632Z tests/python/unit/test_call_structure.py::test_create_call_structure_string_type PASSED [  3%]
+2026-12-14T10:19:56.4027961Z tests/python/unit/test_call_structure.py::test_create_call_structure_int32_type PASSED [  3%]
+2026-12-14T10:19:56.4035269Z tests/python/unit/test_call_structure.py::test_create_call_structure_float_type PASSED [  3%]
+2026-12-14T10:19:56.4041330Z tests/python/unit/test_call_structure.py::test_create_call_structure_double_type PASSED [  3%]
+2026-12-14T10:19:56.4047567Z tests/python/unit/test_call_structure.py::test_create_call_structure_boolean_type PASSED [  3%]
+2026-12-14T10:19:56.4053646Z tests/python/unit/test_call_structure.py::test_create_call_structure_uint32_type PASSED [  3%]
+2026-12-14T10:19:56.4059724Z tests/python/unit/test_call_structure.py::test_create_call_structure_int16_type PASSED [  3%]
+2026-12-14T10:19:56.4066119Z tests/python/unit/test_call_structure.py::test_create_call_structure_uint16_type PASSED [  3%]
+2026-12-14T10:19:56.4072237Z tests/python/unit/test_call_structure.py::test_create_call_structure_int64_type PASSED [  4%]
+2026-12-14T10:19:56.4078535Z tests/python/unit/test_call_structure.py::test_create_call_structure_uint64_type PASSED [  4%]
+2026-12-14T10:19:56.4085038Z tests/python/unit/test_call_structure.py::test_create_call_structure_sbyte_type PASSED [  4%]
+2026-12-14T10:19:56.4090850Z tests/python/unit/test_call_structure.py::test_create_call_structure_byte_type PASSED [  4%]
+2026-12-14T10:19:56.4097276Z tests/python/unit/test_call_structure.py::test_create_call_structure_trimmed_string PASSED [  4%]
+2026-12-14T10:19:56.4106353Z tests/python/unit/test_call_structure.py::test_create_call_structure_unknown_type_falls_back_to_string PASSED [  4%]
+2026-12-14T10:19:56.4114094Z tests/python/unit/test_call_structure.py::test_create_call_structure_zero_type_falls_back_to_string PASSED [  4%]
+2026-12-14T10:19:56.4121508Z tests/python/unit/test_call_structure.py::test_joining_process_type_with_non_list_returns_null PASSED [  4%]
+2026-12-14T10:19:56.4129373Z tests/python/unit/test_call_structure.py::test_joining_process_type_with_empty_list_returns_null PASSED [  4%]
+2026-12-14T10:19:56.4136834Z tests/python/unit/test_call_structure.py::test_joining_process_type_with_two_elements_returns_null PASSED [  5%]
+2026-12-14T10:19:56.4144317Z tests/python/unit/test_call_structure.py::test_joining_process_type_with_none_returns_null PASSED [  5%]
+2026-12-14T10:19:56.4157679Z tests/python/unit/test_call_structure.py::test_joining_process_type_happy_path PASSED [  5%]
+2026-12-14T10:19:56.4170049Z tests/python/unit/test_call_structure.py::test_joining_process_type_accepts_wrapped_schema_rows PASSED [  5%]
+2026-12-14T10:19:56.4183432Z tests/python/unit/test_call_structure.py::test_entity_data_type_array_happy_path PASSED [  5%]
+2026-12-14T10:19:56.4200012Z tests/python/unit/test_call_structure.py::test_entity_data_type_array_empty_list PASSED [  5%]
+2026-12-14T10:19:56.4213356Z tests/python/unit/test_call_structure.py::test_entity_data_type_array_accepts_schema_field_rows PASSED [  5%]
+2026-12-14T10:19:56.4224933Z tests/python/unit/test_call_structure.py::test_generic_structure_payload_happy_path PASSED [  5%]
+2026-12-14T10:19:56.4237259Z tests/python/unit/test_call_structure.py::test_generic_structure_array_payload_happy_path PASSED [  5%]
+2026-12-14T10:19:56.4249038Z tests/python/unit/test_call_structure.py::test_generic_structure_payload_without_name_resolves_by_datatype PASSED [  6%]
+2026-12-14T10:19:56.4260169Z tests/python/unit/test_call_structure.py::test_generic_structure_field_list_payload_is_accepted PASSED [  6%]
+2026-12-14T10:19:56.4272555Z tests/python/unit/test_call_structure.py::test_signal_data_type_variant_field_casting PASSED [  6%]
+2026-12-14T10:19:56.4286338Z tests/python/unit/test_call_structure.py::test_joint_data_type_nested_entities_are_cast_to_entity_datatype PASSED [  6%]
+2026-12-14T10:19:56.4294963Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[None-4-0] PASSED [  6%]
+2026-12-14T10:19:56.4303256Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[-10-0.0] PASSED [  6%]
+2026-12-14T10:19:56.4313551Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[7-7-7] PASSED [  6%]
+2026-12-14T10:19:56.4321847Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[2.5-11-2.5] PASSED [  6%]
+2026-12-14T10:19:56.4330080Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[abc-4-abc] PASSED [  6%]
+2026-12-14T10:19:56.4338608Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_numeric_paths[abc-11-abc] PASSED [  6%]
+2026-12-14T10:19:56.4345544Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_datetime_and_localizedtext_paths PASSED [  7%]
+2026-12-14T10:19:56.4352549Z tests/python/unit/test_call_structure.py::test_cast_structure_field_value_variant_and_bool_paths PASSED [  7%]
+2026-12-14T10:19:56.4359078Z tests/python/unit/test_call_structure.py::test_field_entry_mapping_and_extraction_helpers_cover_invalid_rows PASSED [  7%]
+2026-12-14T10:19:56.4366804Z tests/python/unit/test_call_structure.py::test_resolve_structure_class_handles_lookup_failures_and_registry_fallback PASSED [  7%]
+2026-12-14T10:19:56.4375823Z tests/python/unit/test_call_structure.py::test_build_extension_object_failure_paths_are_null_safe PASSED [  7%]
+2026-12-14T10:19:56.4389081Z tests/python/unit/test_call_structure.py::test_create_call_structure_returns_null_variant_when_extension_build_fails PASSED [  7%]
+2026-12-14T10:19:56.4396197Z tests/python/unit/test_call_structure.py::test_remaining_scalar_helper_paths_are_covered PASSED [  7%]
+2026-12-14T10:19:56.4411674Z tests/python/unit/test_call_structure.py::test_try_coerce_int_and_entity_array_invalid_rows_are_safe PASSED [  7%]
+2026-12-14T10:19:56.4419382Z tests/python/unit/test_call_structure.py::test_resolve_structure_class_namespace_mismatch_and_second_registry_loop PASSED [  7%]
+2026-12-14T10:19:56.4427272Z tests/python/unit/test_call_structure.py::test_coerce_bool_and_second_typeid_registry_pass_handle_nonstandard_inputs PASSED [  8%]
+2026-12-14T10:19:56.4435185Z tests/python/unit/test_call_structure.py::test_second_typeid_registry_pass_ignores_a_matching_type_in_another_namespace PASSED [  8%]
+2026-12-14T10:19:56.4448434Z tests/python/unit/test_connection.py::test_session_policy_loader_requires_full_repo_checkout PASSED [  8%]
+2026-12-14T10:19:56.4456869Z tests/python/unit/test_connection.py::test_connection_logger_uses_endpoint_identity PASSED [  8%]
+2026-12-14T10:19:56.4471118Z tests/python/unit/test_connection.py::test_is_connection_open_returns_false_when_no_client PASSED [  8%]
+2026-12-14T10:19:56.4483352Z tests/python/unit/test_connection.py::test_is_connection_open_returns_false_when_client_is_none PASSED [  8%]
+2026-12-14T10:19:56.4495683Z tests/python/unit/test_connection.py::test_is_connection_open_returns_true_for_asyncua_2_connected_session PASSED [  8%]
+2026-12-14T10:19:56.4507474Z tests/python/unit/test_connection.py::test_is_connection_open_returns_false_without_active_session PASSED [  8%]
+2026-12-14T10:19:56.6561834Z tests/python/unit/test_connection.py::test_connect_returns_exception_when_all_retries_fail PASSED [  8%]
+2026-12-14T10:19:56.8601687Z tests/python/unit/test_connection.py::test_connect_uses_explicit_single_probe_attempt PASSED [  9%]
+2026-12-14T10:19:57.0640177Z tests/python/unit/test_connection.py::test_connect_docker_url_rewrite PASSED [  9%]
+2026-12-14T10:19:57.2680233Z tests/python/unit/test_connection.py::test_connect_docker_mode_does_not_rewrite_without_host_bridge_opt_in PASSED [  9%]
+2026-12-14T10:19:57.4734248Z tests/python/unit/test_connection.py::test_connect_sends_connection_established_on_success PASSED [  9%]
+2026-12-14T10:19:57.6796330Z tests/python/unit/test_connection.py::test_connect_loads_ijt_type_definitions_on_both_clients PASSED [  9%]
+2026-12-14T10:19:57.8854853Z tests/python/unit/test_connection.py::test_connect_configures_long_watchdog_interval PASSED [  9%]
+2026-12-14T10:19:58.0916508Z tests/python/unit/test_connection.py::test_connect_uses_default_watchdog_interval_for_invalid_env PASSED [  9%]
+2026-12-14T10:19:58.0929743Z tests/python/unit/test_connection.py::test_terminate_does_nothing_when_already_terminated PASSED [  9%]
+2026-12-14T10:19:58.5959005Z tests/python/unit/test_connection.py::test_terminate_skips_when_no_client PASSED [  9%]
+2026-12-14T10:19:58.5976860Z tests/python/unit/test_connection.py::test_unsubscribe_skips_when_connection_not_open PASSED [ 10%]
+2026-12-14T10:19:58.5997261Z tests/python/unit/test_connection.py::test_unsubscribe_deletes_result_subscription PASSED [ 10%]
+2026-12-14T10:19:58.6010647Z tests/python/unit/test_connection.py::test_methodcall_returns_exception_when_not_connected PASSED [ 10%]
+2026-12-14T10:19:58.6034978Z tests/python/unit/test_connection.py::test_methodcall_returns_normalized_result_contract PASSED [ 10%]
+2026-12-14T10:19:58.6089707Z tests/python/unit/test_connection.py::test_methodcall_void_method_has_no_output_arguments PASSED [ 10%]
+2026-12-14T10:19:58.6112501Z tests/python/unit/test_connection.py::test_methodcall_uaerror_keeps_normalized_failure_contract PASSED [ 10%]
+2026-12-14T10:19:58.6124080Z tests/python/unit/test_connection.py::test_serialize_argument_definition_keeps_schema_shape PASSED [ 10%]
+2026-12-14T10:19:58.6133025Z tests/python/unit/test_connection.py::test_serialize_argument_definition_accepts_resolved_field_definitions PASSED [ 10%]
+2026-12-14T10:19:58.6156240Z tests/python/unit/test_connection.py::test_methodcall_valid_keys_connected_reaches_get_node PASSED [ 10%]
+2026-12-14T10:19:58.6185275Z tests/python/unit/test_connection.py::test_methodcall_string_argument_type_mapping PASSED [ 11%]
+2026-12-14T10:19:58.6213755Z tests/python/unit/test_connection.py::test_methodcall_uint32_negative_value_abs_applied PASSED [ 11%]
+2026-12-14T10:19:58.6242478Z tests/python/unit/test_connection.py::test_methodcall_localized_text_dict_converted_to_ua_type PASSED [ 11%]
+2026-12-14T10:19:58.6268103Z tests/python/unit/test_connection.py::test_methodcall_argument_count_mismatch_logs_but_continues PASSED [ 11%]
+2026-12-14T10:19:58.6289151Z tests/python/unit/test_connection.py::test_methodcall_missing_input_arguments_node_returns_exception PASSED [ 11%]
+2026-12-14T10:19:58.6315846Z tests/python/unit/test_connection.py::test_methodcall_array_argument_creates_list_variant PASSED [ 11%]
+2026-12-14T10:19:58.6346864Z tests/python/unit/test_connection.py::test_methodcall_generic_structure_array_uses_create_call_structure PASSED [ 11%]
+2026-12-14T10:19:58.6377006Z tests/python/unit/test_connection.py::test_methodcall_structure_field_list_uses_create_call_structure PASSED [ 11%]
+2026-12-14T10:19:58.6406672Z tests/python/unit/test_connection.py::test_methodcall_sendjoint_diagnostics_supports_slot_based_extension_objects PASSED [ 11%]
+2026-12-14T10:19:58.6413229Z tests/python/unit/test_connection.py::test_id_object_to_string_returns_string_unchanged PASSED [ 12%]
+2026-12-14T10:19:58.6419898Z tests/python/unit/test_connection.py::test_id_object_to_string_dict_integer_identifier PASSED [ 12%]
+2026-12-14T10:19:58.6426893Z tests/python/unit/test_connection.py::test_id_object_to_string_dict_string_identifier PASSED [ 12%]
+2026-12-14T10:19:58.6432985Z tests/python/unit/test_connection.py::test_id_object_to_string_dict_zero_namespace PASSED [ 12%]
+2026-12-14T10:19:58.6439421Z tests/python/unit/test_connection.py::test_id_object_to_string_fallback_on_int PASSED [ 12%]
+2026-12-14T10:19:58.6445979Z tests/python/unit/test_connection.py::test_id_object_to_string_fallback_on_none PASSED [ 12%]
+2026-12-14T10:19:58.6452180Z tests/python/unit/test_connection.py::test_id_object_to_string_fallback_on_list PASSED [ 12%]
+2026-12-14T10:19:58.6466126Z tests/python/unit/test_connection.py::test_connect_returns_immediately_when_already_open PASSED [ 12%]
+2026-12-14T10:19:58.9529642Z tests/python/unit/test_connection.py::test_connect_subscription_client_fails_falls_back_to_single_session PASSED [ 12%]
+2026-12-14T10:19:59.5629714Z tests/python/unit/test_connection.py::test_connect_failure_after_subscription_open_closes_both_sessions PASSED [ 13%]
+2026-12-14T10:19:59.7664667Z tests/python/unit/test_connection.py::test_connect_cancellation_closes_partially_open_session PASSED [ 13%]
+2026-12-14T10:19:59.7699016Z tests/python/unit/test_connection.py::test_terminate_cancellation_finishes_both_session_disconnects PASSED [ 13%]
+2026-12-14T10:19:59.7726687Z tests/python/unit/test_connection.py::test_connect_sleeps_between_retries PASSED [ 13%]
+2026-12-14T10:19:59.7750574Z tests/python/unit/test_connection.py::test_terminate_client_disconnect_timeout PASSED [ 13%]
+2026-12-14T10:19:59.7771461Z tests/python/unit/test_connection.py::test_terminate_client_disconnect_generic_exception PASSED [ 13%]
+2026-12-14T10:19:59.7797080Z tests/python/unit/test_connection.py::test_terminate_subscription_client_disconnect_timeout PASSED [ 13%]
+2026-12-14T10:19:59.7820352Z tests/python/unit/test_connection.py::test_terminate_subscription_client_disconnect_generic_exception PASSED [ 13%]
+2026-12-14T10:19:59.7842860Z tests/python/unit/test_connection.py::test_terminate_outer_except_when_unsubscribe_raises PASSED [ 13%]
+2026-12-14T10:19:59.7860253Z tests/python/unit/test_connection.py::test_unsubscribe_result_subscription_delete_raises PASSED [ 13%]
+2026-12-14T10:19:59.7877659Z tests/python/unit/test_connection.py::test_unsubscribe_deletes_joining_subscription PASSED [ 14%]
+2026-12-14T10:19:59.7897753Z tests/python/unit/test_connection.py::test_unsubscribe_joining_subscription_delete_raises PASSED [ 14%]
+2026-12-14T10:19:59.7910986Z tests/python/unit/test_connection.py::test_namespaces_returns_namespace_list_when_connected PASSED [ 14%]
+2026-12-14T10:19:59.7925777Z tests/python/unit/test_connection.py::test_namespaces_returns_exception_on_error PASSED [ 14%]
+2026-12-14T10:19:59.7942669Z tests/python/unit/test_connection.py::test_subscribe_returns_exception_when_namespace_lookup_fails PASSED [ 14%]
+2026-12-14T10:19:59.7956265Z tests/python/unit/test_connection.py::test_read_product_instance_uri_returns_empty_when_paths_not_accessible PASSED [ 14%]
+2026-12-14T10:19:59.7981536Z tests/python/unit/test_connection.py::test_subscribe_creates_both_subscriptions_when_no_eventtype PASSED [ 14%]
+2026-12-14T10:19:59.8005787Z tests/python/unit/test_connection.py::test_subscribe_creates_only_result_subscription_for_resultevent PASSED [ 14%]
+2026-12-14T10:19:59.8029625Z tests/python/unit/test_connection.py::test_subscribe_creates_only_joining_subscription_for_joiningsystemevent PASSED [ 14%]
+2026-12-14T10:19:59.8055065Z tests/python/unit/test_connection.py::test_subscribe_skips_already_active_subscriptions PASSED [ 15%]
+2026-12-14T10:19:59.8075520Z tests/python/unit/test_connection.py::test_read_variable_node_fetches_value PASSED [ 15%]
+2026-12-14T10:19:59.8098350Z tests/python/unit/test_connection.py::test_read_non_variable_node_does_not_fetch_value PASSED [ 15%]
+2026-12-14T10:19:59.8128132Z tests/python/unit/test_connection.py::test_read_method_arguments_include_resolved_field_definitions PASSED [ 15%]
+2026-12-14T10:19:59.8143235Z tests/python/unit/test_connection.py::test_read_exception_returns_exception_dict PASSED [ 15%]
+2026-12-14T10:19:59.8184809Z tests/python/unit/test_connection.py::test_pathtoid_success_returns_serialized_nodeid PASSED [ 15%]
+2026-12-14T10:19:59.8201813Z tests/python/unit/test_connection.py::test_pathtoid_exception_returns_exception_dict PASSED [ 15%]
+2026-12-14T10:19:59.8225317Z tests/python/unit/test_connection.py::test_browse_with_details_true_includes_type_definition_field PASSED [ 15%]
+2026-12-14T10:19:59.8244556Z tests/python/unit/test_connection.py::test_read_product_instance_uri_returns_tools_found_on_first_path PASSED [ 15%]
+2026-12-14T10:19:59.8265432Z tests/python/unit/test_connection.py::test_read_product_instance_uri_child_pi_read_raises_skips_child PASSED [ 16%]
+2026-12-14T10:19:59.8288769Z tests/python/unit/test_connection.py::test_methodcall_preserves_uncertain_status_and_output_arguments PASSED [ 16%]
+2026-12-14T10:19:59.8314148Z tests/python/unit/test_connection.py::test_methodcall_preserves_bad_status_and_output_arguments PASSED [ 16%]
+2026-12-14T10:19:59.8343173Z tests/python/unit/test_connection.py::test_methodcall_list_of_ints_hits_array_else_branch PASSED [ 16%]
+2026-12-14T10:19:59.8370244Z tests/python/unit/test_connection.py::test_methodcall_converts_iso_datetime_to_opc_ua_datetime PASSED [ 16%]
+2026-12-14T10:19:59.8399316Z tests/python/unit/test_connection.py::test_methodcall_digit_string_value_is_converted_to_int PASSED [ 16%]
+2026-12-14T10:19:59.8429748Z tests/python/unit/test_connection.py::test_methodcall_float_with_int_type_promotes_to_double PASSED [ 16%]
+2026-12-14T10:19:59.8458102Z tests/python/unit/test_connection.py::test_methodcall_bool_value_reaches_bool_branch PASSED [ 16%]
+2026-12-14T10:19:59.8484807Z tests/python/unit/test_connection.py::test_methodcall_arg_mapping_exception_falls_back_to_create_call_structure PASSED [ 16%]
+2026-12-14T10:19:59.8516447Z tests/python/unit/test_connection.py::test_methodcall_uses_server_declared_joining_process_structure_type PASSED [ 17%]
+2026-12-14T10:19:59.8541087Z tests/python/unit/test_connection.py::test_methodcall_uaerror_bad_too_many_sessions_returns_specific_message PASSED [ 17%]
+2026-12-14T10:19:59.8563590Z tests/python/unit/test_connection.py::test_methodcall_uaerror_secure_channel_closed_connection_alive_returns_unknown_state PASSED [ 17%]
+2026-12-14T10:19:59.8588294Z tests/python/unit/test_connection.py::test_methodcall_uaerror_secure_channel_closed_connection_dead_returns_exception PASSED [ 17%]
+2026-12-14T10:19:59.8610175Z tests/python/unit/test_connection.py::test_methodcall_uaerror_generic_returns_opc_ua_error_message PASSED [ 17%]
+2026-12-14T10:19:59.8634660Z tests/python/unit/test_connection.py::test_methodcall_generic_exception_unhandled_connection_alive_returns_unknown_state PASSED [ 17%]
+2026-12-14T10:19:59.8657068Z tests/python/unit/test_connection.py::test_methodcall_generic_exception_unhandled_connection_dead_returns_exception PASSED [ 17%]
+2026-12-14T10:19:59.8693341Z tests/python/unit/test_connection.py::test_connection_helper_failure_contracts_are_explicit PASSED [ 17%]
+2026-12-14T10:19:59.8707176Z tests/python/unit/test_connection.py::test_resolve_argument_field_definitions_handles_absent_cached_and_unreadable_datatypes PASSED [ 17%]
+2026-12-14T10:19:59.8722581Z tests/python/unit/test_connection.py::test_cleanup_failed_connect_attempt_tolerates_timed_out_disconnects PASSED [ 18%]
+2026-12-14T10:19:59.9767933Z tests/python/unit/test_connection.py::test_connect_keeps_main_session_when_subscription_cleanup_fails PASSED [ 18%]
+2026-12-14T10:19:59.9801068Z tests/python/unit/test_connection.py::test_methodcall_sendjoint_diagnostics_records_extension_object_fields PASSED [ 18%]
+2026-12-14T10:19:59.9830416Z tests/python/unit/test_connection.py::test_methodcall_sendjoint_diagnostics_uses_public_attributes_when_known_fields_absent PASSED [ 18%]
+2026-12-14T10:19:59.9869753Z tests/python/unit/test_connection.py::test_methodcall_sendjoint_diagnostics_skips_non_extension_arguments PASSED [ 18%]
+2026-12-14T10:19:59.9899551Z tests/python/unit/test_connection.py::test_methodcall_sendjoint_diagnostics_never_prevents_method_execution PASSED [ 18%]
+2026-12-14T10:19:59.9978938Z tests/python/unit/test_connection.py::test_connection_module_reload_adds_shared_scripts_directory_to_sys_path PASSED [ 18%]
+2026-12-14T10:19:59.9986055Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_dockerfile_exists PASSED [ 18%]
+2026-12-14T10:19:59.9994567Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_from_instruction_present PASSED [ 18%]
+2026-12-14T10:20:00.0002694Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_workdir_is_app PASSED [ 19%]
+2026-12-14T10:20:00.0010935Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_expose_includes_port_3000 PASSED [ 19%]
+2026-12-14T10:20:00.0018723Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_expose_includes_port_8001 PASSED [ 19%]
+2026-12-14T10:20:00.0026987Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_user_instruction_present_for_non_root PASSED [ 19%]
+2026-12-14T10:20:00.0034582Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_user_is_not_root PASSED [ 19%]
+2026-12-14T10:20:00.0042673Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_cmd_does_not_contain_serve_flag PASSED [ 19%]
+2026-12-14T10:20:00.0050703Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_production_stage_uses_setup_project PASSED [ 19%]
+2026-12-14T10:20:00.0059981Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_healthcheck_present PASSED [ 19%]
+2026-12-14T10:20:00.0067635Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_multi_stage_build_has_test_and_production_stages PASSED [ 19%]
+2026-12-14T10:20:00.0074631Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_npm_installs_suppress_audit_and_funding_noise PASSED [ 20%]
+2026-12-14T10:20:00.0081133Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_npm_update_notifier_disabled PASSED [ 20%]
+2026-12-14T10:20:00.0088214Z tests/python/unit/test_docker.py::TestDockerfileInstructions::test_shared_runtime_helpers_are_available_in_all_image_stages PASSED [ 20%]
+2026-12-14T10:20:00.0099197Z tests/python/unit/test_docker.py::TestDockerBuildContext::test_every_copied_script_is_allowlisted_in_root_dockerignore PASSED [ 20%]
+2026-12-14T10:20:00.0106815Z tests/python/unit/test_docker.py::TestDockerBuildContext::test_local_runtime_directories_are_excluded_from_build_context PASSED [ 20%]
+2026-12-14T10:20:00.0114105Z tests/python/unit/test_docker.py::TestDockerBuildContext::test_no_dead_web_client_dockerignore PASSED [ 20%]
+2026-12-14T10:20:00.0120888Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_file_exists PASSED [ 20%]
+2026-12-14T10:20:00.0531943Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_has_ijt_web_client_service PASSED [ 20%]
+2026-12-14T10:20:00.0562247Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_ijt_web_client_exposes_port_3000 PASSED [ 20%]
+2026-12-14T10:20:00.0591672Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_ijt_web_client_exposes_port_8001 PASSED [ 20%]
+2026-12-14T10:20:00.0599117Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_file_ports_raw_text_includes_3000 PASSED [ 21%]
+2026-12-14T10:20:00.0663163Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_file_ports_raw_text_includes_8001 PASSED [ 21%]
+2026-12-14T10:20:00.0664199Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_file_not_contains_serve_flag PASSED [ 21%]
+2026-12-14T10:20:00.0665166Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_opts_into_docker_host_endpoint_rewrite PASSED [ 21%]
+2026-12-14T10:20:00.0666551Z tests/python/unit/test_docker.py::TestDockerCompose::test_compose_healthcheck_uses_websocket_script PASSED [ 21%]
+2026-12-14T10:20:00.0694900Z tests/python/unit/test_docker.py::TestDockerCompose::test_dev_compose_remounts_shared_scripts_after_project_bind_mount PASSED [ 21%]
+2026-12-14T10:20:00.0712491Z tests/python/unit/test_docker.py::TestDockerSmokeCompose::test_smoke_stack_runs_only_the_prebuilt_image PASSED [ 21%]
+2026-12-14T10:20:00.5750068Z tests/python/unit/test_docker_healthcheck.py::test_healthcheck_fails_when_websocket_is_tcp_only PASSED [ 21%]
+2026-12-14T10:20:00.5772415Z tests/python/unit/test_docker_healthcheck.py::test_healthcheck_fails_on_http_server_error PASSED [ 21%]
+2026-12-14T10:20:01.1381168Z tests/python/unit/test_docker_healthcheck.py::test_healthcheck_passes_with_http_and_websocket_upgrade PASSED [ 22%]
+2026-12-14T10:20:01.1389935Z tests/python/unit/test_docker_image_layout.py::test_dockerfile_copies_simulator_extract_and_peers PASSED [ 22%]
+2026-12-14T10:20:01.1400316Z tests/python/unit/test_docker_image_layout.py::test_every_dockerfile_copied_script_exists_in_shared_scripts_dir PASSED [ 22%]
+2026-12-14T10:20:01.1434975Z tests/python/unit/test_docker_image_layout.py::test_simulator_extract_imports_under_shared_policy PASSED [ 22%]
+2026-12-14T10:20:01.1454377Z tests/python/unit/test_docker_image_layout.py::test_policy_fails_hard_in_docker_but_soft_skips_on_host PASSED [ 22%]
+2026-12-14T10:20:01.1462382Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[connect] PASSED [ 22%]
+2026-12-14T10:20:01.1469942Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[terminate] PASSED [ 22%]
+2026-12-14T10:20:01.1477549Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[subscribe] PASSED [ 22%]
+2026-12-14T10:20:01.1485037Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[read] PASSED [ 22%]
+2026-12-14T10:20:01.1492237Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[pathtoid] PASSED [ 23%]
+2026-12-14T10:20:01.1499810Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[namespaces] PASSED [ 23%]
+2026-12-14T10:20:01.1507461Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[browse] PASSED [ 23%]
+2026-12-14T10:20:01.1514927Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[methodcall] PASSED [ 23%]
+2026-12-14T10:20:01.1522045Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[read_product_instance_uri] PASSED [ 23%]
+2026-12-14T10:20:01.1529739Z tests/python/unit/test_ijt_interface.py::test_connection_has_required_method[is_connection_open] PASSED [ 23%]
+2026-12-14T10:20:01.1537513Z tests/python/unit/test_ijt_interface.py::test_required_static_asset_exists[src/resources/digital_twin.jpg] PASSED [ 23%]
+2026-12-14T10:20:01.1544865Z tests/python/unit/test_ijt_interface.py::test_required_static_asset_exists[src/resources/settings.default.json] PASSED [ 23%]
+2026-12-14T10:20:01.1552713Z tests/python/unit/test_ijt_interface.py::test_required_static_asset_exists[src/resources/connectionpoints.default.json] PASSED [ 23%]
+2026-12-14T10:20:01.1560835Z tests/python/unit/test_ijt_interface.py::test_jointdemo_uses_absolute_image_path PASSED [ 24%]
+2026-12-14T10:20:01.1644843Z tests/python/unit/test_ijt_interface.py::test_no_js_uses_stale_three_level_node_modules_path PASSED [ 24%]
+2026-12-14T10:20:01.1665265Z tests/python/unit/test_ijt_interface.py::test_unknown_command_returns_structured_error PASSED [ 24%]
+2026-12-14T10:20:01.1687186Z tests/python/unit/test_ijt_interface.py::test_get_settings_uses_resource_file PASSED [ 24%]
+2026-12-14T10:20:01.1701991Z tests/python/unit/test_ijt_interface.py::test_get_method_metadata_returns_stable_domain_groups PASSED [ 24%]
+2026-12-14T10:20:01.1720624Z tests/python/unit/test_ijt_interface.py::test_set_settings_writes_json PASSED [ 24%]
+2026-12-14T10:20:01.1749364Z tests/python/unit/test_ijt_interface.py::test_disconnect_terminates_all_connections PASSED [ 24%]
+2026-12-14T10:20:01.1756058Z tests/python/unit/test_ijt_interface.py::test_build_response_includes_uniqueid_when_provided PASSED [ 24%]
+2026-12-14T10:20:01.1762315Z tests/python/unit/test_ijt_interface.py::test_build_response_omits_uniqueid_when_none PASSED [ 24%]
+2026-12-14T10:20:01.1768901Z tests/python/unit/test_ijt_interface.py::test_build_response_adds_error_block_on_exception_data PASSED [ 25%]
+2026-12-14T10:20:01.1775608Z tests/python/unit/test_ijt_interface.py::test_build_response_no_error_block_on_clean_data PASSED [ 25%]
+2026-12-14T10:20:01.1781798Z tests/python/unit/test_ijt_interface.py::test_build_response_treats_uncertain_method_status_as_completed_response PASSED [ 25%]
+2026-12-14T10:20:01.1788109Z tests/python/unit/test_ijt_interface.py::test_build_response_zero_uniqueid_is_included PASSED [ 25%]
+2026-12-14T10:20:01.1807387Z tests/python/unit/test_ijt_interface.py::test_handle_terminate_connection_calls_safe_terminate PASSED [ 25%]
+2026-12-14T10:20:01.1819823Z tests/python/unit/test_ijt_interface.py::test_handle_terminate_connection_unknown_endpoint_returns_empty PASSED [ 25%]
+2026-12-14T10:20:01.1836549Z tests/python/unit/test_ijt_interface.py::test_handle_terminate_connection_tolerates_terminate_error PASSED [ 25%]
+2026-12-14T10:20:01.1854975Z tests/python/unit/test_ijt_interface.py::test_disconnect_is_idempotent PASSED [ 25%]
+2026-12-14T10:20:01.1870393Z tests/python/unit/test_ijt_interface.py::test_ensure_connection_open_returns_true_when_already_open PASSED [ 25%]
+2026-12-14T10:20:01.1889671Z tests/python/unit/test_ijt_interface.py::test_ensure_connection_open_reconnects_when_closed PASSED [ 26%]
+2026-12-14T10:20:01.1906044Z tests/python/unit/test_ijt_interface.py::test_ensure_connection_open_returns_false_on_exception_result PASSED [ 26%]
+2026-12-14T10:20:01.1921532Z tests/python/unit/test_ijt_interface.py::test_ensure_connection_open_returns_false_on_raised_exception PASSED [ 26%]
+2026-12-14T10:20:01.1939997Z tests/python/unit/test_ijt_interface.py::test_handle_terminate_command_via_handle PASSED [ 26%]
+2026-12-14T10:20:01.1953389Z tests/python/unit/test_ijt_interface.py::test_handle_missing_endpoint_returns_exception PASSED [ 26%]
+2026-12-14T10:20:01.1960628Z tests/python/unit/test_ijt_interface.py::test_resource_path_returns_path_in_existing_directory PASSED [ 26%]
+2026-12-14T10:20:01.1973790Z tests/python/unit/test_ijt_interface.py::test_resource_path_uses_isolated_runtime_directory_without_moving_defaults PASSED [ 26%]
+2026-12-14T10:20:01.1982600Z tests/python/unit/test_ijt_interface.py::test_resource_path_fallback_when_no_candidate_directory PASSED [ 26%]
+2026-12-14T10:20:01.1989619Z tests/python/unit/test_ijt_interface.py::test_normalize_json_keys_lower_handles_list PASSED [ 26%]
+2026-12-14T10:20:01.2007636Z tests/python/unit/test_ijt_interface.py::test_call_connection_returns_exception_when_ensure_open_fails PASSED [ 26%]
+2026-12-14T10:20:01.2023866Z tests/python/unit/test_ijt_interface.py::test_call_connection_returns_exception_for_disallowed_method PASSED [ 27%]
+2026-12-14T10:20:01.2038030Z tests/python/unit/test_ijt_interface.py::test_call_connection_returns_exception_on_attribute_error PASSED [ 27%]
+2026-12-14T10:20:01.2054267Z tests/python/unit/test_ijt_interface.py::test_call_connection_returns_exception_on_method_exception PASSED [ 27%]
+2026-12-14T10:20:01.2131291Z tests/python/unit/test_ijt_interface.py::test_handle_get_connection_points_returns_exception_on_read_error PASSED [ 27%]
+2026-12-14T10:20:01.2168376Z tests/python/unit/test_ijt_interface.py::test_handle_set_connection_points_logs_on_write_error PASSED [ 27%]
+2026-12-14T10:20:01.2190594Z tests/python/unit/test_ijt_interface.py::test_handle_get_settings_returns_exception_on_generic_error PASSED [ 27%]
+2026-12-14T10:20:01.2212228Z tests/python/unit/test_ijt_interface.py::test_handle_set_settings_logs_on_write_error PASSED [ 27%]
+2026-12-14T10:20:01.2237060Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_terminates_existing_connection PASSED [ 27%]
+2026-12-14T10:20:01.2258939Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_terminates_existing_connection_even_on_terminate_error PASSED [ 27%]
+2026-12-14T10:20:01.2275380Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_creates_new_connection PASSED [ 28%]
+2026-12-14T10:20:01.2300935Z tests/python/unit/test_ijt_interface.py::test_disconnect_cancels_inflight_endpoint_connect PASSED [ 28%]
+2026-12-14T10:20:01.2314050Z tests/python/unit/test_ijt_interface.py::test_disconnected_interface_rejects_new_endpoint_connect PASSED [ 28%]
+2026-12-14T10:20:01.2331889Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_reuses_existing_open_connection PASSED [ 28%]
+2026-12-14T10:20:01.2351861Z tests/python/unit/test_ijt_interface.py::test_concurrent_connect_requests_create_only_one_endpoint_session PASSED [ 28%]
+2026-12-14T10:20:01.2367487Z tests/python/unit/test_ijt_interface.py::test_handle_test_connection_reuses_existing_open_connection_without_terminating PASSED [ 28%]
+2026-12-14T10:20:01.2387718Z tests/python/unit/test_ijt_interface.py::test_handle_test_connection_uses_temporary_connection_without_storing PASSED [ 28%]
+2026-12-14T10:20:01.2401081Z tests/python/unit/test_ijt_interface.py::test_handle_get_connectionpoints_command PASSED [ 28%]
+2026-12-14T10:20:01.2414319Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_returns_response PASSED [ 28%]
+2026-12-14T10:20:01.2425606Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_rejects_invalid_endpoint PASSED [ 29%]
+2026-12-14T10:20:01.2436556Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_rejects_duplicate_endpoint PASSED [ 29%]
+2026-12-14T10:20:01.2454181Z tests/python/unit/test_ijt_interface.py::test_handle_get_connectionpoints_normalizes_schema PASSED [ 29%]
+2026-12-14T10:20:01.2473768Z tests/python/unit/test_ijt_interface.py::test_handle_get_connectionpoints_recovers_from_backup_when_runtime_json_is_corrupt PASSED [ 29%]
+2026-12-14T10:20:01.2489954Z tests/python/unit/test_ijt_interface.py::test_handle_get_default_connectionpoints_reads_default_template PASSED [ 29%]
+2026-12-14T10:20:01.2516288Z tests/python/unit/test_ijt_interface.py::test_handle_reset_connectionpoints_persists_defaults PASSED [ 29%]
+2026-12-14T10:20:01.2530552Z tests/python/unit/test_ijt_interface.py::test_handle_read_product_instance_uri_command PASSED [ 29%]
+2026-12-14T10:20:01.2544210Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_command PASSED [ 29%]
+2026-12-14T10:20:01.2557775Z tests/python/unit/test_ijt_interface.py::test_handle_test_connection_command PASSED [ 29%]
+2026-12-14T10:20:01.2572535Z tests/python/unit/test_ijt_interface.py::test_handle_inner_exception_sets_return_values PASSED [ 30%]
+2026-12-14T10:20:01.2579612Z tests/python/unit/test_ijt_interface.py::test_ijt_interface_del_is_callable PASSED [ 30%]
+2026-12-14T10:20:01.2596432Z tests/python/unit/test_ijt_interface.py::test_handle_get_connection_points_returns_data_when_file_exists PASSED [ 30%]
+2026-12-14T10:20:01.2613057Z tests/python/unit/test_ijt_interface.py::test_handle_get_connection_points_preserves_persisted_local_endpoint PASSED [ 30%]
+2026-12-14T10:20:01.2625097Z tests/python/unit/test_ijt_interface.py::test_handle_get_settings_returns_exception_on_file_not_found PASSED [ 30%]
+2026-12-14T10:20:01.2650693Z tests/python/unit/test_ijt_interface.py::test_missing_runtime_resources_are_created_from_defaults PASSED [ 30%]
+2026-12-14T10:20:01.2673004Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_returns_exception_when_connect_raises PASSED [ 30%]
+2026-12-14T10:20:01.2683730Z tests/python/unit/test_ijt_interface.py::test_safe_terminate_is_noop_when_connection_is_none PASSED [ 30%]
+2026-12-14T10:20:01.2691735Z tests/python/unit/test_ijt_interface.py::test_plugin_registry_rejects_empty_command_name PASSED [ 30%]
+2026-12-14T10:20:01.2698707Z tests/python/unit/test_ijt_interface.py::test_plugin_registry_rejects_whitespace_only_command_name PASSED [ 31%]
+2026-12-14T10:20:01.2706398Z tests/python/unit/test_ijt_interface.py::test_plugin_registry_rejects_non_callable_handler PASSED [ 31%]
+2026-12-14T10:20:01.2712786Z tests/python/unit/test_ijt_interface.py::test_plugin_registry_accepts_valid_command PASSED [ 31%]
+2026-12-14T10:20:01.2735660Z tests/python/unit/test_ijt_interface.py::test_register_plugin_host_skips_bad_spec PASSED [ 31%]
+2026-12-14T10:20:01.2753024Z tests/python/unit/test_ijt_interface.py::test_register_plugin_host_skips_module_without_register PASSED [ 31%]
+2026-12-14T10:20:01.2770116Z tests/python/unit/test_ijt_interface.py::test_register_plugin_host_skips_module_that_raises PASSED [ 31%]
+2026-12-14T10:20:01.2782506Z tests/python/unit/test_ijt_interface.py::test_handle_dispatches_registered_plugin_command PASSED [ 31%]
+2026-12-14T10:20:01.2796040Z tests/python/unit/test_ijt_interface.py::test_handle_plugin_command_exception_returns_error PASSED [ 31%]
+2026-12-14T10:20:01.2803770Z tests/python/unit/test_ijt_interface.py::test_resource_default_path_fallback_when_no_candidate_directory PASSED [ 31%]
+2026-12-14T10:20:01.2810374Z tests/python/unit/test_ijt_interface.py::test_normalize_connectionpoints_payload_handles_legacy_shape_and_invalid_rows PASSED [ 32%]
+2026-12-14T10:20:01.2827335Z tests/python/unit/test_ijt_interface.py::test_read_connectionpoints_payload_with_backup_reraises_when_backup_missing PASSED [ 32%]
+2026-12-14T10:20:01.2840447Z tests/python/unit/test_ijt_interface.py::test_handle_get_default_connection_points_returns_exception_on_read_error PASSED [ 32%]
+2026-12-14T10:20:01.2851145Z tests/python/unit/test_ijt_interface.py::test_handle_set_connection_points_rejects_non_list_payload PASSED [ 32%]
+2026-12-14T10:20:01.2861819Z tests/python/unit/test_ijt_interface.py::test_handle_set_connection_points_rejects_empty_name PASSED [ 32%]
+2026-12-14T10:20:01.2874590Z tests/python/unit/test_ijt_interface.py::test_handle_reset_connection_points_propagates_get_default_exception PASSED [ 32%]
+2026-12-14T10:20:01.2888134Z tests/python/unit/test_ijt_interface.py::test_handle_reset_connection_points_propagates_set_exception PASSED [ 32%]
+2026-12-14T10:20:01.2911360Z tests/python/unit/test_ijt_interface.py::test_handle_connect_to_reconnects_when_existing_state_probe_raises PASSED [ 32%]
+2026-12-14T10:20:01.2932295Z tests/python/unit/test_ijt_interface.py::test_handle_test_connection_returns_exception_when_connect_raises PASSED [ 32%]
+2026-12-14T10:20:01.2946613Z tests/python/unit/test_ijt_interface.py::test_handle_routes_default_and_reset_connectionpoints PASSED [ 33%]
+2026-12-14T10:20:01.2955283Z tests/python/unit/test_ijt_interface.py::test_endpoint_address_validation_rejects_non_strings_and_blanks[None-False] PASSED [ 33%]
+2026-12-14T10:20:01.2963348Z tests/python/unit/test_ijt_interface.py::test_endpoint_address_validation_rejects_non_strings_and_blanks[  -False] PASSED [ 33%]
+2026-12-14T10:20:01.2971445Z tests/python/unit/test_ijt_interface.py::test_endpoint_address_validation_rejects_non_strings_and_blanks[ opc.tcp://host:4840 -True] PASSED [ 33%]
+2026-12-14T10:20:01.2978129Z tests/python/unit/test_ijt_interface.py::test_normalize_connectionpoints_payload_accepts_invalid_top_level_and_skips_invalid_rows PASSED [ 33%]
+2026-12-14T10:20:01.3003185Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_replaces_existing_file_with_backup PASSED [ 33%]
+2026-12-14T10:20:01.3027146Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_retries_transient_replace_errors[FileNotFoundError] PASSED [ 33%]
+2026-12-14T10:20:01.3051179Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_retries_transient_replace_errors[PermissionError] PASSED [ 33%]
+2026-12-14T10:20:01.3076247Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_reports_persistent_replace_errors[FileNotFoundError] PASSED [ 33%]
+2026-12-14T10:20:01.3101919Z tests/python/unit/test_ijt_interface.py::test_handle_set_connectionpoints_reports_persistent_replace_errors[PermissionError] PASSED [ 33%]
+2026-12-14T10:20:01.3114789Z tests/python/unit/test_ijt_interface.py::test_disconnected_interface_rejects_connection_without_prior_cleanup PASSED [ 34%]
+2026-12-14T10:20:01.3135920Z tests/python/unit/test_ijt_interface.py::test_handle_test_connection_continues_after_existing_connection_probe_error PASSED [ 34%]
+2026-12-14T10:20:01.3170722Z tests/python/unit/test_import_paths.py::test_all_mjs_filenames_are_kebab_case PASSED [ 34%]
+2026-12-14T10:20:01.3178396Z tests/python/unit/test_import_paths.py::test_mjs_filename_scan_excludes_dependency_folders PASSED [ 34%]
+2026-12-14T10:20:01.3211651Z tests/python/unit/test_import_paths.py::test_all_src_directories_are_kebab_case PASSED [ 34%]
+2026-12-14T10:20:01.3219108Z tests/python/unit/test_import_paths.py::test_directory_scan_excludes_dependency_folders PASSED [ 34%]
+2026-12-14T10:20:01.3225802Z tests/python/unit/test_import_paths.py::test_vitest_alias_ijt_support_exists PASSED [ 34%]
+2026-12-14T10:20:01.3232493Z tests/python/unit/test_import_paths.py::test_vitest_config_exists PASSED [ 34%]
+2026-12-14T10:20:01.3242202Z tests/python/unit/test_import_paths.py::test_all_python_module_filenames_are_snake_case PASSED [ 34%]
+2026-12-14T10:20:01.3249638Z tests/python/unit/test_independence.py::test_no_cross_client_imports PASSED [ 35%]
+2026-12-14T10:20:01.3280331Z tests/python/unit/test_index.py::test_bootstrap_adds_src_path_when_absent PASSED [ 35%]
+2026-12-14T10:20:01.3291693Z tests/python/unit/test_index.py::test_websocket_logger_suppresses_invalid_http_handshake PASSED [ 35%]
+2026-12-14T10:20:01.3298874Z tests/python/unit/test_index.py::test_websocket_logger_keeps_real_handler_failures_visible PASSED [ 35%]
+2026-12-14T10:20:01.3323447Z tests/python/unit/test_index.py::TestHandler::test_shutdown_guard_closes_immediately PASSED [ 35%]
+2026-12-14T10:20:01.3352014Z tests/python/unit/test_index.py::TestHandler::test_normal_message_dispatched_to_handle PASSED [ 35%]
+2026-12-14T10:20:01.3382291Z tests/python/unit/test_index.py::TestHandler::test_browser_close_cancels_inflight_request_before_cleanup PASSED [ 35%]
+2026-12-14T10:20:01.3409022Z tests/python/unit/test_index.py::TestHandler::test_json_decode_error_sends_error_response PASSED [ 35%]
+2026-12-14T10:20:01.3432455Z tests/python/unit/test_index.py::TestHandler::test_connection_closed_handled_gracefully PASSED [ 35%]
+2026-12-14T10:20:01.3465244Z tests/python/unit/test_index.py::TestHandler::test_generic_exception_handled_gracefully PASSED [ 36%]
+2026-12-14T10:20:01.3488752Z tests/python/unit/test_index.py::TestHandler::test_handler_registers_and_removes_from_active_sets PASSED [ 36%]
+2026-12-14T10:20:01.3513835Z tests/python/unit/test_index.py::TestHandler::test_handler_unknown_remote_address PASSED [ 36%]
+2026-12-14T10:20:01.3526983Z tests/python/unit/test_index.py::TestShutdown::test_shutdown_sets_flag_and_logs PASSED [ 36%]
+2026-12-14T10:20:01.3545357Z tests/python/unit/test_index.py::TestShutdown::test_double_shutdown_is_noop PASSED [ 36%]
+2026-12-14T10:20:01.3564121Z tests/python/unit/test_index.py::TestShutdown::test_shutdown_stops_websocket_server PASSED [ 36%]
+2026-12-14T10:20:01.3585747Z tests/python/unit/test_index.py::TestShutdown::test_shutdown_disconnects_active_handlers PASSED [ 36%]
+2026-12-14T10:20:01.3638501Z tests/python/unit/test_index.py::TestShutdown::test_shutdown_closes_active_websockets PASSED [ 36%]
+2026-12-14T10:20:01.3652702Z tests/python/unit/test_index.py::TestShutdown::test_shutdown_no_server_no_handlers PASSED [ 36%]
+2026-12-14T10:20:01.3681787Z tests/python/unit/test_index.py::TestMain::test_valid_ws_port_from_env PASSED [ 37%]
+2026-12-14T10:20:01.3712501Z tests/python/unit/test_index.py::TestMain::test_invalid_ws_port_falls_back_to_8001 PASSED [ 37%]
+2026-12-14T10:20:01.3739366Z tests/python/unit/test_index.py::TestMain::test_signal_handlers_registered_on_non_windows PASSED [ 37%]
+2026-12-14T10:20:01.3769335Z tests/python/unit/test_index.py::TestMain::test_signal_handler_not_implemented_error_on_non_windows PASSED [ 37%]
+2026-12-14T10:20:01.3804289Z tests/python/unit/test_index.py::TestMain::test_windows_signal_handler_schedules_shutdown PASSED [ 37%]
+2026-12-14T10:20:01.3817783Z tests/python/unit/test_live_server_readiness.py::test_fixture_fail_fast_when_marker_port_closed_includes_log_paths PASSED [ 37%]
+2026-12-14T10:20:01.3832656Z tests/python/unit/test_live_server_readiness.py::test_start_process_with_opcua_logs_appends_and_closes_parent_handles PASSED [ 37%]
+2026-12-14T10:20:01.3845139Z tests/python/unit/test_live_server_readiness.py::test_protocol_warmup_retries_first_opcua_connect PASSED [ 37%]
+2026-12-14T10:20:01.3851697Z tests/python/unit/test_live_server_readiness.py::test_protocol_warmup_defaults_match_ci_startup_budget PASSED [ 37%]
+2026-12-14T10:20:01.3865299Z tests/python/unit/test_live_server_readiness.py::test_protocol_warmup_retries_first_websocket_backend_response PASSED [ 38%]
+2026-12-14T10:20:01.3877449Z tests/python/unit/test_live_server_readiness.py::test_extract_known_failure_signatures_finds_0x80010000 PASSED [ 38%]
+2026-12-14T10:20:01.3890621Z tests/python/unit/test_live_server_readiness.py::test_extract_known_failure_signatures_truncates_long_logs PASSED [ 38%]
+2026-12-14T10:20:01.3903203Z tests/python/unit/test_live_server_readiness.py::test_protocol_warmup_retries_and_surfaces_wrong_websocket_ack PASSED [ 38%]
+2026-12-14T10:20:01.3913615Z tests/python/unit/test_live_server_readiness.py::test_protocol_warmup_accepts_websocket_backend_exception_response PASSED [ 38%]
+2026-12-14T10:20:01.3920380Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_full_url PASSED [ 38%]
+2026-12-14T10:20:01.3927459Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_localhost PASSED [ 38%]
+2026-12-14T10:20:01.3933836Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_ip_address PASSED [ 38%]
+2026-12-14T10:20:01.3940452Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_no_port_uses_default PASSED [ 38%]
+2026-12-14T10:20:01.3946771Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_no_host_uses_localhost_fallback PASSED [ 39%]
+2026-12-14T10:20:01.3953062Z tests/python/unit/test_network_utils.py::test_parse_endpoint_host_port_with_path PASSED [ 39%]
+2026-12-14T10:20:01.3966861Z tests/python/unit/test_network_utils.py::test_endpoint_reachable_returns_true_when_connect_ex_is_zero PASSED [ 39%]
+2026-12-14T10:20:01.3984684Z tests/python/unit/test_network_utils.py::test_endpoint_reachable_returns_false_when_connect_ex_is_nonzero PASSED [ 39%]
+2026-12-14T10:20:01.3997399Z tests/python/unit/test_network_utils.py::test_endpoint_reachable_closes_socket_on_exception PASSED [ 39%]
+2026-12-14T10:20:01.4010239Z tests/python/unit/test_network_utils.py::test_endpoint_reachable_default_timeout PASSED [ 39%]
+2026-12-14T10:20:01.4027497Z tests/python/unit/test_network_utils.py::test_endpoint_reachable_uses_AF_INET_SOCK_STREAM PASSED [ 39%]
+2026-12-14T10:20:01.4139262Z tests/python/unit/test_repo_hygiene.py::TestNoHardcodedSecrets::test_no_hardcoded_secrets_in_python_source PASSED [ 39%]
+2026-12-14T10:20:01.4147316Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_model_to_html_no_variable_shadowing PASSED [ 39%]
+2026-12-14T10:20:01.4155368Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_result_manager_object_assign_filters_proto_keys PASSED [ 40%]
+2026-12-14T10:20:01.4162590Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_connection_graphics_uses_textcontent_not_innerhtml PASSED [ 40%]
+2026-12-14T10:20:01.4169975Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_settings_labels_use_textcontent_not_innerhtml PASSED [ 40%]
+2026-12-14T10:20:01.4177049Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_joint_demo_thead_uses_dom_not_innerhtml PASSED [ 40%]
+2026-12-14T10:20:01.4184216Z tests/python/unit/test_repo_hygiene.py::TestJsCodeQuality::test_address_space_readandstructure_rejects_on_error PASSED [ 40%]
+2026-12-14T10:20:01.4913537Z tests/python/unit/test_repo_hygiene.py::TestImplicitStringConcatenation::test_no_implicit_string_concatenation_in_lists PASSED [ 40%]
+2026-12-14T10:20:02.3965820Z tests/python/unit/test_resource_management.py::TestConnectionTerminateCleanup::test_terminate_sets_subscription_client_to_none PASSED [ 40%]
+2026-12-14T10:20:03.1009767Z tests/python/unit/test_resource_management.py::TestConnectionTerminateCleanup::test_terminate_sets_terminated_flag PASSED [ 40%]
+2026-12-14T10:20:03.8051147Z tests/python/unit/test_resource_management.py::TestConnectionTerminateCleanup::test_terminate_twice_is_idempotent PASSED [ 40%]
+2026-12-14T10:20:04.3081422Z tests/python/unit/test_resource_management.py::TestConnectionTerminateCleanup::test_terminate_with_none_client_returns_cleanly PASSED [ 40%]
+2026-12-14T10:20:04.3096820Z tests/python/unit/test_resource_management.py::TestConnectionTerminateCleanup::test_terminate_with_already_terminated_is_noop PASSED [ 41%]
+2026-12-14T10:20:05.0144652Z tests/python/unit/test_resource_management.py::TestConnectionTerminateCleanup::test_terminate_closes_event_handlers PASSED [ 41%]
+2026-12-14T10:20:05.0165930Z tests/python/unit/test_resource_management.py::TestIJTInterfaceDisconnect::test_disconnect_calls_terminate_on_all_connections PASSED [ 41%]
+2026-12-14T10:20:05.0182863Z tests/python/unit/test_resource_management.py::TestIJTInterfaceDisconnect::test_disconnect_clears_connection_list PASSED [ 41%]
+2026-12-14T10:20:05.0195611Z tests/python/unit/test_resource_management.py::TestIJTInterfaceDisconnect::test_disconnect_twice_is_idempotent PASSED [ 41%]
+2026-12-14T10:20:05.0207957Z tests/python/unit/test_resource_management.py::TestIJTInterfaceDisconnect::test_disconnect_skips_none_connections PASSED [ 41%]
+2026-12-14T10:20:05.0225158Z tests/python/unit/test_resource_management.py::TestIJTInterfaceDisconnect::test_disconnect_handles_terminate_exception_gracefully PASSED [ 41%]
+2026-12-14T10:20:05.0252734Z tests/python/unit/test_run_docker_setup.py::test_compose_project_name_is_stable_and_path_derived PASSED [ 41%]
+2026-12-14T10:20:05.0259927Z tests/python/unit/test_run_docker_setup.py::test_image_name_uses_project_suffix PASSED [ 41%]
+2026-12-14T10:20:05.0268647Z tests/python/unit/test_run_docker_setup.py::test_compose_cmd_requires_compose_v2 PASSED [ 42%]
+2026-12-14T10:20:05.0275768Z tests/python/unit/test_run_docker_setup.py::test_docker_running_times_out_as_unavailable PASSED [ 42%]
+2026-12-14T10:20:05.0284489Z tests/python/unit/test_run_docker_setup.py::test_run_docker_passes_setup_args_and_down_v PASSED [ 42%]
+2026-12-14T10:20:05.0599382Z tests/python/unit/test_runner_environment.py::test_prepare_tmp_dir_never_removes_active_pytest_basetemp PASSED [ 42%]
+2026-12-14T10:20:05.0877272Z tests/python/unit/test_runner_environment.py::test_precommit_hooks_are_not_installed_in_ci PASSED [ 42%]
+2026-12-14T10:20:05.1153053Z tests/python/unit/test_runner_environment.py::test_subprocess_env_uses_project_npm_cache PASSED [ 42%]
+2026-12-14T10:20:05.1434995Z tests/python/unit/test_runner_environment.py::test_subprocess_env_inherits_opcua_prestarted_marker PASSED [ 42%]
+2026-12-14T10:20:05.1746593Z tests/python/unit/test_runner_environment.py::test_pip_install_creates_venv_dir_for_hash_file_in_ci PASSED [ 42%]
+2026-12-14T10:20:05.2044140Z tests/python/unit/test_runner_environment.py::test_pip_install_preserves_explicit_pip_cache_dir PASSED [ 42%]
+2026-12-14T10:20:05.2355020Z tests/python/unit/test_runner_environment.py::test_pip_install_reinstalls_when_hash_matches_but_required_modules_missing PASSED [ 43%]
+2026-12-14T10:20:05.2661752Z tests/python/unit/test_runner_environment.py::test_pip_install_invokes_locked_uv_export_and_pip_install_contract PASSED [ 43%]
+2026-12-14T10:20:05.3002557Z tests/python/unit/test_runner_environment.py::test_pip_install_does_not_mark_hash_current_when_required_modules_remain_missing PASSED [ 43%]
+2026-12-14T10:20:05.3303164Z tests/python/unit/test_runner_environment.py::test_python_lint_fails_on_fixable_pip_audit_cve PASSED [ 43%]
+2026-12-14T10:20:05.3600449Z tests/python/unit/test_runner_environment.py::test_python_lint_allows_advisory_only_pip_audit_cve PASSED [ 43%]
+2026-12-14T10:20:05.3900418Z tests/python/unit/test_runner_environment.py::test_python_lint_fails_when_pip_audit_reports_cves_without_json PASSED [ 43%]
+2026-12-14T10:20:05.4215228Z tests/python/unit/test_runner_environment.py::test_python_lint_retries_pip_audit_before_failing PASSED [ 43%]
+2026-12-14T10:20:05.4521892Z tests/python/unit/test_runner_environment.py::test_python_lint_skips_pip_audit_after_repeated_network_failures PASSED [ 43%]
+2026-12-14T10:20:05.4824659Z tests/python/unit/test_runner_environment.py::test_python_lint_skips_pip_audit_when_network_leaves_partial_report PASSED [ 43%]
+2026-12-14T10:20:05.5117193Z tests/python/unit/test_runner_environment.py::test_npm_install_uses_ci_when_lockfile_exists PASSED [ 44%]
+2026-12-14T10:20:05.5411135Z tests/python/unit/test_runner_environment.py::test_npm_install_falls_back_to_install_without_lockfile PASSED [ 44%]
+2026-12-14T10:20:05.5716791Z tests/python/unit/test_runner_environment.py::test_npm_install_repairs_incomplete_node_modules PASSED [ 44%]
+2026-12-14T10:20:05.6007398Z tests/python/unit/test_runner_environment.py::test_optional_private_module_stage_skips_when_disabled PASSED [ 44%]
+2026-12-14T10:20:05.6303391Z tests/python/unit/test_runner_environment.py::test_optional_private_module_stage_skips_when_unavailable_in_auto_mode PASSED [ 44%]
+2026-12-14T10:20:05.6642135Z tests/python/unit/test_runner_environment.py::test_optional_private_module_stage_fails_when_required_but_unavailable PASSED [ 44%]
+2026-12-14T10:20:05.6949336Z tests/python/unit/test_runner_environment.py::test_optional_private_module_stage_runs_lint_and_tests_when_available PASSED [ 44%]
+2026-12-14T10:20:05.7243493Z tests/python/unit/test_runner_environment.py::test_private_modules_default_is_auto PASSED [ 44%]
+2026-12-14T10:20:05.7519884Z tests/python/unit/test_runner_environment.py::test_runner_results_dir_can_be_isolated_per_parallel_suite PASSED [ 44%]
+2026-12-14T10:20:05.7831119Z tests/python/unit/test_runner_environment.py::test_python_unit_stage_writes_ci_junit_and_coverage_paths PASSED [ 45%]
+2026-12-14T10:20:05.8141744Z tests/python/unit/test_runner_environment.py::test_js_unit_stage_writes_ci_junit_and_cobertura_coverage PASSED [ 45%]
+2026-12-14T10:20:05.8455650Z tests/python/unit/test_runner_environment.py::test_js_unit_stage_forwards_vitest_max_workers_cli_flag PASSED [ 45%]
+2026-12-14T10:20:05.8797957Z tests/python/unit/test_runner_environment.py::test_js_unit_stage_skips_private_performance_file_when_submodule_is_absent PASSED [ 45%]
+2026-12-14T10:20:05.9136358Z tests/python/unit/test_runner_environment.py::test_js_unit_stage_respects_private_modules_skip_for_performance_file PASSED [ 45%]
+2026-12-14T10:20:05.9433547Z tests/python/unit/test_runner_environment.py::test_js_unit_stage_skips_private_performance_fixtures_when_private_modules_required PASSED [ 45%]
+2026-12-14T10:20:05.9743085Z tests/python/unit/test_runner_environment.py::test_js_lint_eslint_skip_mentions_production_image_probes PASSED [ 45%]
+2026-12-14T10:20:06.0057291Z tests/python/unit/test_runner_environment.py::test_timing_artifacts_are_written_to_results_and_persistent_history PASSED [ 45%]
+2026-12-14T10:20:06.0371287Z tests/python/unit/test_runner_environment.py::test_subprocess_env_preserves_explicit_npm_cache PASSED [ 45%]
+2026-12-14T10:20:06.0664513Z tests/python/unit/test_runner_environment.py::test_websocket_backend_uses_existing_port PASSED [ 46%]
+2026-12-14T10:20:06.0946321Z tests/python/unit/test_runner_environment.py::test_websocket_backend_does_not_start_remote_host PASSED [ 46%]
+2026-12-14T10:20:06.1234144Z tests/python/unit/test_runner_environment.py::test_websocket_backend_auto_start_sets_ws_port PASSED [ 46%]
+2026-12-14T10:20:06.1579108Z tests/python/unit/test_runner_environment.py::test_existing_opcua_port_sets_test_endpoint PASSED [ 46%]
+2026-12-14T10:20:06.1939466Z tests/python/unit/test_runner_environment.py::test_opcua_log_process_uses_append_logs_and_closes_parent_handles PASSED [ 46%]
+2026-12-14T10:20:06.2249829Z tests/python/unit/test_runner_environment.py::test_simulator_instance_dir_uses_short_temp_root PASSED [ 46%]
+2026-12-14T10:20:06.2546224Z tests/python/unit/test_runner_environment.py::test_owned_opcua_launch_sets_endpoint_and_prestarted_marker PASSED [ 46%]
+2026-12-14T10:20:06.2858085Z tests/python/unit/test_runner_environment.py::test_simulator_launch_fails_fast_when_process_exits_before_protocol_probe PASSED [ 46%]
+2026-12-14T10:20:06.3159268Z tests/python/unit/test_runner_environment.py::test_simulator_launch_surfaces_err_log_signature_when_process_exits_mid_wait PASSED [ 46%]
+2026-12-14T10:20:06.3493938Z tests/python/unit/test_runner_environment.py::test_simulator_launch_fails_when_protocol_probe_fails_after_tcp_open PASSED [ 46%]
+2026-12-14T10:20:06.3789914Z tests/python/unit/test_runner_environment.py::test_launch_retries_once_on_known_signature PASSED [ 47%]
+2026-12-14T10:20:06.4100888Z tests/python/unit/test_runner_environment.py::test_launch_does_not_retry_on_unknown_failure PASSED [ 47%]
+2026-12-14T10:20:06.4402524Z tests/python/unit/test_runner_environment.py::test_launch_caps_retries_at_two PASSED [ 47%]
+2026-12-14T10:20:06.4689746Z tests/python/unit/test_runner_environment.py::test_feature_worker_pool_does_not_start_websocket_workers_after_simulator_readiness_failure PASSED [ 47%]
+2026-12-14T10:20:06.4979380Z tests/python/unit/test_runner_environment.py::test_websocket_backend_readiness_failure_terminates_owned_backend PASSED [ 47%]
+2026-12-14T10:20:06.5286128Z tests/python/unit/test_runner_environment.py::test_simulator_package_is_extracted_when_binary_is_missing PASSED [ 47%]
+2026-12-14T10:20:06.5568837Z tests/python/unit/test_runner_environment.py::test_simulator_well_known_order_follows_host_platform PASSED [ 47%]
+2026-12-14T10:20:06.5859451Z tests/python/unit/test_runner_environment.py::test_playwright_install_skips_with_deps_on_windows PASSED [ 47%]
+2026-12-14T10:20:06.6141758Z tests/python/unit/test_runner_environment.py::test_playwright_install_uses_with_deps_on_linux PASSED [ 47%]
+2026-12-14T10:20:06.6437977Z tests/python/unit/test_runner_environment.py::test_playwright_install_fails_fast_in_ci_when_with_deps_fails PASSED [ 48%]
+2026-12-14T10:20:06.6712108Z tests/python/unit/test_runner_environment.py::test_playwright_install_retries_without_with_deps_on_local_linux PASSED [ 48%]
+2026-12-14T10:20:06.7002042Z tests/python/unit/test_runner_environment.py::test_playwright_install_retries_with_tls_bypass_when_preflight_fails PASSED [ 48%]
+2026-12-14T10:20:06.7014411Z tests/python/unit/test_runner_environment.py::test_e2e_local_connection_waits_for_endpoint_state_not_visual_status PASSED [ 48%]
+2026-12-14T10:20:06.7022485Z tests/python/unit/test_runner_environment.py::test_e2e_address_space_uses_visible_tab_label PASSED [ 48%]
+2026-12-14T10:20:06.7030960Z tests/python/unit/test_runner_environment.py::test_e2e_result_selectors_use_semantic_result_controls PASSED [ 48%]
+2026-12-14T10:20:06.7038819Z tests/python/unit/test_runner_environment.py::test_ws_e2e_asserts_backend_response_envelopes PASSED [ 48%]
+2026-12-14T10:20:06.7046361Z tests/python/unit/test_runner_environment.py::test_ws_namespace_assertion_uses_real_namespace_uris PASSED [ 48%]
+2026-12-14T10:20:06.7055552Z tests/python/unit/test_runner_environment.py::test_address_space_expansion_uses_stable_browse_names PASSED [ 48%]
+2026-12-14T10:20:06.7347070Z tests/python/unit/test_runner_environment.py::test_phase2_can_skip_docker_for_root_runner_split PASSED [ 49%]
+2026-12-14T10:20:06.7355397Z tests/python/unit/test_runner_environment.py::test_targeted_live_suite_flags_are_available PASSED [ 49%]
+2026-12-14T10:20:06.7635776Z tests/python/unit/test_runner_environment.py::test_target_only_dependency_requirements_are_explicit PASSED [ 49%]
+2026-12-14T10:20:06.7927185Z tests/python/unit/test_runner_environment.py::test_target_only_dependencies_run_before_target_stage PASSED [ 49%]
+2026-12-14T10:20:06.8233531Z tests/python/unit/test_runner_environment.py::test_compatibility_smoke_target_uses_owned_services_without_chromium_install PASSED [ 49%]
+2026-12-14T10:20:06.8522208Z tests/python/unit/test_runner_environment.py::test_target_only_dependency_failure_stops_before_live_stage PASSED [ 49%]
+2026-12-14T10:20:06.8850728Z tests/python/unit/test_runner_environment.py::test_phase1_python_runs_python_lane_without_js PASSED [ 49%]
+2026-12-14T10:20:06.9186783Z tests/python/unit/test_runner_environment.py::test_phase1_js_runs_js_lane_without_python PASSED [ 49%]
+2026-12-14T10:20:06.9509142Z tests/python/unit/test_runner_environment.py::test_phase1_js_skips_pip_install_when_envelope_python_tests_absent PASSED [ 49%]
+2026-12-14T10:20:06.9831788Z tests/python/unit/test_runner_environment.py::test_phase1_js_skips_pip_install_when_private_modules_disabled PASSED [ 50%]
+2026-12-14T10:20:07.0223493Z tests/python/unit/test_runner_environment.py::test_combined_phase1_runs_python_and_js_as_parallel_language_lanes PASSED [ 50%]
+2026-12-14T10:20:07.2464626Z tests/python/unit/test_runner_environment.py::test_phase1_lane_flags_reject_conflicting_modes PASSED [ 50%]
+2026-12-14T10:20:07.2736985Z tests/python/unit/test_runner_environment.py::test_phase1_lane_mode_names_are_distinct PASSED [ 50%]
+2026-12-14T10:20:07.3027768Z tests/python/unit/test_runner_environment.py::test_parse_int_env_treats_empty_and_whitespace_as_unset PASSED [ 50%]
+2026-12-14T10:20:07.3314200Z tests/python/unit/test_runner_environment.py::test_parse_int_env_warns_on_garbage_value PASSED [ 50%]
+2026-12-14T10:20:07.3622174Z tests/python/unit/test_runner_environment.py::test_parse_playwright_shard_returns_none_when_unset PASSED [ 50%]
+2026-12-14T10:20:07.3941302Z tests/python/unit/test_runner_environment.py::test_parse_playwright_shard_valid_value PASSED [ 50%]
+2026-12-14T10:20:07.4253704Z tests/python/unit/test_runner_environment.py::test_parse_playwright_shard_invalid_fails_closed PASSED [ 50%]
+2026-12-14T10:20:07.4556852Z tests/python/unit/test_runner_environment.py::test_playwright_project_passes_shard_arg_and_renames_junit PASSED [ 51%]
+2026-12-14T10:20:07.4858153Z tests/python/unit/test_runner_environment.py::test_playwright_project_reads_shard_from_extra_env PASSED [ 51%]
+2026-12-14T10:20:07.5151480Z tests/python/unit/test_runner_environment.py::test_playwright_project_invalid_shard_fails_before_running PASSED [ 51%]
+2026-12-14T10:20:07.5519791Z tests/python/unit/test_runner_environment.py::test_playwright_project_unset_shard_keeps_old_filename PASSED [ 51%]
+2026-12-14T10:20:07.5824947Z tests/python/unit/test_runner_environment.py::test_playwright_compatibility_smoke_stage_uses_smoke_config PASSED [ 51%]
+2026-12-14T10:20:07.6144628Z tests/python/unit/test_runner_environment.py::test_playwright_ffmpeg_install_stage_installs_only_ffmpeg PASSED [ 51%]
+2026-12-14T10:20:07.6454632Z tests/python/unit/test_runner_environment.py::test_playwright_project_empty_shard_env_is_treated_as_unset PASSED [ 51%]
+2026-12-14T10:20:07.6463241Z tests/python/unit/test_runner_environment.py::test_playwright_config_uses_runtime_ui_port_and_no_retries PASSED [ 51%]
+2026-12-14T10:20:07.6773497Z tests/python/unit/test_runner_environment.py::test_docker_smoke_skips_when_docker_engine_is_windows PASSED [ 51%]
+2026-12-14T10:20:07.7053517Z tests/python/unit/test_runner_environment.py::test_docker_linux_engine_skip_note_classifies_engine_modes PASSED [ 52%]
+2026-12-14T10:20:07.7339023Z tests/python/unit/test_runner_environment.py::test_node_tls_download_preflight_reports_corporate_ca_failure PASSED [ 52%]
+2026-12-14T10:20:07.7617386Z tests/python/unit/test_runner_environment.py::test_node_tls_download_preflight_allows_success PASSED [ 52%]
+2026-12-14T10:20:07.7914352Z tests/python/unit/test_runner_environment.py::test_playwright_install_uses_path_node_for_tls_preflight PASSED [ 52%]
+2026-12-14T10:20:07.7924624Z tests/python/unit/test_runner_environment.py::test_e2e_fixture_passes_runtime_websocket_query PASSED [ 52%]
+2026-12-14T10:20:07.7929593Z tests/python/unit/test_runner_environment.py::test_index_marks_backend_backed_app_ready_after_settings_are_applied PASSED [ 52%]
+2026-12-14T10:20:07.7954782Z tests/python/unit/test_runner_environment.py::test_e2e_app_goto_waits_for_shell_and_optional_app_ready_marker PASSED [ 52%]
+2026-12-14T10:20:07.7955713Z tests/python/unit/test_runner_environment.py::test_connected_fixture_has_own_timeout_budget PASSED [ 52%]
+2026-12-14T10:20:07.7956294Z tests/python/unit/test_runner_environment.py::test_endpoint_readiness_replaces_full_connection_tab PASSED [ 52%]
+2026-12-14T10:20:07.7956870Z tests/python/unit/test_runner_environment.py::test_regression_spec_connects_after_extending_timeout PASSED [ 53%]
+2026-12-14T10:20:07.7964990Z tests/python/unit/test_runner_environment.py::test_docker_smoke_builds_web_image_from_repo_root PASSED [ 53%]
+2026-12-14T10:20:07.8265840Z tests/python/unit/test_runner_environment.py::test_docker_cli_lock_contention_detection PASSED [ 53%]
+2026-12-14T10:20:07.8563227Z tests/python/unit/test_runner_environment.py::test_docker_cli_retry_on_windows_context_lock PASSED [ 53%]
+2026-12-14T10:20:07.8571137Z tests/python/unit/test_runner_environment.py::test_joint_demo_uses_server_discovered_joint_ids PASSED [ 53%]
+2026-12-14T10:20:07.8861788Z tests/python/unit/test_runner_environment.py::test_playwright_feature_stage_passes_worker_pool_environment PASSED [ 53%]
+2026-12-14T10:20:07.9178689Z tests/python/unit/test_runner_environment.py::test_playwright_feature_stage_uses_configurable_timeout PASSED [ 53%]
+2026-12-14T10:20:07.9464747Z tests/python/unit/test_runner_environment.py::test_playwright_feature_pool_owns_one_backend_pair_per_worker PASSED [ 53%]
+2026-12-14T10:20:07.9761028Z tests/python/unit/test_runner_environment.py::test_owned_simulator_watchdog_restarts_exited_worker PASSED [ 53%]
+2026-12-14T10:20:08.0044597Z tests/python/unit/test_runner_environment.py::test_playwright_feature_pool_retries_timeout_once_with_single_worker PASSED [ 53%]
+2026-12-14T10:20:08.0339113Z tests/python/unit/test_runner_environment.py::test_playwright_feature_pool_does_not_retry_assertion_failures PASSED [ 54%]
+2026-12-14T10:20:08.0346730Z tests/python/unit/test_runner_environment.py::test_config_uses_runtime_websocket_port_not_static_service_port PASSED [ 54%]
+2026-12-14T10:20:08.0637203Z tests/python/unit/test_runner_environment.py::test_runner_summary_treats_negative_stage_rc_as_failure PASSED [ 54%]
+2026-12-14T10:20:08.0927779Z tests/python/unit/test_runner_environment.py::test_playwright_install_passes_without_network_when_chromium_exists PASSED [ 54%]
+2026-12-14T10:20:08.1201827Z tests/python/unit/test_runner_environment.py::test_playwright_install_failure_is_not_reported_as_skip PASSED [ 54%]
+2026-12-14T10:20:08.1210453Z tests/python/unit/test_runner_environment.py::test_servers_tab_uses_descriptive_label PASSED [ 54%]
+2026-12-14T10:20:08.1218269Z tests/python/unit/test_runner_environment.py::test_address_space_buttons_expose_stable_node_identity_attributes PASSED [ 54%]
+2026-12-14T10:20:08.1226078Z tests/python/unit/test_runner_environment.py::test_endpoint_tabs_expose_session_identity_for_readiness_checks PASSED [ 54%]
+2026-12-14T10:20:08.1532862Z tests/python/unit/test_runner_environment.py::test_web_docker_ostype_probe_retries_and_retains_diagnostics PASSED [ 54%]
+2026-12-14T10:20:08.1846387Z tests/python/unit/test_runner_environment.py::test_web_docker_stages_probe_ostype_inside_preparation_lock[_stage_docker_unit] PASSED [ 55%]
+2026-12-14T10:20:08.2151386Z tests/python/unit/test_runner_environment.py::test_web_docker_stages_probe_ostype_inside_preparation_lock[_stage_docker_smoke] PASSED [ 55%]
+2026-12-14T10:20:08.3712020Z tests/python/unit/test_runner_environment.py::test_web_summary_and_child_result_contract_distinguish_all_four_states PASSED [ 55%]
+2026-12-14T10:20:08.4027045Z tests/python/unit/test_runner_environment.py::test_web_pytest_group_all_skipped_and_missing_junit_never_pass PASSED [ 55%]
+2026-12-14T10:20:08.4333825Z tests/python/unit/test_runner_environment.py::test_web_performance_only_exits_nonzero_when_performance_stage_skips PASSED [ 55%]
+2026-12-14T10:20:08.4615784Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml[<testsuite tests="1" failures="0" errors="0" skipped="0">] PASSED [ 55%]
+2026-12-14T10:20:08.4911273Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml[<testsuite tests="1" failures="-1" errors="0" skipped="2"></testsuite>] PASSED [ 55%]
+2026-12-14T10:20:08.5191717Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml[<testsuite tests="-1" failures="0" errors="0" skipped="0"></testsuite>] PASSED [ 55%]
+2026-12-14T10:20:08.5494439Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml[<testsuite tests="1" failures="1" errors="0" skipped="1"></testsuite>] PASSED [ 55%]
+2026-12-14T10:20:08.5785319Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml[<testsuites tests="5"><testsuite tests="1" failures="0" errors="0" skipped="0"/></testsuites>] PASSED [ 56%]
+2026-12-14T10:20:08.6073528Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml[bad_xml5] PASSED [ 56%]
+2026-12-14T10:20:08.6354812Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml[bad_xml6] PASSED [ 56%]
+2026-12-14T10:20:08.6656954Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml[bad_xml7] PASSED [ 56%]
+2026-12-14T10:20:08.6960581Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml[<testsuite tests="2" failures="0" errors="0" skipped="0"><testcase name="only-one"/></testsuite>] PASSED [ 56%]
+2026-12-14T10:20:08.7254396Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml[<!DOCTYPE foo [<!ENTITY xxe "bar">]><testsuite tests="1" failures="0" errors="0" skipped="0"/>] PASSED [ 56%]
+2026-12-14T10:20:08.7555548Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_rejects_malformed_truncated_negative_and_dtd_xml[<notjunit tests='1'/>] PASSED [ 56%]
+2026-12-14T10:20:08.7861726Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_catches_all_skipped_via_testcase_tags PASSED [ 56%]
+2026-12-14T10:20:08.8155694Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_accepts_real_pytest_vitest_and_playwright_shapes[producer_xml0-expected0] PASSED [ 56%]
+2026-12-14T10:20:08.8458945Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_accepts_real_pytest_vitest_and_playwright_shapes[producer_xml1-expected1] PASSED [ 57%]
+2026-12-14T10:20:08.8749405Z tests/python/unit/test_runner_environment.py::test_web_strict_junit_parser_accepts_real_pytest_vitest_and_playwright_shapes[producer_xml2-expected2] PASSED [ 57%]
+2026-12-14T10:20:08.9087884Z tests/python/unit/test_runner_environment.py::test_web_host_vitest_and_playwright_stages_validate_junit_counts PASSED [ 57%]
+2026-12-14T10:20:08.9394692Z tests/python/unit/test_runner_environment.py::test_playwright_stages_pass_combined_line_junit_reporter_flag PASSED [ 57%]
+2026-12-14T10:20:08.9723884Z tests/python/unit/test_runner_environment.py::test_skip_docker_marks_docker_stages_optional_with_clear_reason[--phase2] PASSED [ 57%]
+2026-12-14T10:20:09.0080290Z tests/python/unit/test_runner_environment.py::test_skip_docker_marks_docker_stages_optional_with_clear_reason[--all] PASSED [ 57%]
+2026-12-14T10:20:09.0470229Z tests/python/unit/test_runner_environment.py::test_web_junit_parser_rejects_empty_testsuites_and_parent_suite_contradiction PASSED [ 57%]
+2026-12-14T10:20:09.2510363Z tests/python/unit/test_security.py::TestEndpointInjection::test_shell_metacharacter_endpoint_returns_exception[opc.tcp://localhost; rm -rf /] PASSED [ 57%]
+2026-12-14T10:20:09.4608463Z tests/python/unit/test_security.py::TestEndpointInjection::test_shell_metacharacter_endpoint_returns_exception[opc.tcp://`whoami`:40451] PASSED [ 57%]
+2026-12-14T10:20:09.6650115Z tests/python/unit/test_security.py::TestEndpointInjection::test_shell_metacharacter_endpoint_returns_exception[opc.tcp://$(id):40451] PASSED [ 58%]
+2026-12-14T10:20:09.8688539Z tests/python/unit/test_security.py::TestEndpointInjection::test_shell_metacharacter_endpoint_returns_exception[opc.tcp://127.0.0.1:40451\n\nGET / HTTP/1.1] PASSED [ 58%]
+2026-12-14T10:20:10.0730326Z tests/python/unit/test_security.py::TestEndpointInjection::test_shell_metacharacter_endpoint_returns_exception[opc.tcp://' OR '1'='1] PASSED [ 58%]
+2026-12-14T10:20:10.2768689Z tests/python/unit/test_security.py::TestEndpointInjection::test_shell_metacharacter_endpoint_returns_exception[opc.tcp://<script>alert(1)</script>:40451] PASSED [ 58%]
+2026-12-14T10:20:10.4809320Z tests/python/unit/test_security.py::TestEndpointInjection::test_empty_string_endpoint_returns_exception PASSED [ 58%]
+2026-12-14T10:20:10.6850016Z tests/python/unit/test_security.py::TestEndpointInjection::test_extremely_long_endpoint_returns_exception PASSED [ 58%]
+2026-12-14T10:20:10.6869408Z tests/python/unit/test_security.py::TestOversizedPayloads::test_methodcall_with_1000_arguments_does_not_crash PASSED [ 58%]
+2026-12-14T10:20:10.6877371Z tests/python/unit/test_security.py::TestOversizedPayloads::test_deeply_nested_json_does_not_raise_recursion_error PASSED [ 58%]
+2026-12-14T10:20:10.6893242Z tests/python/unit/test_security.py::TestOversizedPayloads::test_browse_with_very_long_nodeid_returns_exception PASSED [ 58%]
+2026-12-14T10:20:10.6923510Z tests/python/unit/test_security.py::TestMethodcallArgumentSanitization::test_string_argument_with_none_value_is_sanitized_to_empty_string PASSED [ 59%]
+2026-12-14T10:20:10.6951363Z tests/python/unit/test_security.py::TestMethodcallArgumentSanitization::test_localized_text_none_value_sanitized_to_empty_localized_text PASSED [ 59%]
+2026-12-14T10:20:10.6958452Z tests/python/unit/test_serialization_and_filters.py::test_combined_name_filter_true_when_class_and_subclasses_match PASSED [ 59%]
+2026-12-14T10:20:10.6965659Z tests/python/unit/test_serialization_and_filters.py::test_combined_name_filter_false_when_subclass_missing PASSED [ 59%]
+2026-12-14T10:20:10.6972532Z tests/python/unit/test_serialization_and_filters.py::test_serialize_full_event_handles_datetime_and_ignores_freeze_flag PASSED [ 59%]
+2026-12-14T10:20:10.6979848Z tests/python/unit/test_serialization_and_filters.py::test_serialize_tuple_and_value_json_shapes PASSED [ 59%]
+2026-12-14T10:20:10.6986509Z tests/python/unit/test_serialize_data.py::test_serialize_value_generates_valid_json PASSED [ 59%]
+2026-12-14T10:20:10.6992652Z tests/python/unit/test_serialize_data.py::test_serialize_tuple_generates_object_json PASSED [ 59%]
+2026-12-14T10:20:10.6999295Z tests/python/unit/test_serialize_data.py::test_serialize_full_event_handles_datetime_and_custom_class PASSED [ 59%]
+2026-12-14T10:20:10.7005659Z tests/python/unit/test_serialize_data.py::test_serialize_full_event_tuple_becomes_list PASSED [ 60%]
+2026-12-14T10:20:10.7012058Z tests/python/unit/test_serialize_data.py::test_serialize_full_event_slotted_object_skips_unset_slot PASSED [ 60%]
+2026-12-14T10:20:10.7018511Z tests/python/unit/test_serialize_data.py::test_serialize_full_event_empty_slots_falls_back_to_str PASSED [ 60%]
+2026-12-14T10:20:10.7025464Z tests/python/unit/test_serialize_data.py::test_serialize_class_instance_as_dict_slotted_branch PASSED [ 60%]
+2026-12-14T10:20:10.7032200Z tests/python/unit/test_setup_project.py::test_is_endpoint_reachable_returns_true PASSED [ 60%]
+2026-12-14T10:20:10.7039319Z tests/python/unit/test_setup_project.py::test_is_endpoint_reachable_returns_false PASSED [ 60%]
+2026-12-14T10:20:10.7046357Z tests/python/unit/test_setup_project.py::test_is_endpoint_reachable_handles_unreachable PASSED [ 60%]
+2026-12-14T10:20:10.7060912Z tests/python/unit/test_setup_project.py::test_is_port_in_use_true_when_connection_succeeds PASSED [ 60%]
+2026-12-14T10:20:10.7073319Z tests/python/unit/test_setup_project.py::test_is_port_in_use_false_when_connection_refused PASSED [ 60%]
+2026-12-14T10:20:10.7086239Z tests/python/unit/test_setup_project.py::test_extract_skipped_when_zip_does_not_exist PASSED [ 60%]
+2026-12-14T10:20:10.7114885Z tests/python/unit/test_setup_project.py::test_extract_unzips_when_zip_exists_and_dir_missing PASSED [ 61%]
+2026-12-14T10:20:10.7128366Z tests/python/unit/test_setup_project.py::test_extract_logs_warning_on_bad_zip PASSED [ 61%]
+2026-12-14T10:20:10.7153278Z tests/python/unit/test_setup_project.py::test_extract_skipped_when_stamp_matches_current_zip PASSED [ 61%]
+2026-12-14T10:20:10.7178014Z tests/python/unit/test_setup_project.py::test_extract_replaces_incomplete_or_stale_package PASSED [ 61%]
+2026-12-14T10:20:10.7200974Z tests/python/unit/test_setup_project.py::test_extract_logs_info_when_package_prepared PASSED [ 61%]
+2026-12-14T10:20:10.7216603Z tests/python/unit/test_setup_project.py::test_backup_existing_optional_module_path_moves_non_git_folder PASSED [ 61%]
+2026-12-14T10:20:10.7229238Z tests/python/unit/test_setup_project.py::test_backup_existing_optional_module_path_leaves_git_checkout PASSED [ 61%]
+2026-12-14T10:20:10.7240003Z tests/python/unit/test_setup_project.py::test_optional_private_submodule_is_opt_in_for_plain_git_updates PASSED [ 61%]
+2026-12-14T10:20:10.7252162Z tests/python/unit/test_setup_project.py::test_optional_private_submodule_policy_has_no_skip_without_repo_gitmodules PASSED [ 61%]
+2026-12-14T10:20:10.7278658Z tests/python/unit/test_setup_project.py::test_sync_optional_private_submodules_backs_up_loose_folder_before_update PASSED [ 62%]
+2026-12-14T10:20:10.7294906Z tests/python/unit/test_setup_project.py::test_sync_optional_private_submodules_captures_auth_failure_output PASSED [ 62%]
+2026-12-14T10:20:10.7309938Z tests/python/unit/test_setup_project.py::test_sync_optional_private_submodules_preserves_git_credential_helpers PASSED [ 62%]
+2026-12-14T10:20:10.7321018Z tests/python/unit/test_setup_project.py::test_find_simulator_returns_none_when_dir_missing PASSED [ 62%]
+2026-12-14T10:20:10.7334036Z tests/python/unit/test_setup_project.py::test_find_simulator_finds_direct_exe PASSED [ 62%]
+2026-12-14T10:20:10.7348735Z tests/python/unit/test_setup_project.py::test_find_simulator_finds_nested_exe PASSED [ 62%]
+2026-12-14T10:20:10.7361388Z tests/python/unit/test_setup_project.py::test_find_simulator_returns_none_when_no_exe PASSED [ 62%]
+2026-12-14T10:20:10.7373966Z tests/python/unit/test_setup_project.py::test_find_simulator_honours_opcua_simulator_exe PASSED [ 62%]
+2026-12-14T10:20:10.7380984Z tests/python/unit/test_setup_project.py::test_detect_wsl_returns_false_in_docker_even_with_wsl_markers PASSED [ 62%]
+2026-12-14T10:20:10.7387821Z tests/python/unit/test_setup_project.py::test_detect_wsl_uses_environment_marker_outside_docker PASSED [ 63%]
+2026-12-14T10:20:10.7394788Z tests/python/unit/test_setup_project.py::TestEnsureOpcServerRunning::test_returns_true_when_already_reachable PASSED [ 63%]
+2026-12-14T10:20:10.7403619Z tests/python/unit/test_setup_project.py::TestEnsureOpcServerRunning::test_wsl_returns_false_and_logs_warning PASSED [ 63%]
+2026-12-14T10:20:10.7410632Z tests/python/unit/test_setup_project.py::TestEnsureOpcServerRunning::test_docker_skips_launch PASSED [ 63%]
+2026-12-14T10:20:10.7418467Z tests/python/unit/test_setup_project.py::TestEnsureOpcServerRunning::test_allow_launch_false_skips_launch PASSED [ 63%]
+2026-12-14T10:20:10.7426007Z tests/python/unit/test_setup_project.py::TestEnsureOpcServerRunning::test_auto_launch_succeeds PASSED [ 63%]
+2026-12-14T10:20:10.7436762Z tests/python/unit/test_setup_project.py::TestEnsureOpcServerRunning::test_auto_launch_fails_when_not_ready_after_launch PASSED [ 63%]
+2026-12-14T10:20:10.7444513Z tests/python/unit/test_setup_project.py::TestEnsureOpcServerRunning::test_auto_launch_no_exe_found PASSED [ 63%]
+2026-12-14T10:20:10.7451494Z tests/python/unit/test_setup_project.py::TestEnsureOpcServerRunning::test_server_becomes_reachable_without_launch PASSED [ 63%]
+2026-12-14T10:20:10.7460712Z tests/python/unit/test_setup_project.py::TestEnsureOpcServerRunning::test_popen_exception_handled_gracefully PASSED [ 64%]
+2026-12-14T10:20:10.7467567Z tests/python/unit/test_setup_project.py::TestOpcuaStartupPrecheck::test_calls_probe_by_default PASSED [ 64%]
+2026-12-14T10:20:10.7474122Z tests/python/unit/test_setup_project.py::TestOpcuaStartupPrecheck::test_smoke_flag_skips_probe PASSED [ 64%]
+2026-12-14T10:20:10.7720808Z tests/python/unit/test_setup_project.py::TestIsRuntimeReady::test_ready_when_all_present_and_fresh PASSED [ 64%]
+2026-12-14T10:20:10.7742687Z tests/python/unit/test_setup_project.py::TestIsRuntimeReady::test_not_ready_when_venv_missing PASSED [ 64%]
+2026-12-14T10:20:10.7771957Z tests/python/unit/test_setup_project.py::TestIsRuntimeReady::test_not_ready_when_npm_missing PASSED [ 64%]
+2026-12-14T10:20:10.7800683Z tests/python/unit/test_setup_project.py::TestIsRuntimeReady::test_not_ready_when_npx_missing PASSED [ 64%]
+2026-12-14T10:20:10.7828835Z tests/python/unit/test_setup_project.py::TestIsRuntimeReady::test_not_ready_when_deps_missing PASSED [ 64%]
+2026-12-14T10:20:10.7859745Z tests/python/unit/test_setup_project.py::TestIsRuntimeReady::test_dependency_probe_captures_missing_dependency_traceback PASSED [ 64%]
+2026-12-14T10:20:10.7887553Z tests/python/unit/test_setup_project.py::TestIsRuntimeReady::test_not_ready_when_env_stale PASSED [ 65%]
+2026-12-14T10:20:10.7911398Z tests/python/unit/test_setup_project.py::TestIsRuntimeReady::test_ready_in_docker_mode_without_venv PASSED [ 65%]
+2026-12-14T10:20:10.7938885Z tests/python/unit/test_setup_project.py::TestIsRuntimeReady::test_ready_at_boundary_age PASSED [ 65%]
+2026-12-14T10:20:10.7966263Z tests/python/unit/test_setup_project.py::TestIsRuntimeReady::test_not_ready_just_over_boundary_age PASSED [ 65%]
+2026-12-14T10:20:10.7997457Z tests/python/unit/test_setup_project.py::TestRuntimeState::test_write_and_read_roundtrip PASSED [ 65%]
+2026-12-14T10:20:10.8016494Z tests/python/unit/test_setup_project.py::TestRuntimeState::test_read_returns_empty_when_file_missing PASSED [ 65%]
+2026-12-14T10:20:10.8042173Z tests/python/unit/test_setup_project.py::TestRuntimeState::test_clear_removes_state PASSED [ 65%]
+2026-12-14T10:20:10.8060908Z tests/python/unit/test_setup_project.py::TestRuntimeState::test_clear_is_safe_when_file_missing PASSED [ 65%]
+2026-12-14T10:20:10.8086980Z tests/python/unit/test_setup_project.py::TestRuntimeState::test_read_returns_empty_on_corrupt_json PASSED [ 65%]
+2026-12-14T10:20:10.8113992Z tests/python/unit/test_setup_project.py::TestCollectManagedProcesses::test_returns_running_pids PASSED [ 66%]
+2026-12-14T10:20:10.8140821Z tests/python/unit/test_setup_project.py::TestCollectManagedProcesses::test_skips_stale_pids PASSED [ 66%]
+2026-12-14T10:20:10.8166282Z tests/python/unit/test_setup_project.py::TestCollectManagedProcesses::test_returns_empty_when_no_state PASSED [ 66%]
+2026-12-14T10:20:10.8174926Z tests/python/unit/test_setup_project.py::TestForceFull::test_force_full_flag_parsed PASSED [ 66%]
+2026-12-14T10:20:10.8182722Z tests/python/unit/test_setup_project.py::TestForceFull::test_no_force_full_flag_defaults_false PASSED [ 66%]
+2026-12-14T10:20:10.8190476Z tests/python/unit/test_setup_project.py::TestForceFull::test_fast_path_skips_venv_creation_when_runtime_ready PASSED [ 66%]
+2026-12-14T10:20:10.8198169Z tests/python/unit/test_setup_project.py::TestForceFull::test_full_setup_path_calls_create_virtualenv PASSED [ 66%]
+2026-12-14T10:20:10.8206154Z tests/python/unit/test_setup_project.py::TestOpcUaServerRelaunch::test_relaunch_after_termination PASSED [ 66%]
+2026-12-14T10:20:10.8213757Z tests/python/unit/test_setup_project.py::TestOpcUaServerRelaunch::test_no_relaunch_when_allow_launch_false PASSED [ 66%]
+2026-12-14T10:20:10.8221192Z tests/python/unit/test_setup_project.py::TestOpcUaServerRelaunch::test_zip_extracted_before_launch PASSED [ 66%]
+2026-12-14T10:20:10.8240278Z tests/python/unit/test_setup_project.py::TestVenvScenarios::test_fresh_start_no_venv_no_npm PASSED [ 67%]
+2026-12-14T10:20:10.8261527Z tests/python/unit/test_setup_project.py::TestVenvScenarios::test_venv_dir_exists_but_python_missing PASSED [ 67%]
+2026-12-14T10:20:10.8279868Z tests/python/unit/test_setup_project.py::TestVenvScenarios::test_deleted_venv_not_ready PASSED [ 67%]
+2026-12-14T10:20:10.8304170Z tests/python/unit/test_setup_project.py::TestVenvScenarios::test_docker_ready_without_venv PASSED [ 67%]
+2026-12-14T10:20:10.8331858Z tests/python/unit/test_setup_project.py::TestDetectRepoRoot::test_finds_root_when_marker_dirs_present PASSED [ 67%]
+2026-12-14T10:20:10.8355041Z tests/python/unit/test_setup_project.py::TestDetectRepoRoot::test_falls_back_to_start_dir_when_no_root_found PASSED [ 67%]
+2026-12-14T10:20:10.8368936Z tests/python/unit/test_setup_project.py::TestRemoveStaleVenvs::test_removes_stale_dir_that_exists PASSED [ 67%]
+2026-12-14T10:20:10.8380323Z tests/python/unit/test_setup_project.py::TestRemoveStaleVenvs::test_no_error_when_stale_dir_absent PASSED [ 67%]
+2026-12-14T10:20:10.8394214Z tests/python/unit/test_setup_project.py::TestForceRmtree::test_removes_normal_directory PASSED [ 67%]
+2026-12-14T10:20:10.8407514Z tests/python/unit/test_setup_project.py::TestForceRmtree::test_handles_readonly_file PASSED [ 68%]
+2026-12-14T10:20:10.8422214Z tests/python/unit/test_setup_project.py::TestCleanupLocalProjectArtifacts::test_removes_pycache_dir PASSED [ 68%]
+2026-12-14T10:20:10.8434201Z tests/python/unit/test_setup_project.py::TestCleanupLocalProjectArtifacts::test_removes_pyc_files PASSED [ 68%]
+2026-12-14T10:20:10.8447952Z tests/python/unit/test_setup_project.py::TestCleanupLocalProjectArtifacts::test_removes_coverage_files PASSED [ 68%]
+2026-12-14T10:20:10.8461509Z tests/python/unit/test_setup_project.py::TestCleanupLocalProjectArtifacts::test_removes_state_tmp_dir PASSED [ 68%]
+2026-12-14T10:20:10.8475153Z tests/python/unit/test_setup_project.py::TestCleanupLocalProjectArtifacts::test_skips_venv_dirs PASSED [ 68%]
+2026-12-14T10:20:10.8487231Z tests/python/unit/test_setup_project.py::TestCleanupLocalProjectArtifacts::test_skips_node_modules PASSED [ 68%]
+2026-12-14T10:20:10.8494184Z tests/python/unit/test_setup_project.py::TestRunCommand::test_capture_output_returns_stripped_stdout PASSED [ 68%]
+2026-12-14T10:20:10.8500930Z tests/python/unit/test_setup_project.py::TestRunCommand::test_check_true_calls_check_call_returns_none PASSED [ 68%]
+2026-12-14T10:20:10.8509257Z tests/python/unit/test_setup_project.py::TestRunCommand::test_check_false_returns_completed_process PASSED [ 69%]
+2026-12-14T10:20:10.8516733Z tests/python/unit/test_setup_project.py::TestSemverTuple::test_full_three_part_version PASSED [ 69%]
+2026-12-14T10:20:10.8523235Z tests/python/unit/test_setup_project.py::TestSemverTuple::test_single_part_padded_to_three PASSED [ 69%]
+2026-12-14T10:20:10.8529396Z tests/python/unit/test_setup_project.py::TestSemverTuple::test_two_part_padded PASSED [ 69%]
+2026-12-14T10:20:10.8535696Z tests/python/unit/test_setup_project.py::TestSemverTuple::test_extra_parts_truncated PASSED [ 69%]
+2026-12-14T10:20:10.8541890Z tests/python/unit/test_setup_project.py::TestSemverTuple::test_version_with_leading_v PASSED [ 69%]
+2026-12-14T10:20:10.8548969Z tests/python/unit/test_setup_project.py::TestEnvBool::test_truthy_values PASSED [ 69%]
+2026-12-14T10:20:10.8555933Z tests/python/unit/test_setup_project.py::TestEnvBool::test_falsy_values PASSED [ 69%]
+2026-12-14T10:20:10.8562563Z tests/python/unit/test_setup_project.py::TestEnvBool::test_missing_returns_default_true PASSED [ 69%]
+2026-12-14T10:20:10.8569409Z tests/python/unit/test_setup_project.py::TestEnvBool::test_missing_returns_default_false PASSED [ 70%]
+2026-12-14T10:20:10.8576701Z tests/python/unit/test_setup_project.py::TestEnvFloat::test_returns_parsed_float PASSED [ 70%]
+2026-12-14T10:20:10.8586915Z tests/python/unit/test_setup_project.py::TestEnvFloat::test_falls_back_on_invalid PASSED [ 70%]
+2026-12-14T10:20:10.8594050Z tests/python/unit/test_setup_project.py::TestEnvFloat::test_clamps_below_minimum PASSED [ 70%]
+2026-12-14T10:20:10.8602771Z tests/python/unit/test_setup_project.py::TestWarnIfUntestedPython::test_warns_when_minor_exceeds_max PASSED [ 70%]
+2026-12-14T10:20:10.8610959Z tests/python/unit/test_setup_project.py::TestWarnIfUntestedPython::test_no_warning_at_exact_max PASSED [ 70%]
+2026-12-14T10:20:10.8619755Z tests/python/unit/test_setup_project.py::TestWarnIfUntestedPython::test_invalid_env_var_logs_warning PASSED [ 70%]
+2026-12-14T10:20:10.8626834Z tests/python/unit/test_setup_project.py::TestWarnIfUntestedPython::test_invalid_version_string_returns_none PASSED [ 70%]
+2026-12-14T10:20:10.8634180Z tests/python/unit/test_setup_project.py::TestWarnIfUntestedPython::test_uses_sys_version_when_no_arg PASSED [ 70%]
+2026-12-14T10:20:10.8642662Z tests/python/unit/test_setup_project.py::TestWarnIfUntestedNode::test_warns_when_major_exceeds_max PASSED [ 71%]
+2026-12-14T10:20:10.8650500Z tests/python/unit/test_setup_project.py::TestWarnIfUntestedNode::test_no_warning_at_exact_max PASSED [ 71%]
+2026-12-14T10:20:10.8659324Z tests/python/unit/test_setup_project.py::TestWarnIfUntestedNode::test_invalid_env_var_logs_warning PASSED [ 71%]
+2026-12-14T10:20:10.8666170Z tests/python/unit/test_setup_project.py::TestWarnIfUntestedNode::test_empty_version_string_returns_none PASSED [ 71%]
+2026-12-14T10:20:10.8672993Z tests/python/unit/test_setup_project.py::TestListPythonsWindows::test_parses_new_and_old_format_lines PASSED [ 71%]
+2026-12-14T10:20:10.8679799Z tests/python/unit/test_setup_project.py::TestListPythonsWindows::test_returns_empty_list_on_failure PASSED [ 71%]
+2026-12-14T10:20:10.8686453Z tests/python/unit/test_setup_project.py::TestListPythonsWindows::test_ignores_non_matching_lines PASSED [ 71%]
+2026-12-14T10:20:10.8693380Z tests/python/unit/test_setup_project.py::TestFindLatestPythonExecutable::test_windows_includes_current_interpreter PASSED [ 71%]
+2026-12-14T10:20:10.8700586Z tests/python/unit/test_setup_project.py::TestFindLatestPythonExecutable::test_windows_picks_highest_version PASSED [ 71%]
+2026-12-14T10:20:10.8707674Z tests/python/unit/test_setup_project.py::TestFindLatestPythonExecutable::test_posix_finds_versioned_python PASSED [ 72%]
+2026-12-14T10:20:10.8714742Z tests/python/unit/test_setup_project.py::TestFindLatestPythonExecutable::test_posix_falls_back_to_python3 PASSED [ 72%]
+2026-12-14T10:20:10.8722028Z tests/python/unit/test_setup_project.py::TestFindLatestPythonExecutable::test_posix_exits_when_no_python_found PASSED [ 72%]
+2026-12-14T10:20:10.8728909Z tests/python/unit/test_setup_project.py::TestRelaunchUnderLatestPython::test_no_relaunch_when_already_latest PASSED [ 72%]
+2026-12-14T10:20:10.8736273Z tests/python/unit/test_setup_project.py::TestRelaunchUnderLatestPython::test_relaunch_when_newer_version_available PASSED [ 72%]
+2026-12-14T10:20:10.8743574Z tests/python/unit/test_setup_project.py::TestRequirePython314OrNewer::test_exits_on_python_313 PASSED [ 72%]
+2026-12-14T10:20:10.8750852Z tests/python/unit/test_setup_project.py::TestRequirePython314OrNewer::test_exits_on_python_27 PASSED [ 72%]
+2026-12-14T10:20:10.8757227Z tests/python/unit/test_setup_project.py::TestRequirePython314OrNewer::test_no_exit_on_314 PASSED [ 72%]
+2026-12-14T10:20:10.8763843Z tests/python/unit/test_setup_project.py::TestRequirePython314OrNewer::test_no_exit_on_400 PASSED [ 72%]
+2026-12-14T10:20:10.8770484Z tests/python/unit/test_setup_project.py::TestRequirePython314OrNewer::test_invalid_string_uses_sys_version PASSED [ 73%]
+2026-12-14T10:20:10.8776891Z tests/python/unit/test_setup_project.py::TestRequirePython314OrNewer::test_no_arg_uses_sys_version PASSED [ 73%]
+2026-12-14T10:20:10.8783091Z tests/python/unit/test_setup_project.py::TestRequirePython314OrNewer::test_malformed_version_falls_back_to_sys_version PASSED [ 73%]
+2026-12-14T10:20:10.8799082Z tests/python/unit/test_setup_project.py::TestCheckInternet::test_returns_true_when_connected PASSED [ 73%]
+2026-12-14T10:20:10.8810683Z tests/python/unit/test_setup_project.py::TestCheckInternet::test_returns_false_on_socket_error PASSED [ 73%]
+2026-12-14T10:20:10.8817210Z tests/python/unit/test_setup_project.py::TestPidIsRunning::test_returns_false_for_zero PASSED [ 73%]
+2026-12-14T10:20:10.8823523Z tests/python/unit/test_setup_project.py::TestPidIsRunning::test_returns_false_for_negative PASSED [ 73%]
+2026-12-14T10:20:10.8831653Z tests/python/unit/test_setup_project.py::TestPidIsRunning::test_windows_pid_running PASSED [ 73%]
+2026-12-14T10:20:10.8839692Z tests/python/unit/test_setup_project.py::TestPidIsRunning::test_windows_pid_no_tasks_output PASSED [ 73%]
+2026-12-14T10:20:10.8847633Z tests/python/unit/test_setup_project.py::TestPidIsRunning::test_windows_pid_empty_output PASSED [ 73%]
+2026-12-14T10:20:10.8854755Z tests/python/unit/test_setup_project.py::TestPidIsRunning::test_windows_exception_returns_false PASSED [ 74%]
+2026-12-14T10:20:10.8861313Z tests/python/unit/test_setup_project.py::TestPidIsRunning::test_posix_running_pid PASSED [ 74%]
+2026-12-14T10:20:10.8868321Z tests/python/unit/test_setup_project.py::TestPidIsRunning::test_posix_dead_pid PASSED [ 74%]
+2026-12-14T10:20:10.8875725Z tests/python/unit/test_setup_project.py::TestRecordRuntimeProcesses::test_no_op_when_both_none PASSED [ 74%]
+2026-12-14T10:20:10.8882661Z tests/python/unit/test_setup_project.py::TestRecordRuntimeProcesses::test_writes_state_when_pids_given PASSED [ 74%]
+2026-12-14T10:20:10.8890182Z tests/python/unit/test_setup_project.py::TestCollectManagedProcessesEdgeCases::test_skips_non_numeric_pid PASSED [ 74%]
+2026-12-14T10:20:10.8896825Z tests/python/unit/test_setup_project.py::TestCollectManagedProcessesEdgeCases::test_skips_zero_pid PASSED [ 74%]
+2026-12-14T10:20:10.8903531Z tests/python/unit/test_setup_project.py::TestStopManagedProcesses::test_clears_state_when_no_managed PASSED [ 74%]
+2026-12-14T10:20:10.8910336Z tests/python/unit/test_setup_project.py::TestStopManagedProcesses::test_posix_sends_sigterm_and_clears PASSED [ 74%]
+2026-12-14T10:20:10.8917053Z tests/python/unit/test_setup_project.py::TestStopManagedProcesses::test_windows_sends_ctrl_break PASSED [ 75%]
+2026-12-14T10:20:10.8923709Z tests/python/unit/test_setup_project.py::TestRuntimeStatus::test_both_running PASSED [ 75%]
+2026-12-14T10:20:10.8930509Z tests/python/unit/test_setup_project.py::TestRuntimeStatus::test_both_stopped PASSED [ 75%]
+2026-12-14T10:20:10.8937034Z tests/python/unit/test_setup_project.py::TestRuntimeStatus::test_empty_state PASSED [ 75%]
+2026-12-14T10:20:10.8945116Z tests/python/unit/test_setup_project.py::TestShouldBlockForeground::test_true_when_frontend_proc_not_none PASSED [ 75%]
+2026-12-14T10:20:10.8953188Z tests/python/unit/test_setup_project.py::TestShouldBlockForeground::test_true_when_backend_proc_not_none PASSED [ 75%]
+2026-12-14T10:20:10.8960059Z tests/python/unit/test_setup_project.py::TestShouldBlockForeground::test_true_when_managed_running PASSED [ 75%]
+2026-12-14T10:20:10.8967338Z tests/python/unit/test_setup_project.py::TestShouldBlockForeground::test_false_when_nothing_running PASSED [ 75%]
+2026-12-14T10:20:10.8979510Z tests/python/unit/test_setup_project.py::TestSetupLock::test_release_with_no_handle_is_noop PASSED [ 75%]
+2026-12-14T10:20:10.8995308Z tests/python/unit/test_setup_project.py::TestSetupLock::test_acquire_and_release_posix_branch PASSED [ 76%]
+2026-12-14T10:20:10.9007938Z tests/python/unit/test_setup_project.py::TestSetupLock::test_acquire_returns_false_when_flock_raises PASSED [ 76%]
+2026-12-14T10:20:10.9018792Z tests/python/unit/test_setup_project.py::TestSetupLock::test_acquire_windows_succeeds PASSED [ 76%]
+2026-12-14T10:20:10.9030238Z tests/python/unit/test_setup_project.py::TestIsWebsocketServerReady::test_falls_back_to_port_when_python_missing PASSED [ 76%]
+2026-12-14T10:20:10.9043714Z tests/python/unit/test_setup_project.py::TestIsWebsocketServerReady::test_subprocess_rc_0_means_ready PASSED [ 76%]
+2026-12-14T10:20:10.9059493Z tests/python/unit/test_setup_project.py::TestIsWebsocketServerReady::test_subprocess_rc_1_means_not_ready PASSED [ 76%]
+2026-12-14T10:20:10.9071687Z tests/python/unit/test_setup_project.py::TestIsWebsocketServerReady::test_subprocess_exception_falls_back_to_port PASSED [ 76%]
+2026-12-14T10:20:10.9078758Z tests/python/unit/test_setup_project.py::TestWaitForEndpointReady::test_returns_true_immediately PASSED [ 76%]
+2026-12-14T10:20:10.9086210Z tests/python/unit/test_setup_project.py::TestWaitForEndpointReady::test_returns_false_when_deadline_exceeded PASSED [ 76%]
+2026-12-14T10:20:10.9093575Z tests/python/unit/test_setup_project.py::TestWaitForEndpointReady::test_sleeps_and_retries_until_success PASSED [ 77%]
+2026-12-14T10:20:10.9100913Z tests/python/unit/test_setup_project.py::TestEnsureOpcServerRunningWindows::test_windows_popen_receives_creationflags PASSED [ 77%]
+2026-12-14T10:20:10.9108081Z tests/python/unit/test_setup_project.py::TestVenvPathHelpers::test_python_in_venv_windows PASSED [ 77%]
+2026-12-14T10:20:10.9115578Z tests/python/unit/test_setup_project.py::TestVenvPathHelpers::test_python_in_venv_posix PASSED [ 77%]
+2026-12-14T10:20:10.9122255Z tests/python/unit/test_setup_project.py::TestVenvPathHelpers::test_pip_in_venv_windows PASSED [ 77%]
+2026-12-14T10:20:10.9129861Z tests/python/unit/test_setup_project.py::TestVenvPathHelpers::test_pip_in_venv_posix PASSED [ 77%]
+2026-12-14T10:20:10.9137217Z tests/python/unit/test_setup_project.py::TestVenvPathHelpers::test_get_python_path_docker PASSED [ 77%]
+2026-12-14T10:20:10.9144516Z tests/python/unit/test_setup_project.py::TestVenvPathHelpers::test_get_python_path_non_docker PASSED [ 77%]
+2026-12-14T10:20:10.9151049Z tests/python/unit/test_setup_project.py::TestNodeHelpers::test_get_npm_path_found PASSED [ 77%]
+2026-12-14T10:20:10.9157899Z tests/python/unit/test_setup_project.py::TestNodeHelpers::test_get_npm_path_not_found PASSED [ 78%]
+2026-12-14T10:20:10.9165215Z tests/python/unit/test_setup_project.py::TestNodeHelpers::test_get_npx_path_found PASSED [ 78%]
+2026-12-14T10:20:10.9172475Z tests/python/unit/test_setup_project.py::TestNodeHelpers::test_get_node_version_strips_v_prefix PASSED [ 78%]
+2026-12-14T10:20:10.9181541Z tests/python/unit/test_setup_project.py::TestNodeHelpers::test_get_node_version_returns_none_on_failure PASSED [ 78%]
+2026-12-14T10:20:10.9193997Z tests/python/unit/test_setup_project.py::TestGetEnvironmentAgeDays::test_returns_age_when_venv_exists PASSED [ 78%]
+2026-12-14T10:20:10.9204456Z tests/python/unit/test_setup_project.py::TestGetEnvironmentAgeDays::test_returns_none_when_venv_missing PASSED [ 78%]
+2026-12-14T10:20:10.9218019Z tests/python/unit/test_setup_project.py::TestGetEnvironmentAgeDays::test_returns_none_on_exception PASSED [ 78%]
+2026-12-14T10:20:10.9235680Z tests/python/unit/test_setup_project.py::TestSetupTimestamp::test_returns_age_from_timestamp_file PASSED [ 78%]
+2026-12-14T10:20:10.9246197Z tests/python/unit/test_setup_project.py::TestSetupTimestamp::test_returns_none_when_file_missing PASSED [ 78%]
+2026-12-14T10:20:10.9261277Z tests/python/unit/test_setup_project.py::TestSetupTimestamp::test_returns_none_on_invalid_content PASSED [ 79%]
+2026-12-14T10:20:10.9274698Z tests/python/unit/test_setup_project.py::TestSetupTimestamp::test_update_writes_timestamp PASSED [ 79%]
+2026-12-14T10:20:10.9284405Z tests/python/unit/test_setup_project.py::TestSetupTimestamp::test_update_handles_write_exception PASSED [ 79%]
+2026-12-14T10:20:10.9291609Z tests/python/unit/test_setup_project.py::TestResolvePythonExecutable::test_success_returns_stripped_path PASSED [ 79%]
+2026-12-14T10:20:10.9300803Z tests/python/unit/test_setup_project.py::TestResolvePythonExecutable::test_empty_output_exits PASSED [ 79%]
+2026-12-14T10:20:10.9308709Z tests/python/unit/test_setup_project.py::TestResolvePythonExecutable::test_exception_exits PASSED [ 79%]
+2026-12-14T10:20:10.9322571Z tests/python/unit/test_setup_project.py::TestCreateVirtualenv::test_success_path PASSED [ 79%]
+2026-12-14T10:20:10.9336802Z tests/python/unit/test_setup_project.py::TestCreateVirtualenv::test_ensurepip_failure_triggers_fallback PASSED [ 79%]
+2026-12-14T10:20:10.9349639Z tests/python/unit/test_setup_project.py::TestCreateVirtualenv::test_venv_creation_failure_exits PASSED [ 79%]
+2026-12-14T10:20:10.9365375Z tests/python/unit/test_setup_project.py::TestCreateVirtualenv::test_existing_venv_removed PASSED [ 80%]
+2026-12-14T10:20:10.9379575Z tests/python/unit/test_setup_project.py::TestInstallPythonPackages::test_missing_pyproject_exits PASSED [ 80%]
+2026-12-14T10:20:10.9393012Z tests/python/unit/test_setup_project.py::TestInstallPythonPackages::test_success_path PASSED [ 80%]
+2026-12-14T10:20:10.9406451Z tests/python/unit/test_setup_project.py::TestInstallPythonPackages::test_sync_failure_propagates PASSED [ 80%]
+2026-12-14T10:20:10.9413983Z tests/python/unit/test_setup_project.py::TestCreateNodeenv::test_missing_node_exits PASSED [ 80%]
+2026-12-14T10:20:10.9422001Z tests/python/unit/test_setup_project.py::TestCreateNodeenv::test_smoke_check_failure_exits PASSED [ 80%]
+2026-12-14T10:20:10.9429870Z tests/python/unit/test_setup_project.py::TestCreateNodeenv::test_old_node_version_exits PASSED [ 80%]
+2026-12-14T10:20:10.9437248Z tests/python/unit/test_setup_project.py::TestCreateNodeenv::test_all_found_version_ok PASSED [ 80%]
+2026-12-14T10:20:10.9448666Z tests/python/unit/test_setup_project.py::TestValidatePackageJson::test_missing_file_exits PASSED [ 80%]
+2026-12-14T10:20:10.9460874Z tests/python/unit/test_setup_project.py::TestValidatePackageJson::test_valid_json_passes PASSED [ 80%]
+2026-12-14T10:20:10.9474721Z tests/python/unit/test_setup_project.py::TestValidatePackageJson::test_invalid_json_exits PASSED [ 81%]
+2026-12-14T10:20:10.9482199Z tests/python/unit/test_setup_project.py::TestInstallJsPackages::test_npm_missing_exits PASSED [ 81%]
+2026-12-14T10:20:10.9494981Z tests/python/unit/test_setup_project.py::TestInstallJsPackages::test_with_package_lock_uses_ci PASSED [ 81%]
+2026-12-14T10:20:10.9506634Z tests/python/unit/test_setup_project.py::TestInstallJsPackages::test_without_package_lock_uses_install PASSED [ 81%]
+2026-12-14T10:20:10.9519199Z tests/python/unit/test_setup_project.py::TestInstallJsPackages::test_called_process_error_exits PASSED [ 81%]
+2026-12-14T10:20:10.9534745Z tests/python/unit/test_setup_project.py::TestInstallJsPackages::test_npm_ci_recovers_by_cleaning_generated_modules PASSED [ 81%]
+2026-12-14T10:20:10.9547282Z tests/python/unit/test_setup_project.py::TestInstallJsPackages::test_npm_ci_does_not_set_husky_env PASSED [ 81%]
+2026-12-14T10:20:10.9561533Z tests/python/unit/test_setup_project.py::TestInstallJsPackages::test_version_log_failure_is_warning PASSED [ 81%]
+2026-12-14T10:20:10.9574252Z tests/python/unit/test_setup_project.py::TestInstallJsPackages::test_production_install_skips_absent_developer_tool_version_checks PASSED [ 81%]
+2026-12-14T10:20:10.9586707Z tests/python/unit/test_setup_project.py::TestInstallEnvelopePrecommitHooks::test_skips_when_config_absent PASSED [ 82%]
+2026-12-14T10:20:10.9601533Z tests/python/unit/test_setup_project.py::TestInstallEnvelopePrecommitHooks::test_warns_when_precommit_not_on_path PASSED [ 82%]
+2026-12-14T10:20:10.9614898Z tests/python/unit/test_setup_project.py::TestInstallEnvelopePrecommitHooks::test_installs_hooks_when_available PASSED [ 82%]
+2026-12-14T10:20:10.9629115Z tests/python/unit/test_setup_project.py::TestInstallEnvelopePrecommitHooks::test_warns_on_install_failure PASSED [ 82%]
+2026-12-14T10:20:10.9637853Z tests/python/unit/test_setup_project.py::TestStartServer::test_npx_missing_exits PASSED [ 82%]
+2026-12-14T10:20:10.9648687Z tests/python/unit/test_setup_project.py::TestStartServer::test_returns_none_when_port_in_use PASSED [ 82%]
+2026-12-14T10:20:10.9658119Z tests/python/unit/test_setup_project.py::TestStartServer::test_starts_server_returns_proc PASSED [ 82%]
+2026-12-14T10:20:10.9669735Z tests/python/unit/test_setup_project.py::TestStartServer::test_docker_skips_browser PASSED [ 82%]
+2026-12-14T10:20:10.9680397Z tests/python/unit/test_setup_project.py::TestStartServer::test_popen_failure_returns_none PASSED [ 82%]
+2026-12-14T10:20:10.9691794Z tests/python/unit/test_setup_project.py::TestStartServer::test_invalid_http_port_logs_error PASSED [ 83%]
+2026-12-14T10:20:10.9701230Z tests/python/unit/test_setup_project.py::TestStartServer::test_default_browser_url_uses_localhost PASSED [ 83%]
+2026-12-14T10:20:10.9710515Z tests/python/unit/test_setup_project.py::TestStartServer::test_ws_host_env_overrides_browser_url PASSED [ 83%]
+2026-12-14T10:20:10.9717578Z tests/python/unit/test_setup_project.py::TestRunIndex::test_returns_none_when_ws_already_ready PASSED [ 83%]
+2026-12-14T10:20:10.9731321Z tests/python/unit/test_setup_project.py::TestRunIndex::test_starts_index_py_when_exists PASSED [ 83%]
+2026-12-14T10:20:10.9743707Z tests/python/unit/test_setup_project.py::TestRunIndex::test_returns_none_when_index_missing PASSED [ 83%]
+2026-12-14T10:20:10.9757451Z tests/python/unit/test_setup_project.py::TestRunIndex::test_popen_failure_returns_none PASSED [ 83%]
+2026-12-14T10:20:10.9764262Z tests/python/unit/test_setup_project.py::test_direct_runtime_endpoint_ignores_test_endpoint PASSED [ 83%]
+2026-12-14T10:20:10.9771047Z tests/python/unit/test_setup_project.py::test_direct_runtime_endpoint_allows_explicit_runtime_override PASSED [ 83%]
+2026-12-14T10:20:10.9778611Z tests/python/unit/test_setup_project.py::test_direct_runtime_environment_removes_test_only_overrides PASSED [ 84%]
+2026-12-14T10:20:10.9797583Z tests/python/unit/test_setup_project.py::test_restore_direct_runtime_local_profile_preserves_other_profiles PASSED [ 84%]
+2026-12-14T10:20:10.9855505Z tests/python/unit/test_setup_project.py::test_restore_direct_runtime_local_profile_uses_direct_runtime_address_but_preserves_autoconnect PASSED [ 84%]
+2026-12-14T10:20:10.9863125Z tests/python/unit/test_setup_project.py::TestLoadDotenvIfAvailable::test_calls_load_dotenv_when_available PASSED [ 84%]
+2026-12-14T10:20:10.9871797Z tests/python/unit/test_setup_project.py::TestLoadDotenvIfAvailable::test_logs_warning_when_import_fails PASSED [ 84%]
+2026-12-14T10:20:10.9883846Z tests/python/unit/test_setup_project.py::TestRunTestsInVenv::test_missing_script_raises_filenotfounderror PASSED [ 84%]
+2026-12-14T10:20:10.9897799Z tests/python/unit/test_setup_project.py::TestRunTestsInVenv::test_success_path_calls_run_command PASSED [ 84%]
+2026-12-14T10:20:10.9911080Z tests/python/unit/test_setup_project.py::TestRunTestsInVenv::test_integration_flag_appended PASSED [ 84%]
+2026-12-14T10:20:10.9923659Z tests/python/unit/test_setup_project.py::TestCreateEnvTemplate::test_no_op_when_env_exists PASSED [ 84%]
+2026-12-14T10:20:10.9937950Z tests/python/unit/test_setup_project.py::TestCreateEnvTemplate::test_copies_from_example PASSED [ 85%]
+2026-12-14T10:20:10.9950917Z tests/python/unit/test_setup_project.py::TestCreateEnvTemplate::test_creates_example_when_neither_exists PASSED [ 85%]
+2026-12-14T10:20:10.9965887Z tests/python/unit/test_setup_project.py::TestIsRuntimeReadyExtended::test_falls_back_to_env_age_when_no_timestamp PASSED [ 85%]
+2026-12-14T10:20:10.9979824Z tests/python/unit/test_setup_project.py::TestIsRuntimeReadyExtended::test_not_ready_when_env_age_stale_via_fallback PASSED [ 85%]
+2026-12-14T10:20:10.9988159Z tests/python/unit/test_setup_project.py::TestRunCmd::test_returns_returncode_zero PASSED [ 85%]
+2026-12-14T10:20:10.9996682Z tests/python/unit/test_setup_project.py::TestRunCmd::test_returns_returncode_nonzero PASSED [ 85%]
+2026-12-14T10:20:11.0007486Z tests/python/unit/test_setup_project.py::TestBootstrapHelpers::test_disable_puppet_no_entries_no_subprocess PASSED [ 85%]
+2026-12-14T10:20:11.0081207Z tests/python/unit/test_setup_project.py::TestBootstrapHelpers::test_disable_puppet_with_puppet_entry PASSED [ 85%]
+2026-12-14T10:20:11.0088847Z tests/python/unit/test_setup_project.py::TestBootstrapHelpers::test_fix_system_python_no_python312 PASSED [ 85%]
+2026-12-14T10:20:11.0115423Z tests/python/unit/test_setup_project.py::TestBootstrapHelpers::test_fix_system_python_restores_link PASSED [ 86%]
+2026-12-14T10:20:11.0129342Z tests/python/unit/test_setup_project.py::TestBootstrapPrintNextSteps::test_prints_project_dir_and_heading PASSED [ 86%]
+2026-12-14T10:20:11.0138025Z tests/python/unit/test_setup_project.py::TestWslBootstrap::test_exits_on_windows_platform PASSED [ 86%]
+2026-12-14T10:20:11.0146387Z tests/python/unit/test_setup_project.py::TestWslBootstrap::test_exits_when_sudo_absent PASSED [ 86%]
+2026-12-14T10:20:11.0161025Z tests/python/unit/test_setup_project.py::TestWslBootstrap::test_calls_all_bootstrap_steps PASSED [ 86%]
+2026-12-14T10:20:11.0162713Z tests/python/unit/test_setup_project.py::TestWslBootstrap::test_run_project_setup_invokes_run_cmd PASSED [ 86%]
+2026-12-14T10:20:11.0173472Z tests/python/unit/test_setup_project.py::TestMain::test_bootstrap_wsl_flag PASSED [ 86%]
+2026-12-14T10:20:11.0183053Z tests/python/unit/test_setup_project.py::TestMain::test_stop_flag PASSED [ 86%]
+2026-12-14T10:20:11.0195451Z tests/python/unit/test_setup_project.py::TestMain::test_status_flag PASSED [ 86%]
+2026-12-14T10:20:11.0208655Z tests/python/unit/test_setup_project.py::TestMain::test_lock_not_acquired_returns_early PASSED [ 86%]
+2026-12-14T10:20:11.0220263Z tests/python/unit/test_setup_project.py::TestMain::test_fast_path_run_tests PASSED [ 87%]
+2026-12-14T10:20:11.0231570Z tests/python/unit/test_setup_project.py::TestMain::test_fast_path_detach_no_block PASSED [ 87%]
+2026-12-14T10:20:11.0243515Z tests/python/unit/test_setup_project.py::TestMain::test_full_setup_no_internet_exits PASSED [ 87%]
+2026-12-14T10:20:11.0255102Z tests/python/unit/test_setup_project.py::TestMain::test_full_setup_docker_mode PASSED [ 87%]
+2026-12-14T10:20:11.0267424Z tests/python/unit/test_setup_project.py::TestMain::test_full_setup_non_docker_calls_create_virtualenv PASSED [ 87%]
+2026-12-14T10:20:11.0273771Z tests/python/unit/test_shared_python_module_contracts.py::test_serialize_data_has_required_api PASSED [ 87%]
+2026-12-14T10:20:11.0281207Z tests/python/unit/test_shared_python_module_contracts.py::test_serialize_value_primitives PASSED [ 87%]
+2026-12-14T10:20:11.0288410Z tests/python/unit/test_shared_python_module_contracts.py::test_serialize_value_datetime_returns_iso PASSED [ 87%]
+2026-12-14T10:20:11.0295206Z tests/python/unit/test_shared_python_module_contracts.py::test_serialize_full_event_dict PASSED [ 87%]
+2026-12-14T10:20:11.0301448Z tests/python/unit/test_shared_python_module_contracts.py::test_serialize_tuple_produces_valid_json PASSED [ 88%]
+2026-12-14T10:20:11.0308257Z tests/python/unit/test_shared_python_module_contracts.py::test_serialize_class_instance_as_dict_has_pythonclass_key PASSED [ 88%]
+2026-12-14T10:20:11.0318000Z tests/python/unit/test_shared_python_module_contracts.py::test_utils_has_required_api PASSED [ 88%]
+2026-12-14T10:20:11.0324918Z tests/python/unit/test_shared_python_module_contracts.py::test_nodeid_to_str_numeric PASSED [ 88%]
+2026-12-14T10:20:11.0331875Z tests/python/unit/test_shared_python_module_contracts.py::test_nodeid_to_str_string_node PASSED [ 88%]
+2026-12-14T10:20:11.0340814Z tests/python/unit/test_static_analysis.py::test_vendored_shared_scripts_match_dockerfile_copy_inventory PASSED [ 88%]
+2026-12-14T10:20:11.4924155Z tests/python/unit/test_static_analysis.py::test_bandit_no_high_severity_issues PASSED [ 88%]
+2026-12-14T10:20:11.8287070Z tests/python/unit/test_static_analysis.py::test_no_empty_except_blocks PASSED [ 88%]
+2026-12-14T10:20:12.1505064Z tests/python/unit/test_static_analysis.py::test_no_implicit_string_concat_in_lists PASSED [ 88%]
+2026-12-14T10:20:12.7470534Z tests/python/unit/test_static_analysis.py::test_no_mixed_return_statements PASSED [ 89%]
+2026-12-14T10:20:13.0890595Z tests/python/unit/test_static_analysis.py::test_no_duplicate_imports PASSED [ 89%]
+2026-12-14T10:20:14.0690879Z tests/python/unit/test_static_analysis.py::test_no_unused_global_declarations PASSED [ 89%]
+2026-12-14T10:20:14.5073664Z tests/python/unit/test_static_analysis.py::test_no_multiple_definitions PASSED [ 89%]
+2026-12-14T10:20:14.5665509Z tests/python/unit/test_static_analysis.py::test_no_unused_importorskip_assignments PASSED [ 89%]
+2026-12-14T10:20:14.5675157Z tests/python/unit/test_static_analysis.py::test_setup_project_version_check_uses_sysexit_not_assert PASSED [ 89%]
+2026-12-14T10:20:14.5682188Z tests/python/unit/test_utils.py::test_nodeid_to_str_numeric PASSED       [ 89%]
+2026-12-14T10:20:14.5689132Z tests/python/unit/test_utils.py::test_nodeid_to_str_string PASSED        [ 89%]
+2026-12-14T10:20:14.5696169Z tests/python/unit/test_utils.py::test_nodeid_to_str_guid PASSED          [ 89%]
+2026-12-14T10:20:14.5702572Z tests/python/unit/test_utils.py::test_nodeid_to_str_opaque PASSED        [ 90%]
+2026-12-14T10:20:14.5709583Z tests/python/unit/test_utils.py::test_nodeid_to_str_fallback_on_non_nodeid PASSED [ 90%]
+2026-12-14T10:20:14.5715687Z tests/python/unit/test_utils.py::test_nodeid_to_str_numeric_namespace_zero PASSED [ 90%]
+2026-12-14T10:20:14.5721812Z tests/python/unit/test_utils.py::test_localizedtext_to_str_returns_text PASSED [ 90%]
+2026-12-14T10:20:14.5728353Z tests/python/unit/test_utils.py::test_localizedtext_to_str_empty_text PASSED [ 90%]
+2026-12-14T10:20:14.5734522Z tests/python/unit/test_utils.py::test_localizedtext_to_str_none_locale PASSED [ 90%]
+2026-12-14T10:20:14.5741029Z tests/python/unit/test_utils.py::test_localizedtext_to_str_fallback_on_non_localizedtext PASSED [ 90%]
+2026-12-14T10:20:14.5747777Z tests/python/unit/test_utils.py::test_localizedtext_to_str_fallback_on_string PASSED [ 90%]
+2026-12-14T10:20:14.5900518Z tests/python/unit/test_utils.py::test_format_local_time_utc_aware PASSED [ 90%]
+2026-12-14T10:20:14.5908060Z tests/python/unit/test_utils.py::test_format_local_time_winter_utc_plus_one PASSED [ 91%]
+2026-12-14T10:20:14.5920277Z tests/python/unit/test_utils.py::test_format_local_time_different_timezone PASSED [ 91%]
+2026-12-14T10:20:14.5927263Z tests/python/unit/test_utils.py::test_format_local_time_output_length PASSED [ 91%]
+2026-12-14T10:20:14.5933803Z tests/python/unit/test_utils.py::test_format_list_for_logging_empty PASSED [ 91%]
+2026-12-14T10:20:14.5940456Z tests/python/unit/test_utils.py::test_format_list_for_logging_single_item PASSED [ 91%]
+2026-12-14T10:20:14.5947551Z tests/python/unit/test_utils.py::test_format_list_for_logging_multiple_items PASSED [ 91%]
+2026-12-14T10:20:14.5954044Z tests/python/unit/test_utils.py::test_format_list_for_logging_default_width PASSED [ 91%]
+2026-12-14T10:20:14.5964101Z tests/python/unit/test_utils.py::test_log_field_calls_ijt_log_info PASSED [ 91%]
+2026-12-14T10:20:14.5972366Z tests/python/unit/test_utils.py::test_log_field_default_width_does_not_raise PASSED [ 91%]
+2026-12-14T10:20:14.5990952Z tests/python/unit/test_utils.py::test_log_joining_system_event_with_full_mock PASSED [ 92%]
+2026-12-14T10:20:14.6004823Z tests/python/unit/test_utils.py::test_log_joining_system_event_no_local_time PASSED [ 92%]
+2026-12-14T10:20:14.6018192Z tests/python/unit/test_utils.py::test_log_joining_system_event_entities_not_list PASSED [ 92%]
+2026-12-14T10:20:14.6036176Z tests/python/unit/test_utils.py::test_log_result_event_details_with_full_mock PASSED [ 92%]
+2026-12-14T10:20:14.6044292Z tests/python/unit/test_utils.py::test_nodeid_to_str_exception_falls_back_to_str PASSED [ 92%]
+2026-12-14T10:20:14.6052117Z tests/python/unit/test_utils.py::test_localizedtext_to_str_exception_falls_back_to_str PASSED [ 92%]
+2026-12-14T10:20:14.6066414Z tests/python/unit/test_utils.py::test_log_joining_system_event_entity_raises_is_caught PASSED [ 92%]
+2026-12-14T10:20:14.6080732Z tests/python/unit/test_utils.py::test_log_joining_system_event_reported_value_raises_is_caught PASSED [ 92%]
+2026-12-14T10:20:14.6087768Z tests/python/unit/test_utils.py::test_millisecond_formatter_without_datefmt PASSED [ 92%]
+2026-12-14T10:20:14.6094261Z tests/python/unit/test_utils.py::test_endpoint_logger_prefixes_server_identity PASSED [ 93%]
+2026-12-14T10:20:14.6109383Z tests/python/unit/test_utils.py::test_log_result_event_details_no_end_time PASSED [ 93%]
+2026-12-14T10:20:14.6124765Z tests/python/unit/test_utils.py::test_log_result_event_details_naive_end_time_localized PASSED [ 93%]
+2026-12-14T10:20:14.6135840Z tests/python/unit/test_utils.py::test_log_result_to_file_does_nothing_when_disabled PASSED [ 93%]
+2026-12-14T10:20:14.6169938Z tests/python/unit/test_utils.py::test_log_result_to_file_writes_file_when_enabled PASSED [ 93%]
+2026-12-14T10:20:14.6195118Z tests/python/unit/test_utils.py::test_log_result_to_file_handles_exception_gracefully PASSED [ 93%]
+2026-12-14T10:20:14.6205038Z tests/python/unit/test_web_event_handler.py::test_short_event_id_from_bytes PASSED [ 93%]
+2026-12-14T10:20:14.6214427Z tests/python/unit/test_web_event_handler.py::test_short_event_id_from_non_bytes PASSED [ 93%]
+2026-12-14T10:20:14.6222456Z tests/python/unit/test_web_event_handler.py::test_short_source_name_is_string PASSED [ 93%]
+2026-12-14T10:20:14.6230710Z tests/python/unit/test_web_event_handler.py::test_short_severity_is_string PASSED [ 93%]
+2026-12-14T10:20:14.6239148Z tests/python/unit/test_web_event_handler.py::test_short_condition_subclass_id_is_list PASSED [ 94%]
+2026-12-14T10:20:14.6250910Z tests/python/unit/test_web_event_handler.py::test_short_condition_subclass_name_is_list_of_strings PASSED [ 94%]
+2026-12-14T10:20:14.6258653Z tests/python/unit/test_web_event_handler.py::test_short_event_code_extracted PASSED [ 94%]
+2026-12-14T10:20:14.6266632Z tests/python/unit/test_web_event_handler.py::test_short_event_text_extracted PASSED [ 94%]
+2026-12-14T10:20:14.6274315Z tests/python/unit/test_web_event_handler.py::test_short_joining_technology_extracted PASSED [ 94%]
+2026-12-14T10:20:14.6281996Z tests/python/unit/test_web_event_handler.py::test_short_associated_entities_is_list PASSED [ 94%]
+2026-12-14T10:20:14.6298538Z tests/python/unit/test_web_event_handler.py::test_short_missing_attribute_does_not_raise PASSED [ 94%]
+2026-12-14T10:20:14.6317058Z tests/python/unit/test_web_event_handler.py::test_event_handler_creates_task_on_init PASSED [ 94%]
+2026-12-14T10:20:14.6329342Z tests/python/unit/test_web_event_handler.py::test_event_handler_shutdown_sets_closed PASSED [ 94%]
+2026-12-14T10:20:14.6342683Z tests/python/unit/test_web_event_handler.py::test_event_handler_close_awaits_task PASSED [ 95%]
+2026-12-14T10:20:14.6355339Z tests/python/unit/test_web_event_handler.py::test_event_handler_double_shutdown_idempotent PASSED [ 95%]
+2026-12-14T10:20:19.6428655Z tests/python/unit/test_web_event_handler.py::test_process_event_ignored_when_closed PASSED [ 95%]
+2026-12-14T10:20:19.6449171Z tests/python/unit/test_web_event_handler.py::test_process_event_enqueues_when_open PASSED [ 95%]
+2026-12-14T10:20:24.6523868Z tests/python/unit/test_web_event_handler.py::test_event_notification_ignored_when_closed PASSED [ 95%]
+2026-12-14T10:20:24.6542749Z tests/python/unit/test_web_event_handler.py::test_status_change_notification_logs_status PASSED [ 95%]
+2026-12-14T10:20:28.4315647Z ##[error]The operation was canceled.
+2026-12-14T10:20:28.4363550Z ##[group]Run docker compose -f docker-compose.smoke.yml ps ijt_web_client
+2026-12-14T10:20:28.4363993Z docker compose -f docker-compose.smoke.yml ps ijt_web_client
+2026-12-14T10:20:28.4394080Z shell: /usr/bin/bash -e {0}
+2026-12-14T10:20:28.4394285Z env:
+2026-12-14T10:20:28.4394474Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:20:28.4394719Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:20:28.4394942Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:20:28.4395140Z ##[endgroup]
+2026-12-14T10:20:28.6505830Z NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+2026-12-14T10:20:28.6580156Z ##[group]Run docker compose -f docker-compose.smoke.yml logs --tail 120 ijt_web_client
+2026-12-14T10:20:28.6580642Z docker compose -f docker-compose.smoke.yml logs --tail 120 ijt_web_client
+2026-12-14T10:20:28.6609789Z shell: /usr/bin/bash -e {0}
+2026-12-14T10:20:28.6609990Z env:
+2026-12-14T10:20:28.6610166Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:20:28.6610402Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:20:28.6610636Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:20:28.6610826Z ##[endgroup]
+2026-12-14T10:20:28.7193306Z ##[group]Run docker compose -f docker-compose.smoke.yml down -v
+2026-12-14T10:20:28.7193835Z docker compose -f docker-compose.smoke.yml down -v
+2026-12-14T10:20:28.7223507Z shell: /usr/bin/bash -e {0}
+2026-12-14T10:20:28.7223709Z env:
+2026-12-14T10:20:28.7223889Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-14T10:20:28.7224131Z   DOCKER_BUILD_RECORD_UPLOAD: false
+2026-12-14T10:20:28.7224348Z   DOCKER_BUILD_SUMMARY: false
+2026-12-14T10:20:28.7224544Z ##[endgroup]
+2026-12-14T10:20:28.8566307Z Post job cleanup.
+2026-12-14T10:20:29.0102377Z ##[group]Removing builder
+2026-12-14T10:20:29.1259173Z [command]/usr/bin/docker buildx rm builder-b4c10a41-7484-49a0-8984-a20b92e0092a
+2026-12-14T10:20:38.1569757Z builder-b4c10a41-7484-49a0-8984-a20b92e0092a removed
+2026-12-14T10:20:38.1612607Z ##[endgroup]
+2026-12-14T10:20:38.1613389Z ##[group]Cleaning up certificates
+2026-12-14T10:20:38.1615666Z ##[endgroup]
+2026-12-14T10:20:38.1616188Z ##[group]Post cache
+2026-12-14T10:20:38.1617509Z State not set
+2026-12-14T10:20:38.1617904Z ##[endgroup]
+2026-12-14T10:20:38.1783875Z Post job cleanup.
+2026-12-14T10:20:38.2502281Z [command]/usr/bin/git version
+2026-12-14T10:20:38.2582107Z git version 2.56.1
+2026-12-14T10:20:38.2610943Z Temporarily overriding HOME='/home/runner/work/_temp/bac45b52-a3e0-4299-9eaa-38057cbe38a6' before making global git config changes
+2026-12-14T10:20:38.2611967Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T10:20:38.2615723Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/UA-for-Industrial-Joining-Technologies/UA-for-Industrial-Joining-Technologies
+2026-12-14T10:20:38.2655944Z Removing SSH command configuration
+2026-12-14T10:20:38.2660748Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T10:20:38.2695232Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T10:20:38.3047238Z Removing HTTP extra header
+2026-12-14T10:20:38.3049749Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T10:20:38.3094728Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T10:20:38.3356041Z Removing includeIf entries pointing to credentials config files
+2026-12-14T10:20:38.3365073Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T10:20:38.3394269Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T10:20:38.3773550Z Cleaning up orphan processes
+2026-12-14T10:20:38.4033195Z Terminate orphan process: pid (9014) (docker)
