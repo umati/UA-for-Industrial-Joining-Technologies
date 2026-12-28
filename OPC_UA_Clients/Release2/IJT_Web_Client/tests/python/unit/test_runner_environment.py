@@ -2714,7 +2714,8 @@ def test_playwright_feature_pool_owns_one_backend_pair_per_worker(monkeypatch):
 def test_owned_simulator_watchdog_restarts_exited_worker(monkeypatch):
     runner = _load_runner()
     stopped_ports = []
-    launched_ports = []
+    launched = []
+    unexpected_exits = []
 
     class FakeProc:
         def __init__(self, returncode):
@@ -2743,8 +2744,8 @@ def test_owned_simulator_watchdog_restarts_exited_worker(monkeypatch):
         lambda instance: stopped_ports.append(instance.port),
     )
 
-    def fake_launch(port, _executable):
-        launched_ports.append(port)
+    def fake_launch(port, _executable, *, log_suffix=None):
+        launched.append((port, log_suffix))
         return replacement
 
     monkeypatch.setattr(runner, "_launch_simulator_instance", fake_launch)
@@ -2754,11 +2755,216 @@ def test_owned_simulator_watchdog_restarts_exited_worker(monkeypatch):
         "simulator.exe",
         StopAfterOnePass(),
         runner.threading.Lock(),
+        unexpected_exits,
     )
 
     assert stopped_ports == [4100]
-    assert launched_ports == [4100]
+    assert launched == [(4100, "-restart-1")]
     assert servers == [replacement]
+    assert len(unexpected_exits) == 1
+    assert "4100" in unexpected_exits[0]
+    assert "17" in unexpected_exits[0]
+
+
+def test_playwright_feature_pool_fails_on_unexpected_simulator_exit_even_when_tests_pass(monkeypatch, tmp_path):
+    runner = _load_runner()
+    exe = tmp_path / "simulator.exe"
+    exe.write_bytes(b"")
+    monkeypatch.setattr(runner, "_find_simulator_executable", lambda: str(exe))
+    monkeypatch.setattr(runner, "_port_open", lambda *_args, **_kwargs: False)
+    monkeypatch.setattr(runner, "_opcua_server_port", lambda: 4100)
+    monkeypatch.delenv("OPCUA_TEST_ENDPOINT", raising=False)
+    monkeypatch.delenv("OPCUA_SERVER_URL", raising=False)
+
+    class FakeProc:
+        def __init__(self, port):
+            self.port = port
+
+        @staticmethod
+        def poll():
+            return None
+
+    monkeypatch.setattr(
+        runner,
+        "_launch_simulator_instance",
+        lambda port, _exe, **_kwargs: runner._OpcuaServerInstance(port=port, proc=FakeProc(port), tmp_dir=None),
+    )
+    monkeypatch.setattr(
+        runner,
+        "_maybe_start_websocket_backend",
+        lambda *_args, **_kwargs: (True, True, FakeProc(9000)),
+    )
+    monkeypatch.setattr(runner, "_stop_websocket_backend", lambda _proc: None)
+    monkeypatch.setattr(runner, "_stop_opcua_server_instance", lambda _instance: None)
+    monkeypatch.setattr(
+        runner,
+        "_stage_playwright_features",
+        lambda *_args, **_kwargs: runner.StageResult("playwright-features", 0),
+    )
+
+    def fake_watch(_servers, _exe, _stop_event, lock, unexpected_exits=None, _seen_dead=None):
+        if unexpected_exits is not None:
+            with lock:
+                unexpected_exits.append("OPC UA worker on port 40472 exited unexpectedly with code 3221225477")
+
+    monkeypatch.setattr(runner, "_watch_owned_simulators", fake_watch)
+
+    result = runner._run_playwright_features_with_owned_pool(
+        python=Path("python"),
+        name="playwright-features",
+        ws_url="ws://localhost:9000",
+        ui_url="http://127.0.0.1:3005",
+        workers=2,
+    )
+
+    assert result.rc == 1
+    assert any("3221225477" in note for note in result.notes)
+
+
+def test_watchdog_records_failed_restart_dead_process_only_once(monkeypatch):
+    runner = _load_runner()
+    unexpected_exits = []
+    launch_suffixes = []
+    notes = []
+
+    class DeadProc:
+        returncode = 3221225477
+
+        def poll(self):
+            return self.returncode
+
+    class StopAfterTwoPasses:
+        def __init__(self):
+            self.wait_calls = 0
+
+        def wait(self, _timeout):
+            self.wait_calls += 1
+            # Pass 1 wait(0.5), pass 1 backoff wait(2.0), pass 2 wait(0.5), pass 2 backoff wait(2.0), then stop
+            return self.wait_calls >= 5
+
+        @staticmethod
+        def is_set():
+            return False
+
+    dead_proc = DeadProc()
+    servers = [runner._OpcuaServerInstance(port=4100, proc=dead_proc, tmp_dir=None)]
+    monkeypatch.setattr(runner, "_stop_opcua_server_instance", lambda _instance: None)
+    monkeypatch.setattr(runner, "_record_simulator_launch_note", lambda note: notes.append(note))
+    monkeypatch.setattr(runner, "_warn", lambda _note: None)
+
+    def fake_launch(_port, _executable, *, log_suffix=None):
+        launch_suffixes.append(log_suffix)
+        return None
+
+    monkeypatch.setattr(runner, "_launch_simulator_instance", fake_launch)
+
+    runner._watch_owned_simulators(
+        servers,
+        "simulator.exe",
+        StopAfterTwoPasses(),
+        runner.threading.Lock(),
+        unexpected_exits,
+        [],
+    )
+
+    assert launch_suffixes == ["-restart-1", "-restart-2"]
+    assert len(unexpected_exits) == 1
+    assert "3221225477" in unexpected_exits[0]
+    assert sum("exited unexpectedly" in note for note in notes) == 1
+    assert sum("Restarting OPC UA worker" in note for note in notes) == 2
+    assert sum("could not be restarted" in note for note in notes) == 2
+
+
+def test_pool_final_check_catches_crash_after_watchdog_and_blocks_timeout_retry(monkeypatch, tmp_path):
+    runner = _load_runner()
+    exe = tmp_path / "simulator.exe"
+    exe.write_bytes(b"")
+    monkeypatch.setattr(runner, "_find_simulator_executable", lambda: str(exe))
+    monkeypatch.setattr(runner, "_port_open", lambda *_args, **_kwargs: False)
+    monkeypatch.setattr(runner, "_opcua_server_port", lambda: 4100)
+    monkeypatch.delenv("OPCUA_TEST_ENDPOINT", raising=False)
+    monkeypatch.delenv("OPCUA_SERVER_URL", raising=False)
+    stage_calls = []
+
+    class CrashesBeforeTeardownProc:
+        def __init__(self, port):
+            self.port = port
+            self.returncode = None
+
+        def poll(self):
+            return self.returncode
+
+    launched_procs = []
+
+    def fake_launch(port, _exe, **_kwargs):
+        proc = CrashesBeforeTeardownProc(port)
+        launched_procs.append(proc)
+        return runner._OpcuaServerInstance(port=port, proc=proc, tmp_dir=None)
+
+    monkeypatch.setattr(runner, "_launch_simulator_instance", fake_launch)
+    monkeypatch.setattr(
+        runner,
+        "_maybe_start_websocket_backend",
+        lambda *_args, **_kwargs: (True, True, CrashesBeforeTeardownProc(9000)),
+    )
+    monkeypatch.setattr(runner, "_stop_websocket_backend", lambda _proc: None)
+    monkeypatch.setattr(runner, "_stop_opcua_server_instance", lambda _instance: None)
+    monkeypatch.setattr(runner, "_watch_owned_simulators", lambda *_args, **_kwargs: None)
+
+    def fake_stage(*_args, workers=1, **_kwargs):
+        stage_calls.append(workers)
+        if workers == 2:
+            launched_procs[1].returncode = 3221225477
+            return runner.StageResult("playwright-features", -1)
+        return runner.StageResult("playwright-features", 0)
+
+    monkeypatch.setattr(runner, "_stage_playwright_features", fake_stage)
+
+    result = runner._run_playwright_features_with_owned_pool(
+        python=Path("python"),
+        name="playwright-features",
+        ws_url="ws://localhost:9000",
+        ui_url="http://127.0.0.1:3005",
+        workers=2,
+    )
+
+    assert stage_calls == [2]
+    assert result.rc == 1
+    assert any("4101" in note and "3221225477" in note for note in result.notes)
+
+
+def test_single_worker_owned_services_fails_when_simulator_exits(monkeypatch):
+    runner = _load_runner()
+    monkeypatch.delenv("OPCUA_TEST_ENDPOINT", raising=False)
+    monkeypatch.delenv("OPCUA_SERVER_URL", raising=False)
+    monkeypatch.setattr(runner, "_port_open", lambda *_args, **_kwargs: False)
+    monkeypatch.setattr(runner, "_opcua_server_port", lambda: 4100)
+    monkeypatch.setattr(runner, "_stop_opcua_server", lambda _proc=None: None)
+    monkeypatch.setattr(runner, "_stop_websocket_backend", lambda _proc=None: None)
+
+    class CrashedProc:
+        returncode = 3221225477
+
+        def poll(self):
+            return self.returncode
+
+    monkeypatch.setattr(runner, "_maybe_start_opcua_server", lambda: (True, True, CrashedProc()))
+    monkeypatch.setattr(
+        runner,
+        "_maybe_start_websocket_backend",
+        lambda *_args, **_kwargs: (True, True, None),
+    )
+
+    result = runner._run_with_owned_services(
+        python=Path("python"),
+        name="playwright-features",
+        need_ws=True,
+        ws_url="ws://localhost:9000",
+        stage=lambda: runner.StageResult("playwright-features", -1),
+    )
+
+    assert result.rc == 1
+    assert any("3221225477" in note for note in result.notes)
 
 
 def test_playwright_feature_pool_retries_timeout_once_with_single_worker(monkeypatch):

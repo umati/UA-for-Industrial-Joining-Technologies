@@ -116,6 +116,81 @@ def test_ensure_hadolint_redownloads_corrupted_cache(tmp_path, monkeypatch):
     assert target.read_bytes() == payload and len(calls) == 1
 
 
+def test_replace_with_retry_handles_transient_windows_lock(tmp_path, monkeypatch):
+    src = tmp_path / "new.exe"
+    dst = tmp_path / "hadolint.exe"
+    src.write_bytes(b"new")
+    dst.write_bytes(b"old")
+    attempts = 0
+    slept: list[float] = []
+    real_replace = eh.os.replace
+
+    def flaky_replace(old, new):
+        nonlocal attempts
+        attempts += 1
+        if attempts < 3:
+            err = PermissionError("Access is denied")
+            err.winerror = 5 if attempts == 1 else 32
+            raise err
+        return real_replace(old, new)
+
+    monkeypatch.setattr(eh.os, "name", "nt")
+    monkeypatch.setattr(eh.os, "replace", flaky_replace)
+    monkeypatch.setattr(eh.time, "sleep", lambda s: slept.append(s))
+
+    eh._replace_with_retry(src, dst)
+
+    assert attempts == 3
+    assert slept == list(eh.REPLACE_BACKOFF_SCHEDULE[:2])
+    assert dst.read_bytes() == b"new"
+
+
+def test_replace_with_retry_does_not_retry_non_transient_error(tmp_path, monkeypatch):
+    src = tmp_path / "new.exe"
+    dst = tmp_path / "hadolint.exe"
+    attempts = 0
+    slept: list[float] = []
+
+    def denied_replace(_old, _new):
+        nonlocal attempts
+        attempts += 1
+        raise PermissionError("Permission denied")
+
+    monkeypatch.setattr(eh.os, "name", "posix")
+    monkeypatch.setattr(eh.os, "replace", denied_replace)
+    monkeypatch.setattr(eh.time, "sleep", lambda s: slept.append(s))
+
+    with pytest.raises(PermissionError):
+        eh._replace_with_retry(src, dst)
+
+    assert attempts == 1
+    assert slept == []
+
+
+def test_replace_with_retry_exhausts_bounded_windows_retries(tmp_path, monkeypatch):
+    src = tmp_path / "new.exe"
+    dst = tmp_path / "hadolint.exe"
+    attempts = 0
+    slept: list[float] = []
+
+    def locked_replace(_old, _new):
+        nonlocal attempts
+        attempts += 1
+        err = PermissionError("Access is denied")
+        err.winerror = 5
+        raise err
+
+    monkeypatch.setattr(eh.os, "name", "nt")
+    monkeypatch.setattr(eh.os, "replace", locked_replace)
+    monkeypatch.setattr(eh.time, "sleep", lambda s: slept.append(s))
+
+    with pytest.raises(PermissionError):
+        eh._replace_with_retry(src, dst)
+
+    assert attempts == len(eh.REPLACE_BACKOFF_SCHEDULE) + 1
+    assert slept == list(eh.REPLACE_BACKOFF_SCHEDULE)
+
+
 def test_download_sets_user_agent_and_writes_payload(tmp_path, monkeypatch):
     import io
     import urllib.request

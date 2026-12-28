@@ -848,7 +848,12 @@ export/import/reset/test controls.
 
 Runner-owned OPC UA simulator launches write `opcua-server-<port>.out.log` and
 `opcua-server-<port>.err.log` under `test-results/` (or `IJT_WEB_TEST_RESULTS_DIR`
-when set). The runner also exports `IJT_OPCUA_PRESTARTED_PORT=<port>` after an
+when set). Watchdog restarts write separate `opcua-server-<port>-restart-<n>.out.log`
+and `.err.log` files, record each dead process once, and force the suite result
+to fail even if remaining tests pass or time out. The pool runner performs a
+final exit check after stopping the watchdog, and the single-worker owned
+service path checks its runner-owned native simulator process (not Docker
+containers or external endpoints) before teardown. The runner also exports `IJT_OPCUA_PRESTARTED_PORT=<port>` after an
 owned simulator reaches OPC UA protocol readiness. Live/integration pytest fixtures use that
 marker to fail fast with the captured log paths if the runner-owned port closes
 before fixture startup; they do not spawn a fallback EXE on a different,

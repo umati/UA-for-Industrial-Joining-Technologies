@@ -2989,20 +2989,21 @@ def _clear_opcua_runner_env() -> None:
     os.environ.pop(_OPCUA_PRESTARTED_PORT_ENV, None)
 
 
-def _opcua_server_log_paths(port: int) -> tuple[Path, Path]:
+def _opcua_server_log_paths(port: int, *, log_suffix: str | None = None) -> tuple[Path, Path]:
+    suffix = log_suffix or ""
     return (
-        _RESULTS_DIR / f"opcua-server-{port}.out.log",
-        _RESULTS_DIR / f"opcua-server-{port}.err.log",
+        _RESULTS_DIR / f"opcua-server-{port}{suffix}.out.log",
+        _RESULTS_DIR / f"opcua-server-{port}{suffix}.err.log",
     )
 
 
-def _opcua_server_log_hint(port: int) -> str:
-    out_log, err_log = _opcua_server_log_paths(port)
+def _opcua_server_log_hint(port: int, *, log_suffix: str | None = None) -> str:
+    out_log, err_log = _opcua_server_log_paths(port, log_suffix=log_suffix)
     return f"see {out_log} and {err_log}"
 
 
-def _opcua_err_log_tail(port: int, *, max_lines: int = 40, max_bytes: int = 8192) -> str:
-    _, err_log = _opcua_server_log_paths(port)
+def _opcua_err_log_tail(port: int, *, log_suffix: str | None = None, max_lines: int = 40, max_bytes: int = 8192) -> str:
+    _, err_log = _opcua_server_log_paths(port, log_suffix=log_suffix)
     try:
         raw = err_log.read_bytes()
     except OSError:
@@ -3011,9 +3012,9 @@ def _opcua_err_log_tail(port: int, *, max_lines: int = 40, max_bytes: int = 8192
     return "\n".join(text.splitlines()[-max_lines:])
 
 
-def _simulator_failure_details(port: int) -> tuple[list[str], str]:
-    _, err_log = _opcua_server_log_paths(port)
-    return extract_known_failure_signatures(err_log), _opcua_err_log_tail(port)
+def _simulator_failure_details(port: int, *, log_suffix: str | None = None) -> tuple[list[str], str]:
+    _, err_log = _opcua_server_log_paths(port, log_suffix=log_suffix)
+    return extract_known_failure_signatures(err_log), _opcua_err_log_tail(port, log_suffix=log_suffix)
 
 
 def _matching_retry_signature(signatures: list[str]) -> str | None:
@@ -3081,9 +3082,11 @@ def _simulator_instance_dir(port: int) -> Path:
     return candidate
 
 
-def _start_process_with_opcua_logs(command: list[str], *, cwd: Path, port: int) -> subprocess.Popen:
+def _start_process_with_opcua_logs(
+    command: list[str], *, cwd: Path, port: int, log_suffix: str | None = None
+) -> subprocess.Popen:
     """Start an OPC UA simulator process and capture its output by port."""
-    out_log, err_log = _opcua_server_log_paths(port)
+    out_log, err_log = _opcua_server_log_paths(port, log_suffix=log_suffix)
     out_log.parent.mkdir(parents=True, exist_ok=True)
     out_file = out_log.open("ab")
     err_file = err_log.open("ab")
@@ -3100,7 +3103,7 @@ def _start_process_with_opcua_logs(command: list[str], *, cwd: Path, port: int) 
         err_file.close()
 
 
-def _launch_simulator_instance(port: int, exe: str) -> _OpcuaServerInstance | None:
+def _launch_simulator_instance(port: int, exe: str, *, log_suffix: str | None = None) -> _OpcuaServerInstance | None:
     """Copy the binary dir to a temp location, patch the port config, and launch.
 
     Returns an owned process/temp-dir pair on success, or None on failure.
@@ -3121,14 +3124,14 @@ def _launch_simulator_instance(port: int, exe: str) -> _OpcuaServerInstance | No
         return None
 
     def warn_failure(message: str) -> str | None:
-        signatures, tail = _simulator_failure_details(port)
+        signatures, tail = _simulator_failure_details(port, log_suffix=log_suffix)
         retry_signature = _matching_retry_signature(signatures)
         detail_parts = []
         if signatures:
             detail_parts.append("err-log signature(s): " + " | ".join(signatures))
         if tail:
             detail_parts.append("err-log tail (last 40 lines):\n" + tail)
-        full_message = f"{message}; {_opcua_server_log_hint(port)}"
+        full_message = f"{message}; {_opcua_server_log_hint(port, log_suffix=log_suffix)}"
         if detail_parts:
             full_message += "; " + "; ".join(detail_parts)
         _warn(full_message)
@@ -3178,7 +3181,10 @@ def _launch_simulator_instance(port: int, exe: str) -> _OpcuaServerInstance | No
                 return None
 
         try:
-            proc = _start_process_with_opcua_logs([str(launch_exe)], cwd=tmp_dir, port=port)
+            if log_suffix is not None:
+                proc = _start_process_with_opcua_logs([str(launch_exe)], cwd=tmp_dir, port=port, log_suffix=log_suffix)
+            else:
+                proc = _start_process_with_opcua_logs([str(launch_exe)], cwd=tmp_dir, port=port)
         except OSError as exc:
             retry_signature = warn_failure(f"Failed to launch binary: {exc}")
             cleanup_attempt(proc)
@@ -3286,10 +3292,21 @@ def _stop_opcua_server_instance(instance: _OpcuaServerInstance) -> None:
     shutil.rmtree(instance.tmp_dir, ignore_errors=True) if instance.tmp_dir else None
 
 
+def _proc_exit_code(proc: object) -> int | None:
+    """Return process exit code when exited, tolerating lightweight test fakes."""
+    poll = getattr(proc, "poll", None)
+    if not callable(poll):
+        return None
+    poll_code = poll()
+    if poll_code is None:
+        return None
+    returncode = getattr(proc, "returncode", None)
+    return poll_code if returncode is None else returncode
+
+
 def _simulator_process_exited(instance: _OpcuaServerInstance) -> bool:
     """Return whether an owned simulator exited, tolerating lightweight test fakes."""
-    poll = getattr(instance.proc, "poll", None)
-    return callable(poll) and poll() is not None
+    return _proc_exit_code(instance.proc) is not None
 
 
 def _watch_owned_simulators(
@@ -3297,27 +3314,45 @@ def _watch_owned_simulators(
     executable: str,
     stop_event: threading.Event,
     servers_lock: threading.Lock,
+    unexpected_exits: list[str] | None = None,
+    seen_dead: list[object] | None = None,
 ) -> None:
     """Restart worker simulators that exit while Playwright is still running."""
+    restart_counts: dict[int, int] = {}
+    if seen_dead is None:
+        seen_dead = []
     while not stop_event.wait(0.5):
         for index in range(len(servers)):
             with servers_lock:
                 instance = servers[index]
-            if not _simulator_process_exited(instance):
+            exit_code = _proc_exit_code(instance.proc)
+            if exit_code is None:
                 continue
 
-            exit_code = getattr(instance.proc, "returncode", None)
-            note = (
-                f"OPC UA worker on port {instance.port} exited unexpectedly "
-                f"with code {exit_code}; restarting the owned simulator"
-            )
-            _warn(note)
-            _record_simulator_launch_note(note)
+            is_new_exit = False
+            note = ""
+            with servers_lock:
+                if not any(existing is instance.proc for existing in seen_dead):
+                    seen_dead.append(instance.proc)
+                    is_new_exit = True
+                    note = f"OPC UA worker on port {instance.port} exited unexpectedly with code {exit_code}"
+                    if unexpected_exits is not None:
+                        unexpected_exits.append(note)
+            if is_new_exit:
+                _warn(note)
+                _record_simulator_launch_note(note)
+
             _stop_opcua_server_instance(instance)
             if stop_event.is_set():
                 return
 
-            replacement = _launch_simulator_instance(instance.port, executable)
+            restart_number = restart_counts.get(instance.port, 0) + 1
+            restart_counts[instance.port] = restart_number
+            log_suffix = f"-restart-{restart_number}"
+            restart_note = f"Restarting OPC UA worker on port {instance.port} with log suffix {log_suffix}"
+            _warn(restart_note)
+            _record_simulator_launch_note(restart_note)
+            replacement = _launch_simulator_instance(instance.port, executable, log_suffix=log_suffix)
             if replacement is None:
                 failure = f"OPC UA worker on port {instance.port} could not be restarted"
                 _warn(failure)
@@ -3549,7 +3584,16 @@ def _run_with_owned_services(
             if not ws_ready:
                 return _with_simulator_launch_notes(StageResult(name, 1, notes=["WebSocket backend not reachable"]))
 
-        return _with_simulator_launch_notes(stage())
+        stage_result = stage()
+        if srv_started and srv_proc is not None:
+            exit_code = _proc_exit_code(srv_proc)
+            if exit_code is not None:
+                crash_note = f"OPC UA server exited unexpectedly with code {exit_code}"
+                _warn(crash_note)
+                _record_simulator_launch_note(crash_note)
+                if stage_result.rc in (0, -1):
+                    stage_result.rc = 1
+        return _with_simulator_launch_notes(stage_result)
     finally:
         if ws_started:
             _stop_websocket_backend(ws_proc)
@@ -3600,6 +3644,8 @@ def _run_playwright_features_with_owned_pool_once(
     ws_procs: list[subprocess.Popen | None] = []
     simulator_watch_stop = threading.Event()
     simulator_servers_lock = threading.Lock()
+    unexpected_simulator_exits: list[str] = []
+    seen_dead_simulators: list[object] = []
     simulator_watch_thread: threading.Thread | None = None
     try:
         for index in range(workers):
@@ -3628,23 +3674,57 @@ def _run_playwright_features_with_owned_pool_once(
 
         simulator_watch_thread = threading.Thread(
             target=_watch_owned_simulators,
-            args=(servers, exe, simulator_watch_stop, simulator_servers_lock),
+            args=(
+                servers,
+                exe,
+                simulator_watch_stop,
+                simulator_servers_lock,
+                unexpected_simulator_exits,
+                seen_dead_simulators,
+            ),
             name="ijt-playwright-simulator-watchdog",
             daemon=True,
         )
         simulator_watch_thread.start()
 
-        return _with_simulator_launch_notes(
-            _stage_playwright_features(
-                ws_url,
-                ui_url,
-                workers=workers,
-                extra_env={
-                    "OPCUA_TEST_ENDPOINT": f"opc.tcp://localhost:{opcua_base_port}",
-                    "IJT_E2E_BACKEND_WORKERS": str(workers),
-                },
-            )
+        stage_result = _stage_playwright_features(
+            ws_url,
+            ui_url,
+            workers=workers,
+            extra_env={
+                "OPCUA_TEST_ENDPOINT": f"opc.tcp://localhost:{opcua_base_port}",
+                "IJT_E2E_BACKEND_WORKERS": str(workers),
+            },
         )
+        simulator_watch_stop.set()
+        simulator_watch_thread.join()
+        with simulator_servers_lock:
+            owned_servers = list(servers)
+        for instance in owned_servers:
+            exit_code = _proc_exit_code(instance.proc)
+            if exit_code is None:
+                continue
+            is_new_exit = False
+            note = ""
+            with simulator_servers_lock:
+                if not any(existing is instance.proc for existing in seen_dead_simulators):
+                    seen_dead_simulators.append(instance.proc)
+                    is_new_exit = True
+                    note = f"OPC UA worker on port {instance.port} exited unexpectedly with code {exit_code}"
+                    unexpected_simulator_exits.append(note)
+            if is_new_exit:
+                _warn(note)
+                _record_simulator_launch_note(note)
+        result = _with_simulator_launch_notes(stage_result)
+        with simulator_servers_lock:
+            recorded_exits = list(unexpected_simulator_exits)
+        if recorded_exits:
+            if result.rc in (0, -1):
+                result.rc = 1
+            for exit_note in recorded_exits:
+                if exit_note not in result.notes:
+                    result.notes.append(exit_note)
+        return result
     finally:
         simulator_watch_stop.set()
         if simulator_watch_thread is not None:

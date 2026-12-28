@@ -19,6 +19,7 @@ Shared lint policy lives in ``<repo-root>/.hadolint.yaml``.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import os
 import platform
@@ -41,6 +42,8 @@ _RELEASE_BASE = f"https://github.com/hadolint/hadolint/releases/download/v{HADOL
 DOWNLOAD_TIMEOUT = 120.0
 DOWNLOAD_ATTEMPTS = 5
 DOWNLOAD_BACKOFF_SCHEDULE = (2.0, 5.0, 10.0, 20.0)
+REPLACE_BACKOFF_SCHEDULE = (0.05, 0.1, 0.2, 0.4, 0.8)
+_WINDOWS_TRANSIENT_LOCK_ERRORS = (5, 32, 33)
 USER_AGENT = "UA-for-Industrial-Joining-Technologies/CI (+https://github.com/umati/UA-for-Industrial-Joining-Technologies)"
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -147,6 +150,28 @@ def _download(url: str, destination: Path) -> None:
     ) from last
 
 
+def _replace_with_retry(src: Path, dst: Path) -> None:
+    """Replace *dst* with *src*, retrying brief Windows file-lock errors.
+
+    Antivirus or indexing scans can briefly hold newly written ``.exe`` files
+    on Windows (``ERROR_ACCESS_DENIED``, ``ERROR_SHARING_VIOLATION``,
+    ``ERROR_LOCK_VIOLATION``). Non-Windows errors and other error codes fail
+    immediately.
+    """
+    attempts = len(REPLACE_BACKOFF_SCHEDULE) + 1
+    for attempt in range(1, attempts + 1):
+        try:
+            os.replace(src, dst)
+            return
+        except OSError as exc:
+            is_transient_win_lock = (
+                os.name == "nt" and getattr(exc, "winerror", None) in _WINDOWS_TRANSIENT_LOCK_ERRORS
+            )
+            if not is_transient_win_lock or attempt == attempts:
+                raise
+            time.sleep(REPLACE_BACKOFF_SCHEDULE[attempt - 1])
+
+
 def ensure_hadolint(project: Path | None = None, *, key: str | None = None) -> Path:
     """Return the path to a SHA-256-verified, cached pinned hadolint binary."""
     project = Path(project) if project is not None else REPO_ROOT
@@ -171,9 +196,10 @@ def ensure_hadolint(project: Path | None = None, *, key: str | None = None) -> P
                     f"hadolint SHA-256 mismatch for {asset}: expected {expected}, got {actual}"
                 )
             tmp.chmod(0o755)
-            os.replace(tmp, target)
+            _replace_with_retry(tmp, target)
         finally:
-            tmp.unlink(missing_ok=True)
+            with contextlib.suppress(OSError):
+                tmp.unlink(missing_ok=True)
     return target
 
 
