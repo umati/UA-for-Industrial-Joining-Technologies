@@ -1,6 +1,7 @@
 # Result Model Guide
 
-This file explains how result models in this folder are built and used.
+This guide covers the models in
+[`src/javascripts/ijt-support/models/results`](../../src/javascripts/ijt-support/models/results).
 
 ## Goal
 
@@ -12,36 +13,39 @@ The result model turns OPC UA result payloads into a predictable object graph us
 
 ## Main Classes
 
-- `ResultDataType.mjs`:
+- `result-data-type.mjs` (`ResultDataType`):
   base model for all results.
-- `TighteningDataType.mjs`:
+- `tightening-data-type.mjs` (`TighteningDataType`):
   specialization for single tightening results (classification `1`).
-- `BatchDataType.mjs`:
+- `batch-data-type.mjs` (`BatchDataModel`):
   specialization for batch results (classification `3`).
-- `JobDataModel.mjs`:
+- `job-data-model.mjs` (`JobDataModel`):
   specialization for job results (classification `4`).
-- `JoiningResultDataType.mjs`:
+- `joining-result-data-type.mjs`:
   model for items inside `ResultContent`.
-- `StepResultDataType.mjs`:
+- `step-result-data-type.mjs`:
   model for step-level result values.
-- `ResultMetaData.mjs`:
+- `result-meta-data.mjs`:
   metadata model (ID, classification, timing, etc.).
-- `ResultCounters.mjs`:
+- `result-counters.mjs`:
   counters in metadata.
-- `ResultValueDataType.mjs`:
+- `result-value-data-type.mjs`:
   individual result value entries.
-- `TighteningTraceDataType.mjs` (+ step/trace content types):
+- `tightening-trace-data-type.mjs` (also contains step/trace content types):
   trace model used for graphing and envelope logic.
 
 ## Type Routing (important)
 
-`ModelManager.factory()` chooses concrete result class by `ResultMetaData.Classification`:
+For a result matched by the cast map with `ResultMetaData.CreationTime`,
+[`ModelManager.factory()`](../../src/javascripts/ijt-support/models/model-manager.mjs)
+chooses the concrete class by `ResultMetaData.Classification`:
 - `1` -> `TighteningDataType`
 - `3` -> `BatchDataModel`
 - `4` -> `JobDataModel`
 - other -> `ResultDataType`
 
-So downstream code can branch by class behavior instead of parsing raw payload each time.
+Results without a creation time use the cast-map constructor rather than this
+classification switch. A `ResultDataType` with no creation time reports `isReference`.
 
 ## Result Event Sources
 
@@ -85,7 +89,7 @@ The base class exposes convenience getters used widely by UI:
 - `name` -> `ResultMetaData.Name`
 - `classification` -> `ResultMetaData.Classification`
 - `isPartial` -> `ResultMetaData.IsPartial === 'True'`
-- `evaluation` -> true when calling evaluation() on the result
+- `evaluation` -> `true` for `ResultEvaluationEnum.OK` or numeric `1`
 - `time` -> end time from processing times (or fallback text)
 - `isReference` -> true when metadata has no `CreationTime`
 
@@ -133,7 +137,7 @@ Typical usage pattern:
 When handling a result:
 
 ```js
-if (result.classification === '1' && result.ResultContent?.[0]?.Trace) {
+if (typeof result.simplifyAllTracePoints === 'function' && result.ResultContent?.[0]?.Trace) {
   const points = result.simplifyAllTracePoints()
   // use points['angle'], points['torque'], points['TIME TRACE']
 }

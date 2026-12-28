@@ -200,7 +200,7 @@ sub = await client.create_subscription(params, handler)
 | Result processing | `result_event_handler.py` | `src/python/result_event_handler.py` |
 | Serialization | `serialize_data.py` | `src/python/serialize_data.py` |
 | Method calls | `method_caller.py` | `src/python/ijt_interface.py` |
-| Shared contract tests | `tests/test_serialize_data.py` | `tests/test_shared_client_contract.py` |
+| Contract tests | [`tests/unit/test_serialize_data.py`](../tests/unit/test_serialize_data.py) | [`tests/python/integration/test_shared_client_contract.py`](../../IJT_Web_Client/tests/python/integration/test_shared_client_contract.py) |
 
 Both clients share the same OPC UA IJT method NodeId patterns and event subscription approach. When fixing a bug in one, check if the same fix is needed in the other.
 

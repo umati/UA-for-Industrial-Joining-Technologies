@@ -8,7 +8,7 @@ All tests in this repository are classified into three tiers:
 |------|----------|----------|---------|
 | **ci** | `ci.yml` | ✅ Required PR merge gate | PRs to `main` · Eligible `main` pushes · Manual |
 | **integration** | `integration.yml` | ℹ️ Non-blocking — tracked, not blocking | Weekly · Manual · Path-triggered |
-| **e2e** | Local only | ℹ️ Non-blocking — dev machine only | Local when server running |
+| **Node Client E2E** | Local only | ℹ️ Non-blocking — dev machine only | Local when server is running |
 
 ---
 
@@ -76,7 +76,7 @@ after a full `npm ci`.
 
 ### CI Jobs
 
-For full job descriptions, test baselines, and toolchain versions, see the **CI/CD** section in [`docs/SKILLS.md`](../docs/SKILLS.md).
+See the [CI job overview](SKILLS.md#cicd) for individual jobs.
 
 ### Skip budget: **0 unexpected skips**
 
@@ -126,7 +126,7 @@ rerun before any re-anchor decision.
 
 ### Integration Jobs
 
-For full job descriptions, test baselines, and toolchain versions, see the **CI/CD** section in [`docs/SKILLS.md`](../docs/SKILLS.md).
+See the [Integration job overview](SKILLS.md#integration-integrationyml--weekly-manual-and-path-triggered) for individual jobs.
 
 ### Triggers
 
@@ -352,7 +352,8 @@ run their live/integration tests in parallel without port conflicts.
 > the feature-suite inner timeout (`IJT_PLAYWRIGHT_FEATURE_TIMEOUT`, default
 > 600s), and the root runner uses a larger outer guard
 > (`IJT_WEB_E2E_FEATURES_TIMEOUT`, default 1200s) so browser artifacts are
-> written before root-level termination.
+> written before root-level termination. The [Web Client runner notes](../OPC_UA_Clients/Release2/IJT_Web_Client/docs/SKILLS.md#server-auto-launch--port-isolation)
+> cover when a timeout can retry and where to find simulator crash logs.
 > Web Client — Browser Compatibility Smoke is intentionally separate from Integration:
 > `.github/workflows/web-client-compatibility-smoke.yml` runs only at `04:30 UTC`
 > or by manual dispatch, reuses the Web Client runner-owned Windows

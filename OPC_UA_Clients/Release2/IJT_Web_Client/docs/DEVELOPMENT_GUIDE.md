@@ -36,14 +36,6 @@ Those are user integration instructions, distinct from contributor tooling.
 
 ## Optional Private Envelope Module
 
-Envelope is an optional private Git submodule mounted at `src/javascripts/views/envelope`. The public Web Client must continue to work when that submodule is unavailable.
-
-Authorized developers with access to both repositories can use:
-
-```powershell
-python .\setup_project.py
-python .\setup_project.py --private-modules-pinned
-python .\setup_project.py --skip-private-modules
-```
-
-The deeper Envelope notes remain in `docs/SKILLS.md` and the local Envelope docs tree. The public README should stay free of those implementation details.
+See the [Envelope setup and validation notes](SKILLS.md#optional-private-envelope-module)
+for the optional checkout and supported setup commands. Keep those internal
+details out of the public client README.

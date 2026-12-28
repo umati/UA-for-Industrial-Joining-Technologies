@@ -10,8 +10,8 @@ This guide is a quick map of the `ijt-support` library and how to change it safe
 - model parsing and typing,
 - managers for results, methods, entities, assets, and events.
 
-It is imported in `index.html` through:
-- `Javascripts/ijt-support/ijt-support.mjs`
+[`index.html`](../../index.html) imports the library through the import map.
+The entry point is [`ijt-support.mjs`](../../src/javascripts/ijt-support/ijt-support.mjs).
 
 ## High-Level Flow
 
@@ -24,14 +24,14 @@ It is imported in `index.html` through:
 
 ## Important Areas
 
-- `Connection/`:
+- `connection/`:
   transport layer (`WebSocketManager`, `SocketHandler`, `ConnectionManager`).
-- `Models/`:
-  typed model system (see `docs/guides/models-guide.md`).
-- `Results/`, `Events/`, `Methods/`, `Assets/`, `EntityCache/`, `Joints/`:
+- `models/`:
+  typed model system (see the [models guide](models-guide.md)).
+- `results/`, `events/`, `methods/`, `assets/`, `entity-cache/`, `joints/`:
   domain managers and support logic used by views.
-- `Settings/`:
-  app-level config helpers and persistence interactions.
+- [`settings.mjs`](../../src/javascripts/views/graphic-support/settings.mjs):
+  the settings view, outside the support library.
 
 ## Core Contracts Agents Must Preserve
 
@@ -66,5 +66,5 @@ After editing:
 
 ## Useful Companion Docs
 
-- `docs/guides/models-guide.md`
-- `docs/guides/result-model-guide.md`
+- [Models guide](models-guide.md)
+- [Result model guide](result-model-guide.md)

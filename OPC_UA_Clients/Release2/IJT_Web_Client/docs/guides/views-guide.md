@@ -1,17 +1,18 @@
 # Views Guide
 
-This guide explains how the `Javascripts/Views` layer is organized and how to edit it safely.
+This guide covers the UI in [`src/javascripts/views`](../../src/javascripts/views).
 
 ## Purpose
 
-The `Views` folder contains UI screens and UI helpers that:
+The `views` folder contains UI screens and UI helpers that:
 - render data from `ijt-support` managers/models,
 - trigger connection/read/browse/method actions,
 - visualize results/traces/envelope checks.
 
 ## Core Pattern
 
-Most screens extend `GraphicSupport/BasicScreen.mjs`.
+Most screens extend [`BasicScreen`](../../src/javascripts/views/graphic-support/basic-screen.mjs)
+directly or through a subclass.
 
 Typical lifecycle:
 1. `constructor(...)` builds static DOM containers and stores manager references.
@@ -19,31 +20,31 @@ Typical lifecycle:
 3. `initiate()` runs each time tab/screen is opened.
 4. event handlers update UI and call manager methods.
 
-Tabs are managed by `GraphicSupport/TabGenerator.mjs`.
+Tabs are managed by [`TabGenerator`](../../src/javascripts/views/graphic-support/tab-generator.mjs).
 
 ## Main View Groups
 
-- `Servers/`:
+- `servers/`:
   endpoint list and connect/disconnect flow.
-- `TabSetup/`:
+- `tab-setup/`:
   endpoint-specific tab composition and compact endpoint readiness diagnostics.
-- `AddressSpace/`:
+- `address-space/`:
   browse/read visualization of the address space
-- `Methods/`:
+- `methods/`:
   method invocation UI.
-- `Trace/`:
+- `trace/`:
   chart rendering, zoom, and interaction.
-- `Envelope/`:
+- `envelope/`:
   limit/selection configuration and validation overlays.
-- `Standard-Demo/`:
+- `standard-demo/`:
   demo screens for joint/program/result usage.
 - `Demos` tab composition:
   demo-related screens are grouped under the `Demos` parent tab via `tab-setup/demo-tabs.mjs`.
-- `ComplexResult/`:
+- `complex-result/`:
   hierarchical/enveloped result rendering of batches and jobs.
-- `Assets/`, `Entities/`, `Joints/`:
+- `assets/`, `entities/`, `joints/`:
   domain-focused editing and visualization screens.
-- `GraphicSupport/`:
+- `graphic-support/`:
   reusable UI primitives (tabs, basic controls, settings).
 
 ## Endpoint Readiness UX
@@ -98,6 +99,6 @@ After view edits:
 
 ## Related Docs
 
-- `docs/guides/ijt-support-guide.md`
-- `docs/guides/models-guide.md`
-- `docs/guides/result-model-guide.md`
+- [IJT support guide](ijt-support-guide.md)
+- [Models guide](models-guide.md)
+- [Result model guide](result-model-guide.md)

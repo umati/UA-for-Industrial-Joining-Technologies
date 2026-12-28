@@ -10,7 +10,7 @@ Interpret associated entities in result payloads using project source-of-truth m
 
 ## Key Principles
 
-1. Treat `EntityDataType.EntityTypes` as the canonical source for `EntityType` labels.
+1. Treat the `EntityTypes` export from `entity-data-type.mjs` as the canonical source for `EntityType` labels.
 2. Keep both raw and mapped type values in output.
 3. Do not infer missing values or mutate payloads when the request is interpretation only.
 
@@ -48,8 +48,8 @@ Use these clarifications for common IJT semantics when explaining mapped types:
 
 ## Workflow
 
-1. Read `ResultMetaData.mjs` and confirm `AssociatedEntities` is cast as `EntityDataType`.
-2. Read `EntityDataType.mjs` and resolve:
+1. Read `result-meta-data.mjs` and confirm `AssociatedEntities` is cast as `EntityDataType`.
+2. Read `entity-data-type.mjs` and resolve:
    - entity fields
    - `EntityTypes` numeric-to-name mapping
 3. For each item in `ResultMetaData.AssociatedEntities`, extract:
@@ -81,7 +81,7 @@ If no associated entities exist, state that explicitly.
 
 ## Safety Rules
 
-1. Do not invent entity type labels; use only `EntityTypes` mapping from `EntityDataType.mjs`.
+1. Do not invent entity type labels. Use only the `EntityTypes` mapping from `entity-data-type.mjs`.
 2. Do not mutate the result payload when the request is interpretation only.
 3. Preserve both raw and mapped entity type values in explanations.
 4. Prefer model getters/normalized fields if both raw and wrapped payload structures are present.

@@ -52,22 +52,10 @@ Dependency changes must follow the shared toolchain and asyncua policy in
 python run_precommit_all.py --strict
 ```
 
-`run_precommit_all.py` and the Node/Web Client test runners enforce dependency audits
-at high severity. npm lockfile audits use a bounded 15-second process timeout and
-default to **strict** connectivity mode (`IJT_NPM_AUDIT_MODE=strict`): registry
-timeout/connectivity failures fail quickly because vulnerability status is unknown.
-Use `IJT_NPM_AUDIT_MODE=offline` for explicitly offline local runs. GitHub
-application/static lanes use the same availability policy so recognized npm
-advisory-service outages are reported as infrastructure warnings rather than
-product failures. Actual high/critical findings and non-network tool failures
-still fail in both modes. The dependency-security workflow reviews pull-request
-dependency changes, runs daily monitoring, and provides manual strict release
-qualification.
-
-For available-only local checks, omit `--strict`: missing .NET/npm system audit
-tools are reported as incomplete validation. Package preparation failures and
-available check failures remain blocking. System-tool strictness is separate
-from npm registry connectivity mode.
+Omit `--strict` for available-only local checks if .NET or npm system audit
+tools are missing. That flag is separate from npm registry connectivity mode.
+See [Dependency audits](DEVELOPMENT.md#dependency-audits) for when offline mode
+is appropriate and which failures remain blocking.
 
 ### Full Test Suite
 

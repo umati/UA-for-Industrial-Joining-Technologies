@@ -35,15 +35,9 @@ The example uses Python 3.14; the directory suffix follows the Python major/mino
 version. On POSIX use `.state/tools/precommit-py314/bin/python` instead.
 The three Python runners (Console, Web, Test) call `pre-commit install` automatically on first local, non-CI run. For CSharp, Node, and Server runners — or direct git use — run it manually once after cloning.
 For the simplest all-in-one pre-commit check before committing, run `python run_precommit_all.py` from the IJT repo root. It runs the root hooks and Envelope hooks (when present), then runs dependency vulnerability gates: `npm audit --omit=dev --package-lock-only --audit-level=high` for Node Client, Web Client, and Envelope lockfiles, `pip-audit` across IJT + Envelope Python requirement files and every Python client `uv.lock`, plus NuGet vulnerability audit for the C# Client (`dotnet list package --vulnerable --include-transitive`).
-`run_precommit_all.py` and the Node/Web Client `run_all_tests.py` runners enforce npm audit in **strict mode by default** (`IJT_NPM_AUDIT_MODE=strict`): registry timeout/connectivity errors fail the run, because vulnerability status is unknown. Their npm audit calls use a 15-second process limit plus bounded npm fetch settings, preventing an advisory-service outage from hanging a suite for 5–10 minutes. For explicitly offline local runs, set `IJT_NPM_AUDIT_MODE=offline` to allow continuing only on recognized npm registry connectivity failures. GitHub application/static lanes use the same availability policy so an external advisory-service outage is reported as infrastructure rather than a product defect; real high/critical findings and non-network tool errors still fail. The dependency-security workflow reviews pull-request dependency changes, monitors all ecosystems daily in offline mode, and provides manual strict release qualification. **Renovate security lane:** `osvVulnerabilityAlerts` plus GitHub `vulnerabilityAlerts` open dedicated lowest-fix security PRs (labels `security`/`dependencies`, manual merge, no age/schedule gate) so newly published advisories are remediated without blocking unrelated dependency bumps. Keep Dependabot alerts enabled. See `docs/DEVELOPMENT.md` (Renovate security remediation lane).
-
-**Known unpatched dev advisory (`braces`, Envelope only):** GHSA-vfj7-8cjw-p6xm has no
-patched `braces` release. The public Web Client lockfile no longer carries it: stylelint 18
-replaced `micromatch` with `tinyglobby`. The private Envelope checkout still has the
-devDependency chain (stylelint 17 → micromatch → braces) until that lockfile takes the same
-coupled stylelint 18 + stylelint-config-standard 41 bump. Production `npm audit --omit=dev`
-stays clean by design; do not force-pin a fake fixed version. Maintainer detail:
-Envelope [`SECURITY.md`](../OPC_UA_Clients/Release2/IJT_Web_Client/src/javascripts/views/envelope/SECURITY.md).
+See [Dependency audits](DEVELOPMENT.md#dependency-audits) for strict and offline
+behavior and [Renovate security remediation](DEVELOPMENT.md#renovate-security-remediation-lane)
+for the advisory fix workflow.
 
 ---
 
@@ -606,14 +600,15 @@ remain inspectable and browser automation has a durable semantic selector.
 > Server self-tests (smoke) correctly use 40451 — they test the server in its native configuration.
 > All Release 2 client jobs now use dedicated isolated ports.
 
-### Integration (`integration.yml`) — nightly + path-triggered
-Triggers include `OPC_UA_Servers/**`, all Web Client files, `IJT_Test_Client/**`, Console Client live/deps, `IJT_CSharp_Client/**`, and workflow file changes, alongside scheduled and manual runs.
+### Integration (`integration.yml`) — weekly, manual, and path-triggered
+See [integration triggers](TEST_TIERS.md#triggers) for the schedule and path scope.
 | Job | What it tests |
 |-----|--------------|
 | `server-smoke-docker` | Full Docker build + server smoke (10/10) |
 | `webclient-docker` | Web Client Docker test image (Python unit + JS unit) + HTTP:3000 production health |
 | `int-testclient` | Windows live: Test Client full suite against server on port 40462 |
-| `live-webclient` | Windows live matrix: root-runner Web Client live/e2e suites with owned services and per-suite artifacts |
+| `live-webclient` | Windows matrix for direct OPC UA and WebSocket live suites with owned services |
+| `live-webclient-browser` | Browser suites in the reviewed CI image with isolated per-suite artifacts |
 | `live-console` | Windows live: Console Client live tests — server on port 40461 |
 | `csharp-live` | C# xUnit live tests against a fixture-owned Windows simulator on port 40464; production result-delivery and channel-reconnect cases must both report Passed, not missing or skipped |
 | `report` | Downloads integration artifacts and publishes pass/fail/skip totals, test-count deltas from `tests/baselines/integration-test-counts.json`, non-failing skip/test drift warnings, per-job wall-clock durations from the current run jobs API, split Web live/browser rows, and Browser Features / C# Live timing tables · exports `timing-results/summary.md` and appends the 3-line Public Portal link bar on `main` runs |
@@ -630,8 +625,9 @@ Triggers include `OPC_UA_Servers/**`, all Web Client files, `IJT_Test_Client/**`
 Runtime: ~10–15 minutes (int-testclient, live-webclient matrix jobs, live-console, csharp-live all run in parallel). Web Client GUI/JS changes now trigger integration because the live matrix includes Playwright smoke/features/regression suites.
 Use the report timing tables for CI performance decisions: Browser Features comes from Web Client `timing-latest.json` artifacts, and C# Live comes from `results-csharp-live/tests.trx` per-test durations.
 The `Job Durations` section is best-effort and non-failing; it uses the GitHub Actions jobs API for the current run, marks the longest completed job, and excludes the report job itself because a report cannot measure its own completed duration.
-Update `tests/baselines/integration-test-counts.json` manually in a normal code review when an intentional suite count or expected skip-count change lands; drift is reported loudly but never fails the report job.
-Skip tolerance is zero by default; only high-volume or matrix-aggregated live suites get a small explicit tolerance so routine skip churn stays visible without hiding real drift. Web live and browser artifacts are tracked separately as `wc_live` and `wc_browser`, so any new XML-producing Web matrix row must update the matching baseline in the same review.
+See the [test-count baseline policy](TEST_TIERS.md#test-count-baseline-policy-schema-v2)
+for re-anchoring and skip tolerances. Web live and browser artifacts are
+tracked separately as `wc_live` and `wc_browser`.
 All jobs have explicit `timeout-minutes` (5–45 min) and `permissions: contents: read`.
 
 ---
@@ -649,7 +645,7 @@ All jobs have explicit `timeout-minutes` (5–45 min) and `permissions: contents
 | Subscribe events on Server node, not method nodes | Subscribing on individual nodes causes `BadNoSubscription` under load |
 | Use provided Python only in pre-isolated environments (`IS_DOCKER=true` or `GITHUB_ACTIONS=true`) | Docker and GitHub Actions already provide isolation; local runs use IJT-owned venvs |
 | Root `scripts/` owns shared runtime policy | `scripts/opcua_session_policy.py` is the single canonical cross-client session and native binary-contract verifier, copied into `/app/scripts` in flattened Web Docker images with no cross-client mounts |
-| `Python/network_utils.py` canonical | Shared network helpers live in this module; all imports use `from Python.network_utils import ...` |
+| Web network helpers | Keep them in [`src/python/network_utils.py`](../OPC_UA_Clients/Release2/IJT_Web_Client/src/python/network_utils.py). Web tests import them through `python.network_utils` rather than a root-level shim |
 | `ruff target-version = "py313"` (not py314) | ruff 0.15.x bug #24041: `ruff format` with py314 strips parens from `except (A, B):` → Python 2 syntax. py313 is the workaround; guard test `test_ruff_format_guard.py` in Console + Test Client unit suites catches any regression. Restore to py314 once upstream fixes #24041 |
 | No custom EventFilter | Full `ResultDataType` payload arrives in event without custom filter |
 | C# live-test sync OPC UA calls wrapped in hard timeouts | `BrowseChild`, `Subscribe`, `CallMethod`, and `Unsubscribe` are synchronous and can stall under server load; guarded `Task.WhenAny` timeouts prevent test-host hangs |
@@ -662,17 +658,25 @@ All jobs have explicit `timeout-minutes` (5–45 min) and `permissions: contents
 
 ---
 
-## Documentation Index (All Files)
+## Documentation Index
 
 Documentation scope rule: keep public `README.md` files focused on quick setup,
 run, and basic test commands. Put private-module behavior, CI internals,
 security workflow details, and troubleshooting policy in `docs/SKILLS.md`,
 project `docs/SKILLS.md`, and `docs/TEST_TIERS.md`.
 
+Give each policy or detailed procedure one owner. Other docs can show a short
+example for their audience and link to that owner rather than repeat the policy.
+Check exact pins, defaults, and workflow triggers against the manifests,
+runners, and workflow files. Keep changelogs and report fixtures as records,
+not as current setup instructions.
+
 | Path | Covers |
 |------|--------|
-| `docs/SKILLS.md` (this file) | Repo-level developer reference, sub-project summary, CI/CD |
-| `docs/TEST_TIERS.md` | Test tier policy, skip/fail standards, per-client port table, server isolation design |
+| `docs/SKILLS.md` (this file) | Repo-level architecture, sub-project map, and workflow job overview |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | Shared setup, toolchain pins, and dependency audit policy |
+| [TEST_TIERS.md](TEST_TIERS.md) | Test tiers, triggers, skip/fail standards, ports, and CI execution policy |
+| [PYTHON_CLIENT_INTEGRATION.md](PYTHON_CLIENT_INTEGRATION.md) | Locked Python deployment and source reuse |
 | `OPC_UA_Servers/Release2/docs/SKILLS.md` | Server start/stop, simulation methods, smoke tests, env vars |
 | `OPC_UA_Clients/Release2/IJT_Web_Client/docs/SKILLS.md` | Full Web Client context, file map, bugs, Docker, CI, health check |
 | `OPC_UA_Clients/Release2/IJT_Web_Client/docs/DEVELOPMENT_GUIDE.md` | Development workflow and guidelines |
@@ -685,7 +689,8 @@ project `docs/SKILLS.md`, and `docs/TEST_TIERS.md`.
 | `OPC_UA_Clients/Release2/IJT_Web_Client/docs/skills/associated-entities-interpreter.md` | Associated entities interpretation |
 | `OPC_UA_Clients/Release2/IJT_Console_Client/docs/SKILLS.md` | Console Client context, patterns, test commands, method call examples |
 | `OPC_UA_Clients/Release2/IJT_Test_Client/docs/SKILLS.md` | Test Client specification test suite, test structure, markers |
-| `OPC_UA_Clients/Release2/IJT_Test_Client/docs/test-results.md` | Report locations, Excel sheets, status meanings, skip categories |
+| [Test Client results guide](../OPC_UA_Clients/Release2/IJT_Test_Client/docs/test-results.md) | Report generation, output locations, and Excel sheets |
+| [Test Client report glossary](../OPC_UA_Clients/Release2/IJT_Test_Client/docs/REPORT_GLOSSARY.md) | Report labels, outcome meanings, and skip categories |
 | `OPC_UA_Servers/Release2/docs/opc-ua-server-context.md` | Address space map, namespaces, event hierarchy, server limitations |
 | `OPC_UA_Clients/Release2/IJT_CSharp_Client/docs/SKILLS.md` | C# client architecture, test commands, Softing SDK DLL integration |
 | `OPC_UA_Clients/Release1/IJT_Node_Client/docs/SKILLS.md` | Node Client architecture, socket protocol, test commands |

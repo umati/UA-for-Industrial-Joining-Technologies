@@ -390,7 +390,8 @@ Same pattern applies to test files outside the package root.
 
 ## CI/CD Workflow
 
-**File:** `.github/workflows/ci.yml` (blocking) / `.github/workflows/integration.yml` (non-blocking extended)
+See the [repository test tiers](../../../../docs/TEST_TIERS.md) for CI and
+System Tests policy. These commands exercise the individual Web Client layers.
 
 | Step | Command |
 |------|---------|
@@ -403,9 +404,9 @@ Repository-checkout hygiene tests are marked `checkout_hygiene`. They run in
 normal checkout CI but are excluded from the Docker unit job because the Docker
 test image intentionally contains the Web Client project without the repository
 root `.git` metadata and root-level files.
-| Action versions | `actions/checkout@v6`, `setup-python@v6`, `setup-node@v6` (all current) |
-| Python version | `3.14` (stable in actions manifest) |
-| asyncua | exact-pinned to released `2.2.0` in `pyproject.toml` / `uv.lock`, keeping Web/Test/Console/Performance aligned and revalidating method calls, structures, subscriptions, timing, and type loading on each bump |
+
+Use the [shared toolchain policy](../../../../docs/DEVELOPMENT.md#shared-python-toolchain-and-asyncua-policy)
+when changing Python or asyncua.
 
 ---
 
@@ -443,7 +444,7 @@ const DEFAULT_VIEW_LEVEL = 3;  // Detailed (Basic=1, Simple=2, Detailed=3, Speci
 ### Root Level (standard entrypoints and configuration only)
 Only standard files at root: `index.html`, `index.py`, `config.js`, `run_all_tests.py`,
 `setup_project.py`, `run_docker_setup.py`,
-`pyproject.toml`, `vitest.config.mjs`, `eslint.config.mjs`, `Dockerfile`, `docker-compose.yml`,
+`vitest.config.mjs`, `eslint.config.mjs`, `Dockerfile`, `docker-compose.yml`,
 `docker-compose.smoke.yml`,
 `Makefile`, `package.json`, `package-lock.json`, `playwright.config.mjs`,
 `pyproject.toml`, `uv.lock`, `README.md`, `.env`, `.env.example`, `.gitignore`
@@ -537,9 +538,8 @@ worker-specific WebSocket port through query parameters.
 `IJT_PLAYWRIGHT_WORKERS` is the only environment variable consumed by
 `playwright.config.mjs`; the runner sets it when it launches a Playwright
 project.
-Local browser install prerequisites live in `README.md`; corporate/offline
-users need the documented `HTTPS_PROXY`, `PLAYWRIGHT_DOWNLOAD_HOST`, or
-`PLAYWRIGHT_BROWSERS_PATH` path before running local Playwright installs.
+See the [local browser install notes](../../../../docs/TEST_TIERS.md#per-client-server-isolation)
+for proxy settings and offline caches.
 
 Focused live-suite commands used by the root runner:
 
@@ -563,42 +563,18 @@ local `--phase1` runs the same Python and JavaScript lane boundary concurrently
 after deterministic dependency preparation, then runs the timing-sensitive
 Envelope performance budgets only after both lanes have exited. The repository
 root runner uses `--skip-performance` for the parallel Web static suite and
-invokes `--performance-only` as an isolated serial Phase 1b suite after every Phase 1a
-worker has exited. runs the same root-runner Web Client live/e2e suites as local validation, split
-by execution surface. `web-client-live-*` suites stay on `windows-latest` with
-the Windows simulator package. Every `web-client-e2e-*` suite runs inside the
-owned `ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci`
-image, resolved from the reviewed
-`.github/docker/ijt-browser-ci/image-pin.json` digest, then started with
-`docker run --network=none`; Chromium, its Linux system dependencies, the
-locked `@playwright/test` version, Python 3.14, and Node 24 are all baked into
-the image. The host runner never executes
-`npx playwright install chromium --with-deps`. No job-level `container:`
-image is used —
-container-job images are pulled by GitHub before any step runs, so a
-`container:`-based browser lane would keep the browser image invisible to the
-PR review diff and would not exercise the reviewed run-time contract.
+invokes `--performance-only` as an isolated serial Phase 1b suite after every
+Phase 1a worker has exited.
 
 The private Envelope performance suite is omitted from ordinary/public root
 runs unless the private benchmark module is checked out. When the module exists
 but its local ITBP fixture does not, the suite is shown explicitly as skipped.
-runs the same root-runner Web Client live/e2e suites as local validation, split
-by execution surface. `web-client-live-*` suites stay on `windows-latest` with
-the Windows simulator package. Every `web-client-e2e-*` suite runs inside the
-owned `ghcr.io/umati/ua-for-industrial-joining-technologies/ijt-browser-ci`
-image, resolved from the reviewed
-`.github/docker/ijt-browser-ci/image-pin.json` digest, then started with
-`docker run --network=none`; Chromium, its Linux system dependencies, the
-locked `@playwright/test` version, Python 3.14, and Node 24 are all baked into
-the image. The host runner never executes
-`npx playwright install chromium --with-deps`. No job-level `container:`
-image is used —
-container-job images are pulled by GitHub before any step runs, so a
-registry outage would take the whole job down with no in-job retry,
-fallback, or diagnostics. Browser Features keeps two Playwright shards
-and each suite receives an isolated `IJT_WEB_TEST_RESULTS_DIR`, so
-JUnit, coverage, Playwright, and timing artifacts cannot overwrite another
-suite's files.
+
+The [root test tiers](../../../../docs/TEST_TIERS.md#per-client-server-isolation)
+own the native versus browser CI split. The browser jobs use the reviewed
+[`image-pin.json`](../../../../.github/docker/ijt-browser-ci/image-pin.json).
+Each suite receives an isolated `IJT_WEB_TEST_RESULTS_DIR` so JUnit, coverage,
+Playwright, and timing artifacts cannot overwrite another suite's files.
 Web Client — Browser Compatibility Smoke is deliberately outside the bulk
 browser logic lane. `python run_all_tests.py --compatibility-smoke-only` uses
 default ports OPC UA 40468, WebSocket 8004, and HTTP 3007 unless explicit
@@ -645,8 +621,8 @@ Local/manual feature runs can still use the four-worker owned backend/server
 pool. The feature suite's child timeout is configured by
 `IJT_PLAYWRIGHT_FEATURE_TIMEOUT` and the root runner uses the larger
 `IJT_WEB_E2E_FEATURES_TIMEOUT` so Playwright artifacts are written before the
-root process kills the suite. Retry only timeout-killed feature runs; do not
-retry assertion failures into green.
+root process kills the suite. See [server auto-launch and port isolation](#server-auto-launch--port-isolation)
+for timeout retry rules.
 
 ### Web Test Backend Manager
 
@@ -802,11 +778,21 @@ The main and subscription OPC UA clients both request a 600,000 ms session timeo
 
 ### Server Auto-Launch & Port Isolation
 
-Local multi-worker browser feature runs monitor every runner-owned native
-simulator process. If one worker simulator exits while Playwright is active,
-the owner restarts that port-specific instance so the backend's bounded
-connection retries can recover. The runner records the exit and restart in its
-notes; browser fixtures never own native process lifecycle.
+The Web Client runner owns native simulator processes. The multi-worker
+watchdog records each unexpected exit once and attempts to restart the affected
+port so the backend can reconnect. The pool checks for exits again after the
+watchdog stops. The single-worker path also checks its owned native simulator
+before teardown. These process checks do not cover Docker containers or
+external endpoints.
+
+A recorded exit fails the feature suite even if Playwright passes or times
+out. Only a multi-worker timeout without a recorded exit can retry once with
+one worker. Assertion failures do not retry.
+
+Logs are under `test-results/` or `IJT_WEB_TEST_RESULTS_DIR` when set. Initial
+simulator logs use `opcua-server-<port>.out.log` and `.err.log`. Each watchdog
+restart writes separate `opcua-server-<port>-restart-<n>.out.log` and `.err.log`
+files.
 
 This client's split live suites auto-launch dedicated server instances on
 assigned root-runner ports (starting at **40463**) through the copy-and-patch
@@ -846,14 +832,7 @@ Tests should cover backend schema normalization/validation, backup recovery, def
 rejection/filtering, frontend invalid-row status behavior, save acknowledgement timeout cleanup, and the
 export/import/reset/test controls.
 
-Runner-owned OPC UA simulator launches write `opcua-server-<port>.out.log` and
-`opcua-server-<port>.err.log` under `test-results/` (or `IJT_WEB_TEST_RESULTS_DIR`
-when set). Watchdog restarts write separate `opcua-server-<port>-restart-<n>.out.log`
-and `.err.log` files, record each dead process once, and force the suite result
-to fail even if remaining tests pass or time out. The pool runner performs a
-final exit check after stopping the watchdog, and the single-worker owned
-service path checks its runner-owned native simulator process (not Docker
-containers or external endpoints) before teardown. The runner also exports `IJT_OPCUA_PRESTARTED_PORT=<port>` after an
+The runner exports `IJT_OPCUA_PRESTARTED_PORT=<port>` after an
 owned simulator reaches OPC UA protocol readiness. Live/integration pytest fixtures use that
 marker to fail fast with the captured log paths if the runner-owned port closes
 before fixture startup; they do not spawn a fallback EXE on a different,

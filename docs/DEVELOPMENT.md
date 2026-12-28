@@ -211,10 +211,13 @@ packaging is gated by CI `docker-smoke` / System Tests `webclient-docker` /
 local `web-client-docker-unit` (full in-image pytest + vitest) before production
 compose smoke.
 `scripts/ensure_hadolint.py` downloads the pinned hadolint v2.12.0 binary for
-your OS/arch (SHA-256 verified, cached in `.state/tools/` with exponential backoff and custom User-Agent to withstand transient CDN 504 timeouts) and the Web Client
-and Server runners, pre-commit, and CI all use it with the shared repo-root
-`.hadolint.yaml`. yamllint (`tool_bootstrap.YAMLLINT_VERSION`, also the
-pre-commit rev and Web `pyproject.toml` dev pin) always runs with the explicit
+your OS/arch, verifies its SHA-256, and caches it in `.state/tools/`. Downloads
+use exponential backoff and a custom User-Agent for transient CDN errors.
+If a Windows file lock blocks cache replacement, it retries with up to 1.55
+seconds of backoff. The Web Client and Server runners, pre-commit, and CI all
+use it with the shared repo-root `.hadolint.yaml`. yamllint
+(`tool_bootstrap.YAMLLINT_VERSION`, also the pre-commit rev and Web
+`pyproject.toml` dev pin) always runs with the explicit
 `-c OPC_UA_Clients/Release2/IJT_Web_Client/.yamllint.yml`. Other OS/binary
 scanners (trivy, actionlint, …) stay optional locally; CI remains authoritative.
 
@@ -386,7 +389,9 @@ distinct environments (neither touches global Python):
 
 CI/Docker retain their provisioned interpreter for hosted jobs.
 
-**Pre-commit validation** (hooks and dependency audits):
+### Dependency audits
+
+Run the pre-commit hooks and dependency audits together:
 ```bash
 python run_precommit_all.py
 ```

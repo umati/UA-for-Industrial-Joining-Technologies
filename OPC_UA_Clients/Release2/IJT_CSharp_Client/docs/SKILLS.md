@@ -514,4 +514,6 @@ Build the DLLs with the legacy SDK 1.5-compatible profile. Its SDK version is de
 dotnet restore Types\UAModel.IJTTightening -p:OpcUaClientOnly=true --configfile Types\nuget.config
 dotnet build   Types\UAModel.IJTTightening -p:OpcUaClientOnly=true --no-restore
 ```
-Output is in `UAModel.IJTTightening\bin\Debug\` — target frameworks supported: `net48`, `netstandard2.1`, `net6.0`, `net8.0`, `net9.0`.
+Output is under `Types\UAModel.IJTTightening\bin\Debug\`. See the
+[type library guide](TYPE_LIBRARIES.md)
+for supported frameworks.

@@ -191,7 +191,7 @@ The implementation must satisfy all items below before release:
 
 ## Remaining Follow-ups
 
-1. Add Playwright roundtrip coverage if UI-level export/import regression protection is needed.
+1. Consider a single export, reload, and reimport Playwright scenario if end-to-end roundtrip coverage is needed. The Edge compatibility smoke suite already checks [file chooser import](../../tests/e2e-compatibility-smoke/edge-result-import-filechooser-smoke.spec.mjs) and [JSON download export](../../tests/e2e-compatibility-smoke/edge-result-export-download-smoke.spec.mjs) separately.
 2. Add a `clearAll()` manager API only if a future UX needs explicit “replace all existing results” behavior.
 3. Add File System Access API support only as an optional convenience; Blob download/upload remains the supported baseline.
 

@@ -1,6 +1,7 @@
 # Models Guide
 
-This guide explains how the model layer in `Javascripts/ijt-support/Models` works and how to change it safely.
+This guide covers the model layer in
+[`src/javascripts/ijt-support/models`](../../src/javascripts/ijt-support/models).
 
 ## Purpose
 
@@ -12,16 +13,16 @@ Core goals:
 
 ## Main Files
 
-- `ModelManager.mjs`: central factory and top-level routing.
-- `IJTBaseModel.mjs`: recursive object/array casting engine.
-- `DefaultNode.mjs`: model for browsed address-space nodes.
-- `SupportModels.mjs`: helper models (`LocalizationModel`, `NodeId`, etc.).
+- [`model-manager.mjs`](../../src/javascripts/ijt-support/models/model-manager.mjs): central factory and top-level routing.
+- [`ijt-base-model.mjs`](../../src/javascripts/ijt-support/models/ijt-base-model.mjs): recursive object/array casting engine.
+- `default-node.mjs`: model for browsed address-space nodes.
+- `support-models.mjs`: helper models (`LocalizationModel`, `NodeId`, etc.).
 
 Domain folders:
-- `Results/`: tightening/job/batch/result models and trace models.
-- `Events/`: event models (joining system events, result-ready events).
-- `Entities/`: entity model + `EntityTypes`.
-- `Joints/`: joint model.
+- `results/`: tightening/job/batch/result models and trace models.
+- `events/`: event models (joining system events, result-ready events).
+- `entities/`: entity model and `EntityTypes`.
+- `joints/`: joint model.
 
 ## Construction Flow
 
@@ -31,7 +32,7 @@ Domain folders:
 - `createModelFromNode(node)`
 
 2. `ModelManager.factory(parameterName, content, castMapping)` decides class:
-- uses explicit `castMapping` first,
+- uses explicit `castMapping` first, matching keys case-insensitively,
 - then falls back to simple type handlers (`LocalizationModel`, `NodeId`),
 - else creates `IJTBaseModel`.
 
@@ -43,19 +44,15 @@ Domain folders:
 
 ## Result Model Routing
 
-In `ModelManager.factory`, when `ResultMetaData.CreationTime` exists, result classification decides type:
-- `4` -> `JobDataModel`
-- `3` -> `BatchDataModel`
-- `1` -> `TighteningDataType`
-- default -> `ResultDataType`
-
-`resultTypeNotification(result)` is emitted for these typed results.
+`ModelManager.factory` routes matching result payloads with a creation time by
+classification and emits `resultTypeNotification(result)`. See [result routing](result-model-guide.md#type-routing-important)
+for the class mapping and how references differ.
 
 ## Important Side Effects
 
 Some model constructors update managers:
-- `Entities/EntityDataType.mjs` -> `modelManager.entityManager.addEntity(this)`
-- `Joints/JointDataType.mjs` -> `modelManager.jointManager.addEntity(this)`
+- `entities/entity-data-type.mjs` -> `modelManager.entityManager.addEntity(this)`
+- `joints/joint-data-type.mjs` -> `modelManager.jointManager.addEntity(this)`
 
 Do not remove these unless you also refactor all manager/UI consumers.
 
@@ -64,17 +61,14 @@ Do not remove these unless you also refactor all manager/UI consumers.
 Payload keys are mixed case and sometimes transformed.
 Examples:
 - `JoiningResultDataType` cast map uses lower-case keys (`stepResults`, `resultMetaData`, `trace`) that map incoming structures into PascalCase properties after model construction.
-- Event models in `Events/` clean flattened names like `JoiningSystemEventContent/...` and `Result/...`.
+- Event models in `events/` clean flattened names like `JoiningSystemEventContent/...` and `Result/...`.
 
 When adding new mappings, match the incoming key names exactly as seen in payloads.
 
 ## References and Linking
 
-`Results/TighteningTraceDataType.mjs` creates bidirectional links between trace and step via:
-- `StepResultId = { type: 'linkedValue', value, link }`
-- `StepTraceId = { type: 'linkedValue', value, link }`
-
-UI/logic depends on this link shape. Keep `type`, `value`, and `link` fields unchanged.
+`results/tightening-trace-data-type.mjs` links step results and traces in both
+directions. Preserve the [linked-value contract](result-model-guide.md#linked-value-contract).
 
 ## Safe Change Checklist For Agents
 
@@ -101,7 +95,7 @@ Add a new nested model type:
 4. verify payload key casing.
 
 Add a new event field mapping:
-1. update cleaner function in `Events/*`,
+1. update the cleaner function in `events/`,
 2. add cast mapping where needed,
 3. verify both event text and result-ready flows still parse.
 
