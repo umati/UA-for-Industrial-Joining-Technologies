@@ -470,6 +470,35 @@ def test_python_constraints_have_one_source_and_locks_are_audited() -> None:
     assert "uv lock --check" in hooks
 
 
+def test_release2_python_locks_exclude_unpatched_pillow() -> None:
+    """Prevent recurrence while allowing a future Pillow release beyond the advisory range."""
+    from packaging.version import Version
+
+    release2 = _runner.REPO_ROOT / "OPC_UA_Clients" / "Release2"
+    project_files = sorted(release2.glob("*/pyproject.toml"))
+    assert project_files, "Release2 must contain Python client manifests"
+    lock_files = sorted(release2.glob("*/uv.lock"))
+    manifest_clients = {project_file.parent for project_file in project_files}
+    lock_clients = {lock_file.parent for lock_file in lock_files}
+    assert manifest_clients == lock_clients, (
+        "Every Release2 Python client manifest must have one sibling uv.lock; "
+        f"missing locks: {[p.name for p in sorted(manifest_clients - lock_clients)]}; "
+        f"orphaned locks: {[p.name for p in sorted(lock_clients - manifest_clients)]}"
+    )
+    for project_file in project_files:
+        lock_file = project_file.with_name("uv.lock")
+        lock_data = tomllib.loads(lock_file.read_text(encoding="utf-8"))
+        pillow_versions = [
+            Version(package["version"])
+            for package in lock_data.get("package", [])
+            if package["name"].lower() == "pillow"
+        ]
+        assert all(version > Version("13.0.0") for version in pillow_versions), (
+            f"{lock_file.relative_to(_runner.REPO_ROOT)}: Pillow <= 13.0.0 is affected; "
+            f"locked versions: {pillow_versions}"
+        )
+
+
 def test_python_lock_security_floors_are_enforced() -> None:
     """Verify that all client locks satisfy repo-wide security baseline floors."""
     from packaging.requirements import Requirement
